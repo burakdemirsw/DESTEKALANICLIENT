@@ -18,51 +18,101 @@
 
 // Panel sayfa gövdesine taşınır (container="body"); telefonda ekrana sığar, liste kendi içinde kayar.
 .notification-panel {
-    width: min(360px, calc(100vw - 24px));
-    max-width: calc(100vw - 24px);
+    width: min(380px, calc(100vw - 24px));
     overflow: hidden;
+    border-radius: 12px;
+}
+
+.notification-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 8px;
+    padding: 8px 8px 8px 16px;
+    border-bottom: 1px solid var(--bs-border-color);
+}
+
+.unread-count {
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.mark-all-btn {
+    min-height: 36px;
+    padding: 0 8px;
+    font-size: 13px;
 }
 
 .notification-list {
-    max-height: min(420px, 60vh);
+    max-height: min(440px, 60vh);
     overflow-y: auto;
     overscroll-behavior: contain;
     touch-action: pan-y;
+    padding: 0 6px 6px;
+}
+
+// Gün başlığı: liste kayarken üstte kalır
+.notification-group-title {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 10px 10px 4px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--bs-secondary-color);
+    background-color: var(--bs-dropdown-bg, var(--bs-secondary-bg));
 }
 
 .notification-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
     min-height: 44px;
-    border-bottom: 1px solid var(--bs-border-color);
+    padding: 10px;
+    border-radius: 8px;
 
-    &:last-child {
-        border-bottom: 0;
+    // Okunmamış: hafif tema rengi zemin, kalın başlık, renkli simge ve nokta
+    &.unread {
+        background-color: rgba(var(--bs-primary-rgb), 0.04);
     }
 
-    &:hover,
-    &:focus-visible {
+    &:is(a):hover,
+    &:is(a):focus-visible {
         background-color: var(--bs-tertiary-bg);
     }
 }
 
+.notification-icon,
+.skeleton-icon {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+}
+
 .notification-icon {
-    width: 16px;
-    margin-top: 3px;
-    text-align: center;
-}
-
-.notification-body {
-    min-width: 0;
-}
-
-.notification-title {
-    font-size: 13px;
-    overflow-wrap: anywhere;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 14px;
+    color: var(--bs-secondary-color);
+    background-color: var(--bs-tertiary-bg);
 
     .unread & {
-        font-weight: 600;
+        color: var(--bs-primary);
+        background-color: var(--bs-primary-bg-subtle);
     }
 }
 
+.notification-body {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.notification-title,
 .notification-message {
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -71,15 +121,63 @@
     overflow-wrap: anywhere;
 }
 
-// Okunmamış bildirim: tema renginde küçük nokta
+.notification-title {
+    font-size: 13px;
+    line-height: 1.4;
+
+    .unread & {
+        font-weight: 600;
+        color: var(--bs-emphasis-color);
+    }
+}
+
+.notification-message {
+    margin-top: 2px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--bs-secondary-color);
+}
+
+.notification-time {
+    display: block;
+    margin-top: 4px;
+    font-size: 11.5px;
+    color: var(--bs-secondary-color);
+}
+
 .unread-dot {
+    flex-shrink: 0;
     width: 8px;
     height: 8px;
-    margin-top: 6px;
+    margin-top: 13px;
     border-radius: 50%;
     background-color: var(--bs-primary);
 }
 
-.mark-all-btn {
+// Boş ve hata durumu
+.notification-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 32px 24px;
+    font-size: 13px;
+    text-align: center;
+}
+
+.notification-state-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 8px;
+    border-radius: 50%;
+    font-size: 18px;
+    color: var(--bs-secondary-color);
+    background-color: var(--bs-tertiary-bg);
+}
+
+.retry-btn {
     min-height: 36px;
 }

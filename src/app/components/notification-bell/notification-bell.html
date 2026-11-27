@@ -18,11 +18,23 @@
     </button>
 
     <div ngbDropdownMenu class="dropdown-menu p-0 notification-panel">
-        <div class="d-flex align-items-center justify-content-between gap-2 px-3 py-2 border-bottom">
-            <h6 class="m-0 fw-semibold">Bildirimler</h6>
+        <div class="notification-header">
+            <div class="d-flex align-items-center gap-2">
+                <h6 class="m-0 fw-semibold">Bildirimler</h6>
+                @if (unreadCount > 0) {
+                    <span class="badge rounded-pill bg-primary-subtle text-primary unread-count">
+                        {{ unreadCount > 99 ? '99+' : unreadCount }} yeni
+                    </span>
+                }
+            </div>
             @if (unreadCount > 0) {
-                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none mark-all-btn"
+                <button type="button" class="btn btn-link btn-sm text-decoration-none mark-all-btn"
                         [disabled]="markingAll" (click)="markAllAsRead()">
+                    @if (markingAll) {
+                        <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+                    } @else {
+                        <i class="fa-solid fa-check-double me-1" aria-hidden="true"></i>
+                    }
                     Tümünü okundu yap
                 </button>
             }
@@ -30,34 +42,64 @@
 
         <div class="notification-list">
             @if (loading && !items.length) {
-                <div class="text-center text-muted small py-4">
-                    <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Yükleniyor…
+                <div class="placeholder-glow" aria-busy="true">
+                    <span class="visually-hidden">Bildirimler yükleniyor…</span>
+                    @for (row of skeletonRows; track row) {
+                        <div class="notification-item" aria-hidden="true">
+                            <span class="placeholder rounded-circle skeleton-icon"></span>
+                            <div class="notification-body">
+                                <span class="placeholder col-8 d-block mb-2"></span>
+                                <span class="placeholder placeholder-sm col-11 d-block mb-1"></span>
+                                <span class="placeholder placeholder-xs col-3 d-block"></span>
+                            </div>
+                        </div>
+                    }
                 </div>
             } @else if (loadError) {
-                <div class="text-center text-muted small py-4 px-3">
-                    Bildirimler yüklenemedi.
-                    <button type="button" class="btn btn-link btn-sm p-0 align-baseline" (click)="load()">Tekrar dene</button>
+                <div class="notification-state">
+                    <span class="notification-state-icon">
+                        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                    </span>
+                    <div class="fw-semibold">Bildirimler yüklenemedi.</div>
+                    <div class="text-muted small">Bağlantınızı kontrol edip tekrar deneyin.</div>
+                    <button type="button" class="btn btn-light btn-sm mt-2 retry-btn" (click)="load()">
+                        <i class="fa-solid fa-rotate-right me-1" aria-hidden="true"></i>Tekrar dene
+                    </button>
                 </div>
             } @else {
-                @for (item of items; track item.id) {
-                    <a class="notification-item d-flex gap-2 px-3 py-2 text-reset text-decoration-none"
-                       [class.unread]="!item.isRead"
-                       [routerLink]="['/admin/user-requests', item.requestId]"
-                       (click)="onItemClick(item, dropdown)">
-                        <i class="fa-solid {{ iconFor(item.type) }} text-muted notification-icon" aria-hidden="true"></i>
-                        <div class="flex-grow-1 notification-body">
-                            <div class="notification-title">{{ item.title }}</div>
-                            @if (item.message) {
-                                <div class="notification-message text-muted small">{{ item.message }}</div>
+                @for (group of groups; track group.label) {
+                    <div class="notification-group-title">{{ group.label }}</div>
+                    @for (row of group.rows; track row.notification.id) {
+                        <a class="notification-item text-reset text-decoration-none"
+                           [class.unread]="!row.notification.isRead"
+                           [routerLink]="['/admin/user-requests', row.notification.requestId]"
+                           (click)="onItemClick(row.notification, dropdown)">
+                            <span class="notification-icon">
+                                <i class="fa-solid {{ row.icon }}" aria-hidden="true"></i>
+                            </span>
+                            <div class="notification-body">
+                                <div class="notification-title">{{ row.notification.title }}</div>
+                                @if (row.notification.message) {
+                                    <div class="notification-message">{{ row.notification.message }}</div>
+                                }
+                                <time class="notification-time" [attr.datetime]="row.notification.createdDate"
+                                      [title]="row.fullDate">{{ row.timeLabel }}</time>
+                            </div>
+                            @if (!row.notification.isRead) {
+                                <span class="unread-dot" title="Okunmadı">
+                                    <span class="visually-hidden">Okunmadı</span>
+                                </span>
                             }
-                            <div class="text-muted small">{{ item.createdDate | date: 'dd.MM.yyyy HH:mm' }}</div>
-                        </div>
-                        @if (!item.isRead) {
-                            <span class="unread-dot flex-shrink-0" title="Okunmadı"></span>
-                        }
-                    </a>
+                        </a>
+                    }
                 } @empty {
-                    <div class="text-center text-muted small py-4">Bildirim yok.</div>
+                    <div class="notification-state">
+                        <span class="notification-state-icon">
+                            <i class="fa-solid fa-bell-slash" aria-hidden="true"></i>
+                        </span>
+                        <div class="fw-semibold">Bildirim yok</div>
+                        <div class="text-muted small">Taleplerdeki yeni yanıtlar ve değişiklikler burada görünür.</div>
+                    </div>
                 }
             }
         </div>

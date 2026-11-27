@@ -3092,6 +3092,26 @@ paths:
                 $ref: "#/components/schemas/ApiResponseOfUserRequestStatusSummaryReportResponse"
       security:
         - Bearer: []
+  /api/UserRequests/contact-options:
+    get:
+      tags:
+        - UserRequests
+      summary: Yeni talep formunun iletişim seçenekleri (giriş yapanın kendi şirketi; şirket kullanıcısına da açık)
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfRequestContactOptionsResponse"
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfRequestContactOptionsResponse"
+            text/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfRequestContactOptionsResponse"
+      security:
+        - Bearer: []
   /api/UserRequests:
     post:
       tags:
@@ -3152,6 +3172,19 @@ paths:
                   format: uuid
                 PageUrl:
                   type: string
+                ContactMethod:
+                  $ref: "#/components/schemas/RequestContactMethod"
+                CompanyContactId:
+                  type: string
+                  format: uuid
+                ContactTypeId:
+                  type: string
+                  format: uuid
+                ContactValue:
+                  type: string
+                SaveContact:
+                  type: boolean
+                  default: true
         required: true
       responses:
         "200":
@@ -5345,6 +5378,7 @@ components:
         contactCount: { type: integer, format: int32, description: Bu tipte girilmiş şirket iletişim bilgisi sayısı }
         createdDate: { type: string, format: date-time }
         updatedDate: { type: string, format: date-time }
+        contactMethod: { oneOf: [{ type: "null" }, { $ref: "#/components/schemas/RequestContactMethod" }], default: null }
     CreateContactTypeRequest:
       required: [name]
       type: object
@@ -5352,6 +5386,7 @@ components:
         name: { type: string, maxLength: 100 }
         description: { type: ["null", string], maxLength: 500 }
         order: { type: integer, format: int32, default: 0 }
+        contactMethod: { oneOf: [{ type: "null" }, { $ref: "#/components/schemas/RequestContactMethod" }], default: null }
     UpdateContactTypeRequest:
       required: [name, order, isBlocked]
       type: object
@@ -5360,6 +5395,52 @@ components:
         description: { type: ["null", string], maxLength: 500 }
         order: { type: integer, format: int32 }
         isBlocked: { type: boolean }
+        contactMethod: { oneOf: [{ type: "null" }, { $ref: "#/components/schemas/RequestContactMethod" }], default: null }
+    RequestContactMethod:
+      type: integer
+      format: int32
+      enum: [1, 2]
+      description: "Talepteki iletişim yöntemi: 1 Telefon, 2 Uzaktan Bağlantı"
+    RequestContactOptionsResponse:
+      required: [types, contacts]
+      type: object
+      properties:
+        types: { type: array, items: { $ref: "#/components/schemas/RequestContactTypeOption" } }
+        contacts: { type: array, items: { $ref: "#/components/schemas/RequestContactOption" } }
+    RequestContactTypeOption:
+      required: [id, name, contactMethod]
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        contactMethod: { $ref: "#/components/schemas/RequestContactMethod" }
+    RequestContactOption:
+      required: [id, contactTypeId, contactTypeName, contactMethod, value]
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        contactTypeId: { type: string, format: uuid }
+        contactTypeName: { type: string }
+        contactMethod: { $ref: "#/components/schemas/RequestContactMethod" }
+        value: { type: string }
+        description: { type: ["null", string] }
+    RequestContactChoice:
+      required: [method]
+      type: object
+      description: "Ya companyContactId (şirketin kayıtlı bilgisi) ya da contactTypeId + value (yeni bilgi) gönderilir"
+      properties:
+        method: { $ref: "#/components/schemas/RequestContactMethod" }
+        companyContactId: { type: ["null", string], format: uuid, default: null }
+        contactTypeId: { type: ["null", string], format: uuid, default: null }
+        value: { type: ["null", string], maxLength: 250, default: null }
+        saveToCompany: { type: boolean, default: true }
+    ApiResponseOfRequestContactOptionsResponse:
+      type: object
+      properties:
+        statusCode: { type: integer, format: int32 }
+        data: { oneOf: [{ type: "null" }, { $ref: "#/components/schemas/RequestContactOptionsResponse" }] }
+        errorCode: { type: ["null", string] }
+        message: { type: ["null", string] }
     CompanyContactResponse:
       required: [id, companyId, companyName, contactTypeId, contactTypeName, contactTypeIsBlocked, value, createdDate, updatedDate]
       type: object
@@ -9282,6 +9363,11 @@ components:
           type:
             - "null"
             - string
+        contact:
+          oneOf:
+            - type: "null"
+            - $ref: "#/components/schemas/RequestContactChoice"
+          default: null
     CreateUserRequestWithFilesResponse:
       required:
         - request
@@ -11994,6 +12080,21 @@ components:
           format: uuid
           default: null
         pageUrl:
+          type:
+            - "null"
+            - string
+          default: null
+        contactMethod:
+          oneOf:
+            - type: "null"
+            - $ref: "#/components/schemas/RequestContactMethod"
+          default: null
+        contactTypeName:
+          type:
+            - "null"
+            - string
+          default: null
+        contactValue:
           type:
             - "null"
             - string

@@ -6,15 +6,18 @@ import { RowActions } from '@app/components/row-actions/row-actions';
 import { ConfirmModal } from '@app/components/confirm-modal';
 import { ContactTypesService } from '@core/services/contact-types.service';
 import { UrlQueryStateService } from '@core/services/url-query-state.service';
-import { ContactTypeResponse } from '@core/models/contact-type/contact-type.models';
+import { ContactTypeResponse, RequestContactMethod } from '@core/models/contact-type/contact-type.models';
 import { PagedResult } from '@core/models/pagination.model';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
+import { findContactMethod, REQUEST_CONTACT_METHODS } from '@/app/utils/request-contact-method';
 
 interface ContactTypeForm {
     name: string;
     description: string;
     order: number | null;
     isBlocked: boolean;
+    // Yeni talepteki iletişim yöntemi; null: tip talep formunda gösterilmez
+    contactMethod: RequestContactMethod | null;
 }
 
 // API'deki sınırlarla aynı (ContactTypeService)
@@ -23,7 +26,7 @@ const MAX_DESCRIPTION_LENGTH = 500;
 const SEARCH_DEBOUNCE_MS = 400;
 
 function emptyForm(order: number): ContactTypeForm {
-    return { name: '', description: '', order, isBlocked: false };
+    return { name: '', description: '', order, isBlocked: false, contactMethod: null };
 }
 
 // İletişim tipleri (AnyDesk No, Telefon No vb.): şirketlerden istenen iletişim bilgisinin türleri. Yalnız yönetici.
@@ -36,6 +39,7 @@ function emptyForm(order: number): ContactTypeForm {
 export class ContactTypesPage implements OnInit, OnDestroy {
     readonly maxNameLength = MAX_NAME_LENGTH;
     readonly maxDescriptionLength = MAX_DESCRIPTION_LENGTH;
+    readonly contactMethods = REQUEST_CONTACT_METHODS;
 
     loading = false;
     loadError = '';
@@ -168,9 +172,14 @@ export class ContactTypesPage implements OnInit, OnDestroy {
             description: item.description ?? '',
             order: item.order,
             isBlocked: item.isBlocked,
+            contactMethod: item.contactMethod ?? null,
         };
         this.modalError = '';
         this.showModal = true;
+    }
+
+    contactMethodLabel(item: ContactTypeResponse): string {
+        return findContactMethod(item.contactMethod)?.label ?? '';
     }
 
     closeModal(): void {
@@ -184,11 +193,12 @@ export class ContactTypesPage implements OnInit, OnDestroy {
         const name = this.form.name.trim();
         const description = this.form.description.trim() || null;
         const order = this.form.order ?? 0;
+        const contactMethod = this.form.contactMethod;
         try {
             if (this.selectedItem) {
-                await this.service.update(this.selectedItem.id, { name, description, order, isBlocked: this.form.isBlocked });
+                await this.service.update(this.selectedItem.id, { name, description, order, isBlocked: this.form.isBlocked, contactMethod });
             } else {
-                await this.service.create({ name, description, order });
+                await this.service.create({ name, description, order, contactMethod });
             }
             this.showModal = false;
             showToast('success', this.isEdit ? 'İletişim tipi güncellendi.' : 'İletişim tipi eklendi.');

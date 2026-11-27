@@ -30,11 +30,17 @@
             <button type="button" role="tab" class="sa-tab" [class.active]="!filters.statusId"
                     [attr.aria-selected]="!filters.statusId" (click)="setStatusFilter('')">
                 Tümü
+                @if (statusCounts[''] != null) {
+                    <span class="sa-tab-count">{{ statusCounts[''] }}</span>
+                }
             </button>
             @for (status of statuses; track status.id) {
                 <button type="button" role="tab" class="sa-tab" [class.active]="filters.statusId === status.id"
                         [attr.aria-selected]="filters.statusId === status.id" (click)="setStatusFilter(status.id)">
                     {{ status.name }}
+                    @if (statusCounts[status.id] != null) {
+                        <span class="sa-tab-count">{{ statusCounts[status.id] }}</span>
+                    }
                 </button>
             }
         </div>
@@ -388,6 +394,13 @@
                                 <div class="ur-hint mt-1">Sorunu yaşadığınız sayfanın adresini tarayıcının adres çubuğundan kopyalayıp yapıştırın; ekibimiz o sayfaya doğrudan ulaşır.</div>
                             }
                         </div>
+
+                        @if (contactOptions) {
+                            <div class="mb-3">
+                                <app-request-contact-picker [options]="contactOptions" [(choice)]="contactChoice"
+                                                            [showErrors]="saveAttempted" [disabled]="saving" />
+                            </div>
+                        }
 
                         <div class="mb-1">
                             <label class="form-label" for="createAttachment">

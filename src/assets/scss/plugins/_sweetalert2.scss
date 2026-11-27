@@ -175,3 +175,8 @@ div:where(.swal2-icon).swal2-success [class^=swal2-success-line][class$=tip] {
     backdrop-filter: blur(2px);
     background: var(--#{$prefix}emphasis-color);
 }
+
+// Toast'ın kapsayıcısı sağda tam boy bir şerittir (360px); blur toast'a uygulanınca sayfanın sağı bulanık görünür
+body.swal2-toast-shown .swal2-container {
+    backdrop-filter: none;
+}

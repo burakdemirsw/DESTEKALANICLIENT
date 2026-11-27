@@ -151,6 +151,36 @@
     min-height: 36px;
 }
 
+.td-attachment-actions {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 0.375rem;
+}
+
+// Video / ses ekinde iki düğme var; dar ekranda düğmeler dosya adının altına geçer
+.td-attachment-media {
+    flex-wrap: wrap;
+
+    .td-attachment-info {
+        min-width: 8rem;
+    }
+}
+
+.td-attachment-video,
+.td-attachment-audio {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    margin-top: 0.625rem;
+    border-radius: 8px;
+}
+
+.td-attachment-video {
+    max-height: 320px;
+    border: 1px solid #dfdfe3;
+    background: #000;
+}
+
 .td-attachment-loading {
     max-width: 240px;
 }
@@ -197,6 +227,16 @@
         background: var(--ins-tertiary-bg);
         color: var(--ins-body-color);
     }
+}
+
+// Talep Bilgileri > İletişim Tercihi: tip, bilgi ve kopyala düğmesi (dar ekranda alt satıra geçer)
+.td-contact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    column-gap: 0.25rem;
+    min-width: 0;
 }
 
 // Sıradaki yanıtın kimden beklendiği
@@ -565,6 +605,23 @@
 .td-canned-title {
     display: block;
     font-weight: 600;
+}
+
+.td-canned-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.td-canned-manage {
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    padding-inline: 0.25rem;
+    text-decoration: none;
 }
 
 .td-canned-preview {

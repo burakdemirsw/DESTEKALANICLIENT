@@ -2,12 +2,19 @@
 // Core/Application/Helpers/AttachmentFilePolicy.cs uzantıya ek olarak dosyanın içeriğini (imzasını) da denetler, ZIP'in
 // içindekileri de aynı listeden geçirir. Buradaki liste kullanıcıya dosyayı seçtiği anda uyarı vermek içindir; iki liste
 // birlikte güncellenir. exe, script, SVG, HTML gibi türler listede olmadığı için eklenemez.
+// Video ve ses kayıtlarının dosya başına sınırı daha büyüktür (bkz. request-attachment.ts).
+const MEDIA_EXTENSIONS = new Set([
+  '.mp4', '.mov', '.webm',
+  '.mp3', '.m4a', '.wav', '.ogg', '.opus', '.aac',
+]);
+
 const ALLOWED_EXTENSIONS = new Set([
   '.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp',
   '.pdf',
   '.docx', '.xlsx', '.pptx',
   '.txt', '.csv', '.log',
   '.zip',
+  ...MEDIA_EXTENSIONS,
 ]);
 
 // Tarayıcının bildirdiği tür bunlardan biriyse uzantı ne olursa olsun reddedilir.
@@ -42,6 +49,10 @@ export function isAllowedAttachment(mimeType: string, fileName?: string): boolea
   }
 
   return ALLOWED_EXTENSIONS.has(getAttachmentExtension(fileName || ''));
+}
+
+export function isMediaAttachmentName(fileName: string): boolean {
+  return MEDIA_EXTENSIONS.has(getAttachmentExtension(fileName));
 }
 
 // Dosya adını ekranda ve sunucuda güvenle kullanılacak hâle getirir (sunucu da aynı temizliği yapar): klasör kısmı,

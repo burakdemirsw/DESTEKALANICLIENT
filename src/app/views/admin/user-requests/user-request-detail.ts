@@ -45,7 +45,9 @@ import {
 } from '@/app/utils/request-attachment';
 import { formatDateTime, fullName, getRelativeTimeLabel, isRequestClosed, toTime } from '@/app/utils/support-request.utils';
 import { getRequestActivityText, getRequestActivityTitle } from '@/app/utils/request-activity.utils';
+import { showNotificationToast } from '@/app/utils/notification-toast';
 import { requestPageUrlHref } from '@/app/utils/request-page-url';
+import { contactLink, findContactMethod, RequestContactMethodInfo } from '@/app/utils/request-contact-method';
 import { filterMentionCandidates, findMentionQuery, insertMention, MessagePart, splitMentions } from '@/app/utils/request-mention.utils';
 
 // Mesaj ve iç not "ReceiveRequestMessage" ile ayrıca gelir; anlık olaylardan bunlar dışındakiler (durum değişikliği,
@@ -160,6 +162,9 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     // Ekler herkese açık adreste durmaz; yetkili uçtan Blob olarak indirilir. Resimler blob: adresiyle gösterilir
     // (mesaj id → adres), sayfadan çıkılınca adresler bırakılır.
     attachmentImageUrls: Record<string, string> = {};
+    // Video / ses ekleri büyük olabildiği için sayfa açılınca indirilmez; "Oynat"a basılınca indirilir (mesaj id → adres).
+    attachmentMediaUrls: Record<string, string> = {};
+    loadingMediaIds = new Set<string>();
     failedAttachmentIds = new Set<string>();
     downloadingAttachmentId: string | null = null;
     private loadingAttachmentIds = new Set<string>();
@@ -221,6 +226,8 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         this.cleanupSignalR();
         Object.values(this.attachmentImageUrls).forEach(url => URL.revokeObjectURL(url));
         this.attachmentImageUrls = {};
+        Object.values(this.attachmentMediaUrls).forEach(url => URL.revokeObjectURL(url));
+        this.attachmentMediaUrls = {};
     }
 
     // Sekmeye dönülünce, bu arada gelen mesajlar okundu yapılır
@@ -290,15 +297,11 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         this.incomingMessageSound.currentTime = 0;
         this.incomingMessageSound.play().catch(() => {});
 
-        Swal.fire({
-            toast: true,
-            position: 'top-end',
-            icon: 'info',
+        showNotificationToast({
+            type: activity.type,
             title: getRequestActivityTitle(activity),
             text: getRequestActivityText(activity, 90),
-            showConfirmButton: false,
             timer: 3500,
-            timerProgressBar: true,
         });
     }
 
@@ -310,15 +313,11 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
 
         const sender = message.senderUserName?.trim() || 'Yeni mesaj';
         const preview = message.message?.trim() || 'Mesaj içeriği yok';
-        Swal.fire({
-            toast: true,
-            position: 'top-end',
-            icon: 'info',
+        showNotificationToast({
+            type: message.isInternal ? 'note' : 'message',
             title: sender,
-            text: preview.length > 90 ? `${preview.slice(0, 90)}...` : preview,
-            showConfirmButton: false,
+            text: preview.length > 90 ? `${preview.slice(0, 90)}…` : preview,
             timer: 2800,
-            timerProgressBar: true,
         });
     }
 
@@ -567,6 +566,16 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         return label.length > UserRequestDetailPage.PAGE_URL_LABEL_MAX ? `${label.slice(0, UserRequestDetailPage.PAGE_URL_LABEL_MAX - 1)}…` : label;
     }
 
+    // Talep açanın istediği iletişim yöntemi ("Telefon ile" vb.); belirtilmediyse satır gösterilmez
+    get contactMethodInfo(): RequestContactMethodInfo | undefined {
+        return findContactMethod(this.request?.contactMethod);
+    }
+
+    // Telefonda bilgi arama bağlantısı olur (tel:); uzaktan bağlantı bilgisi düz metindir
+    get contactHref(): string {
+        return contactLink(this.request?.contactMethod, this.request?.contactValue);
+    }
+
     get assignedName(): string {
         if (!this.request?.assignedUserId) return 'Atanmadı';
         return fullName(this.request.assignedUserName, this.request.assignedUserLastName)
@@ -719,6 +728,11 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     async copyRequestNo(): Promise<void> {
         if (!this.request?.requestNo) return;
         await this.copy(this.request.requestNo, 'Talep numarası kopyalandı.');
+    }
+
+    async copyContactValue(): Promise<void> {
+        if (!this.request?.contactValue) return;
+        await this.copy(this.request.contactValue, `${this.request.contactTypeName || 'İletişim bilgisi'} kopyalandı.`);
     }
 
     async copyRequestLink(): Promise<void> {
@@ -938,8 +952,10 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     }
 
     // ── Hazır yanıtlar ──
+    // Her açılışta liste yenilenir: Hazır Yanıtlar sayfasında (başka sekmede) yapılan değişiklik buraya yansır
     toggleCannedReplies(): void {
         this.showCannedReplies = !this.showCannedReplies;
+        if (this.showCannedReplies) this.loadCannedReplies();
     }
 
     insertCannedReply(reply: CannedReply): void {
@@ -1107,6 +1123,31 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         return fileType.startsWith('image/') && !fileType.includes('svg');
     }
 
+    isVideoAttachment(message: UserRequestMessageResponse): boolean {
+        return (message.fileType || '').toLowerCase().startsWith('video/');
+    }
+
+    isAudioAttachment(message: UserRequestMessageResponse): boolean {
+        return (message.fileType || '').toLowerCase().startsWith('audio/');
+    }
+
+    // Video / ses ekini yetkili uçtan indirip sayfadaki oynatıcıya verir.
+    async loadMediaAttachment(message: UserRequestMessageResponse): Promise<void> {
+        const id = message.id;
+        if (this.attachmentMediaUrls[id] || this.loadingMediaIds.has(id)) return;
+
+        this.loadingMediaIds.add(id);
+        try {
+            const blob = await this.requestService.downloadMessageFile(id);
+            if (this.destroyed) return;
+            this.attachmentMediaUrls = { ...this.attachmentMediaUrls, [id]: URL.createObjectURL(blob) };
+        } catch (err) {
+            if (!this.destroyed) this.toast('error', await describeAttachmentDownloadError(err));
+        } finally {
+            this.loadingMediaIds.delete(id);
+        }
+    }
+
     // Dosya adı FileUrl'in son parçasıdır (yeni eklerde dosyanın asıl adı, eski eklerde sunucunun verdiği ad).
     getAttachmentFileName(message: UserRequestMessageResponse): string {
         const fileUrl = message.fileUrl || '';
@@ -1169,6 +1210,8 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     getAttachmentTypeLabel(message: UserRequestMessageResponse): string {
         const fileType = (message.fileType || '').toLowerCase();
         if (fileType.startsWith('image/')) return 'Görsel';
+        if (fileType.startsWith('video/')) return 'Video';
+        if (fileType.startsWith('audio/')) return 'Ses kaydı';
         if (fileType.includes('pdf')) return 'PDF';
         if (fileType.includes('word') || fileType.includes('officedocument.word')) return 'Word';
         if (fileType.includes('excel') || fileType.includes('spreadsheet')) return 'Excel';

@@ -49,6 +49,15 @@ import { csvDateStamp, downloadCsv } from '@/app/utils/csv-export';
 import { RowActions } from '@app/components/row-actions/row-actions';
 import { ConfirmModal } from '@app/components/confirm-modal';
 import { RequestEditModal } from '@app/components/request-edit-modal/request-edit-modal';
+import { RequestContactPicker } from '@app/components/request-contact-picker/request-contact-picker';
+import { RequestContactOptionsResponse } from '@/app/core/models/company-contact/company-contact.models';
+import {
+    availableContactMethods,
+    emptyContactChoice,
+    isContactChoiceComplete,
+    RequestContactChoiceForm,
+    toContactChoiceRequest,
+} from '@/app/utils/request-contact-method';
 
 type SortDirection = 'desc' | 'asc';
 
@@ -90,7 +99,7 @@ interface CreatePrefill {
 
 @Component({
     selector: 'app-user-requests-page',
-    imports: [CommonModule, FormsModule, RouterModule, RowActions, ConfirmModal, RequestEditModal],
+    imports: [CommonModule, FormsModule, RouterModule, RowActions, ConfirmModal, RequestEditModal, RequestContactPicker],
     templateUrl: './user-requests.html',
     styleUrl: './user-requests.scss',
 })
@@ -143,6 +152,11 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         statusId: '',
     };
 
+    // Durum sekmelerindeki adetler (anahtar: durum id, '' = Tümü); alınamayan adet null, sekmede gösterilmez
+    statusCounts: Record<string, number | null> = {};
+    private countsSeq = 0;
+    private countsKey: string | null = null;
+
     // Yeni talep formu
     showModal = false;
     saveAttempted = false;
@@ -155,6 +169,9 @@ export class UserRequestsPage implements OnInit, OnDestroy {
     dragActive = false;
     draftRestoredAt = '';
     similarRequests: UserRequestResponse[] = [];
+    // "Sizinle nasıl iletişim kuralım?": şirketin yönteme bağlı bilgileri; alınamazsa (null) alan gösterilmez
+    contactOptions: RequestContactOptionsResponse | null = null;
+    contactChoice: RequestContactChoiceForm = emptyContactChoice();
 
     // Satır işlemleri (yalnız yönetici): üstlenme, düzenleme, kapatma / silme onayı
     assigningId: string | null = null;
@@ -191,6 +208,8 @@ export class UserRequestsPage implements OnInit, OnDestroy {
             }, 1500);
         });
 
+        // Yalnız yeni talep formunda kullanılır; listeyi bekletmez
+        this.loadContactOptions();
         await Promise.all([this.loadApplications(), this.loadCategories(), this.loadPriorities(), this.loadStatuses()]);
 
         this.readListQuery();
@@ -366,8 +385,10 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         };
     }
 
-    // silent: arka planda yenileme (yükleniyor yazısı gösterilmez, hata olursa eldeki liste kalır)
+    // silent: arka planda yenileme (yükleniyor yazısı gösterilmez, hata olursa eldeki liste kalır).
+    // Kayıt değiştiği için yapılır; sekme adetleri de yeniden sayılır.
     async loadRequests(silent = false): Promise<void> {
+        this.loadStatusCounts(silent);
         const seq = ++this.loadSeq;
         if (!silent) {
             this.loading = true;
@@ -397,6 +418,23 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         } finally {
             if (seq === this.loadSeq) this.loading = false;
         }
+    }
+
+    // Adetler durum dışındaki süzgeçlere (arama, uygulama, kategori, öncelik) bağlıdır: sekme, sayfa ya da sıralama
+    // değişince yeniden sayılmaz; yalnız bu süzgeçler değişince ya da force ile (kayıt değişti) sayılır.
+    private async loadStatusCounts(force = false): Promise<void> {
+        const request: UserRequestPagedRequest = { ...this.buildListRequest(), statusId: undefined };
+        const key = JSON.stringify([request.searchTerm, request.applicationId, request.categoryId, request.priorityId]);
+        if (!force && key === this.countsKey) return;
+        this.countsKey = key;
+
+        const seq = ++this.countsSeq;
+        const counts = await this.requestService.getStatusCounts(request, ['', ...this.statuses.map(status => status.id)]);
+        if (seq !== this.countsSeq) return;
+
+        this.statusCounts = counts;
+        // Alınamayan adet varsa sonraki yüklemede yeniden denenir
+        if (Object.values(counts).some(count => count === null)) this.countsKey = null;
     }
 
     async onFilterChange(): Promise<void> {
@@ -544,6 +582,16 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         }
     }
 
+    // Hiçbir tip bir yönteme bağlı değilse ya da hata olursa iletişim alanı gösterilmez; talep yine açılabilir
+    private async loadContactOptions(): Promise<void> {
+        try {
+            const options = await this.requestService.getContactOptions();
+            this.contactOptions = availableContactMethods(options).length ? options : null;
+        } catch {
+            this.contactOptions = null;
+        }
+    }
+
     private get companyId(): string {
         return this.authStateService.profile?.companyId ?? '';
     }
@@ -591,6 +639,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         this.clearAttachments();
         this.similarRequests = [];
         this.draftRestoredAt = '';
+        this.contactChoice = emptyContactChoice();
 
         this.createPriorityId = this.defaultPriorityId;
 
@@ -777,7 +826,8 @@ export class UserRequestsPage implements OnInit, OnDestroy {
             this.subjectLength <= REQUEST_SUBJECT_MAX_LENGTH &&
             !requestSubjectHasLink(this.form.subject) &&
             this.descriptionLength >= UserRequestsPage.MIN_DESCRIPTION_LENGTH &&
-            !this.isPageUrlInvalid()
+            !this.isPageUrlInvalid() &&
+            isContactChoiceComplete(this.contactChoice)
         );
     }
 
@@ -862,11 +912,14 @@ export class UserRequestsPage implements OnInit, OnDestroy {
             subject: this.form.subject.trim(),
             description: this.form.description.trim(),
             pageUrl: normalizeRequestPageUrl(this.form.pageUrl) || null,
+            contact: toContactChoiceRequest(this.contactChoice),
         };
 
         this.saving = true;
         try {
             const { id, failedFiles } = await this.requestService.createWithAttachments(req, this.attachmentFiles);
+            // Yeni bilgi şirkete eklendiyse sonraki talepte listede görünsün
+            if (req.contact?.saveToCompany) this.loadContactOptions();
             this.clearTimer('draftTimer');
             this.draftService.clear(this.currentUserId);
             this.showModal = false;
@@ -882,7 +935,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
             if (id) {
                 await this.router.navigate(['/admin/user-requests', id]);
             } else {
-                await this.loadRequests();
+                await this.loadRequests(true);
             }
         } catch (err) {
             this.toast('error', 'Talep oluşturulamadı. ' + this.describeError(err));

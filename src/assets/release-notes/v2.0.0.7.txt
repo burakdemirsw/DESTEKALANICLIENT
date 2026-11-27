@@ -1,0 +1,36 @@
+Sürüm 2.0.0.7 - 27.11.2026 19:04
+
+Bildirimler
+- Sağ üstte bildirim çıktığında ekranın sağ tarafının bulanık görünmesi giderildi.
+- Bildirim paneli yenilendi: bildirimler Bugün, Dün ve Daha Önce başlıkları altında listeleniyor; her bildirimin
+  türünü gösteren bir simgesi var (yanıt, iç not, durum değişikliği …) ve zamanı "12 dk önce" gibi yazıyor.
+- Okunmamış bildirimler daha belirgin; panelin başlığında kaç yeni bildirim olduğu görünüyor.
+- Sağ üstte çıkan anlık bildirimler panelle aynı görünüme kavuştu: türünün simgesi, kalın başlık, kısa önizleme ve
+  "Talebi Aç" düğmesi.
+
+Hazır Yanıtlar
+- Destek Merkezi altına yeni sayfa eklendi: ekibin ortak hazır yanıtları tek yerden listelenir, aranır, eklenir,
+  düzenlenir ve silinir.
+- Yanıtların başlığı, metni ve sırası değiştirilebilir; kullanılmayan yanıt silinmeden pasif yapılabilir. Pasif
+  yanıtlar talep detayındaki yanıt kutusunda görünmez.
+- Talep detayındaki Hazır Yanıtlar listesinin altındaki "Yönet" bağlantısı bu sayfayı yeni sekmede açar; yazmakta
+  olduğunuz yanıt kaybolmaz. Liste her açılışta güncellenir, sayfada yapılan değişiklik hemen görünür.
+
+Destek Taleplerim
+- Durum sekmelerinde (Tümü, Yeni, İşleme Alındı …) her durumdaki talep sayısı yazıyor; arama ya da filtre
+  yapıldığında sayılar da buna göre güncelleniyor.
+- Talep açarken ve yanıt yazarken video (MP4, MOV, WEBM) ve ses kaydı (MP3, M4A, WAV, OGG, OPUS, AAC) da
+  eklenebiliyor. Video ve ses kaydı en çok 50 MB olabilir; bir seferde gönderilen dosyaların toplamı en çok 100 MB.
+- Talep detayında video ve ses kayıtları "Oynat" düğmesiyle sayfanın içinde oynatılıyor; "İndir" ile bilgisayara da
+  kaydedilebiliyor.
+- Yeni talep formuna "Sizinle nasıl iletişim kuralım?" sorusu eklendi: "Telefon ile" ya da "Uzaktan bağlantı ile"
+  seçilebilir (isteğe bağlı). Seçince şirketinizde kayıtlı telefon ya da uzaktan bağlantı (AnyDesk vb.) bilgileri
+  listelenir; birini seçebilir ya da yenisini yazabilirsiniz. Yeni yazılan bilgi istenirse şirketinizin bilgilerine
+  kaydedilir, sonraki taleplerde listeden seçilir.
+- Talep detayındaki Talep Bilgileri bölümünde seçilen iletişim tercihi ve bilgisi görünüyor; telefon numarasına
+  dokununca arama başlıyor, bilgi tek tıkla kopyalanabiliyor.
+
+İletişim Tipleri
+- Her tip için "Talepteki İletişim Yöntemi" (Telefon / Uzaktan Bağlantı) seçilebiliyor. Hangi tiplerin yeni talepteki
+  "Telefon ile" ve "Uzaktan bağlantı ile" seçeneklerinde listeleneceği buradan belirlenir; Telefon No telefona,
+  AnyDesk No uzaktan bağlantıya bağlı olarak başlar.

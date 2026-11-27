@@ -1,4 +1,4 @@
-import { isAllowedAttachment, sanitizeAttachmentFileName } from './file-security';
+import { isAllowedAttachment, isMediaAttachmentName, sanitizeAttachmentFileName } from './file-security';
 
 describe('file security helpers', () => {
   it('rejects unsafe attachment types', () => {
@@ -19,6 +19,15 @@ describe('file security helpers', () => {
     expect(isAllowedAttachment('', 'tablo.xlsx')).toBeTrue();
     expect(isAllowedAttachment('application/vnd.ms-excel', 'liste.csv')).toBeTrue();
     expect(isAllowedAttachment('application/x-zip-compressed', 'loglar.zip')).toBeTrue();
+  });
+
+  it('accepts video and audio recordings', () => {
+    expect(isAllowedAttachment('video/mp4', 'ekran-kaydi.mp4')).toBeTrue();
+    expect(isAllowedAttachment('video/quicktime', 'IMG_0001.MOV')).toBeTrue();
+    expect(isAllowedAttachment('audio/x-m4a', 'ses-kaydi.m4a')).toBeTrue();
+    expect(isAllowedAttachment('', 'PTT-20261127.opus')).toBeTrue();
+    expect(isMediaAttachmentName('ekran-kaydi.webm')).toBeTrue();
+    expect(isMediaAttachmentName('rapor.pdf')).toBeFalse();
   });
 
   it('sanitizes dangerous file names', () => {

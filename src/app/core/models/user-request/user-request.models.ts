@@ -1,3 +1,6 @@
+import { RequestContactMethod } from '../contact-type/contact-type.models';
+import { RequestContactChoiceRequest } from '../company-contact/company-contact.models';
+
 // Talebin mesaj / değerlendirme özeti (liste, anasayfa ve detayda kullanılır; eski API'de gelmez)
 export interface UserRequestActivityInfo {
     // Son (iç not olmayan) mesajın tarihi ve destek yöneticisinden gelip gelmediği
@@ -12,7 +15,14 @@ export interface UserRequestActivityInfo {
     isOverdue?: boolean;
 }
 
-export interface UserRequest extends UserRequestActivityInfo {
+// Talep açanın istediği iletişim yöntemi ve verdiği bilgi (talebe kopyalanmış hâli; eski API'de gelmez)
+export interface UserRequestContactInfo {
+    contactMethod?: RequestContactMethod | null;
+    contactTypeName?: string | null;
+    contactValue?: string | null;
+}
+
+export interface UserRequest extends UserRequestActivityInfo, UserRequestContactInfo {
     id: string;
     requestNo?: string | null;
     userId: string;
@@ -48,7 +58,7 @@ export interface UserRequest extends UserRequestActivityInfo {
     pageUrl?: string | null;
 }
 
-export interface UserRequestResponse extends UserRequestActivityInfo {
+export interface UserRequestResponse extends UserRequestActivityInfo, UserRequestContactInfo {
     id: string;
     userId: string;
     assignedUserId?: string | null;
@@ -89,6 +99,8 @@ export interface CreateUserRequestRequest {
     priorityId?: string | null;
     // Sorunun yaşandığı sayfanın adresi (isteğe bağlı; kuralı utils/request-page-url.ts)
     pageUrl?: string | null;
+    // İletişim tercihi (isteğe bağlı); with-files ucunda düz alanlar olarak gider (UserRequestsService)
+    contact?: RequestContactChoiceRequest | null;
 }
 
 // POST UserRequests/with-files yanıtı. failedFiles: denetimden geçip sunucuda kaydedilemeyen dosyaların adları.

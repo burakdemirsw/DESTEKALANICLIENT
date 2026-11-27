@@ -19,6 +19,7 @@ import {
     UserRequestHistoryResponse,
 } from '../models/user-request/user-request-activity.models';
 import { UserRequestMentionCandidate } from '../models/user-request/user-request-mention.models';
+import { RequestContactOptionsResponse } from '../models/company-contact/company-contact.models';
 import { ApiResponse } from '../models/api-response.model';
 import { AdminPaginationRequest, buildPaginationRequest, buildAdminPaginationRequest, PagedResult } from '../models/pagination.model';
 
@@ -34,6 +35,19 @@ export class UserRequestsService {
             { controller: 'UserRequests', action: 'paged' },
             buildPaginationRequest(req),
         );
+    }
+
+    // Aynı süzgeçle her durumdaki talep sayısı (durum sekmelerindeki adetler). statusIds içindeki '' = Tümü.
+    // Her durum için tek kayıtlık sayfa istenip totalCount okunur; alınamayan durumun adedi null döner.
+    async getStatusCounts(req: UserRequestPagedRequest, statusIds: string[]): Promise<Record<string, number | null>> {
+        const counts = await Promise.all(
+            statusIds.map(statusId =>
+                this.getPaged({ ...req, pageNumber: 1, pageSize: 1, statusId: statusId || undefined })
+                    .then(response => response?.data?.totalCount ?? null)
+                    .catch(() => null),
+            ),
+        );
+        return Object.fromEntries(statusIds.map((statusId, i) => [statusId, counts[i]]));
     }
 
     // onlyMine: true ise yalnız giriş yapan yöneticiye düşen talepler gelir ("Bana Düşenler").
@@ -100,6 +114,12 @@ export class UserRequestsService {
         return this.http.get<any[]>({ controller: 'UserRequests', action: `by-status/${statusId}` });
     }
 
+    // Yeni talep formunun iletişim seçenekleri: giriş yapanın kendi şirketinin, bir yönteme bağlı tiplerdeki bilgileri
+    async getContactOptions(): Promise<RequestContactOptionsResponse | null> {
+        const response = await this.http.get<RequestContactOptionsResponse>({ controller: 'UserRequests', action: 'contact-options' });
+        return response?.data ?? null;
+    }
+
     create(request: CreateUserRequestRequest): Promise<ApiResponse<any>> {
         return this.http.post<any>({ controller: 'UserRequests' }, request);
     }
@@ -128,6 +148,15 @@ export class UserRequestsService {
         }
         if (request.pageUrl) {
             formData.append('pageUrl', request.pageUrl);
+        }
+        // İletişim tercihi: JSON uçtaki contact nesnesinin düz alanları (API: CreateUserRequestWithFilesFormRequest)
+        const contact = request.contact;
+        if (contact) {
+            formData.append('contactMethod', String(contact.method));
+            if (contact.companyContactId) formData.append('companyContactId', contact.companyContactId);
+            if (contact.contactTypeId) formData.append('contactTypeId', contact.contactTypeId);
+            if (contact.value) formData.append('contactValue', contact.value);
+            formData.append('saveContact', String(contact.saveToCompany));
         }
         files.forEach(file => formData.append('files', file, file.name));
 

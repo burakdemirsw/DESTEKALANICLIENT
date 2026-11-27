@@ -160,21 +160,45 @@
                                                     </div>
                                                 }
                                             } @else {
-                                                <div class="td-attachment">
-                                                    <i class="fa-regular fa-file text-primary"></i>
+                                                <!-- Video / ses eki "Oynat"a basılınca indirilip sayfada oynatılır -->
+                                                @if (attachmentMediaUrls[msg.id]; as mediaUrl) {
+                                                    @if (isVideoAttachment(msg)) {
+                                                        <video class="td-attachment-video" [src]="mediaUrl" controls autoplay playsinline preload="metadata"></video>
+                                                    } @else {
+                                                        <audio class="td-attachment-audio" [src]="mediaUrl" controls autoplay preload="metadata"></audio>
+                                                    }
+                                                }
+                                                <div class="td-attachment" [class.td-attachment-media]="isVideoAttachment(msg) || isAudioAttachment(msg)">
+                                                    <i class="fa-regular text-primary"
+                                                       [class.fa-file-video]="isVideoAttachment(msg)"
+                                                       [class.fa-file-audio]="isAudioAttachment(msg)"
+                                                       [class.fa-file]="!isVideoAttachment(msg) && !isAudioAttachment(msg)"></i>
                                                     <div class="td-attachment-info">
                                                         <span class="sa-mono">{{ getAttachmentFileName(msg) }}</span>
                                                         <span class="sa-cell-sub">{{ getAttachmentTypeLabel(msg) }}</span>
                                                     </div>
-                                                    <button type="button" class="btn btn-sm btn-light td-attachment-download"
-                                                            [disabled]="downloadingAttachmentId === msg.id" (click)="downloadAttachment(msg)">
-                                                        @if (downloadingAttachmentId === msg.id) {
-                                                            <span class="spinner-border spinner-border-sm me-1" role="status"></span>
-                                                        } @else {
-                                                            <i class="fa-solid fa-download me-1"></i>
+                                                    <div class="td-attachment-actions">
+                                                        @if ((isVideoAttachment(msg) || isAudioAttachment(msg)) && !attachmentMediaUrls[msg.id]) {
+                                                            <button type="button" class="btn btn-sm btn-light td-attachment-download"
+                                                                    [disabled]="loadingMediaIds.has(msg.id)" (click)="loadMediaAttachment(msg)">
+                                                                @if (loadingMediaIds.has(msg.id)) {
+                                                                    <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                                                                } @else {
+                                                                    <i class="fa-solid fa-play me-1"></i>
+                                                                }
+                                                                Oynat
+                                                            </button>
                                                         }
-                                                        İndir
-                                                    </button>
+                                                        <button type="button" class="btn btn-sm btn-light td-attachment-download"
+                                                                [disabled]="downloadingAttachmentId === msg.id" (click)="downloadAttachment(msg)">
+                                                            @if (downloadingAttachmentId === msg.id) {
+                                                                <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                                                            } @else {
+                                                                <i class="fa-solid fa-download me-1"></i>
+                                                            }
+                                                            İndir
+                                                        </button>
+                                                    </div>
                                                 </div>
                                             }
                                         }
@@ -232,9 +256,17 @@
                                         } @empty {
                                             <div class="sa-muted small py-1">Kayıtlı hazır yanıt yok.</div>
                                         }
-                                        <button type="button" class="btn btn-sm btn-light mt-2" [disabled]="!newMessage.trim() || cannedSaving" (click)="saveCannedReply()">
-                                            <i class="fa-solid fa-plus me-1"></i>Yazılanı ekibin hazır yanıtlarına ekle
-                                        </button>
+                                        <div class="td-canned-footer">
+                                            <button type="button" class="btn btn-sm btn-light" [disabled]="!newMessage.trim() || cannedSaving" (click)="saveCannedReply()">
+                                                <i class="fa-solid fa-plus me-1"></i>Yazılanı ekibin hazır yanıtlarına ekle
+                                            </button>
+                                            <!-- Yeni sekmede açılır: yazılmakta olan yanıt kaybolmasın -->
+                                            <a class="btn btn-sm btn-link td-canned-manage" routerLink="/admin/canned-replies" target="_blank" rel="noopener"
+                                               title="Hazır yanıtları düzenle, sırala, pasif yap (yeni sekmede açılır)">
+                                                <i class="fa-solid fa-gear me-1"></i>Yönet
+                                                <i class="fa-solid fa-arrow-up-right-from-square ms-1 small"></i>
+                                            </a>
+                                        </div>
                                     </div>
                                 }
                             }
@@ -357,6 +389,29 @@
                                     <a [href]="pageUrlHref" target="_blank" rel="noopener noreferrer" [title]="pageUrlHref">
                                         {{ pageUrlLabel }}<i class="fa-solid fa-arrow-up-right-from-square ms-1 small text-muted" aria-hidden="true"></i>
                                     </a>
+                                </dd>
+                            </div>
+                        }
+                        @if (contactMethodInfo) {
+                            <div>
+                                <dt>İletişim Tercihi</dt>
+                                <dd>
+                                    <div><i [class]="contactMethodInfo.icon + ' me-1 text-muted'" aria-hidden="true"></i>{{ contactMethodInfo.choiceLabel }}</div>
+                                    @if (request.contactValue) {
+                                        <div class="td-contact">
+                                            <span class="text-muted fw-normal">{{ request.contactTypeName }}:</span>
+                                            @if (contactHref) {
+                                                <a [href]="contactHref">{{ request.contactValue }}</a>
+                                            } @else {
+                                                <span>{{ request.contactValue }}</span>
+                                            }
+                                            <button type="button" class="td-icon-btn" (click)="copyContactValue()"
+                                                    [title]="(request.contactTypeName || 'Bilgi') + ' kopyala'"
+                                                    [attr.aria-label]="(request.contactTypeName || 'Bilgi') + ' kopyala'">
+                                                <i class="fa-regular fa-copy"></i>
+                                            </button>
+                                        </div>
+                                    }
                                 </dd>
                             </div>
                         }

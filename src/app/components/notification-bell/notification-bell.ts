@@ -1,5 +1,4 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { NgbDropdown, NgbDropdownMenu, NgbDropdownToggle, Placement } from '@ng-bootstrap/ng-bootstrap';
 import { NgIcon } from '@ng-icons/core';
@@ -8,23 +7,12 @@ import Swal from 'sweetalert2';
 import { UserRequestNotificationsService } from '@core/services/user-request-notifications.service';
 import { UserRequestInboxService } from '@core/services/user-request-inbox.service';
 import { UserRequestNotification } from '@core/models/user-request/user-request-notification.models';
+import { groupNotificationsByDay, NotificationGroup } from '@/app/utils/request-notification.utils';
 
 const LIST_SIZE = 20;
 
-// Bildirim türüne göre gri simge (yeni tür eklenince yalnız bu tabloya eklenir)
-const TYPE_ICONS: Record<string, string> = {
-    created: 'fa-ticket',
-    message: 'fa-comment',
-    note: 'fa-note-sticky',
-    status: 'fa-arrows-rotate',
-    assigned: 'fa-user-check',
-    routed: 'fa-share',
-    priority: 'fa-flag',
-    closed: 'fa-circle-check',
-    resolved: 'fa-star',
-    reopened: 'fa-rotate-left',
-    mention: 'fa-at',
-};
+// Yükleniyor iskeletindeki satır sayısı
+const SKELETON_ROWS = [1, 2, 3];
 
 // Yan menünün altında panel yukarı, üst çubukta aşağı açılır
 const PLACEMENTS: Record<'sidenav' | 'topbar', Placement[]> = {
@@ -42,14 +30,18 @@ const PLACEMENTS: Record<'sidenav' | 'topbar', Placement[]> = {
  */
 @Component({
     selector: 'app-notification-bell',
-    imports: [RouterLink, DatePipe, NgbDropdown, NgbDropdownToggle, NgbDropdownMenu, NgIcon],
+    imports: [RouterLink, NgbDropdown, NgbDropdownToggle, NgbDropdownMenu, NgIcon],
     templateUrl: './notification-bell.html',
     styleUrl: './notification-bell.scss',
 })
 export class NotificationBell implements OnInit, OnDestroy {
     @Input() variant: 'sidenav' | 'topbar' = 'sidenav';
 
+    readonly skeletonRows = SKELETON_ROWS;
+
     items: UserRequestNotification[] = [];
+    // Panelde Bugün / Dün / Daha Önce başlıklarıyla gösterilen liste (her yüklemede yeniden kurulur)
+    groups: NotificationGroup[] = [];
     unreadCount = 0;
     loading = false;
     loadError = false;
@@ -91,6 +83,7 @@ export class NotificationBell implements OnInit, OnDestroy {
         try {
             const result = await this.notificationsService.getMine(LIST_SIZE);
             this.items = result.items;
+            this.groups = groupNotificationsByDay(result.items);
             this.inbox.setUnreadCount(result.unreadCount);
         } catch {
             this.loadError = true;
@@ -104,7 +97,8 @@ export class NotificationBell implements OnInit, OnDestroy {
         this.markingAll = true;
         try {
             await this.notificationsService.markAllAsRead();
-            this.items = this.items.map(item => ({ ...item, isRead: true }));
+            // Gruplar aynı nesneleri gösterir; yerinde işaretlenince panel de güncellenir
+            this.items.forEach(item => (item.isRead = true));
             this.inbox.setUnreadCount(0);
         } catch {
             Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: 'Bildirimler okundu yapılamadı.', showConfirmButton: false, timer: 3000 });
@@ -123,9 +117,5 @@ export class NotificationBell implements OnInit, OnDestroy {
         this.notificationsService.markAsRead(item.id).catch(() => {
             // Talep detayı açılınca yeniden işaretlenir; sayaç sonraki olayda düzelir
         });
-    }
-
-    iconFor(type: string): string {
-        return TYPE_ICONS[type] ?? 'fa-bell';
     }
 }

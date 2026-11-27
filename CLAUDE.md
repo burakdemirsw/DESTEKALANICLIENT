@@ -17,7 +17,8 @@ değiştirilmez.
   da tablo yeniden eklenmez; gerekiyorsa önce kullanıcıya sorulur.
   - Kalan sayfalar: Anasayfa (`/dashboard`); Destek Merkezi (`/admin/user-requests`, `/admin/user-requests/all`,
     `/admin/user-requests/:id`, `/admin/request-applications`, `/admin/request-categories`,
-    `/admin/request-responsibles`, `/admin/request-statuses`, `/admin/request-priorities`); Şirket Bilgileri
+    `/admin/request-responsibles`, `/admin/request-statuses`, `/admin/request-priorities`,
+    `/admin/canned-replies`); Şirket Bilgileri
     (`/admin/company-detail`); Sistem Yönetimi (`/admin/companies`, `/admin/companies/:id`, `/admin/company-contacts`,
     `/admin/contact-types`, `/admin/user-types`, `/admin/roles`, `/admin/role-assignments`, `/admin/menus`,
     `/admin/role-menus`, `/admin/mail-settings`, `/admin/aws-s3-settings`, `/admin/cloudinary-settings`,
@@ -27,6 +28,13 @@ değiştirilmez.
     (`CompanyContacts`) tanımlanır; talep detayında yöneticiye talebin şirketinin İletişim Bilgileri paneli
     (`components/company-contacts-panel`) gösterilir, oradan da eklenir / düzenlenir. Ekle / düzenle penceresi ortaktır
     (`components/company-contact-modal`). Uçların hepsi yalnız yöneticiye açıktır; şirket kullanıcısı göremez.
+  - **Talepte iletişim tercihi** (27.11.2026): yeni talep formunda "Sizinle nasıl iletişim kuralım?" (Telefon ile /
+    Uzaktan bağlantı ile; isteğe bağlı) sorulur (`components/request-contact-picker`). Hangi tipin hangi yöntemde
+    listeleneceği İletişim Tipleri'ndeki "Talepteki İletişim Yöntemi"dir. Yöntemlerin adı / simgesi tek yerdedir:
+    `utils/request-contact-method.ts` (değerler API'deki `RequestContactMethod` ile aynı). Seçenekler
+    `UserRequests/contact-options`'tan gelir: şirket kullanıcısına da açıktır, yalnız kendi şirketinin bilgilerini
+    döner; yeni yazılan bilgi istenirse şirkete eklenir. Seçilen bilgi talebe kopyalanır, talep detayında Talep
+    Bilgileri'nde görünür.
   - **Destek talebi yapısını bozacak hiçbir alan kaldırılmaz.** Talep, talep mesajı / dosya eki, talep uygulaması,
     kategori, durum, öncelik, mail ayarları (bildirim e-postası) ve dosya depolama ayarları (S3 / Cloudinary) bu yapının
     parçasıdır.
@@ -40,7 +48,8 @@ değiştirilmez.
   seçilir. Talep, uygulamasının ya da kategorisinin sorumlularına düşer (Tüm Talepler > "Bana Düşenler" ve e-posta);
   sorumlusu olmayan talep tüm yöneticilere düşer. Sorumlu yalnız `Destek Alanı Yönetici` rolündeki kullanıcı olabilir.
 - **Yan menü yalnız destek alanını içerir:** Anasayfa, Destek Merkezi (Destek Taleplerim, Tüm Talepler, Talep
-  Uygulamaları, Talep Kategorileri, Talep Sorumluları, Talep Durumları, Talep Öncelikleri), Şirket Bilgileri, Sistem
+  Uygulamaları, Talep Kategorileri, Talep Sorumluları, Talep Durumları, Talep Öncelikleri, Hazır Yanıtlar), Şirket
+  Bilgileri, Sistem
   Yönetimi (Şirketler, Şirket İletişim Bilgileri, İletişim Tipleri, … Sistem Logları) ve en altta ayrı öğe olarak Sürüm Notları (`release-notes`, iki rolde de görünür). Yeni
   sayfa bu gruplardan birine eklenir (bkz. "Yeni Sayfa / Menü"); `Destek Alanı` rolüne yalnız Anasayfa, Destek
   Taleplerim, Şirket Bilgileri, profil ve Sürüm Notları atanmıştır.

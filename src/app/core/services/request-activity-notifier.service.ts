@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, Subject, Subscription } from 'rxjs';
-import Swal from 'sweetalert2';
 import { UserRequestSignalRService } from './user-request-signalr.service';
 import { UserMenuService } from './user-menu.service';
 import { UserRequestActivityEvent } from '../models/user-request/user-request-activity.models';
 import { getRequestActivityText, getRequestActivityTitle } from '@/app/utils/request-activity.utils';
+import { showNotificationToast } from '@/app/utils/notification-toast';
 
 // Bağlantı yeniden kurulunca gönderilen yapay olay: bildirim göstermez, yalnız listeleri yeniletir
 function createResyncEvent(): UserRequestActivityEvent {
@@ -85,23 +85,17 @@ export class RequestActivityNotifierService {
         this.showToast(activity);
     }
 
-    private showToast(activity: UserRequestActivityEvent): void {
-        Swal.fire({
-            toast: true,
-            position: 'top-end',
-            icon: 'info',
+    private async showToast(activity: UserRequestActivityEvent): Promise<void> {
+        const confirmed = await showNotificationToast({
+            type: activity.type,
             title: getRequestActivityTitle(activity),
             text: getRequestActivityText(activity, 120),
-            showConfirmButton: true,
-            confirmButtonText: 'Talebi Aç',
-            showCloseButton: true,
+            actionText: 'Talebi Aç',
             timer: 7000,
-            timerProgressBar: true,
-        }).then(result => {
-            if (result.isConfirmed) {
-                this.router.navigate(['/admin/user-requests', activity.requestId]);
-            }
         });
+        if (confirmed) {
+            this.router.navigate(['/admin/user-requests', activity.requestId]);
+        }
     }
 
     // Sekme arka plandayken gelen olay sayısı başlıkta gösterilir: "(2) Talepler | Destek Alanı"

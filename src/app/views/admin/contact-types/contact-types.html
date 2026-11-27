@@ -10,7 +10,8 @@
             <div class="card-body">
                 <p class="text-muted small mb-3">
                     Şirketlerden istenen bilgilerin türleri (AnyDesk No, Telefon No vb.). Bilgiler Şirket İletişim Bilgileri
-                    sayfasından ya da talep detayından girilir.
+                    sayfasından, talep detayından ya da müşterinin yeni talep formundan girilir. "Talepteki Yöntem" seçilen
+                    tipler yeni talepteki "Telefon ile / Uzaktan bağlantı ile" seçeneklerinde listelenir.
                 </p>
                 <div class="d-flex mb-3">
                     <input type="search" class="form-control form-control-sm ct-search"
@@ -40,6 +41,7 @@
                                     <th class="d-none d-md-table-cell">Sıra</th>
                                     <th>Tip Adı</th>
                                     <th class="d-none d-md-table-cell">Açıklama</th>
+                                    <th class="d-none d-lg-table-cell">Talepteki Yöntem</th>
                                     <th class="text-center d-none d-sm-table-cell">Kayıt Sayısı</th>
                                     <th class="text-center">Durum</th>
                                 </tr>
@@ -67,8 +69,12 @@
                                             @if (item.description) {
                                                 <div class="small text-muted text-break d-md-none">{{ item.description }}</div>
                                             }
+                                            @if (contactMethodLabel(item)) {
+                                                <div class="small text-muted d-lg-none">Talepte: {{ contactMethodLabel(item) }}</div>
+                                            }
                                         </td>
                                         <td class="d-none d-md-table-cell text-break">{{ item.description || '-' }}</td>
+                                        <td class="d-none d-lg-table-cell">{{ contactMethodLabel(item) || '-' }}</td>
                                         <td class="text-center d-none d-sm-table-cell">{{ item.contactCount }}</td>
                                         <td class="text-center">
                                             @if (item.isBlocked) {
@@ -79,7 +85,7 @@
                                         </td>
                                     </tr>
                                 } @empty {
-                                    <tr><td colspan="6" class="text-center text-muted py-4">Kayıt bulunamadı.</td></tr>
+                                    <tr><td colspan="7" class="text-center text-muted py-4">Kayıt bulunamadı.</td></tr>
                                 }
                             </tbody>
                         </table>
@@ -151,6 +157,19 @@
                             } @else {
                                 <div class="form-text">Listelerde ve talep detayında bu sıraya göre gösterilir.</div>
                             }
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="ctContactMethod">Talepteki İletişim Yöntemi</label>
+                            <select id="ctContactMethod" class="form-select" name="contactMethod" [(ngModel)]="form.contactMethod">
+                                <option [ngValue]="null">Yok (talep formunda gösterilmez)</option>
+                                @for (method of contactMethods; track method.value) {
+                                    <option [ngValue]="method.value">{{ method.label }}</option>
+                                }
+                            </select>
+                            <div class="form-text">
+                                Müşteri yeni talepte "Sizinle nasıl iletişim kuralım?" sorusunda bu yöntemi seçince şirketinin bu
+                                tipteki bilgileri listelenir. Örn. Telefon No → Telefon, AnyDesk No → Uzaktan Bağlantı.
+                            </div>
                         </div>
                         @if (isEdit) {
                             <div class="form-check form-switch">

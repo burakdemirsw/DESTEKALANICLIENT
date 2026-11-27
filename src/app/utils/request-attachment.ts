@@ -1,15 +1,24 @@
-import { isAllowedAttachment, sanitizeAttachmentFileName } from './file-security';
+import { isAllowedAttachment, isMediaAttachmentName, sanitizeAttachmentFileName } from './file-security';
 
 // Talep açarken ve yanıt yazarken eklenen dosyanın ortak kuralları: dosya seçme, Ctrl+V ile yapıştırma ve
 // sürükleyip bırakma aynı denetimden geçer. İzin verilen türler file-security.ts'tedir; sınırlar sunucudaki
-// AttachmentFilePolicy ile aynıdır (dosya başına 5 MB, yeni talepte ve bir yanıtta en çok 5 dosya).
+// AttachmentFilePolicy ile aynıdır (dosya başına 5 MB, video / ses 50 MB, birlikte gönderilenlerin toplamı 100 MB;
+// yeni talepte ve bir yanıtta en çok 5 dosya).
 export const MAX_ATTACHMENT_SIZE_BYTES = 5 * 1024 * 1024;
+export const MAX_MEDIA_ATTACHMENT_SIZE_BYTES = 50 * 1024 * 1024;
+export const MAX_TOTAL_ATTACHMENT_BYTES = 100 * 1024 * 1024;
 export const MAX_REQUEST_ATTACHMENTS = 5;
-// iPhone'da fotoğraf seçilince HEIC'in JPEG'e çevrilmesi için resim türleri MIME olarak da yazılır.
-export const ATTACHMENT_ACCEPT =
-    'image/jpeg,image/png,image/gif,image/webp,image/bmp,.jpg,.jpeg,.png,.gif,.webp,.bmp,.pdf,.docx,.xlsx,.pptx,.txt,.csv,.log,.zip';
+// iPhone'da fotoğraf seçilince HEIC'in JPEG'e çevrilmesi için resim türleri, telefonda galeriden video / ses
+// seçilebilmesi için video ve ses türleri MIME olarak da yazılır.
+export const ATTACHMENT_ACCEPT = [
+    'image/jpeg,image/png,image/gif,image/webp,image/bmp',
+    'video/mp4,video/quicktime,video/webm',
+    'audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,audio/ogg,audio/aac',
+    '.jpg,.jpeg,.png,.gif,.webp,.bmp,.pdf,.docx,.xlsx,.pptx,.txt,.csv,.log,.zip',
+    '.mp4,.mov,.webm,.mp3,.m4a,.wav,.ogg,.opus,.aac',
+].join(',');
 export const ATTACHMENT_RULES_TEXT =
-    'Resim (JPG, PNG, WEBP, GIF, BMP), PDF, Word / Excel / PowerPoint (DOCX, XLSX, PPTX), metin (TXT, CSV, LOG) ya da ZIP; en çok 5 dosya, dosya başına en çok 5 MB. EXE gibi çalıştırılabilir dosyalar eklenemez.';
+    'Resim (JPG, PNG, WEBP, GIF, BMP), PDF, Word / Excel / PowerPoint (DOCX, XLSX, PPTX), metin (TXT, CSV, LOG), ZIP, video (MP4, MOV, WEBM) ya da ses kaydı (MP3, M4A, WAV, OGG, OPUS, AAC); en çok 5 dosya. Dosya başına en çok 5 MB, video ve ses kaydı için 50 MB; toplam en çok 100 MB. EXE gibi çalıştırılabilir dosyalar eklenemez.';
 
 export type AttachmentCheck = { file: File; error: null } | { file: null; error: string };
 
@@ -25,7 +34,11 @@ export function prepareAttachment(file: File): AttachmentCheck {
     if (file.size === 0) {
         return { file: null, error: `${sanitizedName}: dosya boş.` };
     }
-    if (file.size > MAX_ATTACHMENT_SIZE_BYTES) {
+    if (isMediaAttachmentName(sanitizedName)) {
+        if (file.size > MAX_MEDIA_ATTACHMENT_SIZE_BYTES) {
+            return { file: null, error: `${sanitizedName}: video / ses dosyası 50 MB'ı geçemez.` };
+        }
+    } else if (file.size > MAX_ATTACHMENT_SIZE_BYTES) {
         return { file: null, error: `${sanitizedName}: dosya boyutu 5 MB'ı geçemez.` };
     }
 
@@ -57,6 +70,12 @@ export function mergeAttachments(current: File[], incoming: File[]): { files: Fi
         }
         const prepared = result.file;
         if (files.some(f => f.name === prepared.name && f.size === prepared.size)) continue;
+
+        const totalSize = files.reduce((sum, f) => sum + f.size, 0);
+        if (totalSize + prepared.size > MAX_TOTAL_ATTACHMENT_BYTES) {
+            errors.push(`${prepared.name}: birlikte gönderilen dosyaların toplamı 100 MB'ı geçemez.`);
+            continue;
+        }
 
         const name = uniqueFileName(prepared.name, files.map(f => f.name));
         files.push(name === prepared.name ? prepared : new File([prepared], name, { type: prepared.type, lastModified: prepared.lastModified }));

@@ -1,0 +1,82 @@
+@if (methods.length) {
+    <fieldset class="rcp" [disabled]="disabled">
+        <legend class="form-label rcp-legend">
+            Sizinle nasıl iletişim kuralım? <span class="text-muted fw-normal">(isteğe bağlı)</span>
+        </legend>
+
+        <div class="rcp-methods" role="radiogroup" aria-label="İletişim yöntemi">
+            <input type="radio" class="btn-check" name="rcpMethod" id="rcpMethodNone"
+                   [checked]="choice.method === null" (change)="selectMethod(null)">
+            <label class="btn btn-light" for="rcpMethodNone">Fark etmez</label>
+            @for (method of methods; track method.value) {
+                <input type="radio" class="btn-check" name="rcpMethod" [id]="'rcpMethod' + method.value"
+                       [checked]="choice.method === method.value" (change)="selectMethod(method.value)">
+                <label class="btn btn-light" [for]="'rcpMethod' + method.value">
+                    <i [class]="method.icon + ' me-1 text-muted'" aria-hidden="true"></i>{{ method.choiceLabel }}
+                </label>
+            }
+        </div>
+
+        @if (selectedMethod) {
+            <div class="rcp-body">
+                @if (contacts.length) {
+                    <div class="rcp-hint">Şirketinizde kayıtlı bilgiler; size hangisinden ulaşalım?</div>
+                    <div class="rcp-list" role="radiogroup" [attr.aria-label]="selectedMethod.label + ' bilgisi'">
+                        @for (contact of contacts; track contact.id) {
+                            <div class="form-check rcp-option">
+                                <input class="form-check-input" type="radio" name="rcpContact" [id]="'rcpContact' + $index"
+                                       [checked]="choice.companyContactId === contact.id" (change)="selectContact(contact.id)">
+                                <label class="form-check-label" [for]="'rcpContact' + $index">
+                                    <span class="text-muted">{{ contact.contactTypeName }}:</span>
+                                    <span class="rcp-value">{{ contact.value }}</span>
+                                    @if (contact.description) {
+                                        <span class="text-muted"> ({{ contact.description }})</span>
+                                    }
+                                </label>
+                            </div>
+                        }
+                        <div class="form-check rcp-option">
+                            <input class="form-check-input" type="radio" name="rcpContact" id="rcpContactNew"
+                                   [checked]="!choice.companyContactId" (change)="selectContact('')">
+                            <label class="form-check-label" for="rcpContactNew">Başka bir bilgi gireceğim</label>
+                        </div>
+                    </div>
+                }
+
+                @if (!choice.companyContactId) {
+                    <div class="rcp-new">
+                        <div class="row g-2">
+                            @if (types.length > 1) {
+                                <div class="col-12 col-sm-5">
+                                    <label class="visually-hidden" for="rcpType">Bilgi tipi</label>
+                                    <select id="rcpType" class="form-select" name="rcpType"
+                                            [ngModel]="choice.contactTypeId" (ngModelChange)="update({ contactTypeId: $event })">
+                                        @for (type of types; track type.id) {
+                                            <option [value]="type.id">{{ type.name }}</option>
+                                        }
+                                    </select>
+                                </div>
+                            }
+                            <div class="col-12" [class.col-sm-7]="types.length > 1">
+                                <label class="visually-hidden" for="rcpValue">{{ selectedTypeName || 'Bilgi' }}</label>
+                                <input id="rcpValue" type="text" class="form-control" name="rcpValue" autocomplete="off"
+                                       [maxlength]="valueMaxLength" [class.is-invalid]="!!valueError"
+                                       [placeholder]="selectedTypeName || 'Bilgi'"
+                                       [ngModel]="choice.value" (ngModelChange)="update({ value: $event })">
+                            </div>
+                        </div>
+                        @if (valueError) {
+                            <div class="invalid-feedback d-block">{{ valueError }}</div>
+                        }
+                        <div class="form-check rcp-option mt-1">
+                            <input class="form-check-input" type="checkbox" id="rcpSave" name="rcpSave"
+                                   [ngModel]="choice.saveToCompany" (ngModelChange)="update({ saveToCompany: $event })">
+                            <label class="form-check-label" for="rcpSave">Şirketimin iletişim bilgilerine kaydet</label>
+                        </div>
+                        <div class="rcp-hint">Kaydederseniz sonraki taleplerde listeden seçebilirsiniz.</div>
+                    </div>
+                }
+            </div>
+        }
+    </fieldset>
+}

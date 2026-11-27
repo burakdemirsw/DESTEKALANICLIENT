@@ -10,6 +10,7 @@ import { RequestCategoriesPage } from './request-categories/request-categories';
 import { RequestApplicationsPage } from './request-applications/request-applications';
 import { RequestPrioritiesPage } from './request-priorities/request-priorities';
 import { RequestStatusesPage } from './request-statuses/request-statuses';
+import { CannedRepliesPage } from './canned-replies/canned-replies';
 import { UserRequestsPage } from './user-requests/user-requests';
 import { UserRequestsAdminPage } from './user-requests-admin/user-requests-admin';
 import { UserRequestDetailPage } from './user-requests/user-request-detail';
@@ -72,6 +73,13 @@ export const ADMIN_ROUTES: Routes = [
         path: 'admin/request-priorities',
         component: RequestPrioritiesPage,
         data: { title: 'Talep Öncelikleri' },
+        canActivate: [AuthGuard],
+    },
+    // Talep detayındaki yanıt kutusunun ortak hazır metinleri (yalnız yönetici)
+    {
+        path: 'admin/canned-replies',
+        component: CannedRepliesPage,
+        data: { title: 'Hazır Yanıtlar' },
         canActivate: [AuthGuard],
     },
 

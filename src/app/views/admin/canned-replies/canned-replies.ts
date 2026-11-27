@@ -1,0 +1,264 @@
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
+import { RowActions } from '@app/components/row-actions/row-actions';
+import { ConfirmModal } from '@app/components/confirm-modal';
+import { CannedRepliesService } from '@core/services/canned-replies.service';
+import { UrlQueryStateService } from '@core/services/url-query-state.service';
+import { CannedReplyResponse } from '@core/models/canned-reply/canned-reply.models';
+import { describeHttpError, showToast } from '@/app/utils/feedback';
+
+interface CannedReplyForm {
+    title: string;
+    text: string;
+    order: number | null;
+    isBlocked: boolean;
+}
+
+const MAX_TITLE_LENGTH = 100;
+const SEARCH_DEBOUNCE_MS = 400;
+
+function emptyForm(order: number): CannedReplyForm {
+    return { title: '', text: '', order, isBlocked: false };
+}
+
+// Destek yöneticilerinin ortak hazır yanıtları: talep detayındaki yanıt kutusuna tek tıkla eklenen metinler.
+// Liste ucu sayfalı değil; arama ve sayfalama tarayıcıda yapılır. Yalnız yönetici.
+@Component({
+    selector: 'app-canned-replies-page',
+    imports: [CommonModule, FormsModule, RowActions, ConfirmModal],
+    templateUrl: './canned-replies.html',
+    styleUrl: './canned-replies.scss',
+})
+export class CannedRepliesPage implements OnInit, OnDestroy {
+    readonly maxTitleLength = MAX_TITLE_LENGTH;
+
+    loading = false;
+    loadError = '';
+
+    // DataTable (tarayıcıda filtre + sayfalama)
+    items: CannedReplyResponse[] = [];
+    filterText = '';
+    filteredItems: CannedReplyResponse[] = [];
+    pagedItems: CannedReplyResponse[] = [];
+    currentPage = 1;
+    pageSize = 10;
+    totalPages = 1;
+    totalPagesArray: number[] = [];
+    private searchTimer: ReturnType<typeof setTimeout> | null = null;
+
+    // Ekle / düzenle
+    showModal = false;
+    selectedItem: CannedReplyResponse | null = null;
+    form: CannedReplyForm = emptyForm(1);
+    saving = false;
+    modalError = '';
+
+    // Silme onayı
+    deleteTarget: CannedReplyResponse | null = null;
+    deleting = false;
+
+    constructor(
+        private service: CannedRepliesService,
+        private urlState: UrlQueryStateService,
+        private route: ActivatedRoute,
+    ) {}
+
+    ngOnInit(): void {
+        this.readStateFromUrl();
+        this.loadItems();
+    }
+
+    ngOnDestroy(): void {
+        if (this.searchTimer) clearTimeout(this.searchTimer);
+    }
+
+    get isEdit(): boolean {
+        return !!this.selectedItem;
+    }
+
+    get titleError(): string {
+        const length = this.form.title.trim().length;
+        if (!length) return 'Başlık zorunludur.';
+        if (length > MAX_TITLE_LENGTH) return `En çok ${MAX_TITLE_LENGTH} karakter olabilir.`;
+        return '';
+    }
+
+    get textError(): string {
+        return this.form.text.trim() ? '' : 'Yanıt metni zorunludur.';
+    }
+
+    get orderError(): string {
+        return this.form.order === null || !Number.isInteger(this.form.order) || this.form.order < 0
+            ? 'Sıra 0 ya da daha büyük bir tam sayı olmalıdır.'
+            : '';
+    }
+
+    get canSave(): boolean {
+        return !this.saving && !this.titleError && !this.textError && !this.orderError;
+    }
+
+    // Pasifler de listelenir (yanıt kutusunda yalnız aktifler görünür)
+    async loadItems(): Promise<void> {
+        this.loading = true;
+        this.loadError = '';
+        try {
+            const response = await this.service.getAllRaw(true);
+            this.items = this.extractArray<CannedReplyResponse>(response?.data)
+                .sort((a, b) => a.order - b.order || (a.title ?? '').localeCompare(b.title ?? '', 'tr'));
+        } catch (err) {
+            this.items = [];
+            this.loadError = describeHttpError(err) || 'Hazır yanıtlar yüklenemedi.';
+        } finally {
+            this.loading = false;
+        }
+        this.applyFilterAndPaging();
+        this.writeStateToUrl();
+    }
+
+    applyFilterAndPaging(): void {
+        const term = this.filterText.trim().toLocaleLowerCase('tr');
+        this.filteredItems = term
+            ? this.items.filter(item =>
+                [item.title, item.text, item.createdByUserName].some(value => (value ?? '').toLocaleLowerCase('tr').includes(term)))
+            : [...this.items];
+
+        this.totalPages = Math.max(1, Math.ceil(this.filteredItems.length / this.pageSize));
+        // Adresteki ya da silmeden sonra kalan sayfa artık yoksa ilk sayfa açılır
+        if (this.currentPage > this.totalPages) this.currentPage = 1;
+        this.totalPagesArray = Array.from({ length: this.totalPages }, (_, i) => i + 1);
+
+        const start = (this.currentPage - 1) * this.pageSize;
+        this.pagedItems = this.filteredItems.slice(start, start + this.pageSize);
+    }
+
+    // Liste anında süzülür; adres 400 ms duraksamadan sonra yazılır
+    onFilterChange(): void {
+        this.currentPage = 1;
+        this.applyFilterAndPaging();
+        if (this.searchTimer) clearTimeout(this.searchTimer);
+        this.searchTimer = setTimeout(() => this.writeStateToUrl(), SEARCH_DEBOUNCE_MS);
+    }
+
+    setPage(page: number): void {
+        if (page < 1 || page > this.totalPages || page === this.currentPage) return;
+        this.currentPage = page;
+        this.applyFilterAndPaging();
+        this.writeStateToUrl();
+    }
+
+    // Hiç güncellenmemiş kayıtta güncelleme tarihi boş ya da varsayılan gelebilir; o zaman eklenme tarihi gösterilir
+    lastChanged(item: CannedReplyResponse): string {
+        const updated = Date.parse(item.updatedDate);
+        const created = Date.parse(item.createdDate);
+        if (Number.isNaN(updated) || (!Number.isNaN(created) && updated < created)) return item.createdDate;
+        return item.updatedDate;
+    }
+
+    // Yeni yanıt listenin sonuna eklenir (sıra değiştirilebilir)
+    openCreate(): void {
+        const lastOrder = this.items.reduce((max, item) => Math.max(max, item.order), 0);
+        this.selectedItem = null;
+        this.form = emptyForm(lastOrder + 1);
+        this.modalError = '';
+        this.showModal = true;
+    }
+
+    openEdit(item: CannedReplyResponse): void {
+        this.selectedItem = item;
+        this.form = {
+            title: item.title ?? '',
+            text: item.text ?? '',
+            order: item.order,
+            isBlocked: item.isBlocked,
+        };
+        this.modalError = '';
+        this.showModal = true;
+    }
+
+    closeModal(): void {
+        if (!this.saving) this.showModal = false;
+    }
+
+    async save(): Promise<void> {
+        if (!this.canSave) return;
+        this.saving = true;
+        this.modalError = '';
+        const wasEdit = this.isEdit;
+        const title = this.form.title.trim();
+        const text = this.form.text.trim();
+        const order = this.form.order ?? 0;
+        try {
+            if (this.selectedItem) {
+                await this.service.update(this.selectedItem.id, { title, text, order, isBlocked: this.form.isBlocked });
+            } else {
+                await this.service.create({ title, text, order });
+            }
+            this.showModal = false;
+            showToast('success', wasEdit ? 'Hazır yanıt güncellendi.' : 'Hazır yanıt eklendi.');
+            await this.loadItems();
+        } catch (err) {
+            this.modalError = describeHttpError(err) || 'Hazır yanıt kaydedilemedi.';
+        } finally {
+            this.saving = false;
+        }
+    }
+
+    askDelete(item: CannedReplyResponse): void {
+        this.deleteTarget = item;
+    }
+
+    cancelDelete(): void {
+        if (!this.deleting) this.deleteTarget = null;
+    }
+
+    async confirmDelete(): Promise<void> {
+        const target = this.deleteTarget;
+        if (!target || this.deleting) return;
+        this.deleting = true;
+        try {
+            await this.service.delete(target.id);
+            this.deleteTarget = null;
+            showToast('success', 'Hazır yanıt silindi.');
+            await this.loadItems();
+        } catch (err) {
+            showToast('error', describeHttpError(err) || 'Hazır yanıt silinemedi.');
+        } finally {
+            this.deleting = false;
+        }
+    }
+
+    // Silme onayı kendi Esc'ini dinler (ConfirmModal); burada yalnız ekle / düzenle penceresi kapanır
+    @HostListener('document:keydown.escape')
+    onEscape(): void {
+        if (this.showModal && !this.deleteTarget) this.closeModal();
+    }
+
+    private readStateFromUrl(): void {
+        this.filterText = this.urlState.read(this.route, 'q');
+        const page = Number(this.urlState.read(this.route, 'page'));
+        this.currentPage = Number.isInteger(page) && page > 0 ? page : 1;
+    }
+
+    private writeStateToUrl(): void {
+        this.urlState.write(this.route, {
+            q: this.filterText,
+            page: this.currentPage > 1 ? this.currentPage : null,
+        });
+    }
+
+    private extractArray<T>(response: unknown): T[] {
+        if (Array.isArray(response)) return response as T[];
+
+        if (response && typeof response === 'object') {
+            const r = response as { $values?: unknown; data?: unknown; items?: unknown; result?: unknown };
+            if (Array.isArray(r.$values)) return r.$values as T[];
+            if (Array.isArray(r.data)) return r.data as T[];
+            if (Array.isArray(r.items)) return r.items as T[];
+            if (Array.isArray(r.result)) return r.result as T[];
+        }
+
+        return [];
+    }
+}
