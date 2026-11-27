@@ -15,6 +15,8 @@ import { UserRequestsAdminPage } from './user-requests-admin/user-requests-admin
 import { UserRequestDetailPage } from './user-requests/user-request-detail';
 import { CompaniesPage } from './companies/companies';
 import { CompanyDetailPage } from './companies/company-detail';
+import { CompanyContactsPage } from './company-contacts/company-contacts';
+import { ContactTypesPage } from './contact-types/contact-types';
 import { UserTypesPage } from './user-types/user-types';
 import { RequestResponsiblesPage } from './request-responsibles/request-responsibles';
 import { AppLogsPage } from './app-logs/app-logs';
@@ -91,6 +93,19 @@ export const ADMIN_ROUTES: Routes = [
         path: 'admin/companies/:id',
         component: CompanyDetailPage,
         data: { title: 'Şirket Detayı' },
+        canActivate: [AuthGuard],
+    },
+    // Şirketlerin AnyDesk / telefon vb. iletişim bilgileri ve bu bilgilerin tipleri (yalnız yönetici)
+    {
+        path: 'admin/company-contacts',
+        component: CompanyContactsPage,
+        data: { title: 'Şirket İletişim Bilgileri' },
+        canActivate: [AuthGuard],
+    },
+    {
+        path: 'admin/contact-types',
+        component: ContactTypesPage,
+        data: { title: 'İletişim Tipleri' },
         canActivate: [AuthGuard],
     },
 

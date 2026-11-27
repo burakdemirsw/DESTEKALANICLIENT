@@ -1,0 +1,85 @@
+// Üst çubuktaki zil (telefon): dokunma alanı en az 36px, sayı rozeti simgenin sağ üstünde
+.bell-btn.topbar-link {
+    min-width: 40px;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.bell-badge-topbar {
+    top: 8px;
+    left: calc(100% - 8px);
+    font-size: 9px;
+    padding: 2px 5px;
+    line-height: 1;
+    min-width: 16px;
+}
+
+// Panel sayfa gövdesine taşınır (container="body"); telefonda ekrana sığar, liste kendi içinde kayar.
+.notification-panel {
+    width: min(360px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+    overflow: hidden;
+}
+
+.notification-list {
+    max-height: min(420px, 60vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+}
+
+.notification-item {
+    min-height: 44px;
+    border-bottom: 1px solid var(--bs-border-color);
+
+    &:last-child {
+        border-bottom: 0;
+    }
+
+    &:hover,
+    &:focus-visible {
+        background-color: var(--bs-tertiary-bg);
+    }
+}
+
+.notification-icon {
+    width: 16px;
+    margin-top: 3px;
+    text-align: center;
+}
+
+.notification-body {
+    min-width: 0;
+}
+
+.notification-title {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+
+    .unread & {
+        font-weight: 600;
+    }
+}
+
+.notification-message {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+// Okunmamış bildirim: tema renginde küçük nokta
+.unread-dot {
+    width: 8px;
+    height: 8px;
+    margin-top: 6px;
+    border-radius: 50%;
+    background-color: var(--bs-primary);
+}
+
+.mark-all-btn {
+    min-height: 36px;
+}

@@ -1,11 +1,11 @@
-import {Component, CUSTOM_ELEMENTS_SCHEMA, OnInit} from '@angular/core';
+import {Component, CUSTOM_ELEMENTS_SCHEMA} from '@angular/core';
 import {RouterLink} from '@angular/router';
 import {NgbCollapseModule, NgbDropdown, NgbDropdownMenu, NgbDropdownToggle} from '@ng-bootstrap/ng-bootstrap';
 import {NgIcon} from '@ng-icons/core';
 import {userDropdownItems} from '@layouts/components/data';
 import {AuthStateService} from '@/app/core/services/auth-state.service';
 import {UserService} from '@/app/core/services/user.service';
-import {NotificationsService} from '@core/services/notifications.service';
+import {NotificationBell} from '@app/components/notification-bell/notification-bell';
 
 @Component({
   selector: 'app-user-profile',
@@ -15,43 +15,20 @@ import {NotificationsService} from '@core/services/notifications.service';
     NgbDropdown,
     NgbDropdownToggle,
     NgbDropdownMenu,
-    NgIcon
+    NgIcon,
+    NotificationBell
   ],
 
   templateUrl: './user-profile.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
-export class UserProfile implements OnInit {
+export class UserProfile {
   menuItems = userDropdownItems;
-  unreadCount = 0;
 
   constructor(
     public authState: AuthStateService,
-    private userService: UserService,
-    private notificationsService: NotificationsService
+    private userService: UserService
   ) {}
-
-  ngOnInit(): void {
-    this.loadUnreadCount();
-  }
-
-  async loadUnreadCount(): Promise<void> {
-    try {
-      const userId = this.authState.profile?.userId;
-      if (!userId) return;
-      const response = await this.notificationsService.getUnreadCount(userId);
-      const value = response?.data;
-      if (typeof value === 'number') {
-        this.unreadCount = value;
-      } else if ((value as any)?.count !== undefined) {
-        this.unreadCount = (value as any).count;
-      } else {
-        this.unreadCount = 0;
-      }
-    } catch {
-      this.unreadCount = 0;
-    }
-  }
 
   onItemClick(item: any, event: Event): void {
     if (item.label === 'Çıkış Yap') {

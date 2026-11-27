@@ -1,0 +1,118 @@
+<div class="modal fade show d-block request-edit-backdrop" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="requestEditTitle">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="min-w-0">
+                    <h5 class="modal-title" id="requestEditTitle">Talep Düzenle</h5>
+                    @if (request.requestNo) {
+                        <div class="small text-muted text-break">{{ request.requestNo }}</div>
+                    }
+                </div>
+                <button type="button" class="btn-close" aria-label="Kapat" [disabled]="saving" (click)="cancel()"></button>
+            </div>
+            <div class="modal-body">
+                <form id="requestEditForm" (ngSubmit)="save()">
+                    <div class="mb-3">
+                        <label class="form-label" for="requestEditSubject">Konu</label>
+                        <input #subjectInput id="requestEditSubject" type="text" class="form-control" maxlength="200"
+                               [class.is-invalid]="showError('subject')" [(ngModel)]="form.subject" name="subject"
+                               placeholder="Talep konusu">
+                        @if (showError('subject')) {
+                            <div class="invalid-feedback d-block">Konu zorunludur.</div>
+                        }
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="requestEditDescription">Açıklama</label>
+                        <textarea id="requestEditDescription" class="form-control" rows="4" [(ngModel)]="form.description"
+                                  name="description" placeholder="Talep açıklaması"></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-12 col-md-6 mb-3">
+                            <label class="form-label" for="requestEditApplication">Uygulama</label>
+                            <select id="requestEditApplication" class="form-select" [(ngModel)]="form.applicationId"
+                                    (ngModelChange)="onApplicationChange()" name="applicationId">
+                                <option value="">Seçiniz...</option>
+                                @for (application of activeApplications; track application.id) {
+                                    <option [value]="application.id">{{ application.applicationName }}</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-6 mb-3">
+                            <label class="form-label" for="requestEditCategory">Kategori</label>
+                            <select id="requestEditCategory" class="form-select" [class.is-invalid]="showError('categoryId')"
+                                    [(ngModel)]="form.categoryId" name="categoryId">
+                                <option value="">Seçiniz...</option>
+                                @for (category of activeCategories; track category.id) {
+                                    <option [value]="category.id">{{ category.name }}</option>
+                                }
+                            </select>
+                            @if (showError('categoryId')) {
+                                <div class="invalid-feedback d-block">Kategori seçimi zorunludur.</div>
+                            }
+                        </div>
+                        <div class="col-12 col-md-6 mb-3">
+                            <label class="form-label" for="requestEditPriority">Öncelik</label>
+                            <select id="requestEditPriority" class="form-select" [class.is-invalid]="showError('priorityId')"
+                                    [(ngModel)]="form.priorityId" name="priorityId">
+                                <option value="">Seçiniz...</option>
+                                @for (priority of activePriorities; track priority.id) {
+                                    <option [value]="priority.id">{{ priority.name }}</option>
+                                }
+                            </select>
+                            @if (showError('priorityId')) {
+                                <div class="invalid-feedback d-block">Öncelik seçimi zorunludur.</div>
+                            }
+                        </div>
+                        <div class="col-12 col-md-6 mb-3">
+                            <label class="form-label" for="requestEditStatus">Durum</label>
+                            <select id="requestEditStatus" class="form-select" [class.is-invalid]="showError('statusId')"
+                                    [(ngModel)]="form.statusId" name="statusId">
+                                <option value="">Seçiniz...</option>
+                                @for (status of activeStatuses; track status.id) {
+                                    <option [value]="status.id">{{ status.name }}</option>
+                                }
+                            </select>
+                            @if (showError('statusId')) {
+                                <div class="invalid-feedback d-block">Durum seçimi zorunludur.</div>
+                            }
+                        </div>
+                        <div class="col-12 col-md-6 mb-3">
+                            <label class="form-label" for="requestEditAssignee">Atanan Kişi</label>
+                            <select id="requestEditAssignee" class="form-select" [(ngModel)]="form.assignedUserId" name="assignedUserId">
+                                <option value="">Atanmadı</option>
+                                @if (missingAssigneeName) {
+                                    <option [value]="request.assignedUserId">{{ missingAssigneeName }}</option>
+                                }
+                                @for (manager of assignees; track manager.userId) {
+                                    <option [value]="manager.userId">{{ manager.fullName }}</option>
+                                }
+                            </select>
+                            <div class="form-text">
+                                @if (assigneesLoading) {
+                                    Yöneticiler yükleniyor...
+                                } @else {
+                                    Yalnız destek yöneticileri listelenir.
+                                }
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6 mb-3 d-flex align-items-md-end">
+                            <div class="form-check form-switch request-edit-switch">
+                                <input class="form-check-input" type="checkbox" id="requestEditBlocked" [(ngModel)]="form.isBlocked" name="isBlocked">
+                                <label class="form-check-label" for="requestEditBlocked">Pasif</label>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer flex-wrap">
+                <button type="button" class="btn btn-light" [disabled]="saving" (click)="cancel()">Vazgeç</button>
+                <button type="submit" form="requestEditForm" class="btn btn-primary" [disabled]="saving">
+                    @if (saving) {
+                        <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                    }
+                    Güncelle
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

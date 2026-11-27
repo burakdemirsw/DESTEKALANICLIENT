@@ -1031,6 +1031,68 @@ paths:
                 $ref: "#/components/schemas/ApiResponseOfUserResponse"
       security:
         - Bearer: []
+  /api/Users/own-account/send-code:
+    post:
+      tags:
+        - Users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendOwnAccountCodeRequest"
+          text/json:
+            schema:
+              $ref: "#/components/schemas/SendOwnAccountCodeRequest"
+          application/*+json:
+            schema:
+              $ref: "#/components/schemas/SendOwnAccountCodeRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfObject"
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfObject"
+            text/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfObject"
+      security:
+        - Bearer: []
+  /api/Users/own-account:
+    post:
+      tags:
+        - Users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOwnAccountRequest"
+          text/json:
+            schema:
+              $ref: "#/components/schemas/CreateOwnAccountRequest"
+          application/*+json:
+            schema:
+              $ref: "#/components/schemas/CreateOwnAccountRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfUserResponse"
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfUserResponse"
+            text/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfUserResponse"
+      security:
+        - Bearer: []
   /api/Users/company/{companyId}:
     post:
       tags:
@@ -2581,6 +2643,130 @@ paths:
                 $ref: "#/components/schemas/ApiResponseOfObject"
       security:
         - Bearer: []
+  /api/UserRequestNotifications:
+    get:
+      tags:
+        - UserRequestNotifications
+      summary: Giriş yapan kullanıcının son talep bildirimleri (zil; en yeni önce, en çok 50) ve okunmamış sayısı.
+      parameters:
+        - name: take
+          in: query
+          schema:
+            pattern: ^-?(?:0|[1-9]\d*)$
+            type:
+              - integer
+              - string
+            format: int32
+            default: 20
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfUserRequestNotificationListResponse"
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfUserRequestNotificationListResponse"
+            text/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfUserRequestNotificationListResponse"
+      security:
+        - Bearer: []
+  /api/UserRequestNotifications/unread-count:
+    get:
+      tags:
+        - UserRequestNotifications
+      summary: Giriş yapan kullanıcının okunmamış talep bildirimi sayısı.
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfint"
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfint"
+            text/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfint"
+      security:
+        - Bearer: []
+  /api/UserRequestNotifications/mark-as-read/{id}:
+    post:
+      tags:
+        - UserRequestNotifications
+      summary: Bildirimi okundu yapar; bildirim kullanıcının değilse 404.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfObject"
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfObject"
+            text/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfObject"
+      security:
+        - Bearer: []
+  /api/UserRequestNotifications/mark-all-as-read:
+    post:
+      tags:
+        - UserRequestNotifications
+      summary: Kullanıcının tüm talep bildirimlerini okundu yapar.
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfMarkNotificationsReadResponse"
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfMarkNotificationsReadResponse"
+            text/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfMarkNotificationsReadResponse"
+      security:
+        - Bearer: []
+  /api/UserRequestNotifications/mark-request-read/{requestId}:
+    post:
+      tags:
+        - UserRequestNotifications
+      summary: Kullanıcının bu talebe ait bildirimlerini okundu yapar (talep detayı açılınca).
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfMarkNotificationsReadResponse"
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfMarkNotificationsReadResponse"
+            text/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfMarkNotificationsReadResponse"
+      security:
+        - Bearer: []
   /api/SupportReports/performance:
     post:
       tags:
@@ -2964,6 +3150,8 @@ paths:
                 PriorityId:
                   type: string
                   format: uuid
+                PageUrl:
+                  type: string
         required: true
       responses:
         "200":
@@ -4874,8 +5062,367 @@ paths:
                 $ref: "#/components/schemas/ApiResponseOfObject"
       security:
         - Bearer: []
+  # ── İletişim Tipleri / Şirket İletişim Bilgileri (27.11.2026; tüm uçlar yalnız destek yöneticisi, aksi 403) ──
+  /api/ContactTypes/paged:
+    post:
+      tags:
+        - ContactTypes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminPaginationRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfPagedResultOfContactTypeResponse"
+      security:
+        - Bearer: []
+  /api/ContactTypes/{id}:
+    get:
+      tags:
+        - ContactTypes
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfContactTypeResponse"
+      security:
+        - Bearer: []
+  /api/ContactTypes:
+    post:
+      tags:
+        - ContactTypes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateContactTypeRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfContactTypeResponse"
+      security:
+        - Bearer: []
+  /api/ContactTypes/update/{id}:
+    post:
+      tags:
+        - ContactTypes
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateContactTypeRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfObject"
+      security:
+        - Bearer: []
+  /api/ContactTypes/delete/{id}:
+    post:
+      tags:
+        - ContactTypes
+      description: Bu tipte girilmiş iletişim bilgisi varsa 409 (CONTACT_TYPE_003) döner; tip pasif yapılabilir.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfObject"
+      security:
+        - Bearer: []
+  /api/CompanyContacts/paged:
+    post:
+      tags:
+        - CompanyContacts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompanyContactPagedRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfPagedResultOfCompanyContactResponse"
+      security:
+        - Bearer: []
+  /api/CompanyContacts/company/{companyId}:
+    get:
+      tags:
+        - CompanyContacts
+      description: Şirketin tüm iletişim bilgileri (tip sırasına, sonra tip adına ve eklenme tarihine göre).
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfListOfCompanyContactResponse"
+      security:
+        - Bearer: []
+    post:
+      tags:
+        - CompanyContacts
+      description: Şirkete iletişim bilgisi ekler; şirket adresten gelir. Pasif tip 400, aynı şirket + tip + bilgi 409.
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCompanyContactRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfCompanyContactResponse"
+      security:
+        - Bearer: []
+  /api/CompanyContacts/{id}:
+    get:
+      tags:
+        - CompanyContacts
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfCompanyContactResponse"
+      security:
+        - Bearer: []
+  /api/CompanyContacts/update/{id}:
+    post:
+      tags:
+        - CompanyContacts
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCompanyContactRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfCompanyContactResponse"
+      security:
+        - Bearer: []
+  /api/CompanyContacts/delete/{id}:
+    post:
+      tags:
+        - CompanyContacts
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfObject"
+      security:
+        - Bearer: []
 components:
   schemas:
+    # ── İletişim Tipleri / Şirket İletişim Bilgileri ──
+    ContactTypeResponse:
+      required: [id, name, order, isBlocked, contactCount, createdDate, updatedDate]
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        description: { type: ["null", string] }
+        order: { type: integer, format: int32 }
+        isBlocked: { type: boolean }
+        contactCount: { type: integer, format: int32, description: Bu tipte girilmiş şirket iletişim bilgisi sayısı }
+        createdDate: { type: string, format: date-time }
+        updatedDate: { type: string, format: date-time }
+    CreateContactTypeRequest:
+      required: [name]
+      type: object
+      properties:
+        name: { type: string, maxLength: 100 }
+        description: { type: ["null", string], maxLength: 500 }
+        order: { type: integer, format: int32, default: 0 }
+    UpdateContactTypeRequest:
+      required: [name, order, isBlocked]
+      type: object
+      properties:
+        name: { type: string, maxLength: 100 }
+        description: { type: ["null", string], maxLength: 500 }
+        order: { type: integer, format: int32 }
+        isBlocked: { type: boolean }
+    CompanyContactResponse:
+      required: [id, companyId, companyName, contactTypeId, contactTypeName, contactTypeIsBlocked, value, createdDate, updatedDate]
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        companyId: { type: string, format: uuid }
+        companyName: { type: string }
+        contactTypeId: { type: string, format: uuid }
+        contactTypeName: { type: string }
+        contactTypeIsBlocked: { type: boolean }
+        value: { type: string }
+        description: { type: ["null", string] }
+        createdDate: { type: string, format: date-time }
+        updatedDate: { type: string, format: date-time }
+    CompanyContactPagedRequest:
+      type: object
+      properties:
+        companyId: { type: ["null", string], format: uuid }
+        contactTypeId: { type: ["null", string], format: uuid }
+        pageNumber: { type: integer, format: int32, default: 1 }
+        pageSize: { type: integer, format: int32, default: 20 }
+        searchTerm: { type: ["null", string], description: Şirket adı, tip, bilgi ya da notta arar }
+        sortBy: { type: ["null", string], description: "type | value | updateddate (varsayılan: şirket adı, tip sırası)" }
+        sortDescending: { type: boolean, default: false }
+    CreateCompanyContactRequest:
+      required: [contactTypeId, value]
+      type: object
+      properties:
+        contactTypeId: { type: string, format: uuid }
+        value: { type: string, maxLength: 250 }
+        description: { type: ["null", string], maxLength: 500 }
+    UpdateCompanyContactRequest:
+      required: [contactTypeId, value]
+      type: object
+      properties:
+        contactTypeId: { type: string, format: uuid }
+        value: { type: string, maxLength: 250 }
+        description: { type: ["null", string], maxLength: 500 }
+    PagedResultOfContactTypeResponse:
+      type: object
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ContactTypeResponse" } }
+        pageNumber: { type: integer, format: int32 }
+        pageSize: { type: integer, format: int32 }
+        totalCount: { type: integer, format: int32 }
+        totalPages: { type: integer, format: int32 }
+        hasPreviousPage: { type: boolean }
+        hasNextPage: { type: boolean }
+    PagedResultOfCompanyContactResponse:
+      type: object
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/CompanyContactResponse" } }
+        pageNumber: { type: integer, format: int32 }
+        pageSize: { type: integer, format: int32 }
+        totalCount: { type: integer, format: int32 }
+        totalPages: { type: integer, format: int32 }
+        hasPreviousPage: { type: boolean }
+        hasNextPage: { type: boolean }
+    ApiResponseOfContactTypeResponse:
+      type: object
+      properties:
+        statusCode: { type: integer, format: int32 }
+        data: { oneOf: [{ type: "null" }, { $ref: "#/components/schemas/ContactTypeResponse" }] }
+        errorCode: { type: ["null", string] }
+        message: { type: ["null", string] }
+    ApiResponseOfPagedResultOfContactTypeResponse:
+      type: object
+      properties:
+        statusCode: { type: integer, format: int32 }
+        data: { oneOf: [{ type: "null" }, { $ref: "#/components/schemas/PagedResultOfContactTypeResponse" }] }
+        errorCode: { type: ["null", string] }
+        message: { type: ["null", string] }
+    ApiResponseOfCompanyContactResponse:
+      type: object
+      properties:
+        statusCode: { type: integer, format: int32 }
+        data: { oneOf: [{ type: "null" }, { $ref: "#/components/schemas/CompanyContactResponse" }] }
+        errorCode: { type: ["null", string] }
+        message: { type: ["null", string] }
+    ApiResponseOfListOfCompanyContactResponse:
+      type: object
+      properties:
+        statusCode: { type: integer, format: int32 }
+        data: { type: ["null", array], items: { $ref: "#/components/schemas/CompanyContactResponse" } }
+        errorCode: { type: ["null", string] }
+        message: { type: ["null", string] }
+    ApiResponseOfPagedResultOfCompanyContactResponse:
+      type: object
+      properties:
+        statusCode: { type: integer, format: int32 }
+        data: { oneOf: [{ type: "null" }, { $ref: "#/components/schemas/PagedResultOfCompanyContactResponse" }] }
+        errorCode: { type: ["null", string] }
+        message: { type: ["null", string] }
     AdminPaginationRequest:
       type: object
       properties:
@@ -8369,6 +8916,40 @@ components:
           type:
             - "null"
             - string
+    CreateOwnAccountRequest:
+      required:
+        - name
+        - lastName
+        - email
+        - password
+        - gender
+        - code
+      type: object
+      properties:
+        name:
+          type:
+            - "null"
+            - string
+        lastName:
+          type:
+            - "null"
+            - string
+        email:
+          type:
+            - "null"
+            - string
+        password:
+          type:
+            - "null"
+            - string
+        gender:
+          type:
+            - "null"
+            - string
+        code:
+          type:
+            - "null"
+            - string
     CreateRequestApplicationRequest:
       required:
         - applicationName
@@ -8476,6 +9057,9 @@ components:
             - integer
             - string
           format: int32
+        notifyRequester:
+          type: boolean
+          description: Talep bu duruma geçince talep sahibine e-posta gitsin mi (varsayılan false).
     CreateRoleMenuRequest:
       required:
         - roleId
@@ -8626,6 +9210,10 @@ components:
             - "null"
             - string
           format: uuid
+        pageUrl:
+          type:
+            - "null"
+            - string
     CreateUserRequestWithFilesResponse:
       required:
         - request
@@ -8807,6 +9395,98 @@ components:
             - integer
             - string
           format: int32
+    MarkNotificationsReadResponse:
+      required:
+        - markedCount
+      type: object
+      properties:
+        markedCount:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+            - integer
+            - string
+          format: int32
+    ApiResponseOfMarkNotificationsReadResponse:
+      type: object
+      properties:
+        statusCode:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+            - integer
+            - string
+          format: int32
+        data:
+          oneOf:
+            - type: "null"
+            - $ref: "#/components/schemas/MarkNotificationsReadResponse"
+        message:
+          type:
+            - "null"
+            - string
+    UserRequestNotificationResponse:
+      required:
+        - id
+        - requestId
+        - type
+        - title
+        - message
+        - isRead
+        - createdDate
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        requestId:
+          type: string
+          format: uuid
+        type:
+          type: string
+          description: created, message, note, status, assigned, routed, priority, closed, resolved, reopened
+        title:
+          type: string
+        message:
+          type:
+            - "null"
+            - string
+        isRead:
+          type: boolean
+        createdDate:
+          type: string
+          format: date-time
+    UserRequestNotificationListResponse:
+      required:
+        - items
+        - unreadCount
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/UserRequestNotificationResponse"
+        unreadCount:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+            - integer
+            - string
+          format: int32
+    ApiResponseOfUserRequestNotificationListResponse:
+      type: object
+      properties:
+        statusCode:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+            - integer
+            - string
+          format: int32
+        data:
+          oneOf:
+            - type: "null"
+            - $ref: "#/components/schemas/UserRequestNotificationListResponse"
+        message:
+          type:
+            - "null"
+            - string
     MenuResponse:
       required:
         - id
@@ -9877,6 +10557,9 @@ components:
         updatedDate:
           type: string
           format: date-time
+        notifyRequester:
+          type: boolean
+          description: Talep bu duruma geçince (ya da bu durumla kapatılınca) talep sahibine e-posta gider.
     RoleMenuResponse:
       required:
         - id
@@ -10008,6 +10691,15 @@ components:
           items:
             type: string
             format: uuid
+    SendOwnAccountCodeRequest:
+      required:
+        - email
+      type: object
+      properties:
+        email:
+          type:
+            - "null"
+            - string
     SendRegisterInvitationRequest:
       required:
         - name
@@ -10694,6 +11386,11 @@ components:
           format: int32
         isBlocked:
           type: boolean
+        notifyRequester:
+          type:
+            - "null"
+            - boolean
+          description: Talep bu duruma geçince talep sahibine e-posta gitsin mi; gönderilmezse değişmez.
     UpdateRoleMenuRequest:
       required:
         - canView
@@ -11205,6 +11902,17 @@ components:
         isOverdue:
           type: boolean
           default: false
+        companyId:
+          type:
+            - "null"
+            - string
+          format: uuid
+          default: null
+        pageUrl:
+          type:
+            - "null"
+            - string
+          default: null
     UserRequestStatusSummaryItemResponse:
       required:
         - statusName
@@ -11399,3 +12107,5 @@ tags:
   - name: Neighbourhoods
   - name: Companies
   - name: CompanySettings
+  - name: ContactTypes
+  - name: CompanyContacts

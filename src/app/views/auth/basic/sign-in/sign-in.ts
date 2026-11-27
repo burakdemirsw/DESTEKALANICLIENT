@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { UserService } from '@/app/core/services/user.service';
 import { UserMenuService } from '@/app/core/services/user-menu.service';
 import { AuthStateService } from '@/app/core/services/auth-state.service';
+import { OwnAccountPromptService } from '@/app/core/services/own-account-prompt.service';
 import { LoginRequest, AuthResponse } from '@/app/core/models/auth/auth.models';
 import { CommonModule } from '@angular/common';
 
@@ -25,7 +26,7 @@ export class SignIn {
     errorMessage = '';
     showPassword = false;
 
-    constructor(private userService: UserService, private userMenuService: UserMenuService, private authState: AuthStateService, private router: Router, private route: ActivatedRoute) {}
+    constructor(private userService: UserService, private userMenuService: UserMenuService, private authState: AuthStateService, private ownAccountPrompt: OwnAccountPromptService, private router: Router, private route: ActivatedRoute) {}
 
     onSubmit() {
         this.loading = true;
@@ -59,6 +60,9 @@ export class SignIn {
 
             // Tüm auth verisini kaydet
             this.authState.setProfile(data);
+
+            // Şirketin ortak e-postasıyla girildiyse panel açılınca kendi hesabını eklemesi sorulur
+            this.ownAccountPrompt.markLogin(loginRequest.email);
 
             // Kullanıcı menülerini yükle
             await this.userMenuService.loadUserMenus();

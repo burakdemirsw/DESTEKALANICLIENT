@@ -1,0 +1,27 @@
+// Şirket İletişim Bilgileri
+
+.cc-company-cell {
+    min-width: 0;
+    max-width: 280px;
+}
+
+.cc-value-cell {
+    min-width: 0;
+    max-width: 260px;
+}
+
+.cc-note-cell {
+    max-width: 320px;
+}
+
+@media (max-width: 575.98px) {
+    .header-action {
+        width: 100%;
+    }
+
+    // iPhone Safari odaklanınca sayfayı yakınlaştırmasın
+    .form-control,
+    .form-select {
+        font-size: 16px;
+    }
+}

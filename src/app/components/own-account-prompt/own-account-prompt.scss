@@ -1,0 +1,33 @@
+.own-account-backdrop {
+    background: rgba(9, 9, 11, 0.55);
+}
+
+.step-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+.password-toggle {
+    min-width: 42px;
+}
+
+.code-input {
+    max-width: 14rem;
+    font-size: 1.25rem;
+    letter-spacing: 0.5em;
+    text-align: center;
+}
+
+// iPhone Safari odaklanınca 16px'ten küçük alanlarda sayfayı yakınlaştırır
+@media (max-width: 575.98px) {
+    .form-control,
+    .form-select {
+        font-size: 16px;
+    }
+
+    .code-input {
+        max-width: 100%;
+        font-size: 1.25rem;
+    }
+}

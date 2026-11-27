@@ -125,6 +125,9 @@ export class UserRequestsService {
         if (request.priorityId) {
             formData.append('priorityId', request.priorityId);
         }
+        if (request.pageUrl) {
+            formData.append('pageUrl', request.pageUrl);
+        }
         files.forEach(file => formData.append('files', file, file.name));
 
         const response = await this.http.post<CreateUserRequestWithFilesResponse>(
@@ -136,6 +139,24 @@ export class UserRequestsService {
 
     update(id: string, request: UpdateUserRequestRequest): Promise<ApiResponse<any>> {
         return this.http.post<any>({ controller: 'UserRequests', action: `update/${id}` }, request);
+    }
+
+    // Talebi verilen kullanıcıya atar (listelerdeki "Üstlen"). Ayrı atama ucu yok; güncelleme ucu tüm alanları istediği
+    // için talep önce sunucudan yeniden okunur, listede eski kalan bir alan başkasının değişikliğini ezmez.
+    async assign(id: string, assignedUserId: string): Promise<void> {
+        const current = (await this.getById(id))?.data;
+        if (!current) throw new Error('Talep bulunamadı.');
+
+        await this.update(id, {
+            assignedUserId,
+            applicationId: current.applicationId || null,
+            categoryId: current.categoryId,
+            statusId: current.statusId,
+            priorityId: current.priorityId,
+            subject: current.subject ?? '',
+            description: current.description ?? '',
+            isBlocked: current.isBlocked ?? false,
+        });
     }
 
     close(id: string): Promise<ApiResponse<any>> {

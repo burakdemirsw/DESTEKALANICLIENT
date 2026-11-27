@@ -6,6 +6,7 @@ import Swal from 'sweetalert2';
 import { PageTitle } from '@app/components/page-title';
 import { ConfirmModal } from '@app/components/confirm-modal';
 import { RowActions } from '@app/components/row-actions/row-actions';
+import { RequestEditModal } from '@app/components/request-edit-modal/request-edit-modal';
 import { RequestResponsiblesService } from '@/app/core/services/request-responsibles.service';
 import { UrlQueryStateService } from '@/app/core/services/url-query-state.service';
 import { RequestResponsibleUser } from '@/app/core/models/request-responsible/request-responsible.models';
@@ -15,20 +16,23 @@ import { RequestApplicationsService } from '@/app/core/services/request-applicat
 import { RequestPrioritiesService } from '@/app/core/services/request-priorities.service';
 import { RequestStatusesService } from '@/app/core/services/request-statuses.service';
 import { UserMenuService } from '@/app/core/services/user-menu.service';
-import {
-    UserRequestResponse,
-    CreateUserRequestRequest,
-    UpdateUserRequestRequest,
-} from '@/app/core/models/user-request/user-request.models';
+import { UserRequestResponse, CreateUserRequestRequest } from '@/app/core/models/user-request/user-request.models';
 import { RequestCategoryResponse } from '@/app/core/models/request-category/request-category.models';
 import { RequestApplicationResponse } from '@/app/core/models/request-application/request-application.models';
 import { RequestPriorityResponse } from '@/app/core/models/request-priority/request-priority.models';
 import { RequestStatusResponse } from '@/app/core/models/request-status/request-status.models';
 import { AuthStateService } from '@core/services/auth-state.service';
 
+interface AdminCreateForm {
+    applicationId: string;
+    categoryId: string;
+    subject: string;
+    description: string;
+}
+
 @Component({
     selector: 'app-user-requests-admin-page',
-    imports: [CommonModule, FormsModule, RouterModule, PageTitle, ConfirmModal, RowActions],
+    imports: [CommonModule, FormsModule, RouterModule, PageTitle, ConfirmModal, RowActions, RequestEditModal],
     templateUrl: './user-requests-admin.html',
 })
 export class UserRequestsAdminPage implements OnInit, OnDestroy {
@@ -47,9 +51,13 @@ export class UserRequestsAdminPage implements OnInit, OnDestroy {
     /** Talep atanabilecek kullanıcılar: destek yöneticileri. */
     managers: RequestResponsibleUser[] = [];
     loading = false;
+    // Yeni talep penceresi
     showModal = false;
-    editMode = false;
-    selectedRequest: UserRequestResponse | null = null;
+    // Düzenlenen talep (ortak Talep Düzenle penceresi)
+    editingRequest: UserRequestResponse | null = null;
+    // "Üstlen": giriş yapan yönetici ve o an üstlenilen talep
+    currentUserId = '';
+    assigningId: string | null = null;
     filterText = '';
     currentPage = 1;
     pageSize = 10;
@@ -64,17 +72,7 @@ export class UserRequestsAdminPage implements OnInit, OnDestroy {
 
     private searchTimer: ReturnType<typeof setTimeout> | null = null;
 
-    form: any = {
-        userId: '',
-        assignedUserId: '',
-        applicationId: '',
-        categoryId: '',
-        statusId: '',
-        priorityId: '',
-        subject: '',
-        description: '',
-        isBlocked: false,
-    };
+    form: AdminCreateForm = { applicationId: '', categoryId: '', subject: '', description: '' };
 
     constructor(
         private requestService: UserRequestsService,
@@ -90,6 +88,7 @@ export class UserRequestsAdminPage implements OnInit, OnDestroy {
     ) {}
 
     ngOnInit(): void {
+        this.currentUserId = this.userMenuService.getUserIdFromToken() ?? '';
         this.readStateFromUrl();
         this.loadRequests();
         this.loadApplications();
@@ -231,66 +230,50 @@ export class UserRequestsAdminPage implements OnInit, OnDestroy {
     }
 
     openCreate(): void {
-        this.editMode = false;
-        this.selectedRequest = null;
-        const userId = this.userMenuService.getUserIdFromToken();
-        this.form = {
-            userId: userId ?? '',
-            assignedUserId: '',
-            applicationId: '',
-            categoryId: '',
-            statusId: '',
-            priorityId: '',
-            subject: '',
-            description: '',
-            isBlocked: false,
-        };
+        this.form = { applicationId: '', categoryId: '', subject: '', description: '' };
         this.showModal = true;
     }
 
+    canAssignToMe(request: UserRequestResponse): boolean {
+        return !!this.currentUserId && request.assignedUserId !== this.currentUserId && !request.isClosed;
+    }
+
+    // "Üstlen": talebi giriş yapan yöneticiye atar.
+    async assignToMe(request: UserRequestResponse): Promise<void> {
+        if (!this.currentUserId || this.assigningId) return;
+        this.assigningId = request.id;
+        try {
+            await this.requestService.assign(request.id, this.currentUserId);
+            this.toast('success', 'Talep üstlenildi.');
+            await this.loadRequests();
+        } catch (err) {
+            this.toast('error', this.describeError(err) || 'Talep üstlenilemedi.');
+        } finally {
+            this.assigningId = null;
+        }
+    }
+
     openEdit(request: UserRequestResponse): void {
-        this.editMode = true;
-        this.selectedRequest = request;
-        this.form = {
-            userId: request.userId ?? '',
-            assignedUserId: request.assignedUserId ?? '',
-            applicationId: request.applicationId ?? '',
-            categoryId: request.categoryId ?? '',
-            statusId: request.statusId ?? '',
-            priorityId: request.priorityId ?? '',
-            subject: request.subject ?? '',
-            description: request.description ?? '',
-            isBlocked: request.isBlocked ?? false,
-        };
-        this.showModal = true;
+        this.editingRequest = request;
+    }
+
+    async onEditSaved(): Promise<void> {
+        this.editingRequest = null;
+        await this.loadRequests();
     }
 
     async save(): Promise<void> {
         if (this.saving) return;
         this.saving = true;
         try {
-            if (this.editMode && this.selectedRequest) {
-                const requestBody: UpdateUserRequestRequest = {
-                    assignedUserId: this.form.assignedUserId || null,
-                    applicationId: this.form.applicationId || null,
-                    categoryId: this.form.categoryId,
-                    statusId: this.form.statusId,
-                    priorityId: this.form.priorityId,
-                    subject: this.form.subject,
-                    description: this.form.description,
-                    isBlocked: this.form.isBlocked,
-                };
-                await this.requestService.update(this.selectedRequest.id, requestBody);
-            } else {
-                const requestBody: CreateUserRequestRequest = {
-                    userId: this.form.userId,
-                    applicationId: this.form.applicationId,
-                    categoryId: this.form.categoryId,
-                    subject: this.form.subject,
-                    description: this.form.description,
-                };
-                await this.requestService.create(requestBody);
-            }
+            const requestBody: CreateUserRequestRequest = {
+                userId: this.userMenuService.getUserIdFromToken() ?? '',
+                applicationId: this.form.applicationId,
+                categoryId: this.form.categoryId,
+                subject: this.form.subject,
+                description: this.form.description,
+            };
+            await this.requestService.create(requestBody);
 
             this.showModal = false;
             await this.loadRequests();

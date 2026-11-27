@@ -35,7 +35,11 @@ import {
     prepareAttachment,
 } from '@/app/utils/request-attachment';
 import { formatDateTime, fullName, getRelativeTimeLabel, isRequestClosed } from '@/app/utils/support-request.utils';
+import { normalizeRequestPageUrl, REQUEST_PAGE_URL_MAX_LENGTH } from '@/app/utils/request-page-url';
 import { csvDateStamp, downloadCsv } from '@/app/utils/csv-export';
+import { RowActions } from '@app/components/row-actions/row-actions';
+import { ConfirmModal } from '@app/components/confirm-modal';
+import { RequestEditModal } from '@app/components/request-edit-modal/request-edit-modal';
 
 type SortDirection = 'desc' | 'asc';
 
@@ -64,6 +68,8 @@ interface CreateForm {
     categoryId: string;
     subject: string;
     description: string;
+    // Sorunun yaşandığı sayfanın adresi (isteğe bağlı)
+    pageUrl: string;
 }
 
 interface CreatePrefill {
@@ -75,7 +81,7 @@ interface CreatePrefill {
 
 @Component({
     selector: 'app-user-requests-page',
-    imports: [CommonModule, FormsModule, RouterModule],
+    imports: [CommonModule, FormsModule, RouterModule, RowActions, ConfirmModal, RequestEditModal],
     templateUrl: './user-requests.html',
     styleUrl: './user-requests.scss',
 })
@@ -91,6 +97,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
     readonly attachmentRulesText = ATTACHMENT_RULES_TEXT;
     readonly maxAttachments = MAX_REQUEST_ATTACHMENTS;
     readonly minDescriptionLength = UserRequestsPage.MIN_DESCRIPTION_LENGTH;
+    readonly pageUrlMaxLength = REQUEST_PAGE_URL_MAX_LENGTH;
 
     private searchTimer: ReturnType<typeof setTimeout> | null = null;
     private draftTimer: ReturnType<typeof setTimeout> | null = null;
@@ -138,6 +145,12 @@ export class UserRequestsPage implements OnInit, OnDestroy {
     dragActive = false;
     draftRestoredAt = '';
     similarRequests: UserRequestResponse[] = [];
+
+    // Satır işlemleri (yalnız yönetici): üstlenme, düzenleme, kapatma / silme onayı
+    assigningId: string | null = null;
+    editingRequest: UserRequest | null = null;
+    pendingAction: { kind: 'close' | 'delete'; request: UserRequest } | null = null;
+    actionBusy = false;
 
     constructor(
         private route: ActivatedRoute,
@@ -193,6 +206,78 @@ export class UserRequestsPage implements OnInit, OnDestroy {
     @HostListener('document:keydown.escape')
     onEscape(): void {
         if (this.showModal && !this.saving) this.closeModal();
+    }
+
+    // ── Satır işlemleri (Tüm Talepler'deki gibi; yalnız yöneticiye gösterilir, yetkiyi API verir) ──
+    canAssignToMe(request: UserRequest): boolean {
+        return !!this.currentUserId && request.assignedUserId !== this.currentUserId && !this.isClosed(request);
+    }
+
+    // "Üstlen": talebi giriş yapan yöneticiye atar.
+    async assignToMe(request: UserRequest): Promise<void> {
+        if (!this.currentUserId || this.assigningId) return;
+        this.assigningId = request.id;
+        try {
+            await this.requestService.assign(request.id, this.currentUserId);
+            this.toast('success', 'Talep üstlenildi.');
+            await this.loadRequests(true);
+        } catch (err) {
+            this.toast('error', this.describeError(err) || 'Talep üstlenilemedi.');
+        } finally {
+            this.assigningId = null;
+        }
+    }
+
+    openEdit(request: UserRequest): void {
+        this.editingRequest = request;
+    }
+
+    async onEditSaved(): Promise<void> {
+        this.editingRequest = null;
+        await this.loadRequests(true);
+    }
+
+    closeRequest(request: UserRequest): void {
+        this.pendingAction = { kind: 'close', request };
+    }
+
+    deleteRequest(request: UserRequest): void {
+        this.pendingAction = { kind: 'delete', request };
+    }
+
+    cancelPendingAction(): void {
+        if (!this.actionBusy) this.pendingAction = null;
+    }
+
+    get pendingActionMessage(): string {
+        const action = this.pendingAction;
+        if (!action) return '';
+        const subject = action.request.subject || action.request.requestNo || 'Talep';
+        return action.kind === 'close'
+            ? `“${subject}” talebi kapatılacak ve durumu Tamamlandı olacak.`
+            : `“${subject}” talebi ve tüm mesajları kalıcı olarak silinecek. Bu işlem geri alınamaz.`;
+    }
+
+    async confirmPendingAction(): Promise<void> {
+        const action = this.pendingAction;
+        if (!action || this.actionBusy) return;
+
+        this.actionBusy = true;
+        try {
+            if (action.kind === 'close') {
+                await this.requestService.close(action.request.id);
+                this.toast('success', 'Talep kapatıldı.');
+            } else {
+                await this.requestService.delete(action.request.id);
+                this.toast('success', 'Talep silindi.');
+            }
+            this.pendingAction = null;
+            await this.loadRequests(true);
+        } catch (err) {
+            this.toast('error', this.describeError(err) || 'İşlem yapılamadı.');
+        } finally {
+            this.actionBusy = false;
+        }
     }
 
     // ── Adres çubuğu ──
@@ -469,7 +554,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
 
     // ── Yeni talep formu ──
     private emptyForm(): CreateForm {
-        return { applicationId: '', categoryId: '', subject: '', description: '' };
+        return { applicationId: '', categoryId: '', subject: '', description: '', pageUrl: '' };
     }
 
     openCreate(prefill?: CreatePrefill): void {
@@ -486,6 +571,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
                 categoryId: prefill.applicationId ? (prefill.categoryId ?? '') : '',
                 subject: prefill.subject ?? '',
                 description: prefill.relatedRequestNo ? `İlgili talep: ${prefill.relatedRequestNo}\n\n` : '',
+                pageUrl: '',
             };
         } else {
             const draft = this.draftService.load(this.currentUserId);
@@ -495,6 +581,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
                     categoryId: this.categories.some(c => c.id === draft.categoryId) ? draft.categoryId : '',
                     subject: draft.subject,
                     description: draft.description,
+                    pageUrl: draft.pageUrl ?? '',
                 }
                 : this.emptyForm();
             this.draftRestoredAt = draft ? formatDateTime(draft.savedAt) : '';
@@ -643,13 +730,20 @@ export class UserRequestsPage implements OnInit, OnDestroy {
             this.form.applicationId &&
             this.form.categoryId &&
             this.form.subject.trim() &&
-            this.descriptionLength >= UserRequestsPage.MIN_DESCRIPTION_LENGTH
+            this.descriptionLength >= UserRequestsPage.MIN_DESCRIPTION_LENGTH &&
+            !this.isPageUrlInvalid()
         );
+    }
+
+    // Sayfa bağlantısı isteğe bağlıdır; yazıldıysa http / https adresi olmalıdır
+    isPageUrlInvalid(): boolean {
+        return normalizeRequestPageUrl(this.form.pageUrl) === null;
     }
 
     shouldShowErrorFor(field: keyof CreateForm): boolean {
         if (!this.saveAttempted) return false;
         if (field === 'description') return this.descriptionLength < UserRequestsPage.MIN_DESCRIPTION_LENGTH;
+        if (field === 'pageUrl') return this.isPageUrlInvalid();
         return !this.form[field].trim();
     }
 
@@ -738,6 +832,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
             categoryId: this.form.categoryId,
             subject: this.form.subject.trim(),
             description: this.form.description.trim(),
+            pageUrl: normalizeRequestPageUrl(this.form.pageUrl) || null,
         };
 
         this.saving = true;

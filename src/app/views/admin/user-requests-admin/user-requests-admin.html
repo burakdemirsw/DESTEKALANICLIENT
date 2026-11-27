@@ -76,6 +76,11 @@
                                                 <a class="dropdown-item" [routerLink]="['/admin/user-requests', item.id]">
                                                     <i class="fa-regular fa-eye me-2 text-muted"></i>Detay
                                                 </a>
+                                                @if (canAssignToMe(item)) {
+                                                    <button type="button" class="dropdown-item" [disabled]="!!assigningId" (click)="assignToMe(item)">
+                                                        <i class="fa-regular fa-hand me-2 text-muted"></i>Üstlen
+                                                    </button>
+                                                }
                                                 <button type="button" class="dropdown-item" (click)="openEdit(item)">
                                                     <i class="fa-regular fa-pen-to-square me-2 text-muted"></i>Düzenle
                                                 </button>
@@ -189,7 +194,7 @@
         <div class="modal-dialog modal-lg modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">{{ editMode ? 'Talep Düzenle' : 'Yeni Talep' }}</h5>
+                    <h5 class="modal-title">Yeni Talep</h5>
                     <button type="button" class="btn-close" (click)="closeModal()"></button>
                 </div>
                 <div class="modal-body">
@@ -225,46 +230,6 @@
                                     }
                                 </select>
                             </div>
-                            @if (editMode) {
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label">Öncelik</label>
-                                    <select class="form-select" [(ngModel)]="form.priorityId" name="priorityId" required>
-                                        <option value="">Seçiniz...</option>
-                                        @for (priority of priorities; track $index) {
-                                            <option [value]="priority.id">{{ priority.name }}</option>
-                                        }
-                                    </select>
-                                </div>
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label">Durum</label>
-                                    <select class="form-select" [(ngModel)]="form.statusId" name="statusId" required>
-                                        <option value="">Seçiniz...</option>
-                                        @for (status of statuses; track $index) {
-                                            <option [value]="status.id">{{ status.name }}</option>
-                                        }
-                                    </select>
-                                </div>
-                            }
-                        </div>
-                        <div class="row">
-                            @if (editMode) {
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label">Atanan Kişi</label>
-                                    <select class="form-select" [(ngModel)]="form.assignedUserId" name="assignedUserId">
-                                        <option value="">Atanmadı</option>
-                                        @for (manager of managers; track manager.userId) {
-                                            <option [value]="manager.userId">{{ manager.fullName }}</option>
-                                        }
-                                    </select>
-                                    <div class="form-text">Yalnız destek yöneticileri listelenir.</div>
-                                </div>
-                                <div class="col-md-6 mb-3">
-                                    <div class="form-check form-switch mt-4">
-                                        <input class="form-check-input" type="checkbox" [(ngModel)]="form.isBlocked" name="isBlocked" id="isBlockedSwitchAdmin">
-                                        <label class="form-check-label" for="isBlockedSwitchAdmin">Pasif (Engelli)</label>
-                                    </div>
-                                </div>
-                            }
                         </div>
                     </form>
                 </div>
@@ -274,12 +239,24 @@
                         @if (saving) {
                             <span class="spinner-border spinner-border-sm me-1" role="status"></span>
                         }
-                        {{ editMode ? 'Güncelle' : 'Kaydet' }}
+                        Kaydet
                     </button>
                 </div>
             </div>
         </div>
     </div>
+}
+
+@if (editingRequest) {
+    <app-request-edit-modal
+        [request]="editingRequest"
+        [applications]="applications"
+        [categories]="categories"
+        [priorities]="priorities"
+        [statuses]="statuses"
+        [managers]="managers.length ? managers : null"
+        (saved)="onEditSaved()"
+        (cancelled)="editingRequest = null" />
 }
 
 @if (pendingAction) {

@@ -3,6 +3,7 @@ import {NgIcon} from '@ng-icons/core';
 import {LayoutStoreService} from '@core/services/layout-store.service';
 import {LogoComponent} from '@/app/components/logo/logo.component';
 import {UserProfile} from '@layouts/components/topbar/components/user-profile/user-profile';
+import {NotificationBell} from '@app/components/notification-bell/notification-bell';
 
 @Component({
     selector: 'app-topbar',
@@ -10,6 +11,7 @@ import {UserProfile} from '@layouts/components/topbar/components/user-profile/us
         NgIcon,
         LogoComponent,
         UserProfile,
+        NotificationBell,
     ],
     templateUrl: './topbar.html'
 })

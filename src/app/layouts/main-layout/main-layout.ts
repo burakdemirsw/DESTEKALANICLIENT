@@ -4,6 +4,7 @@ import {RouterOutlet} from '@angular/router';
 import {HorizontalLayout} from '@layouts/horizontal-layout/horizontal-layout';
 import {LayoutStoreService} from '@core/services/layout-store.service';
 import {RequestActivityNotifierService} from '@core/services/request-activity-notifier.service';
+import {OwnAccountPrompt} from '@app/components/own-account-prompt/own-account-prompt';
 
 @Component({
     selector: 'app-main-layout',
@@ -11,7 +12,7 @@ import {RequestActivityNotifierService} from '@core/services/request-activity-no
         VerticalLayout,
         RouterOutlet,
         HorizontalLayout,
-
+        OwnAccountPrompt,
     ],
     templateUrl: './main-layout.html',
 })

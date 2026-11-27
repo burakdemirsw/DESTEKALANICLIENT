@@ -5,6 +5,8 @@ export interface RequestDraft {
     categoryId: string;
     subject: string;
     description: string;
+    // Sorunun yaşandığı sayfanın adresi (isteğe bağlı; eski taslaklarda yoktur)
+    pageUrl?: string;
     savedAt: string;
 }
 
@@ -25,6 +27,7 @@ export class RequestDraftService {
                 categoryId: typeof draft.categoryId === 'string' ? draft.categoryId : '',
                 subject: typeof draft.subject === 'string' ? draft.subject : '',
                 description: typeof draft.description === 'string' ? draft.description : '',
+                pageUrl: typeof draft.pageUrl === 'string' ? draft.pageUrl : '',
                 savedAt: typeof draft.savedAt === 'string' ? draft.savedAt : '',
             };
             return this.hasContent(result) ? result : null;
@@ -57,7 +60,7 @@ export class RequestDraftService {
     }
 
     // Yalnız uygulama seçilmiş boş form taslak sayılmaz
-    private hasContent(draft: Pick<RequestDraft, 'subject' | 'description'>): boolean {
-        return !!(draft.subject.trim() || draft.description.trim());
+    private hasContent(draft: Pick<RequestDraft, 'subject' | 'description' | 'pageUrl'>): boolean {
+        return !!(draft.subject.trim() || draft.description.trim() || draft.pageUrl?.trim());
     }
 }

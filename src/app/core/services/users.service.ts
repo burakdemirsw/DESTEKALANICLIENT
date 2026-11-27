@@ -1,6 +1,12 @@
 import { Injectable } from '@angular/core';
 import { HttpClientService } from './http-client.service';
-import { CreateUserRequest, UpdateUserRequest, UserResponse } from '../models/user/user.models';
+import {
+  CreateOwnAccountRequest,
+  CreateUserRequest,
+  SendOwnAccountCodeRequest,
+  UpdateUserRequest,
+  UserResponse,
+} from '../models/user/user.models';
 import { ApiResponse } from '../models/api-response.model';
 import {
   AdminPaginationRequest,
@@ -45,6 +51,16 @@ export class UsersService {
       return this.http.post<UserResponse>({ controller: 'Users', action: `company/${companyId}` }, request);
     }
     return this.http.post<UserResponse>({ controller: 'Users' }, request);
+  }
+
+  /** Kendi hesabını ekleyecek kişinin e-postasına 6 haneli doğrulama kodu gönderir (60 sn'de bir istenebilir). */
+  sendOwnAccountCode(request: SendOwnAccountCodeRequest): Promise<ApiResponse<object>> {
+    return this.http.post<object>({ controller: 'Users', action: 'own-account/send-code' }, request);
+  }
+
+  /** Kodla doğrulanan e-postayla giriş yapanın şirketine kullanıcı ekler (e-postası onaylı açılır). */
+  createOwnAccount(request: CreateOwnAccountRequest): Promise<ApiResponse<UserResponse>> {
+    return this.http.post<UserResponse>({ controller: 'Users', action: 'own-account' }, request);
   }
 
   registerWithCompany(request: RegisterWithCompanyRequest): Promise<ApiResponse<UserResponse>> {

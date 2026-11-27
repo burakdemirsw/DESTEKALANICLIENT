@@ -18,9 +18,15 @@ değiştirilmez.
   - Kalan sayfalar: Anasayfa (`/dashboard`); Destek Merkezi (`/admin/user-requests`, `/admin/user-requests/all`,
     `/admin/user-requests/:id`, `/admin/request-applications`, `/admin/request-categories`,
     `/admin/request-responsibles`, `/admin/request-statuses`, `/admin/request-priorities`); Şirket Bilgileri
-    (`/admin/company-detail`); Sistem Yönetimi (`/admin/companies`, `/admin/companies/:id`, `/admin/user-types`, `/admin/roles`,
-    `/admin/role-assignments`, `/admin/menus`, `/admin/role-menus`, `/admin/mail-settings`, `/admin/aws-s3-settings`,
-    `/admin/cloudinary-settings`, `/admin/app-logs`); profil (`/users/profile`), sürüm notları, auth ve hata sayfaları.
+    (`/admin/company-detail`); Sistem Yönetimi (`/admin/companies`, `/admin/companies/:id`, `/admin/company-contacts`,
+    `/admin/contact-types`, `/admin/user-types`, `/admin/roles`, `/admin/role-assignments`, `/admin/menus`,
+    `/admin/role-menus`, `/admin/mail-settings`, `/admin/aws-s3-settings`, `/admin/cloudinary-settings`,
+    `/admin/app-logs`); profil (`/users/profile`), sürüm notları, auth ve hata sayfaları.
+  - **Şirket iletişim bilgileri** (27.11.2026): müşteriden sürekli istenen bilgiler (AnyDesk No, Telefon No vb.) şirkete
+    bağlı tutulur. Tipler İletişim Tipleri'nde (`ContactTypes`), bilgiler Şirket İletişim Bilgileri'nde
+    (`CompanyContacts`) tanımlanır; talep detayında yöneticiye talebin şirketinin İletişim Bilgileri paneli
+    (`components/company-contacts-panel`) gösterilir, oradan da eklenir / düzenlenir. Ekle / düzenle penceresi ortaktır
+    (`components/company-contact-modal`). Uçların hepsi yalnız yöneticiye açıktır; şirket kullanıcısı göremez.
   - **Destek talebi yapısını bozacak hiçbir alan kaldırılmaz.** Talep, talep mesajı / dosya eki, talep uygulaması,
     kategori, durum, öncelik, mail ayarları (bildirim e-postası) ve dosya depolama ayarları (S3 / Cloudinary) bu yapının
     parçasıdır.
@@ -35,7 +41,7 @@ değiştirilmez.
   sorumlusu olmayan talep tüm yöneticilere düşer. Sorumlu yalnız `Destek Alanı Yönetici` rolündeki kullanıcı olabilir.
 - **Yan menü yalnız destek alanını içerir:** Anasayfa, Destek Merkezi (Destek Taleplerim, Tüm Talepler, Talep
   Uygulamaları, Talep Kategorileri, Talep Sorumluları, Talep Durumları, Talep Öncelikleri), Şirket Bilgileri, Sistem
-  Yönetimi (… Sistem Logları) ve en altta ayrı öğe olarak Sürüm Notları (`release-notes`, iki rolde de görünür). Yeni
+  Yönetimi (Şirketler, Şirket İletişim Bilgileri, İletişim Tipleri, … Sistem Logları) ve en altta ayrı öğe olarak Sürüm Notları (`release-notes`, iki rolde de görünür). Yeni
   sayfa bu gruplardan birine eklenir (bkz. "Yeni Sayfa / Menü"); `Destek Alanı` rolüne yalnız Anasayfa, Destek
   Taleplerim, Şirket Bilgileri, profil ve Sürüm Notları atanmıştır.
 

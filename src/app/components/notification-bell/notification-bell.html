@@ -1,0 +1,65 @@
+<div ngbDropdown #dropdown="ngbDropdown" class="d-inline-flex" [placement]="placement" container="body"
+     (openChange)="onOpenChange($event)">
+    <button type="button" ngbDropdownToggle
+            class="btn btn-link p-0 position-relative drop-arrow-none bell-btn"
+            [class.link-reset]="variant === 'sidenav'"
+            [class.text-muted]="variant === 'sidenav'"
+            [class.sidenav-action-btn]="variant === 'sidenav'"
+            [class.topbar-link]="variant === 'topbar'"
+            title="Bildirimler" aria-label="Bildirimler">
+        <ng-icon name="tablerBell" [size]="variant === 'topbar' ? '22' : '20'" class="align-middle"/>
+        @if (unreadCount > 0) {
+            <span class="position-absolute translate-middle badge rounded-pill bg-danger"
+                  [class.sidenav-notif-badge]="variant === 'sidenav'"
+                  [class.bell-badge-topbar]="variant === 'topbar'">
+                {{ unreadCount > 99 ? '99+' : unreadCount }}
+            </span>
+        }
+    </button>
+
+    <div ngbDropdownMenu class="dropdown-menu p-0 notification-panel">
+        <div class="d-flex align-items-center justify-content-between gap-2 px-3 py-2 border-bottom">
+            <h6 class="m-0 fw-semibold">Bildirimler</h6>
+            @if (unreadCount > 0) {
+                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none mark-all-btn"
+                        [disabled]="markingAll" (click)="markAllAsRead()">
+                    Tümünü okundu yap
+                </button>
+            }
+        </div>
+
+        <div class="notification-list">
+            @if (loading && !items.length) {
+                <div class="text-center text-muted small py-4">
+                    <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Yükleniyor…
+                </div>
+            } @else if (loadError) {
+                <div class="text-center text-muted small py-4 px-3">
+                    Bildirimler yüklenemedi.
+                    <button type="button" class="btn btn-link btn-sm p-0 align-baseline" (click)="load()">Tekrar dene</button>
+                </div>
+            } @else {
+                @for (item of items; track item.id) {
+                    <a class="notification-item d-flex gap-2 px-3 py-2 text-reset text-decoration-none"
+                       [class.unread]="!item.isRead"
+                       [routerLink]="['/admin/user-requests', item.requestId]"
+                       (click)="onItemClick(item, dropdown)">
+                        <i class="fa-solid {{ iconFor(item.type) }} text-muted notification-icon" aria-hidden="true"></i>
+                        <div class="flex-grow-1 notification-body">
+                            <div class="notification-title">{{ item.title }}</div>
+                            @if (item.message) {
+                                <div class="notification-message text-muted small">{{ item.message }}</div>
+                            }
+                            <div class="text-muted small">{{ item.createdDate | date: 'dd.MM.yyyy HH:mm' }}</div>
+                        </div>
+                        @if (!item.isRead) {
+                            <span class="unread-dot flex-shrink-0" title="Okunmadı"></span>
+                        }
+                    </a>
+                } @empty {
+                    <div class="text-center text-muted small py-4">Bildirim yok.</div>
+                }
+            }
+        </div>
+    </div>
+</div>

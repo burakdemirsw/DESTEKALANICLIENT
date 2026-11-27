@@ -10,16 +10,8 @@
 
         <!-- Action Buttons -->
         <div class="ms-auto d-flex align-items-center gap-1 sidenav-profile-actions">
-            <!-- Notification Bell -->
-            <a routerLink="/admin/notifications" class="btn btn-link p-0 link-reset text-muted position-relative sidenav-action-btn"
-               title="Bildirimler">
-                <ng-icon name="tablerBell" size="20" class="align-middle"/>
-                @if (unreadCount > 0) {
-                    <span class="position-absolute translate-middle badge rounded-pill bg-danger sidenav-notif-badge">
-                        {{ unreadCount > 99 ? '99+' : unreadCount }}
-                    </span>
-                }
-            </a>
+            <!-- Talep bildirimleri (zil) -->
+            <app-notification-bell/>
 
             <!-- Dropdown Menu -->
             <div ngbDropdown [placement]="'top-end'" container="body">

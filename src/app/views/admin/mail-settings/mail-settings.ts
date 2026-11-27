@@ -31,6 +31,11 @@ export class MailSettingsPage implements OnInit {
 
     constructor(private mailService: MailSettingsService) {}
 
+    // Bildirim e-postaları varsayılan (ilk sıradaki) ve aktif ayarla gönderilir; yoksa hiç mail gitmez
+    get hasActiveDefault(): boolean {
+        return this.settings.some(setting => setting.isFirst && !setting.isBlocked);
+    }
+
     ngOnInit(): void {
         this.loadSettings();
     }

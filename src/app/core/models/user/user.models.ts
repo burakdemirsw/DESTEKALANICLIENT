@@ -6,6 +6,16 @@ export interface CreateUserRequest {
   gender: string;
 }
 
+/** Kendi hesabını ekleyecek kişinin e-postasına doğrulama kodu gönderme isteği. */
+export interface SendOwnAccountCodeRequest {
+  email: string;
+}
+
+/** E-postası kodla doğrulanan kullanıcıyı giriş yapanın şirketine ekleme isteği (şirket token'dan alınır). */
+export interface CreateOwnAccountRequest extends CreateUserRequest {
+  code: string;
+}
+
 export interface UpdateUserRequest {
   name: string;
   lastName: string;

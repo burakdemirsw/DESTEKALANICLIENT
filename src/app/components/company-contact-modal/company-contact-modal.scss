@@ -1,0 +1,13 @@
+// Şirket iletişim bilgisi ekleme / düzenleme penceresi
+
+.cc-modal-backdrop {
+    background: rgba(9, 9, 11, 0.55);
+}
+
+@media (max-width: 575.98px) {
+    // iPhone Safari odaklanınca sayfayı yakınlaştırmasın
+    .form-control,
+    .form-select {
+        font-size: 16px;
+    }
+}

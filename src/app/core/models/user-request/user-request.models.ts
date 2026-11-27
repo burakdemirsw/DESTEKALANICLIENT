@@ -41,7 +41,11 @@ export interface UserRequest extends UserRequestActivityInfo {
     colorCode?: string | null;
     priorityName?: string | null;
     companyDescription?: string | null;
+    // Talebin şirketi: yönetici talep detayında şirketin iletişim bilgilerini görür (eski API'de gelmez)
+    companyId?: string | null;
     priorityColorCode?: string | null;
+    // Talep açanın verdiği, sorunun yaşandığı sayfanın adresi (isteğe bağlı)
+    pageUrl?: string | null;
 }
 
 export interface UserRequestResponse extends UserRequestActivityInfo {
@@ -67,10 +71,12 @@ export interface UserRequestResponse extends UserRequestActivityInfo {
     colorCode?: string | null;
     priorityName: string;
     companyDescription?: string | null;
+    companyId?: string | null;
     userName: string;
     userLastName?: string | null;
     assignedUserName: string;
     assignedUserLastName?: string | null;
+    pageUrl?: string | null;
 }
 
 export interface CreateUserRequestRequest {
@@ -81,6 +87,8 @@ export interface CreateUserRequestRequest {
     description: string;
     // Talep açanın seçtiği öncelik (aciliyet); boşsa varsayılan öncelik
     priorityId?: string | null;
+    // Sorunun yaşandığı sayfanın adresi (isteğe bağlı; kuralı utils/request-page-url.ts)
+    pageUrl?: string | null;
 }
 
 // POST UserRequests/with-files yanıtı. failedFiles: denetimden geçip sunucuda kaydedilemeyen dosyaların adları.

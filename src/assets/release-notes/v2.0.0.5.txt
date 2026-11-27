@@ -1,0 +1,66 @@
+Sürüm 2.0.0.5 - 27.11.2026 11:49
+
+Giriş
+- Şirketin ortak e-posta adresiyle giriş yapıldığında, kişinin kendi e-posta adresiyle şirkete kullanıcı eklemesi için
+  bir pencere açılır. "Daha Sonra" denirse pencere bir sonraki girişte yeniden gösterilir.
+- Kendi hesabınızı eklerken e-posta adresinize 6 haneli bir doğrulama kodu gönderilir; hesap, kod girildikten sonra
+  onaylı e-postayla açılır. Kod 10 dakika geçerlidir ve gerekirse yeniden istenebilir.
+
+Destek Taleplerim
+- Listenin ilk sütununa İşlemler menüsü eklendi: talebin detayına buradan gidilir. Yöneticiler ayrıca Tüm Talepler'deki
+  gibi talebi üstlenebilir, düzenleyebilir, kapatabilir ve silebilir.
+- Yeni Talep penceresine isteğe bağlı "Sorunun Yaşandığı Sayfa" alanı eklendi: sorunu yaşadığınız sayfanın adresini
+  yapıştırırsanız destek ekibi o sayfaya doğrudan ulaşır.
+
+Tüm Talepler
+- Talep düzenleme penceresi yenilendi: zorunlu alanlar boş bırakılınca uyarı gösterilir, kategori listesinde yalnız
+  seçili uygulamaya ait kategoriler çıkar.
+- İşlemler menüsüne "Üstlen" eklendi: açık talep tek tıkla size atanır. Size atanmış ya da kapanmış talepte görünmez.
+- Talep numaraları artık tekrar etmez; bir talep silinse de yeni talep sıradaki numarayı alır. Aynı numarayı taşıyan
+  iki eski talebin numarası düzeltildi: REQ-2026-00004 "Kapıda Ödeme / Havale Siparişlerinde İade Seçenekleri"
+  talebi REQ-2026-00001, REQ-2026-00005 "İade Kodları Formatı" talebi REQ-2026-00002 oldu.
+
+Talep Detayı
+- Talebin durumu, önceliği ya da atanan kişisi değiştirildiğinde, talep kapatıldığında, yeniden açıldığında ya da
+  çözümü onaylandığında karşı taraf bunu mesajlarda olduğu gibi anında görür: köşede bildirim çıkar, açık olan talep
+  sayfası kendiliğinden yenilenir. Talep başka bir sayfadayken de bildirim gelir; tıklanınca talep açılır.
+- Yöneticiler sağ tarafta talebi açan şirketin İletişim Bilgileri'ni (AnyDesk No, Telefon No vb.) görür; yeni bilgi
+  buradan eklenebilir, var olan bilgi düzenlenip silinebilir.
+- Yeni açılan talep artık "Yeni" durumuyla başlar; talep "İşleme Alındı"ya yalnız destek ekibi durumu değiştirince
+  geçer. Daha önce açılıp destek ekibinin henüz ilgilenmediği talepler de "Yeni" durumuna alındı.
+- Talep açılırken sorunun yaşandığı sayfa verildiyse Talep Bilgileri'nde bağlantı olarak görünür; tıklanınca sayfa
+  yeni sekmede açılır.
+
+Şirket İletişim Bilgileri
+- Yeni ekran (Sistem Yönetimi altında, yalnız yöneticiler): şirketlerin AnyDesk No, Telefon No gibi iletişim bilgileri
+  listelenir; şirkete, tipe ya da metne göre aranır, yeni bilgi eklenir, düzenlenir ve silinir. Bir şirkete aynı tipten
+  birden çok bilgi (örn. iki AnyDesk No) not ile birlikte girilebilir.
+
+İletişim Tipleri
+- Yeni ekran (Sistem Yönetimi altında, yalnız yöneticiler): şirketlerden istenen bilgilerin türleri tanımlanır
+  (başlangıçta AnyDesk No ve Telefon No). Pasif yapılan tip yeni bilgide seçilemez; o tipte bilgisi olan tip silinemez.
+
+Bildirimler
+- Yan menünün altındaki zil artık çalışıyor: size gelen talep bildirimleri (yeni talep, yanıt, durum değişikliği, size
+  atanan ya da size düşen talep, kapatma, çözüm onayı, yeniden açma) burada listelenir. Okunmamış bildirim sayısı zilin
+  üstünde görünür ve yeni bildirim gelince sayfa yenilemeden artar.
+- Bildirime tıklanınca talep açılır; talep açılınca o talebin bildirimleri okundu olur. "Tümünü okundu yap" ile hepsi
+  birden okundu yapılır.
+- Telefonda zil üst çubukta da görünür.
+- Sunucu bağlantısı koparsa (örn. güncelleme sırasında) anlık bildirimler sayfa yenilemeden kendiliğinden geri gelir;
+  bu arada olanlar için listeler ve açık talep sayfası yenilenir.
+
+E-posta Bildirimleri
+- Talep açılması ve yanıtlanmasının yanında şu durumlarda da ilgili kişilere e-posta gider: talep size atandığında ya
+  da kategorisi değişip size düştüğünde, talep kapatıldığında (talep sahibine), talep sahibi çözümü onayladığında ve
+  talep yeniden açıldığında.
+- E-posta o an gönderilemezse (örn. mail sunucusuna geçici olarak ulaşılamazsa) birkaç kez yeniden denenir.
+- "Talebiniz alındı" e-postası diğer bildirim e-postalarıyla aynı sade görünüme geçti; kayıt e-postasının konusundaki
+  eski ürün adı düzeltildi.
+
+Talep Durumları
+- Durum eklerken ve düzenlerken "Talep sahibine e-posta ile bildir" seçeneği eklendi: talep işaretli bir duruma
+  geçirildiğinde talep sahibine e-posta gider. Başlangıçta yalnız "Tamamlandı" işaretli.
+
+Mail Ayarları
+- Varsayılan ve aktif bir mail ayarı yoksa, bildirim e-postalarının gönderilemediğini söyleyen uyarı gösterilir.

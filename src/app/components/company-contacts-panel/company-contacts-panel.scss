@@ -1,0 +1,61 @@
+// Şirketin iletişim bilgileri paneli (talep detayının sağ kolonu). Panel iskeleti ortak .sa-* sınıflarından gelir.
+
+// Sağ kolonun son paneli olduğunda kalan yüksekliği doldurur
+:host {
+    display: flex;
+    flex-direction: column;
+}
+
+.cc-panel {
+    flex: 1 1 auto;
+    height: auto;
+}
+
+.cc-panel-head {
+    align-items: center;
+    flex-wrap: nowrap;
+}
+
+.cc-add {
+    flex-shrink: 0;
+    min-height: 36px;
+}
+
+.cc-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cc-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem 1.25rem;
+    border-top: 1px solid var(--ins-border-color);
+}
+
+.cc-main {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.cc-type {
+    color: var(--ins-secondary-color);
+    font-size: 0.8125rem;
+}
+
+.cc-value {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.cc-note {
+    color: var(--ins-secondary-color);
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+}
+
+.cc-empty {
+    border-top: 1px solid var(--ins-border-color);
+}

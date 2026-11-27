@@ -1,0 +1,70 @@
+<div class="sa-panel cc-panel">
+    <div class="sa-panel-head cc-panel-head">
+        <div class="min-w-0">
+            <h2 class="sa-panel-title">İletişim Bilgileri</h2>
+            @if (companyName) {
+                <a class="sa-panel-note text-break" [routerLink]="['/admin/companies', companyId]">{{ companyName }}</a>
+            }
+        </div>
+        <button type="button" class="btn btn-light btn-sm cc-add" [disabled]="loading" (click)="openCreate()">
+            <i class="fa-solid fa-plus me-1"></i>Ekle
+        </button>
+    </div>
+
+    @if (loading && !contacts.length) {
+        <div class="sa-empty">
+            <span class="spinner-border spinner-border-sm text-primary me-2" role="status"></span>Yükleniyor...
+        </div>
+    } @else if (loadError) {
+        <div class="sa-empty">
+            <p class="mb-2 text-break">{{ loadError }}</p>
+            <button type="button" class="btn btn-sm btn-light" (click)="load()">Tekrar Dene</button>
+        </div>
+    } @else {
+        <ul class="cc-list">
+            @for (contact of contacts; track contact.id) {
+                <li class="cc-item">
+                    <app-row-actions label="İletişim bilgisi işlemleri">
+                        <button type="button" class="dropdown-item" (click)="openEdit(contact)">
+                            <i class="fa-regular fa-pen-to-square me-2 text-muted"></i>Düzenle
+                        </button>
+                        <div class="dropdown-divider"></div>
+                        <button type="button" class="dropdown-item text-danger" (click)="askDelete(contact)">
+                            <i class="fa-regular fa-trash-can me-2"></i>Sil
+                        </button>
+                    </app-row-actions>
+                    <div class="cc-main">
+                        <div class="cc-type">{{ contact.contactTypeName }}</div>
+                        <div class="cc-value">{{ contact.value }}</div>
+                        @if (contact.description) {
+                            <div class="cc-note">{{ contact.description }}</div>
+                        }
+                    </div>
+                </li>
+            } @empty {
+                <li class="sa-empty cc-empty">Bu şirket için iletişim bilgisi girilmemiş.</li>
+            }
+        </ul>
+    }
+</div>
+
+@if (showModal) {
+    <app-company-contact-modal
+        [contact]="editing"
+        [companyId]="companyId"
+        [companyName]="companyName"
+        [contactTypes]="contactTypes"
+        (saved)="onSaved()"
+        (cancelled)="closeModal()" />
+}
+
+@if (deleteTarget) {
+    <app-confirm-modal
+        title="İletişim Bilgisini Sil"
+        [message]="deleteTarget.contactTypeName + ': ' + deleteTarget.value + ' silinecek. Bu işlem geri alınamaz.'"
+        confirmText="Sil"
+        [danger]="true"
+        [busy]="deleting"
+        (confirmed)="confirmDelete()"
+        (cancelled)="cancelDelete()" />
+}

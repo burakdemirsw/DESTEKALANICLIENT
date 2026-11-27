@@ -1,0 +1,23 @@
+.request-edit-backdrop {
+    background: rgba(9, 9, 11, 0.55);
+}
+
+.min-w-0 {
+    min-width: 0;
+}
+
+// Anahtar, yanındaki seçim kutusuyla aynı yükseklikte durur
+.request-edit-switch {
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+// iPhone Safari odaklanınca sayfayı yakınlaştırmasın
+@media (max-width: 575.98px) {
+    .form-control,
+    .form-select {
+        font-size: 16px;
+    }
+}

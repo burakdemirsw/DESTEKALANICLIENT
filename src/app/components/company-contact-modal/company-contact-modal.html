@@ -1,0 +1,80 @@
+<div class="modal fade show d-block cc-modal-backdrop" tabindex="-1" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">{{ isEdit ? 'İletişim Bilgisini Düzenle' : 'İletişim Bilgisi Ekle' }}</h5>
+                <button type="button" class="btn-close" aria-label="Kapat" [disabled]="saving" (click)="cancel()"></button>
+            </div>
+            <div class="modal-body">
+                @if (error) {
+                    <div class="alert alert-danger py-2" role="alert">
+                        <i class="fa-solid fa-circle-exclamation me-1"></i>{{ error }}
+                    </div>
+                }
+                <form id="companyContactForm" (ngSubmit)="save()">
+                    <div class="mb-3">
+                        <label class="form-label" [attr.for]="showCompanySelect ? 'ccCompany' : null">Şirket</label>
+                        @if (showCompanySelect) {
+                            <select id="ccCompany" class="form-select" name="companyId" [(ngModel)]="selectedCompanyId">
+                                <option value="">Şirket seçiniz...</option>
+                                @for (company of companies; track company.id) {
+                                    <option [value]="company.id">{{ company.name }}</option>
+                                }
+                            </select>
+                            @if (!selectedCompanyId) {
+                                <div class="form-text">Şirket seçiniz.</div>
+                            }
+                        } @else {
+                            <div class="form-control-plaintext fw-medium text-break py-0">{{ fixedCompanyName || '-' }}</div>
+                            @if (isEdit) {
+                                <div class="form-text">Kaydın şirketi değiştirilemez; yanlış şirkete girildiyse silip doğru şirkete ekleyin.</div>
+                            }
+                        }
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="ccType">İletişim Tipi</label>
+                        <select id="ccType" class="form-select" name="contactTypeId" [(ngModel)]="contactTypeId" [disabled]="!typeOptions.length">
+                            @for (type of typeOptions; track type.id) {
+                                <option [value]="type.id">{{ type.name }}{{ type.isBlocked ? ' (pasif)' : '' }}</option>
+                            }
+                        </select>
+                        @if (!typeOptions.length) {
+                            <div class="form-text text-danger">Aktif iletişim tipi yok; önce İletişim Tipleri sayfasından bir tip ekleyin.</div>
+                        }
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="ccValue">Bilgi</label>
+                        <input id="ccValue" type="text" class="form-control" name="value" autocomplete="off"
+                               placeholder="Örn. 123 456 789 ya da 0555 555 55 55"
+                               [(ngModel)]="value" [class.is-invalid]="value.length > 0 && !!valueError">
+                        @if (valueError) {
+                            <div class="form-text" [class.text-danger]="value.length > 0">{{ valueError }}</div>
+                        }
+                    </div>
+
+                    <div class="mb-0">
+                        <label class="form-label" for="ccDescription">Not <span class="text-muted fw-normal">(isteğe bağlı)</span></label>
+                        <input id="ccDescription" type="text" class="form-control" name="description" autocomplete="off"
+                               placeholder="Örn. Muhasebe bilgisayarı, Ahmet Bey'in numarası"
+                               [(ngModel)]="description" [class.is-invalid]="!!descriptionError">
+                        @if (descriptionError) {
+                            <div class="form-text text-danger">{{ descriptionError }}</div>
+                        }
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer flex-wrap">
+                <button type="button" class="btn btn-light" [disabled]="saving" (click)="cancel()">Vazgeç</button>
+                <button type="submit" form="companyContactForm" class="btn btn-primary" [disabled]="!canSave">
+                    @if (saving) {
+                        <span class="spinner-border spinner-border-sm me-1" role="status"></span>Kaydediliyor...
+                    } @else {
+                        {{ isEdit ? 'Güncelle' : 'Ekle' }}
+                    }
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

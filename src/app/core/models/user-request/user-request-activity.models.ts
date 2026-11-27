@@ -25,10 +25,12 @@ export interface MarkMessagesReadResponse {
     markedCount: number;
 }
 
-// SignalR "RequestActivity" olayı: message, note (iç not), created, reopened, resolved
+// SignalR "RequestActivity" olayı: message, note (iç not), created, reopened, resolved, status (durum değişti; preview
+// yeni durum), updated (öncelik, atama, kategori, konu vb. değişti), closed
 export interface UserRequestActivityEvent {
     eventId: string;
-    type: 'message' | 'note' | 'created' | 'reopened' | 'resolved' | string;
+    // 'resync': sunucudan gelmez; bağlantı yeniden kurulunca RequestActivityNotifierService üretir (listeler yenilenir)
+    type: 'message' | 'note' | 'created' | 'reopened' | 'resolved' | 'status' | 'updated' | 'closed' | 'resync' | string;
     requestId: string;
     requestNo: string;
     subject: string;

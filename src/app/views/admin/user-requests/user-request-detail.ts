@@ -14,6 +14,7 @@ import { SupportRoleService } from '@/app/core/services/support-role.service';
 import { CannedRepliesService, CannedReply } from '@/app/core/services/canned-replies.service';
 import { ClipboardService } from '@/app/core/services/clipboard.service';
 import { UserRequestSignalRService } from '@/app/core/services/user-request-signalr.service';
+import { UserRequestNotificationsService } from '@/app/core/services/user-request-notifications.service';
 import { AuthStateService } from '@core/services/auth-state.service';
 import {
     UserRequest,
@@ -21,12 +22,13 @@ import {
     CreateUserRequestMessageRequest,
     UpdateUserRequestRequest,
 } from '@/app/core/models/user-request/user-request.models';
-import { UserRequestHistoryResponse } from '@/app/core/models/user-request/user-request-activity.models';
+import { UserRequestActivityEvent, UserRequestHistoryResponse } from '@/app/core/models/user-request/user-request-activity.models';
 import { RequestCategoryResponse } from '@/app/core/models/request-category/request-category.models';
 import { RequestPriorityResponse } from '@/app/core/models/request-priority/request-priority.models';
 import { RequestStatusResponse } from '@/app/core/models/request-status/request-status.models';
 import { User } from '@/app/core/models/user/user.models';
 import { ConfirmModal } from '@app/components/confirm-modal';
+import { CompanyContactsPanel } from '@app/components/company-contacts-panel/company-contacts-panel';
 import { sanitizeAttachmentFileName } from '@/app/utils/file-security';
 import {
     ATTACHMENT_ACCEPT,
@@ -39,6 +41,12 @@ import {
     saveAttachmentBlob,
 } from '@/app/utils/request-attachment';
 import { formatDateTime, fullName, getRelativeTimeLabel, isRequestClosed, toTime } from '@/app/utils/support-request.utils';
+import { getRequestActivityText, getRequestActivityTitle } from '@/app/utils/request-activity.utils';
+import { requestPageUrlHref } from '@/app/utils/request-page-url';
+
+// Mesaj ve iç not "ReceiveRequestMessage" ile ayrıca gelir; anlık olaylardan bunlar dışındakiler (durum değişikliği,
+// güncelleme, kapatma, yeniden açma, çözüm onayı) talep detayında ayrıca işlenir.
+const MESSAGE_ACTIVITY_TYPES = new Set(['message', 'note']);
 
 // Sağ panelden doğrudan değiştirilen alanlar (yalnız yönetici)
 type QuickField = 'statusId' | 'priorityId' | 'assignedUserId';
@@ -58,12 +66,13 @@ const MAX_RATING_COMMENT_LENGTH = 1000;
 
 @Component({
     selector: 'app-user-request-detail-page',
-    imports: [CommonModule, FormsModule, RouterModule, ConfirmModal],
+    imports: [CommonModule, FormsModule, RouterModule, ConfirmModal, CompanyContactsPanel],
     templateUrl: './user-request-detail.html',
     styleUrl: './user-request-detail.scss',
 })
 export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestroy {
     private static readonly MIN_REPLY_MESSAGE_LENGTH = 10;
+    private static readonly PAGE_URL_LABEL_MAX = 60;
     private incomingMessageSound = new Audio('assets/sounds/incoming-message-sound.mp3');
 
     @ViewChild('chatBody') private chatBodyRef?: ElementRef<HTMLDivElement>;
@@ -71,6 +80,8 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     @ViewChild('replyTextarea') private replyTextareaRef?: ElementRef<HTMLTextAreaElement>;
     private shouldScrollToBottom = false;
     private signalRSubscription: Subscription | null = null;
+    private activitySubscription: Subscription | null = null;
+    private resyncSubscription: Subscription | null = null;
     private realtimeRefreshInProgress = false;
     private pendingRealtimeRefresh = false;
 
@@ -167,6 +178,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         private clipboardService: ClipboardService,
         private authStateService: AuthStateService,
         private userRequestSignalRService: UserRequestSignalRService,
+        private requestNotificationsService: UserRequestNotificationsService,
     ) {}
 
     ngOnInit(): void {
@@ -224,13 +236,11 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         if (el) el.scrollTop = el.scrollHeight;
     }
 
-    // ── Anlık mesaj (SignalR) ──
+    // ── Anlık mesaj ve talep değişiklikleri (SignalR) ──
+    // Abonelikler bağlantı beklenmeden açılır: sayfa bağlantı kurulurken kapatılırsa ngOnDestroy onları da kapatır.
     private async initializeSignalR(): Promise<void> {
         const currentRequestId = this.normalizeRequestId(this.requestId);
         if (!currentRequestId) return;
-
-        await this.userRequestSignalRService.start();
-        await this.userRequestSignalRService.joinRequestRoom(currentRequestId);
 
         this.signalRSubscription = this.userRequestSignalRService.newMessage$.subscribe(message => {
             const incomingRequestId = this.normalizeRequestId(message?.requestId || '');
@@ -238,6 +248,44 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
 
             this.notifyIncomingMessage(message);
             this.triggerRealtimeMessagesRefresh();
+        });
+
+        // Karşı tarafın yaptığı durum / öncelik / atama değişikliği, kapatma, yeniden açma ve çözüm onayı mesaj gibi
+        // anında gelir; talep bilgileri ve akış yenilenir.
+        this.activitySubscription = this.userRequestSignalRService.activity$.subscribe(activity => {
+            if (activity.requestId !== currentRequestId || MESSAGE_ACTIVITY_TYPES.has(activity.type)) return;
+            if (this.isOwnActivity(activity)) return;
+
+            this.notifyRequestChange(activity);
+            this.triggerRealtimeMessagesRefresh();
+        });
+
+        // Bağlantı koptuktan sonra yeniden kurulunca aradaki mesaj / değişiklikler için sayfa yenilenir
+        this.resyncSubscription = this.userRequestSignalRService.resync$.subscribe(() => this.triggerRealtimeMessagesRefresh());
+
+        await this.userRequestSignalRService.start();
+        if (this.destroyed) return;
+        await this.userRequestSignalRService.joinRequestRoom(currentRequestId);
+    }
+
+    // Kendi yaptığı değişikliği kişi zaten kaydedince görür; ikinci kez bildirilmez.
+    private isOwnActivity(activity: UserRequestActivityEvent): boolean {
+        return !!this.currentUserId && activity.actorUserId.toLowerCase() === this.currentUserId.toLowerCase();
+    }
+
+    private notifyRequestChange(activity: UserRequestActivityEvent): void {
+        this.incomingMessageSound.currentTime = 0;
+        this.incomingMessageSound.play().catch(() => {});
+
+        Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'info',
+            title: getRequestActivityTitle(activity),
+            text: getRequestActivityText(activity, 90),
+            showConfirmButton: false,
+            timer: 3500,
+            timerProgressBar: true,
         });
     }
 
@@ -283,6 +331,10 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     private cleanupSignalR(): void {
         this.signalRSubscription?.unsubscribe();
         this.signalRSubscription = null;
+        this.activitySubscription?.unsubscribe();
+        this.activitySubscription = null;
+        this.resyncSubscription?.unsubscribe();
+        this.resyncSubscription = null;
 
         const currentRequestId = this.normalizeRequestId(this.requestId);
         if (currentRequestId) {
@@ -349,13 +401,15 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         this.threadItems = items.sort((left, right) => left.date - right.date);
     }
 
-    // Karşı taraftan gelen okunmamış mesajlar okundu yapılır (hata kullanıcıya gösterilmez)
+    // Karşı taraftan gelen okunmamış mesajlar ve bu talebin zil bildirimleri okundu yapılır (hata kullanıcıya
+    // gösterilmez; zil sayacı sunucudan gelen "NotificationsChanged" ile yenilenir)
     private markMessagesRead(): void {
         this.requestService.markMessagesRead(this.requestId)
             .then(() => {
                 if (this.request) this.request = { ...this.request, unreadCount: 0 };
             })
             .catch(() => {});
+        this.requestNotificationsService.markRequestAsRead(this.requestId).catch(() => {});
     }
 
     private async loadCategories(): Promise<void> {
@@ -466,6 +520,17 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     get ownerName(): string {
         if (!this.request) return '-';
         return fullName(this.request.userName, this.request.userLastName) || this.getUserFullName(this.request.userId);
+    }
+
+    // Talep açanın verdiği, sorunun yaşandığı sayfa: yalnız http / https adresi bağlantı olur
+    get pageUrlHref(): string | null {
+        return requestPageUrlHref(this.request?.pageUrl);
+    }
+
+    // Bağlantı metni: şema atılır, uzun adres kısaltılır (tam adres title'da)
+    get pageUrlLabel(): string {
+        const label = (this.pageUrlHref ?? '').replace(/^https?:\/\//i, '');
+        return label.length > UserRequestDetailPage.PAGE_URL_LABEL_MAX ? `${label.slice(0, UserRequestDetailPage.PAGE_URL_LABEL_MAX - 1)}…` : label;
     }
 
     get assignedName(): string {

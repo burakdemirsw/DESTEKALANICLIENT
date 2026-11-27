@@ -35,6 +35,7 @@ export class RequestStatusesPage implements OnInit {
         order: 0,
         colorCode: '#64748b',
         isBlocked: false,
+        notifyRequester: false,
     };
 
     constructor(private statusService: RequestStatusesService, private authStateService: AuthStateService) {}
@@ -82,7 +83,7 @@ export class RequestStatusesPage implements OnInit {
     openCreate(): void {
         this.editMode = false;
         this.selectedStatus = null;
-        this.form = { name: '', description: '', order: 0, colorCode: '#64748b', isBlocked: false };
+        this.form = { name: '', description: '', order: 0, colorCode: '#64748b', isBlocked: false, notifyRequester: false };
         this.showModal = true;
     }
 
@@ -95,6 +96,7 @@ export class RequestStatusesPage implements OnInit {
             order: status.order ?? 0,
             colorCode: status.colorCode ?? '#64748b',
             isBlocked: status.isBlocked ?? false,
+            notifyRequester: status.notifyRequester ?? false,
         };
         this.showModal = true;
     }
@@ -108,6 +110,7 @@ export class RequestStatusesPage implements OnInit {
                     order: Number(this.form.order) || 0,
                     colorCode: this.form.colorCode,
                     isBlocked: this.form.isBlocked,
+                    notifyRequester: this.form.notifyRequester,
                 };
                 await this.statusService.update(this.selectedStatus.id, req);
             } else {
@@ -116,6 +119,7 @@ export class RequestStatusesPage implements OnInit {
                     description: this.form.description,
                     order: Number(this.form.order) || 0,
                     colorCode: this.form.colorCode,
+                    notifyRequester: this.form.notifyRequester,
                 };
                 await this.statusService.create(req);
             }

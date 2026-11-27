@@ -32,6 +32,7 @@
                                     <th>Açıklama</th>
                                     <th>Sıra</th>
                                     <th>Renk Kodu</th>
+                                    <th class="d-none d-md-table-cell">E-posta</th>
                                     <th>Durum</th>
                                 </tr>
                             </thead>
@@ -63,6 +64,15 @@
                                                 <span>{{ item.colorCode || '#64748b' }}</span>
                                             </div>
                                         </td>
+                                        <td class="d-none d-md-table-cell">
+                                            @if (item.notifyRequester) {
+                                                <span title="Talep bu duruma geçince talep sahibine e-posta gider">
+                                                    <i class="fa-regular fa-envelope me-1 text-muted"></i>Talep sahibine
+                                                </span>
+                                            } @else {
+                                                <span class="text-muted">—</span>
+                                            }
+                                        </td>
                                         <td>
                                             @if (item.isBlocked) {
                                                 <span class="badge bg-danger-subtle text-danger">Pasif</span>
@@ -72,7 +82,7 @@
                                         </td>
                                     </tr>
                                 } @empty {
-                                    <tr><td colspan="6" class="text-center text-muted">Talep durumu bulunamadı.</td></tr>
+                                    <tr><td colspan="7" class="text-center text-muted">Talep durumu bulunamadı.</td></tr>
                                 }
                             </tbody>
                         </table>
@@ -139,6 +149,16 @@
                             <div class="d-flex align-items-center gap-2">
                                 <input type="color" class="form-control form-control-color" [(ngModel)]="form.colorCode" name="colorCode" title="Renk seçin">
                                 <input type="text" class="form-control" [value]="form.colorCode" readonly>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" [(ngModel)]="form.notifyRequester" name="notifyRequester" id="notifyRequesterSwitch">
+                                <label class="form-check-label" for="notifyRequesterSwitch">Talep sahibine e-posta ile bildir</label>
+                            </div>
+                            <div class="form-text">
+                                Talep bu duruma geçirilince ya da bu durumla kapatılınca talep sahibine e-posta gider.
+                                Yan menüdeki bildirim her durum değişikliğinde gider.
                             </div>
                         </div>
                         @if (editMode) {

@@ -307,7 +307,7 @@
                 </div>
             </div>
 
-            <div class="col-12 col-xl-4">
+            <div class="col-12 col-xl-4 td-side">
                 <div class="sa-panel">
                     <div class="sa-panel-head">
                         <h2 class="sa-panel-title">Talep Bilgileri</h2>
@@ -335,6 +335,16 @@
                             <dt>Kategori</dt>
                             <dd>{{ request.categoryName || getCategoryName(request.categoryId) }}</dd>
                         </div>
+                        @if (pageUrlHref) {
+                            <div>
+                                <dt>Sorunun Yaşandığı Sayfa</dt>
+                                <dd>
+                                    <a [href]="pageUrlHref" target="_blank" rel="noopener noreferrer" [title]="pageUrlHref">
+                                        {{ pageUrlLabel }}<i class="fa-solid fa-arrow-up-right-from-square ms-1 small text-muted" aria-hidden="true"></i>
+                                    </a>
+                                </dd>
+                            </div>
+                        }
 
                         @if (hasAdminRole) {
                             <div class="td-quick-row">
@@ -431,6 +441,11 @@
                         </div>
                     </dl>
                 </div>
+
+                <!-- Talebin şirketinin iletişim bilgileri (AnyDesk No, Telefon No vb.); yalnız yönetici -->
+                @if (hasAdminRole && request.companyId) {
+                    <app-company-contacts-panel [companyId]="request.companyId" [companyName]="request.companyDescription ?? ''" />
+                }
             </div>
         </div>
     </div>

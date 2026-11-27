@@ -7,6 +7,11 @@ import { UserRequestActivityEvent } from '@/app/core/models/user-request/user-re
 
 const HUB_URL = environment.apiBaseUrl.replace('/api', '') + '/hubs/user-request';
 const SEEN_EVENT_LIMIT = 200;
+// Kopan ya da kurulamayan bağlantı vazgeçmeden denenir: önce sık, sonra 30 saniyede bir (API yayını vb. sonrası
+// sayfa yenilemeden geri gelir)
+const RETRY_DELAYS_MS = [0, 2000, 5000, 10000, 30000];
+const MAX_RETRY_DELAY_MS = 30000;
+const MIN_RESTART_DELAY_MS = 2000;
 
 // Talep hub'ı bağlantısı. Bağlantı ortaktır: uygulama geneli bildirim (RequestActivityNotifierService) ve talep
 // detayı aynı bağlantıyı kullanır; start / stop sayaçlıdır, son kullanıcı bırakınca kapanır. Token her bağlantı
@@ -18,14 +23,23 @@ export class UserRequestSignalRService implements OnDestroy {
     private consumers = 0;
     private currentRequestId: string | null = null;
     private seenEventIds: string[] = [];
+    private restartTimer: ReturnType<typeof setTimeout> | null = null;
+    private restartAttempts = 0;
+    private hasConnected = false;
 
     private newMessageSubject = new Subject<UserRequestMessageResponse>();
     private activitySubject = new Subject<UserRequestActivityEvent>();
+    private resyncSubject = new Subject<void>();
+    private inboxChangedSubject = new Subject<void>();
     private connectionStateSubject = new BehaviorSubject<'connected' | 'disconnected' | 'reconnecting'>('disconnected');
 
     newMessage$: Observable<UserRequestMessageResponse> = this.newMessageSubject.asObservable();
     // Uygulamanın her yerinde gösterilen talep olayları (yeni mesaj, iç not, yeni talep, yeniden açma, çözüm onayı)
     activity$: Observable<UserRequestActivityEvent> = this.activitySubject.asObservable();
+    // Kopan bağlantı yeniden kurulunca: aradaki olaylar kaçmış olabilir, listeler ve sayaçlar yeniden okunmalı
+    resync$: Observable<void> = this.resyncSubject.asObservable();
+    // Kullanıcının zil bildirimleri değişti (yeni bildirim ya da başka sekmede okundu); içerik API'den okunur
+    inboxChanged$: Observable<void> = this.inboxChangedSubject.asObservable();
     connectionState$: Observable<'connected' | 'disconnected' | 'reconnecting'> = this.connectionStateSubject.asObservable();
 
     async start(): Promise<void> {
@@ -48,19 +62,61 @@ export class UserRequestSignalRService implements OnDestroy {
         this.connection ??= this.buildConnection();
         const connection = this.connection;
         this.startPromise = connection.start()
-            .then(() => this.connectionStateSubject.next('connected'))
+            .then(async () => {
+                this.connectionStateSubject.next('connected');
+                this.restartAttempts = 0;
+                if (this.hasConnected) {
+                    // Bağlantı koptuktan sonra yeniden kuruldu: açık talep odasına dönülür, aradaki olaylar için yenilenir
+                    await this.rejoinCurrentRoom(connection);
+                    this.resyncSubject.next();
+                }
+                this.hasConnected = true;
+            })
             .catch(err => {
-                console.error('UserRequest hub connection error:', err);
+                // Her denemede değil, yalnız ilk hatada yazılır
+                if (this.restartAttempts === 0) console.error('UserRequest hub connection error:', err);
                 this.connectionStateSubject.next('disconnected');
+                this.scheduleRestart();
             })
             .finally(() => (this.startPromise = null));
         return this.startPromise;
     }
 
+    // Bağlantı kurulamadıysa ya da kendiliğinden yeniden bağlanma bıraktıysa, sayfa açık kaldıkça yeniden denenir
+    private scheduleRestart(): void {
+        if (this.consumers === 0 || this.restartTimer) return;
+
+        const delay = Math.max(MIN_RESTART_DELAY_MS, RETRY_DELAYS_MS[this.restartAttempts] ?? MAX_RETRY_DELAY_MS);
+        this.restartAttempts++;
+        this.restartTimer = setTimeout(() => {
+            this.restartTimer = null;
+            if (this.consumers > 0) this.ensureConnected();
+        }, delay);
+    }
+
+    private clearRestart(): void {
+        if (this.restartTimer) clearTimeout(this.restartTimer);
+        this.restartTimer = null;
+        this.restartAttempts = 0;
+    }
+
+    // Yeni bağlantı sunucuda gruplara yeniden eklenir; açık talep odasına doğrudan katılınır (joinRequestRoom
+    // başlatma sözünü beklediği için burada kullanılmaz)
+    private async rejoinCurrentRoom(connection: signalR.HubConnection): Promise<void> {
+        if (!this.currentRequestId) return;
+        try {
+            await connection.invoke('JoinRequestRoom', this.currentRequestId);
+        } catch (err) {
+            console.error('JoinRequestRoom error:', err);
+        }
+    }
+
     private buildConnection(): signalR.HubConnection {
         const connection = new signalR.HubConnectionBuilder()
             .withUrl(HUB_URL, { accessTokenFactory: () => localStorage.getItem('accessToken') || '' })
-            .withAutomaticReconnect([0, 2000, 5000, 10000, 30000])
+            .withAutomaticReconnect({
+                nextRetryDelayInMilliseconds: context => RETRY_DELAYS_MS[context.previousRetryCount] ?? MAX_RETRY_DELAY_MS,
+            })
             .configureLogging(signalR.LogLevel.Warning)
             .build();
         this.registerHandlers(connection);
@@ -69,6 +125,8 @@ export class UserRequestSignalRService implements OnDestroy {
     }
 
     private async disconnect(): Promise<void> {
+        this.clearRestart();
+        this.hasConnected = false;
         if (this.currentRequestId) {
             await this.leaveRequestRoom(this.currentRequestId);
         }
@@ -132,6 +190,8 @@ export class UserRequestSignalRService implements OnDestroy {
             this.seenEventIds = [...this.seenEventIds.slice(-(SEEN_EVENT_LIMIT - 1)), activity.eventId];
             this.activitySubject.next(activity);
         });
+
+        connection.on('NotificationsChanged', () => this.inboxChangedSubject.next());
     }
 
     private normalizeIncomingMessage(payload: unknown): UserRequestMessageResponse | null {
@@ -202,9 +262,15 @@ export class UserRequestSignalRService implements OnDestroy {
                 this.currentRequestId = null;
                 await this.joinRequestRoom(requestId);
             }
+            // Bağlantı kopukken gelen olaylar kaçırıldı; listeler ve zil yeniden okunur
+            this.resyncSubject.next();
         });
 
-        connection.onclose(() => this.connectionStateSubject.next('disconnected'));
+        connection.onclose(() => {
+            this.connectionStateSubject.next('disconnected');
+            // Bilerek kapatılan bağlantı (disconnect) artık this.connection değildir; yalnız kopan bağlantı yeniden kurulur
+            if (connection === this.connection) this.scheduleRestart();
+        });
     }
 
     ngOnDestroy(): void {

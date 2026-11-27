@@ -5,13 +5,33 @@ import Swal from 'sweetalert2';
 import { UserRequestSignalRService } from './user-request-signalr.service';
 import { UserMenuService } from './user-menu.service';
 import { UserRequestActivityEvent } from '../models/user-request/user-request-activity.models';
+import { getRequestActivityText, getRequestActivityTitle } from '@/app/utils/request-activity.utils';
 
-// Uygulama açıkken talep olaylarını (yeni yanıt, iç not, yeni talep, yeniden açma, çözüm onayı) her sayfada bildirir:
+// Bağlantı yeniden kurulunca gönderilen yapay olay: bildirim göstermez, yalnız listeleri yeniletir
+function createResyncEvent(): UserRequestActivityEvent {
+    const now = new Date().toISOString();
+    return {
+        eventId: `resync-${now}`,
+        type: 'resync',
+        requestId: '',
+        requestNo: '',
+        subject: '',
+        actorUserId: '',
+        actorName: '',
+        preview: null,
+        fromManager: false,
+        date: now,
+    };
+}
+
+// Uygulama açıkken talep olaylarını (yeni yanıt, iç not, yeni talep, durum değişikliği, güncelleme, kapatma, yeniden
+// açma, çözüm onayı) her sayfada bildirir:
 // köşede tıklanınca talebi açan bildirim, sekme arka plandaysa başlıkta sayaç "(2) ...". Liste ve anasayfa changes$
 // ile kendini yeniler. Ana yerleşim (MainLayout) açılınca başlar, kapanınca durur.
 @Injectable({ providedIn: 'root' })
 export class RequestActivityNotifierService {
     private subscription: Subscription | null = null;
+    private resyncSubscription: Subscription | null = null;
     private started = false;
     private baseTitle: string | null = null;
     private unseenCount = 0;
@@ -20,7 +40,8 @@ export class RequestActivityNotifierService {
         if (!document.hidden) this.resetTitle();
     };
 
-    // Bu kullanıcının görebileceği her talep olayı (kendi yaptıkları dahil değil)
+    // Bu kullanıcının görebileceği her talep olayı (kendi yaptıkları dahil değil). Kopan bağlantı yeniden kurulunca
+    // aradaki olaylar kaçmış olabileceği için "resync" tipinde bir olay gelir; dinleyenler kendini yeniler.
     readonly changes$: Observable<UserRequestActivityEvent> = this.changesSubject.asObservable();
 
     constructor(
@@ -34,6 +55,7 @@ export class RequestActivityNotifierService {
         this.started = true;
         document.addEventListener('visibilitychange', this.onVisibilityChange);
         this.subscription = this.signalR.activity$.subscribe(activity => this.handle(activity));
+        this.resyncSubscription = this.signalR.resync$.subscribe(() => this.changesSubject.next(createResyncEvent()));
         await this.signalR.start();
     }
 
@@ -42,6 +64,8 @@ export class RequestActivityNotifierService {
         this.started = false;
         this.subscription?.unsubscribe();
         this.subscription = null;
+        this.resyncSubscription?.unsubscribe();
+        this.resyncSubscription = null;
         document.removeEventListener('visibilitychange', this.onVisibilityChange);
         this.resetTitle();
         await this.signalR.stop();
@@ -54,31 +78,20 @@ export class RequestActivityNotifierService {
         this.changesSubject.next(activity);
         this.bumpTitle();
 
-        // Açık olan talebin yeni mesajını talep detayı kendisi gösterir
+        // Açık olan talebin olaylarını (mesaj, durum değişikliği...) talep detayı kendisi gösterir
         const viewingRequest = this.router.url.toLowerCase().includes(`/admin/user-requests/${activity.requestId}`);
-        if (viewingRequest && (activity.type === 'message' || activity.type === 'note')) return;
+        if (viewingRequest) return;
 
         this.showToast(activity);
     }
 
     private showToast(activity: UserRequestActivityEvent): void {
-        const requestNo = activity.requestNo || 'Talep';
-        const actor = activity.actorName?.trim() || 'Bir kullanıcı';
-        const titles: Record<string, string> = {
-            message: `${requestNo} · ${actor} yanıt yazdı`,
-            note: `${requestNo} · ${actor} iç not ekledi`,
-            created: `Yeni talep: ${requestNo}`,
-            reopened: `${requestNo} yeniden açıldı`,
-            resolved: `${requestNo} çözüldü olarak onaylandı`,
-        };
-        const text = activity.type === 'created' || !activity.preview ? activity.subject : activity.preview;
-
         Swal.fire({
             toast: true,
             position: 'top-end',
             icon: 'info',
-            title: titles[activity.type] ?? requestNo,
-            text: text.length > 120 ? `${text.slice(0, 120)}…` : text,
+            title: getRequestActivityTitle(activity),
+            text: getRequestActivityText(activity, 120),
             showConfirmButton: true,
             confirmButtonText: 'Talebi Aç',
             showCloseButton: true,

@@ -21,11 +21,6 @@ export const userDropdownItems: UserDropdownItemType[] = [
         url: 'users/profile',
     },
     {
-        label: 'Bildirimler',
-        icon: 'tablerBellRinging',
-        url: '',
-    },
-    {
         label: 'Destek Merkezi',
         icon: 'tablerHeadset',
         url: '/admin/user-requests',

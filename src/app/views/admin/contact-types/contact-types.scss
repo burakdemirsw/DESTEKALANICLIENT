@@ -1,0 +1,33 @@
+// İletişim Tipleri
+
+.ct-backdrop {
+    background: rgba(9, 9, 11, 0.55);
+}
+
+.ct-search {
+    width: 100%;
+    max-width: 360px;
+}
+
+.ct-name-cell {
+    min-width: 0;
+    max-width: 320px;
+}
+
+.ct-order {
+    max-width: 140px;
+}
+
+@media (max-width: 575.98px) {
+    .ct-search,
+    .header-action {
+        max-width: none;
+        width: 100%;
+    }
+
+    // iPhone Safari odaklanınca sayfayı yakınlaştırmasın
+    .form-control,
+    .form-select {
+        font-size: 16px;
+    }
+}
