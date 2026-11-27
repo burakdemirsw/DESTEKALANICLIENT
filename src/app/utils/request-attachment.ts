@@ -2,14 +2,14 @@ import { isAllowedAttachment, sanitizeAttachmentFileName } from './file-security
 
 // Talep açarken ve yanıt yazarken eklenen dosyanın ortak kuralları: dosya seçme, Ctrl+V ile yapıştırma ve
 // sürükleyip bırakma aynı denetimden geçer. İzin verilen türler file-security.ts'tedir; sınırlar sunucudaki
-// AttachmentFilePolicy ile aynıdır (dosya başına 5 MB, yeni talepte en çok 5 dosya).
+// AttachmentFilePolicy ile aynıdır (dosya başına 5 MB, yeni talepte ve bir yanıtta en çok 5 dosya).
 export const MAX_ATTACHMENT_SIZE_BYTES = 5 * 1024 * 1024;
 export const MAX_REQUEST_ATTACHMENTS = 5;
 // iPhone'da fotoğraf seçilince HEIC'in JPEG'e çevrilmesi için resim türleri MIME olarak da yazılır.
 export const ATTACHMENT_ACCEPT =
     'image/jpeg,image/png,image/gif,image/webp,image/bmp,.jpg,.jpeg,.png,.gif,.webp,.bmp,.pdf,.docx,.xlsx,.pptx,.txt,.csv,.log,.zip';
 export const ATTACHMENT_RULES_TEXT =
-    'Resim (JPG, PNG, WEBP, GIF, BMP), PDF, Word / Excel / PowerPoint (DOCX, XLSX, PPTX), metin (TXT, CSV, LOG) ya da ZIP; dosya başına en çok 5 MB. EXE gibi çalıştırılabilir dosyalar eklenemez.';
+    'Resim (JPG, PNG, WEBP, GIF, BMP), PDF, Word / Excel / PowerPoint (DOCX, XLSX, PPTX), metin (TXT, CSV, LOG) ya da ZIP; en çok 5 dosya, dosya başına en çok 5 MB. EXE gibi çalıştırılabilir dosyalar eklenemez.';
 
 export type AttachmentCheck = { file: File; error: null } | { file: null; error: string };
 
@@ -38,8 +38,52 @@ export function prepareAttachment(file: File): AttachmentCheck {
     };
 }
 
+// Seçilen dosyaları denetleyip listeye ekler (en çok MAX_REQUEST_ATTACHMENTS). Geçersiz olanlar eklenmez, nedenleri
+// dosya adıyla döner; aynı dosya (ad + boyut) ikinci kez eklenmez. Adı listede olan farklı bir dosya (aynı saniyede
+// yapıştırılan iki ekran görüntüsü, iPhone'da hepsi "image.jpg" gelen fotoğraflar) "-2", "-3" ekiyle ayrılır.
+export function mergeAttachments(current: File[], incoming: File[]): { files: File[]; errors: string[] } {
+    const errors: string[] = [];
+    const files = [...current];
+
+    for (const file of incoming) {
+        if (files.length >= MAX_REQUEST_ATTACHMENTS) {
+            errors.push(`En çok ${MAX_REQUEST_ATTACHMENTS} dosya eklenebilir.`);
+            break;
+        }
+        const result = prepareAttachment(file);
+        if (result.error !== null) {
+            errors.push(result.error);
+            continue;
+        }
+        const prepared = result.file;
+        if (files.some(f => f.name === prepared.name && f.size === prepared.size)) continue;
+
+        const name = uniqueFileName(prepared.name, files.map(f => f.name));
+        files.push(name === prepared.name ? prepared : new File([prepared], name, { type: prepared.type, lastModified: prepared.lastModified }));
+    }
+
+    return { files, errors };
+}
+
+function uniqueFileName(name: string, existingNames: string[]): string {
+    const taken = new Set(existingNames.map(n => n.toLowerCase()));
+    if (!taken.has(name.toLowerCase())) return name;
+
+    const dot = name.lastIndexOf('.');
+    const base = dot > 0 ? name.slice(0, dot) : name;
+    const extension = dot > 0 ? name.slice(dot) : '';
+    let index = 2;
+    while (taken.has(`${base}-${index}${extension}`.toLowerCase())) index++;
+    return `${base}-${index}${extension}`;
+}
+
 // Panoda dosya (ekran görüntüsü) yoksa boş liste döner; o durumda yapıştırılan metin normal yapıştırılır.
+// Dosya gezgininden kopyalanan birden çok dosya clipboardData.files'ta gelir; ekran görüntüsü yalnız items'ta
+// olabileceği için files boşsa items okunur.
 export function getClipboardFiles(event: ClipboardEvent): File[] {
+    const files = Array.from(event.clipboardData?.files ?? []);
+    if (files.length) return files;
+
     const items = Array.from(event.clipboardData?.items ?? []);
     return items
         .filter(item => item.kind === 'file')

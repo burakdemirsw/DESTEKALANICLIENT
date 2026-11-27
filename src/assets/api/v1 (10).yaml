@@ -3315,6 +3315,32 @@ paths:
                 $ref: "#/components/schemas/ApiResponseOfListOfUserRequestMessageResponse"
       security:
         - Bearer: []
+  /api/UserRequests/{requestId}/mention-candidates:
+    get:
+      tags:
+        - UserRequests
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfListOfUserRequestMentionCandidateResponse"
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfListOfUserRequestMentionCandidateResponse"
+            text/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfListOfUserRequestMentionCandidateResponse"
+      security:
+        - Bearer: []
   /api/UserRequests/messages:
     post:
       tags:
@@ -3366,6 +3392,10 @@ paths:
                   type: string
                 File:
                   $ref: "#/components/schemas/IFormFile"
+                Files:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/IFormFile"
                 IsInternal:
                   type: boolean
         required: true
@@ -6690,6 +6720,44 @@ components:
             - array
           items:
             $ref: "#/components/schemas/UserRequestHistoryResponse"
+        dataCount:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+            - "null"
+            - integer
+            - string
+          format: int32
+        traceId:
+          type:
+            - "null"
+            - string
+        errorCode:
+          type:
+            - "null"
+            - string
+        innerError:
+          type:
+            - "null"
+            - string
+        message:
+          type:
+            - "null"
+            - string
+    ApiResponseOfListOfUserRequestMentionCandidateResponse:
+      type: object
+      properties:
+        statusCode:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+            - integer
+            - string
+          format: int32
+        data:
+          type:
+            - "null"
+            - array
+          items:
+            $ref: "#/components/schemas/UserRequestMentionCandidateResponse"
         dataCount:
           pattern: ^-?(?:0|[1-9]\d*)$
           type:
@@ -11636,6 +11704,23 @@ components:
         createdDate:
           type: string
           format: date-time
+    UserRequestMentionCandidateResponse:
+      required:
+        - userId
+        - handle
+        - fullName
+        - isManager
+      type: object
+      properties:
+        userId:
+          type: string
+          format: uuid
+        handle:
+          type: string
+        fullName:
+          type: string
+        isManager:
+          type: boolean
     UserRequestMessageResponse:
       required:
         - id

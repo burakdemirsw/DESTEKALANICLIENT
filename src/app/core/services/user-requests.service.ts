@@ -18,6 +18,7 @@ import {
     ReopenUserRequestRequest,
     UserRequestHistoryResponse,
 } from '../models/user-request/user-request-activity.models';
+import { UserRequestMentionCandidate } from '../models/user-request/user-request-mention.models';
 import { ApiResponse } from '../models/api-response.model';
 import { AdminPaginationRequest, buildPaginationRequest, buildAdminPaginationRequest, PagedResult } from '../models/pagination.model';
 
@@ -179,15 +180,24 @@ export class UserRequestsService {
         return this.http.get<UserRequestMessageResponse[]>({ controller: 'UserRequests', action: `${requestId}/messages` });
     }
 
+    // Talepte @ ile anılabilecek kişiler (talebi görebilenler). Anılan kişiyi sunucu mesaj metninden bulur ve bildirir.
+    getMentionCandidates(requestId: string): Promise<ApiResponse<UserRequestMentionCandidate[]>> {
+        return this.http.get<UserRequestMentionCandidate[]>({ controller: 'UserRequests', action: `${requestId}/mention-candidates` });
+    }
+
     createMessage(request: CreateUserRequestMessageRequest): Promise<ApiResponse<any>> {
         return this.http.post<any>({ controller: 'UserRequests', action: 'messages' }, request);
     }
 
+    // Mesajı dosyalarıyla (en çok 5) tek istekte gönderir. Sunucu ilk dosyayı mesajın eki yapar, diğerlerini mesajın
+    // ardından ayrı ek mesajları olarak kaydeder; dosyalardan biri geçersizse hiçbiri kaydedilmez. İlk dosya "file"
+    // alanıyla gider, böylece tek dosya bekleyen eski API sürümü de ilk dosyayı kaydeder.
     createMessageWithFile(request: {
         requestId: string;
         senderUserId: string;
         message?: string;
         file?: File;
+        files?: File[];
         isInternal?: boolean;
     }): Promise<ApiResponse<any>> {
         const formData = new FormData();
@@ -201,9 +211,11 @@ export class UserRequestsService {
             formData.append('message', request.message);
         }
 
-        if (request.file) {
-            formData.append('file', request.file, request.file.name);
+        const [firstFile, ...otherFiles] = [...(request.file ? [request.file] : []), ...(request.files ?? [])];
+        if (firstFile) {
+            formData.append('file', firstFile, firstFile.name);
         }
+        otherFiles.forEach(file => formData.append('files', file, file.name));
 
         return this.http.post<any>({ controller: 'UserRequests', action: 'messages/with-file' }, formData);
     }

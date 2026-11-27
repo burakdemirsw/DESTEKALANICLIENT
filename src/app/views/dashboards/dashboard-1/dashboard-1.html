@@ -342,7 +342,7 @@
         <div class="sa-panel">
           <div class="sa-panel-head">
             <h2 class="sa-panel-title">Son Talepler</h2>
-            <a class="fw-medium" [routerLink]="listUrl">Tümünü gör</a>
+            <a class="fw-medium" [routerLink]="listUrl" [queryParams]="allStatusesQuery">Tümünü gör</a>
           </div>
           @if (recentRequests.length > 0) {
             <div class="table-responsive">

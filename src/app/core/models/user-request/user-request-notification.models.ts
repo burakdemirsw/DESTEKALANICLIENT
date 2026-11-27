@@ -1,7 +1,7 @@
 // Kullanıcının talep bildirimleri (yan menüdeki zil): GET UserRequestNotifications ve okundu işaretleme uçları.
 
 // API'deki UserRequestNotificationTypes: created, message, note, status, assigned, routed, priority, closed,
-// resolved, reopened
+// resolved, reopened, mention (mesajda @ ile anıldı)
 export type UserRequestNotificationType =
     | 'created'
     | 'message'
@@ -12,7 +12,8 @@ export type UserRequestNotificationType =
     | 'priority'
     | 'closed'
     | 'resolved'
-    | 'reopened';
+    | 'reopened'
+    | 'mention';
 
 export interface UserRequestNotification {
     id: string;

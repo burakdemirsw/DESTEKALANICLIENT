@@ -23,12 +23,14 @@ import {
     UpdateUserRequestRequest,
 } from '@/app/core/models/user-request/user-request.models';
 import { UserRequestActivityEvent, UserRequestHistoryResponse } from '@/app/core/models/user-request/user-request-activity.models';
+import { UserRequestMentionCandidate } from '@/app/core/models/user-request/user-request-mention.models';
 import { RequestCategoryResponse } from '@/app/core/models/request-category/request-category.models';
 import { RequestPriorityResponse } from '@/app/core/models/request-priority/request-priority.models';
 import { RequestStatusResponse } from '@/app/core/models/request-status/request-status.models';
 import { User } from '@/app/core/models/user/user.models';
 import { ConfirmModal } from '@app/components/confirm-modal';
 import { CompanyContactsPanel } from '@app/components/company-contacts-panel/company-contacts-panel';
+import { MentionSuggestions } from '@app/components/mention-suggestions/mention-suggestions';
 import { sanitizeAttachmentFileName } from '@/app/utils/file-security';
 import {
     ATTACHMENT_ACCEPT,
@@ -37,12 +39,14 @@ import {
     getClipboardFiles,
     getDroppedFiles,
     isFileDrag,
-    prepareAttachment,
+    MAX_REQUEST_ATTACHMENTS,
+    mergeAttachments,
     saveAttachmentBlob,
 } from '@/app/utils/request-attachment';
 import { formatDateTime, fullName, getRelativeTimeLabel, isRequestClosed, toTime } from '@/app/utils/support-request.utils';
 import { getRequestActivityText, getRequestActivityTitle } from '@/app/utils/request-activity.utils';
 import { requestPageUrlHref } from '@/app/utils/request-page-url';
+import { filterMentionCandidates, findMentionQuery, insertMention, MessagePart, splitMentions } from '@/app/utils/request-mention.utils';
 
 // Mesaj ve iç not "ReceiveRequestMessage" ile ayrıca gelir; anlık olaylardan bunlar dışındakiler (durum değişikliği,
 // güncelleme, kapatma, yeniden açma, çözüm onayı) talep detayında ayrıca işlenir.
@@ -66,7 +70,7 @@ const MAX_RATING_COMMENT_LENGTH = 1000;
 
 @Component({
     selector: 'app-user-request-detail-page',
-    imports: [CommonModule, FormsModule, RouterModule, ConfirmModal, CompanyContactsPanel],
+    imports: [CommonModule, FormsModule, RouterModule, ConfirmModal, CompanyContactsPanel, MentionSuggestions],
     templateUrl: './user-request-detail.html',
     styleUrl: './user-request-detail.scss',
 })
@@ -87,6 +91,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
 
     readonly attachmentAccept = ATTACHMENT_ACCEPT;
     readonly attachmentRulesText = ATTACHMENT_RULES_TEXT;
+    readonly maxAttachments = MAX_REQUEST_ATTACHMENTS;
 
     requestId = '';
     currentUserId = '';
@@ -107,14 +112,21 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
 
     // Yanıt kutusu
     newMessage = '';
-    attachmentFile: File | null = null;
-    attachmentFileName: string | null = null;
-    attachmentError = '';
+    attachmentFiles: File[] = [];
+    attachmentErrors: string[] = [];
     replyAttempted = false;
     sending = false;
     dragActive = false;
     // İç not: yalnız destek yöneticileri görür (her gönderimden sonra kapanır, yanlışlıkla iç not kalmasın)
     composeInternal = false;
+
+    // @anma: talebi görebilen kişiler. Kimin anıldığını sunucu mesaj metninden bulur ve o kişiye e-posta + zil gönderir;
+    // burada yalnız öneri listesi ve mesajdaki vurgu var. Eski API'de uç yoksa liste boş kalır.
+    mentionCandidates: UserRequestMentionCandidate[] = [];
+    mentionSuggestions: UserRequestMentionCandidate[] = [];
+    mentionActiveIndex = 0;
+    messageParts: Record<string, MessagePart[]> = {};
+    private mentionHandles = new Set<string>();
 
     // Hazır yanıtlar (yönetici)
     cannedReplies: CannedReply[] = [];
@@ -192,6 +204,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
             this.loadCategories();
             this.loadPriorities();
             this.loadStatuses();
+            this.loadMentionCandidates();
             this.initializeSignalR();
         }
     }
@@ -371,6 +384,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
             this.messages = this.extractArray<UserRequestMessageResponse>(response?.data)
                 .sort((left, right) => toTime(left.createdDate) - toTime(right.createdDate));
             this.messagesLoaded = true;
+            this.buildMessageParts();
             this.buildThread();
             this.loadImageAttachments();
             this.shouldScrollToBottom = true;
@@ -399,6 +413,26 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
             ...this.history.map(entry => ({ kind: 'history' as const, key: `h-${entry.id}`, date: toTime(entry.createdDate), entry })),
         ];
         this.threadItems = items.sort((left, right) => left.date - right.date);
+    }
+
+    private async loadMentionCandidates(): Promise<void> {
+        try {
+            const response = await this.requestService.getMentionCandidates(this.requestId);
+            this.mentionCandidates = this.extractArray<UserRequestMentionCandidate>(response?.data);
+        } catch {
+            this.mentionCandidates = [];
+        }
+        this.mentionHandles = new Set(this.mentionCandidates.map(candidate => candidate.handle));
+        this.buildMessageParts();
+    }
+
+    // Mesaj metni düz metin ve anma parçalarına ayrılır (anılan kişinin adı vurgulanır)
+    private buildMessageParts(): void {
+        const parts: Record<string, MessagePart[]> = {};
+        for (const message of this.messages) {
+            if (message.message) parts[message.id] = splitMentions(message.message, this.mentionHandles);
+        }
+        this.messageParts = parts;
     }
 
     // Karşı taraftan gelen okunmamış mesajlar ve bu talebin zil bildirimleri okundu yapılır (hata kullanıcıya
@@ -734,18 +768,80 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     }
 
     onMessageKeydown(event: KeyboardEvent): void {
+        if (this.mentionSuggestions.length && this.handleMentionKey(event)) return;
         if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
             event.preventDefault();
             this.sendMessage();
         }
     }
 
+    // ── @anma önerileri ──
+    // İç notta yalnız destek ekibi önerilir (şirket kullanıcısı iç notu göremez, sunucu da yalnız yöneticiyi bildirir).
+    private get mentionOptions(): UserRequestMentionCandidate[] {
+        const me = this.currentUserId.toLowerCase();
+        return this.mentionCandidates.filter(candidate =>
+            candidate.userId.toLowerCase() !== me && (!this.composeInternal || candidate.isManager));
+    }
+
+    // Yazı alanına yazıldıkça / imleç yer değiştirdikçe imlecin solundaki "@yazı"ya göre öneriler açılır
+    updateMentionSuggestions(): void {
+        const textarea = this.replyTextareaRef?.nativeElement;
+        const query = textarea && textarea.selectionStart === textarea.selectionEnd
+            ? findMentionQuery(textarea.value, textarea.selectionStart)
+            : null;
+        this.mentionSuggestions = query && this.mentionCandidates.length ? filterMentionCandidates(this.mentionOptions, query.query) : [];
+        this.mentionActiveIndex = 0;
+    }
+
+    closeMentionSuggestions(): void {
+        this.mentionSuggestions = [];
+        this.mentionActiveIndex = 0;
+    }
+
+    // Seçilen kişi yazılan "@yazı"nın yerine "@anmaadi " olarak eklenir
+    pickMention(candidate: UserRequestMentionCandidate | undefined): void {
+        const textarea = this.replyTextareaRef?.nativeElement;
+        const query = textarea ? findMentionQuery(textarea.value, textarea.selectionStart) : null;
+        this.closeMentionSuggestions();
+        if (!candidate || !textarea || !query) return;
+
+        const result = insertMention(textarea.value, query, candidate.handle);
+        this.newMessage = result.text;
+        textarea.value = result.text;
+        textarea.focus();
+        textarea.setSelectionRange(result.caret, result.caret);
+    }
+
+    // Öneriler açıkken: ok tuşları kişi seçer, Enter / Tab seçileni ekler, Esc listeyi kapatır (sayfadaki Esc'e geçmez)
+    private handleMentionKey(event: KeyboardEvent): boolean {
+        if (event.isComposing) return false;
+        const count = this.mentionSuggestions.length;
+        switch (event.key) {
+            case 'ArrowDown':
+                this.mentionActiveIndex = (this.mentionActiveIndex + 1) % count;
+                break;
+            case 'ArrowUp':
+                this.mentionActiveIndex = (this.mentionActiveIndex - 1 + count) % count;
+                break;
+            case 'Enter':
+            case 'Tab':
+                if (event.shiftKey) return false;
+                this.pickMention(this.mentionSuggestions[this.mentionActiveIndex]);
+                break;
+            case 'Escape':
+                this.closeMentionSuggestions();
+                event.stopPropagation();
+                break;
+            default:
+                return false;
+        }
+        event.preventDefault();
+        return true;
+    }
+
     onAttachmentSelected(event: Event): void {
         const input = event.target as HTMLInputElement;
-        const file = input.files?.[0];
-        if (file) {
-            this.setAttachment(file);
-        }
+        this.addAttachments(Array.from(input.files ?? []));
         input.value = '';
     }
 
@@ -754,7 +850,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         const files = getClipboardFiles(event);
         if (!files.length) return;
         event.preventDefault();
-        this.setAttachment(files[0]);
+        this.addAttachments(files);
     }
 
     onDragOver(event: DragEvent): void {
@@ -774,24 +870,24 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         event.preventDefault();
         this.dragActive = false;
         const files = getDroppedFiles(event);
-        if (files.length) this.setAttachment(files[0]);
+        if (files.length) this.addAttachments(files);
     }
 
-    private setAttachment(file: File): void {
-        const result = prepareAttachment(file);
-        if (result.error !== null) {
-            this.attachmentError = result.error;
-            return;
-        }
-        this.attachmentError = '';
-        this.attachmentFile = result.file;
-        this.attachmentFileName = result.file.name;
+    // Geçersiz dosyaların nedenleri yanıt kutusunun altında dosya adıyla yazar (bkz. mergeAttachments).
+    private addAttachments(files: File[]): void {
+        const { files: next, errors } = mergeAttachments(this.attachmentFiles, files);
+        this.attachmentFiles = next;
+        this.attachmentErrors = errors;
     }
 
-    clearAttachment(): void {
-        this.attachmentFile = null;
-        this.attachmentFileName = null;
-        this.attachmentError = '';
+    removeAttachment(index: number): void {
+        this.attachmentFiles = this.attachmentFiles.filter((_, i) => i !== index);
+        this.attachmentErrors = [];
+    }
+
+    clearAttachments(): void {
+        this.attachmentFiles = [];
+        this.attachmentErrors = [];
         if (this.messageFileInputRef?.nativeElement) {
             this.messageFileInputRef.nativeElement.value = '';
         }
@@ -810,12 +906,12 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         const isInternal = this.hasAdminRole && this.composeInternal;
         this.sending = true;
         try {
-            if (this.attachmentFile) {
+            if (this.attachmentFiles.length) {
                 await this.requestService.createMessageWithFile({
                     requestId: this.requestId,
                     senderUserId: this.currentUserId,
                     message: this.newMessage.trim(),
-                    file: this.attachmentFile,
+                    files: this.attachmentFiles,
                     isInternal,
                 });
             } else {
@@ -829,7 +925,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
             }
 
             this.newMessage = '';
-            this.clearAttachment();
+            this.clearAttachments();
             this.replyAttempted = false;
             this.showCannedReplies = false;
             this.composeInternal = false;

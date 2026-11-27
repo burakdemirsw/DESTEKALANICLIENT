@@ -1,0 +1,17 @@
+<ul class="mention-list" role="listbox" aria-label="Anılacak kişi">
+    @for (item of items; track item.userId; let index = $index) {
+        <li role="option" [attr.aria-selected]="index === activeIndex">
+            <button type="button" class="mention-item" [class.is-active]="index === activeIndex"
+                    (mousedown)="$event.preventDefault()" (click)="picked.emit(item)">
+                <span class="mention-avatar" [class.mention-avatar--staff]="item.isManager" aria-hidden="true">{{ initial(item.fullName) }}</span>
+                <span class="mention-text">
+                    <span class="mention-name">{{ item.fullName || item.handle }}</span>
+                    <span class="mention-handle">&#64;{{ item.handle }}</span>
+                </span>
+                @if (item.isManager) {
+                    <span class="mention-role">Destek Ekibi</span>
+                }
+            </button>
+        </li>
+    }
+</ul>

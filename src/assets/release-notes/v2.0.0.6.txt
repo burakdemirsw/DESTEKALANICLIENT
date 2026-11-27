@@ -1,0 +1,17 @@
+Sürüm 2.0.0.6 - 27.11.2026 17:59
+
+Destek Taleplerim
+- Sayfa "Tümü" yerine "Yeni" sekmesiyle açılır; diğer durumlar sekmelerden seçilir. "Temizle" de Yeni sekmesine döner.
+  Anasayfadaki "Tümünü gör" ve uygulama / kategori / öncelik bağlantıları listeyi yine tüm durumlarla açar.
+- Yeni talep açarken konu en çok 100 karakter olabilir; konunun altında kaç karakter yazıldığı görünür.
+- Konuya bir bağlantı (web adresi) yazılırsa uyarı çıkar ve talep gönderilmez; bağlantı "Sorunun Yaşandığı Sayfa"
+  alanına yapıştırılır, konuya yalnız sorun yazılır.
+- Yeni talep açarken bilgisayarda kopyalanan birden çok dosya Ctrl+V ile birlikte eklenir. Adı aynı olan dosyalar
+  (aynı anda yapıştırılan ekran görüntüleri, telefondan seçilen fotoğraflar) listede ayrı adlarla görünür.
+
+Destek Talebi Detayı
+- Yanıt yazarken birden çok dosya (en çok 5) eklenebilir. Dosyalar birlikte seçilebilir, sürüklenip bırakılabilir ya da
+  Ctrl+V ile yapıştırılabilir; her biri ayrı ayrı kaldırılabilir. Dosyalar yanıtla birlikte gönderilir, bildirim bir kez gider.
+- Yanıtta @ ile kişi anılabilir (örn. @kadircan): @ yazınca talebi görebilen kişiler listelenir, ok tuşları ve Enter
+  ile seçilir. Anılan kişiye e-posta ve bildirim gider, adı mesajda vurgulu görünür. İç notta yalnız destek ekibi
+  anılabilir.

@@ -2,6 +2,17 @@
 
 const CLOSED_STATUS_NAMES = ['tamamlandı', 'tamamlandi', 'completed', 'closed', 'kapandı', 'kapandi', 'kapalı', 'kapali'];
 
+// Talepler listesi (/admin/user-requests) "Yeni" durum sekmesiyle açılır. Tümü sekmesi adreste durum=tumu ile tutulur;
+// listeye tüm durumlarla gidecek bağlantılar (Anasayfa "Tümünü gör" vb.) bu değeri verir.
+export const REQUEST_LIST_DEFAULT_STATUS_NAME = 'Yeni';
+export const REQUEST_LIST_ALL_STATUSES = 'tumu';
+
+// Durum tanımları içinde adı verilen durumun id'si (büyük / küçük harf ve baştaki / sondaki boşluk önemsiz); yoksa boş.
+export function findStatusIdByName(statuses: { id: string; name: string }[], name: string): string {
+    const target = name.trim().toLocaleLowerCase('tr');
+    return statuses.find(status => (status.name ?? '').trim().toLocaleLowerCase('tr') === target)?.id ?? '';
+}
+
 export interface ClosableRequest {
     isClosed?: boolean | null;
     closedDate?: string | null;

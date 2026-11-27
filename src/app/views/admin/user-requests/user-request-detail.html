@@ -143,7 +143,8 @@
                                         </div>
 
                                         @if (msg.message) {
-                                            <div class="td-msg-body">{{ msg.message }}</div>
+                                            <!-- Anılan kişilerin adı vurgulanır; metin parçalar hâlinde basılır (innerHTML yok) -->
+                                            <div class="td-msg-body">@for (part of messageParts[msg.id]; track $index) {<span [class.td-mention]="part.mention">{{ part.text }}</span>}</div>
                                         }
 
                                         @if (hasMessageAttachment(msg)) {
@@ -238,38 +239,52 @@
                                 }
                             }
 
-                            <textarea #replyTextarea
-                                      class="form-control td-composer-input"
-                                      rows="3"
-                                      aria-label="Yanıtınız"
-                                      [class.is-invalid]="shouldShowReplyLengthWarning()"
-                                      [(ngModel)]="newMessage"
-                                      name="newMessage"
-                                      [disabled]="sending"
-                                      [placeholder]="composeInternal ? 'İç not yazın... Yalnız destek ekibi görür.' : 'Yanıtınızı yazın... Ekran görüntüsünü Ctrl+V ile yapıştırabilirsiniz.'"
-                                      (keydown.enter)="onMessageKeydown($any($event))"
-                                      (paste)="onPaste($event)"></textarea>
+                            <!-- "@" yazılınca talebi görebilen kişiler önerilir; anılan kişiye sunucu e-posta gönderir -->
+                            <div class="td-composer-field">
+                                @if (mentionSuggestions.length) {
+                                    <app-mention-suggestions [items]="mentionSuggestions" [activeIndex]="mentionActiveIndex"
+                                                             (picked)="pickMention($event)" />
+                                }
+                                <textarea #replyTextarea
+                                          class="form-control td-composer-input"
+                                          rows="3"
+                                          aria-label="Yanıtınız"
+                                          [class.is-invalid]="shouldShowReplyLengthWarning()"
+                                          [(ngModel)]="newMessage"
+                                          name="newMessage"
+                                          [disabled]="sending"
+                                          [placeholder]="composeInternal ? 'İç not yazın... Yalnız destek ekibi görür.' : 'Yanıtınızı yazın... Ekran görüntüsünü Ctrl+V ile yapıştırabilirsiniz.'"
+                                          (keydown)="onMessageKeydown($event)"
+                                          (input)="updateMentionSuggestions()"
+                                          (click)="updateMentionSuggestions()"
+                                          (keyup.arrowleft)="updateMentionSuggestions()"
+                                          (keyup.arrowright)="updateMentionSuggestions()"
+                                          (blur)="closeMentionSuggestions()"
+                                          (paste)="onPaste($event)"></textarea>
+                            </div>
                             @if (shouldShowReplyLengthWarning()) {
                                 <div class="invalid-feedback d-block">Mesaj en az 10 karakter olmalıdır.</div>
                             }
-                            @if (attachmentError) {
-                                <div class="text-danger small mt-1">{{ attachmentError }}</div>
+                            @for (error of attachmentErrors; track $index) {
+                                <div class="text-danger small mt-1">{{ error }}</div>
                             }
-                            @if (attachmentFileName) {
+                            @for (file of attachmentFiles; track $index) {
                                 <div class="selected-file-chip mt-2">
-                                    <span><i class="fa-regular fa-file me-1"></i>{{ attachmentFileName }}</span>
-                                    <button type="button" class="btn btn-sm btn-light" [disabled]="sending" (click)="clearAttachment()">Kaldır</button>
+                                    <span><i class="fa-regular fa-file me-1"></i>{{ file.name }}</span>
+                                    <button type="button" class="btn btn-sm btn-light" [disabled]="sending"
+                                            [attr.aria-label]="file.name + ' dosyasını kaldır'" (click)="removeAttachment($index)">Kaldır</button>
                                 </div>
                             }
 
                             <div class="td-composer-foot">
                                 <div class="td-composer-actions">
-                                    <input #messageFileInput type="file" class="d-none" [accept]="attachmentAccept" (change)="onAttachmentSelected($event)" />
-                                    <button type="button" class="btn btn-light" [disabled]="sending" (click)="messageFileInput.click()">
+                                    <input #messageFileInput type="file" class="d-none" multiple [accept]="attachmentAccept" (change)="onAttachmentSelected($event)" />
+                                    <button type="button" class="btn btn-light" [disabled]="sending || attachmentFiles.length >= maxAttachments"
+                                            (click)="messageFileInput.click()">
                                         <i class="fa-solid fa-paperclip me-1"></i>Dosya Ekle
                                     </button>
                                     <span class="reply-hint d-none d-md-inline">
-                                        Enter gönderir, Shift+Enter yeni satır. Dosyayı buraya sürükleyebilirsiniz.
+                                        Enter gönderir, Shift+Enter yeni satır. &#64; ile kişi anabilirsiniz. Dosyayı buraya sürükleyebilirsiniz.
                                     </span>
                                 </div>
                                 <button type="button" class="btn btn-primary" [disabled]="sending" (click)="sendMessage()">

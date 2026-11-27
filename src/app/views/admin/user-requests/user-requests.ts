@@ -32,10 +32,19 @@ import {
     getDroppedFiles,
     isFileDrag,
     MAX_REQUEST_ATTACHMENTS,
-    prepareAttachment,
+    mergeAttachments,
 } from '@/app/utils/request-attachment';
-import { formatDateTime, fullName, getRelativeTimeLabel, isRequestClosed } from '@/app/utils/support-request.utils';
+import {
+    findStatusIdByName,
+    formatDateTime,
+    fullName,
+    getRelativeTimeLabel,
+    isRequestClosed,
+    REQUEST_LIST_ALL_STATUSES,
+    REQUEST_LIST_DEFAULT_STATUS_NAME,
+} from '@/app/utils/support-request.utils';
 import { normalizeRequestPageUrl, REQUEST_PAGE_URL_MAX_LENGTH } from '@/app/utils/request-page-url';
+import { REQUEST_SUBJECT_MAX_LENGTH, requestSubjectHasLink } from '@/app/utils/request-subject';
 import { csvDateStamp, downloadCsv } from '@/app/utils/csv-export';
 import { RowActions } from '@app/components/row-actions/row-actions';
 import { ConfirmModal } from '@app/components/confirm-modal';
@@ -98,6 +107,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
     readonly maxAttachments = MAX_REQUEST_ATTACHMENTS;
     readonly minDescriptionLength = UserRequestsPage.MIN_DESCRIPTION_LENGTH;
     readonly pageUrlMaxLength = REQUEST_PAGE_URL_MAX_LENGTH;
+    readonly subjectMaxLength = REQUEST_SUBJECT_MAX_LENGTH;
 
     private searchTimer: ReturnType<typeof setTimeout> | null = null;
     private draftTimer: ReturnType<typeof setTimeout> | null = null;
@@ -291,12 +301,25 @@ export class UserRequestsPage implements OnInit, OnDestroy {
             applicationId: pick(read(LIST_QUERY.application), this.applications),
             categoryId: pick(read(LIST_QUERY.category), this.categories),
             priorityId: pick(read(LIST_QUERY.priority), this.priorities),
-            statusId: pick(read(LIST_QUERY.status), this.statuses),
+            statusId: this.readStatusQuery(read(LIST_QUERY.status)),
         };
 
         const page = Number(read(LIST_QUERY.page));
         this.currentPage = Number.isInteger(page) && page > 1 ? page : 1;
         this.sortDirection = read(LIST_QUERY.sort) === 'eski' ? 'asc' : 'desc';
+    }
+
+    // durum=tumu → Tümü; tanımlı bir durumun id'si → o sekme; yoksa ya da geçersizse varsayılan ("Yeni") sekme.
+    private readStatusQuery(value: string): string {
+        if (value === REQUEST_LIST_ALL_STATUSES) return '';
+        return this.statuses.some(status => status.id === value) ? value : this.defaultStatusId;
+    }
+
+    // Varsayılan sekme adrese yazılmaz; Tümü varsayılan değilse durum=tumu yazılır.
+    private statusQueryValue(): string | null {
+        const statusId = this.filters.statusId;
+        if (statusId === this.defaultStatusId) return null;
+        return statusId || REQUEST_LIST_ALL_STATUSES;
     }
 
     private readNewRequestQuery(): CreatePrefill | null {
@@ -308,7 +331,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         return {
             applicationId: this.applications.some(item => item.id === applicationId) ? applicationId : '',
             categoryId: this.categories.some(item => item.id === categoryId) ? categoryId : '',
-            subject: read(NEW_REQUEST_QUERY.subject).slice(0, 200),
+            subject: read(NEW_REQUEST_QUERY.subject).slice(0, REQUEST_SUBJECT_MAX_LENGTH),
             relatedRequestNo: read(NEW_REQUEST_QUERY.related).slice(0, 50),
         };
     }
@@ -320,7 +343,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
             [LIST_QUERY.application]: this.filters.applicationId,
             [LIST_QUERY.category]: this.filters.categoryId,
             [LIST_QUERY.priority]: this.filters.priorityId,
-            [LIST_QUERY.status]: this.filters.statusId,
+            [LIST_QUERY.status]: this.statusQueryValue(),
             [LIST_QUERY.page]: this.currentPage > 1 ? this.currentPage : null,
             [LIST_QUERY.sort]: this.sortDirection === 'asc' ? 'eski' : null,
         });
@@ -397,14 +420,20 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         await this.onFilterChange();
     }
 
+    // Temizle sayfayı açılış hâline döndürür: arama ve filtreler boşalır, "Yeni" sekmesine dönülür.
     async clearFilters(): Promise<void> {
-        this.filters = { searchTerm: '', applicationId: '', categoryId: '', priorityId: '', statusId: '' };
+        this.filters = { searchTerm: '', applicationId: '', categoryId: '', priorityId: '', statusId: this.defaultStatusId };
         await this.onFilterChange();
     }
 
     get hasActiveFilters(): boolean {
         const f = this.filters;
-        return !!(f.searchTerm.trim() || f.applicationId || f.categoryId || f.priorityId || f.statusId);
+        return !!(f.searchTerm.trim() || f.applicationId || f.categoryId || f.priorityId || f.statusId !== this.defaultStatusId);
+    }
+
+    // Liste "Yeni" sekmesiyle açılır; durum tanımlarında "Yeni" yoksa Tümü ile.
+    private get defaultStatusId(): string {
+        return findStatusIdByName(this.statuses, REQUEST_LIST_DEFAULT_STATUS_NAME);
     }
 
     toggleFilters(): void {
@@ -712,6 +741,21 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         return this.form.description.trim().length;
     }
 
+    get subjectLength(): number {
+        return this.form.subject.trim().length;
+    }
+
+    // Konunun hata metni; hata yoksa ''. Bağlantı ve uzunluk uyarısı kaydetmeyi beklemeden, yazarken gösterilir.
+    get subjectError(): string {
+        if (requestSubjectHasLink(this.form.subject)) {
+            return 'Konuya bağlantı (web adresi) yazmayın. Bağlantıyı aşağıdaki "Sorunun Yaşandığı Sayfa" alanına yapıştırın, konuya yalnız sorunu yazın.';
+        }
+        if (this.subjectLength > REQUEST_SUBJECT_MAX_LENGTH) {
+            return `Konu en çok ${REQUEST_SUBJECT_MAX_LENGTH} karakter olabilir; ayrıntıları açıklamaya yazın.`;
+        }
+        return this.saveAttempted && !this.subjectLength ? 'Konu zorunludur.' : '';
+    }
+
     canSelectCategory(): boolean {
         return !!this.form.applicationId;
     }
@@ -729,7 +773,9 @@ export class UserRequestsPage implements OnInit, OnDestroy {
             this.currentUserId &&
             this.form.applicationId &&
             this.form.categoryId &&
-            this.form.subject.trim() &&
+            this.subjectLength &&
+            this.subjectLength <= REQUEST_SUBJECT_MAX_LENGTH &&
+            !requestSubjectHasLink(this.form.subject) &&
             this.descriptionLength >= UserRequestsPage.MIN_DESCRIPTION_LENGTH &&
             !this.isPageUrlInvalid()
         );
@@ -781,26 +827,9 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         if (files.length) this.addAttachments(files);
     }
 
-    // Dosyaları denetleyip listeye ekler (en çok MAX_REQUEST_ATTACHMENTS). Geçersiz olanlar eklenmez, nedenleri alanın
-    // altında dosya adıyla yazar; aynı dosya ikinci kez eklenmez.
+    // Geçersiz dosyaların nedenleri alanın altında dosya adıyla yazar (bkz. mergeAttachments).
     private addAttachments(files: File[]): void {
-        const errors: string[] = [];
-        const next = [...this.attachmentFiles];
-
-        for (const file of files) {
-            if (next.length >= MAX_REQUEST_ATTACHMENTS) {
-                errors.push(`En çok ${MAX_REQUEST_ATTACHMENTS} dosya eklenebilir.`);
-                break;
-            }
-            const result = prepareAttachment(file);
-            if (result.error !== null) {
-                errors.push(result.error);
-                continue;
-            }
-            const isDuplicate = next.some(f => f.name === result.file.name && f.size === result.file.size);
-            if (!isDuplicate) next.push(result.file);
-        }
-
+        const { files: next, errors } = mergeAttachments(this.attachmentFiles, files);
         this.attachmentFiles = next;
         this.attachmentErrors = errors;
     }

@@ -323,12 +323,19 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label" for="createSubject">Konu</label>
-                            <input id="createSubject" type="text" class="form-control" maxlength="200" [class.is-invalid]="shouldShowErrorFor('subject')"
+                            <input id="createSubject" type="text" class="form-control" [maxlength]="subjectMaxLength" [class.is-invalid]="!!subjectError"
                                    [disabled]="!canEnterSubject()" [(ngModel)]="form.subject" (ngModelChange)="onSubjectChange()"
-                                   name="subject" required placeholder="Talep konusu">
-                            @if (shouldShowErrorFor('subject')) {
-                                <div class="invalid-feedback d-block">Konu zorunludur.</div>
-                            }
+                                   name="subject" required placeholder="Sorunu kısaca yazın (örn. Sipariş faturalaşmıyor)">
+                            <div class="d-flex flex-wrap justify-content-between gap-2 mt-1">
+                                @if (subjectError) {
+                                    <div class="invalid-feedback d-block m-0">{{ subjectError }}</div>
+                                } @else {
+                                    <span class="ur-hint">Sorunu birkaç kelimeyle özetleyin. Bağlantıyı konuya değil, aşağıdaki sayfa alanına ekleyin.</span>
+                                }
+                                <span class="ur-hint text-nowrap" [class.text-danger]="subjectLength > subjectMaxLength">
+                                    {{ subjectLength }} / {{ subjectMaxLength }}
+                                </span>
+                            </div>
                         </div>
 
                         @if (similarRequests.length) {

@@ -1,0 +1,81 @@
+:host {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 4px);
+    z-index: 20;
+}
+
+.mention-list {
+    list-style: none;
+    margin: 0;
+    padding: 4px;
+    max-height: 240px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--ins-secondary-bg, #fff);
+    border: 1px solid var(--ins-border-color);
+    border-radius: 8px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+}
+
+.mention-item {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: 100%;
+    min-height: 40px;
+    padding: 0.375rem 0.625rem;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ins-body-color);
+    text-align: left;
+
+    &:hover,
+    &.is-active {
+        background: var(--ins-tertiary-bg);
+    }
+}
+
+.mention-avatar {
+    flex: 0 0 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ins-tertiary-bg);
+    font-size: 0.75rem;
+    font-weight: 600;
+
+    &--staff {
+        background: var(--ins-primary);
+        color: #fff;
+    }
+}
+
+.mention-text {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+    line-height: 1.25;
+}
+
+.mention-name,
+.mention-handle {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mention-handle,
+.mention-role {
+    color: var(--ins-secondary-color);
+    font-size: 0.75rem;
+}
+
+.mention-role {
+    flex-shrink: 0;
+}

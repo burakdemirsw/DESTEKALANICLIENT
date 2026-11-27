@@ -23,6 +23,7 @@ const TYPE_ICONS: Record<string, string> = {
     closed: 'fa-circle-check',
     resolved: 'fa-star',
     reopened: 'fa-rotate-left',
+    mention: 'fa-at',
 };
 
 // Yan menünün altında panel yukarı, üst çubukta aşağı açılır

@@ -26,6 +26,7 @@ import {
     getRelativeTimeLabel,
     isRequestClosed,
     parseDateKey,
+    REQUEST_LIST_ALL_STATUSES,
     toDateKey,
     toTime,
 } from '@/app/utils/support-request.utils';
@@ -86,6 +87,8 @@ const LIST_URL = ['/admin/user-requests'];
 export class Dashboard1 implements OnInit, OnDestroy {
     readonly presetRanges = PRESET_RANGES;
     readonly listUrl = LIST_URL;
+    // Talepler listesi "Yeni" sekmesiyle açılır; tüm durumlar isteyen bağlantılar Tümü sekmesini açar
+    readonly allStatusesQuery: Params = { durum: REQUEST_LIST_ALL_STATUSES };
     readonly todayKey = toDateKey(new Date());
 
     private refreshTimer: ReturnType<typeof setInterval> | null = null;
@@ -577,7 +580,7 @@ export class Dashboard1 implements OnInit, OnDestroy {
     }
 
     breakdownQuery(panel: BreakdownPanel, item: BreakdownItem): Params | null {
-        return panel.queryKey && item.key ? { [panel.queryKey]: item.key } : null;
+        return panel.queryKey && item.key ? { ...this.allStatusesQuery, [panel.queryKey]: item.key } : null;
     }
 
     statusQuery(card: StatusCard): Params | null {
