@@ -15,6 +15,9 @@ import { RequestActivityNotifierService } from '@/app/core/services/request-acti
 import { Subscription } from 'rxjs';
 import { UrlQueryStateService } from '@core/services/url-query-state.service';
 import { AuthStateService } from '@core/services/auth-state.service';
+import { CompaniesService } from '@core/services/companies.service';
+import { PagedResult } from '@core/models/pagination.model';
+import { Company } from '@core/models/customer/company.models';
 import {
     UserRequest,
     UserRequestResponse,
@@ -25,6 +28,9 @@ import { RequestCategoryResponse } from '@/app/core/models/request-category/requ
 import { RequestPriorityResponse } from '@/app/core/models/request-priority/request-priority.models';
 import { RequestStatusResponse } from '@/app/core/models/request-status/request-status.models';
 import { RequestApplicationResponse } from '@/app/core/models/request-application/request-application.models';
+import { RequestApplicationAreaResponse } from '@/app/core/models/request-application-area/request-application-area.models';
+import { RequestApplicationAreasService } from '@/app/core/services/request-application-areas.service';
+import { areasForApplication, isAreaOfApplication } from '@/app/utils/request-application-area';
 import {
     ATTACHMENT_ACCEPT,
     ATTACHMENT_RULES_TEXT,
@@ -40,6 +46,7 @@ import {
     fullName,
     getRelativeTimeLabel,
     isRequestClosed,
+    parseDateKey,
     REQUEST_LIST_ALL_STATUSES,
     REQUEST_LIST_DEFAULT_STATUS_NAME,
 } from '@/app/utils/support-request.utils';
@@ -65,12 +72,36 @@ type SortDirection = 'desc' | 'asc';
 const LIST_QUERY = {
     search: 'q',
     application: 'uygulama',
+    area: 'alan',
     category: 'kategori',
     priority: 'oncelik',
     status: 'durum',
+    company: 'sirket',
+    startDate: 'baslangic',
+    endDate: 'bitis',
     page: 'sayfa',
     sort: 'siralama',
 } as const;
+
+interface ListFilters {
+    searchTerm: string;
+    applicationId: string;
+    // Seçili uygulamanın hata alanı (uygulama seçilmeden seçilmez)
+    areaId: string;
+    categoryId: string;
+    priorityId: string;
+    statusId: string;
+    // Yalnız yönetici seçer (şirket kullanıcısı zaten kendi şirketini görür)
+    companyId: string;
+    // Açılış tarihi aralığı, yyyy-MM-dd
+    startDate: string;
+    endDate: string;
+}
+
+interface CompanyOption {
+    id: string;
+    name: string;
+}
 
 // Yeni talep formunu dolu açan parametreler (Anasayfa, "Benzer yeni talep aç"); form açılınca adresten silinir.
 const NEW_REQUEST_QUERY = {
@@ -83,6 +114,8 @@ const NEW_REQUEST_QUERY = {
 
 interface CreateForm {
     applicationId: string;
+    // Uygulamanın hata alanı (isteğe bağlı)
+    applicationAreaId: string;
     categoryId: string;
     subject: string;
     description: string;
@@ -132,6 +165,8 @@ export class UserRequestsPage implements OnInit, OnDestroy {
     requests: UserRequest[] = [];
     categories: RequestCategoryResponse[] = [];
     applications: RequestApplicationResponse[] = [];
+    // Uygulamaların hata alanları (pasifler dahil; yeni talepte yalnız aktifler listelenir)
+    areas: RequestApplicationAreaResponse[] = [];
     priorities: RequestPriorityResponse[] = [];
     statuses: RequestStatusResponse[] = [];
     loading = true; // seçim listeleri yüklenirken "Talep bulunamadı" görünmesin
@@ -144,13 +179,8 @@ export class UserRequestsPage implements OnInit, OnDestroy {
     totalPages = 1;
     totalPagesArray: number[] = [];
     sortDirection: SortDirection = 'desc';
-    filters = {
-        searchTerm: '',
-        applicationId: '',
-        categoryId: '',
-        priorityId: '',
-        statusId: '',
-    };
+    filters: ListFilters = this.emptyFilters('');
+    companies: CompanyOption[] = [];
 
     // Durum sekmelerindeki adetler (anahtar: durum id, '' = Tümü); alınamayan adet null, sekmede gösterilmez
     statusCounts: Record<string, number | null> = {};
@@ -193,11 +223,17 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         private authStateService: AuthStateService,
         private supportRoleService: SupportRoleService,
         private activityNotifier: RequestActivityNotifierService,
+        private companiesService: CompaniesService,
+        private areasService: RequestApplicationAreasService,
     ) {}
 
     async ngOnInit(): Promise<void> {
         this.currentUserId = this.userMenuService.getUserIdFromToken() ?? '';
-        this.supportRoleService.getCurrentRoles().then(roles => (this.isAdmin = roles.isAdmin));
+        // Şirket listesi yalnız yöneticide yüklenir; adresteki şirket bu listeye göre doğrulanır
+        const rolesReady = this.supportRoleService.getCurrentRoles().then(async roles => {
+            this.isAdmin = roles.isAdmin;
+            if (roles.isAdmin) await this.loadCompanies();
+        });
 
         // Başka biri yanıt yazınca / talep açınca liste sessizce yenilenir (art arda olaylar tek yenilemede toplanır)
         this.activitySubscription = this.activityNotifier.changes$.subscribe(() => {
@@ -210,7 +246,9 @@ export class UserRequestsPage implements OnInit, OnDestroy {
 
         // Yalnız yeni talep formunda kullanılır; listeyi bekletmez
         this.loadContactOptions();
-        await Promise.all([this.loadApplications(), this.loadCategories(), this.loadPriorities(), this.loadStatuses()]);
+        await Promise.all([
+            rolesReady, this.loadApplications(), this.loadAreas(), this.loadCategories(), this.loadPriorities(), this.loadStatuses(),
+        ]);
 
         this.readListQuery();
         const prefill = this.readNewRequestQuery();
@@ -315,12 +353,29 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         const read = (key: string) => this.urlQueryState.read(this.route, key);
         const pick = (value: string, list: { id: string }[]) => (list.some(item => item.id === value) ? value : '');
 
+        const dateKey = (value: string) => (parseDateKey(value) ? value : '');
+        const startDate = dateKey(read(LIST_QUERY.startDate));
+        const endDate = dateKey(read(LIST_QUERY.endDate));
+
+        // Hata alanı yalnız kendi uygulamasıyla geçerlidir; adreste uygulama yoksa alanın uygulaması seçilir
+        let applicationId = pick(read(LIST_QUERY.application), this.applications);
+        const area = this.areas.find(item => item.id === read(LIST_QUERY.area));
+        if (area && !applicationId && this.applications.some(item => item.id === area.applicationId)) {
+            applicationId = area.applicationId;
+        }
+
         this.filters = {
             searchTerm: read(LIST_QUERY.search),
-            applicationId: pick(read(LIST_QUERY.application), this.applications),
+            applicationId,
+            areaId: area && area.applicationId === applicationId ? area.id : '',
             categoryId: pick(read(LIST_QUERY.category), this.categories),
             priorityId: pick(read(LIST_QUERY.priority), this.priorities),
             statusId: this.readStatusQuery(read(LIST_QUERY.status)),
+            // Şirket listesi yalnız yöneticide dolu; şirket kullanıcısında adresteki şirket yok sayılır
+            companyId: pick(read(LIST_QUERY.company), this.companies),
+            startDate,
+            // Bitiş başlangıçtan önceyse aralık geçersizdir; yalnız başlangıç kullanılır
+            endDate: startDate && endDate && endDate < startDate ? '' : endDate,
         };
 
         const page = Number(read(LIST_QUERY.page));
@@ -360,9 +415,13 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         this.urlQueryState.write(this.route, {
             [LIST_QUERY.search]: this.filters.searchTerm,
             [LIST_QUERY.application]: this.filters.applicationId,
+            [LIST_QUERY.area]: this.filters.areaId,
             [LIST_QUERY.category]: this.filters.categoryId,
             [LIST_QUERY.priority]: this.filters.priorityId,
             [LIST_QUERY.status]: this.statusQueryValue(),
+            [LIST_QUERY.company]: this.filters.companyId,
+            [LIST_QUERY.startDate]: this.filters.startDate,
+            [LIST_QUERY.endDate]: this.filters.endDate,
             [LIST_QUERY.page]: this.currentPage > 1 ? this.currentPage : null,
             [LIST_QUERY.sort]: this.sortDirection === 'asc' ? 'eski' : null,
         });
@@ -377,9 +436,13 @@ export class UserRequestsPage implements OnInit, OnDestroy {
             pageSize: this.pageSize,
             searchTerm: this.filters.searchTerm.trim() || undefined,
             applicationId: this.filters.applicationId || undefined,
+            applicationAreaId: this.filters.areaId || undefined,
             categoryId: this.filters.categoryId || undefined,
             priorityId: this.filters.priorityId || undefined,
             statusId: this.filters.statusId || undefined,
+            filterCompanyId: this.filters.companyId || undefined,
+            startDate: this.filters.startDate || undefined,
+            endDate: this.filters.endDate || undefined,
             sortBy: 'createdDate',
             sortDescending: this.sortDirection === 'desc',
         };
@@ -420,11 +483,14 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         }
     }
 
-    // Adetler durum dışındaki süzgeçlere (arama, uygulama, kategori, öncelik) bağlıdır: sekme, sayfa ya da sıralama
-    // değişince yeniden sayılmaz; yalnız bu süzgeçler değişince ya da force ile (kayıt değişti) sayılır.
+    // Adetler durum dışındaki süzgeçlere (arama, uygulama, hata alanı, kategori, öncelik, şirket, tarih) bağlıdır: sekme,
+    // sayfa ya da sıralama değişince yeniden sayılmaz; yalnız bu süzgeçler değişince ya da force ile (kayıt değişti) sayılır.
     private async loadStatusCounts(force = false): Promise<void> {
         const request: UserRequestPagedRequest = { ...this.buildListRequest(), statusId: undefined };
-        const key = JSON.stringify([request.searchTerm, request.applicationId, request.categoryId, request.priorityId]);
+        const key = JSON.stringify([
+            request.searchTerm, request.applicationId, request.applicationAreaId, request.categoryId, request.priorityId,
+            request.filterCompanyId, request.startDate, request.endDate,
+        ]);
         if (!force && key === this.countsKey) return;
         this.countsKey = key;
 
@@ -458,15 +524,51 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         await this.onFilterChange();
     }
 
+    // Uygulama değişince başka uygulamanın hata alanı süzgeçten kalkar
+    async onApplicationFilterChange(): Promise<void> {
+        if (!isAreaOfApplication(this.areas, this.filters.areaId, this.filters.applicationId)) this.filters.areaId = '';
+        await this.onFilterChange();
+    }
+
+    // Filtrede seçili uygulamanın hata alanları; eski talepler de arandığı için pasifler de listelenir
+    get filterAreas(): RequestApplicationAreaResponse[] {
+        return areasForApplication(this.areas, this.filters.applicationId, this.filters.areaId, true);
+    }
+
+    // Tarih seçilince aranır; bitiş başlangıçtan önceyse aranmaz, alanın altında neden yazar.
+    async onDateChange(): Promise<void> {
+        if (this.dateRangeInvalid) return;
+        await this.onFilterChange();
+    }
+
+    // Şirket filtresi yalnız yöneticide ve şirket listesi alınabildiyse gösterilir
+    get showCompanyFilter(): boolean {
+        return this.isAdmin && this.companies.length > 0;
+    }
+
+    get dateRangeInvalid(): boolean {
+        const { startDate, endDate } = this.filters;
+        return !!(startDate && endDate && endDate < startDate);
+    }
+
     // Temizle sayfayı açılış hâline döndürür: arama ve filtreler boşalır, "Yeni" sekmesine dönülür.
     async clearFilters(): Promise<void> {
-        this.filters = { searchTerm: '', applicationId: '', categoryId: '', priorityId: '', statusId: this.defaultStatusId };
+        this.filters = this.emptyFilters(this.defaultStatusId);
         await this.onFilterChange();
     }
 
     get hasActiveFilters(): boolean {
         const f = this.filters;
-        return !!(f.searchTerm.trim() || f.applicationId || f.categoryId || f.priorityId || f.statusId !== this.defaultStatusId);
+        return !!(
+            f.searchTerm.trim() || f.applicationId || f.areaId || f.categoryId || f.priorityId || f.companyId ||
+            f.startDate || f.endDate || f.statusId !== this.defaultStatusId
+        );
+    }
+
+    private emptyFilters(statusId: string): ListFilters {
+        return {
+            searchTerm: '', applicationId: '', areaId: '', categoryId: '', priorityId: '', statusId, companyId: '', startDate: '', endDate: '',
+        };
     }
 
     // Liste "Yeni" sekmesiyle açılır; durum tanımlarında "Yeni" yoksa Tümü ile.
@@ -521,11 +623,12 @@ export class UserRequestsPage implements OnInit, OnDestroy {
 
             downloadCsv(
                 `talepler-${csvDateStamp()}`,
-                ['Talep No', 'Konu', 'Uygulama', 'Kategori', 'Öncelik', 'Durum', 'Talep Sahibi', 'Atanan Kişi', 'Oluşturma', 'Kapanış'],
+                ['Talep No', 'Konu', 'Uygulama', 'Hata Alanı', 'Kategori', 'Öncelik', 'Durum', 'Talep Sahibi', 'Atanan Kişi', 'Oluşturma', 'Kapanış'],
                 items.map(item => [
                     item.requestNo,
                     item.subject,
                     item.applicationName,
+                    item.applicationAreaName ?? '',
                     item.categoryName || this.getCategoryName(item.categoryId),
                     item.priorityName || this.getPriorityName(item.priorityId),
                     item.statusName || this.getStatusName(item.statusId),
@@ -582,6 +685,21 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         }
     }
 
+    // Alınamazsa hata alanı seçimi boş kalır; talep yine açılır
+    private async loadAreas(): Promise<void> {
+        this.areas = await this.areasService.getAll();
+    }
+
+    // Yalnız yönetici: şirket filtresinin seçenekleri. Alınamazsa şirket filtresi gösterilmez, liste yine açılır.
+    private async loadCompanies(): Promise<void> {
+        try {
+            const response = await this.companiesService.getPaged({ companyId: this.companyId, pageNumber: 1, pageSize: 1000, sortBy: 'name' });
+            this.companies = PagedResult.from<Company>(response).items.map(company => ({ id: company.id, name: company.name }));
+        } catch {
+            this.companies = [];
+        }
+    }
+
     // Hiçbir tip bir yönteme bağlı değilse ya da hata olursa iletişim alanı gösterilmez; talep yine açılabilir
     private async loadContactOptions(): Promise<void> {
         try {
@@ -631,7 +749,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
 
     // ── Yeni talep formu ──
     private emptyForm(): CreateForm {
-        return { applicationId: '', categoryId: '', subject: '', description: '', pageUrl: '' };
+        return { applicationId: '', applicationAreaId: '', categoryId: '', subject: '', description: '', pageUrl: '' };
     }
 
     openCreate(prefill?: CreatePrefill): void {
@@ -646,6 +764,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         if (prefill) {
             this.form = {
                 applicationId: prefill.applicationId ?? '',
+                applicationAreaId: '',
                 categoryId: prefill.applicationId ? (prefill.categoryId ?? '') : '',
                 subject: prefill.subject ?? '',
                 description: prefill.relatedRequestNo ? `İlgili talep: ${prefill.relatedRequestNo}\n\n` : '',
@@ -656,6 +775,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
             this.form = draft
                 ? {
                     applicationId: this.applications.some(a => a.id === draft.applicationId) ? draft.applicationId : '',
+                    applicationAreaId: draft.applicationAreaId ?? '',
                     categoryId: this.categories.some(c => c.id === draft.categoryId) ? draft.categoryId : '',
                     subject: draft.subject,
                     description: draft.description,
@@ -668,6 +788,10 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         // Seçili kategori seçili uygulamaya ait değilse (bağı sonradan değişmiş) temizlenir
         if (this.form.categoryId && !this.isCategoryAllowed(this.form.categoryId)) {
             this.form.categoryId = '';
+        }
+        // Taslaktaki hata alanı silinmiş, pasife alınmış ya da başka uygulamaya aitse temizlenir
+        if (!this.createAreas.some(area => area.id === this.form.applicationAreaId && !area.isBlocked)) {
+            this.form.applicationAreaId = '';
         }
 
         this.showModal = true;
@@ -703,7 +827,17 @@ export class UserRequestsPage implements OnInit, OnDestroy {
 
     onApplicationChange(): void {
         if (!this.form.applicationId || !this.isCategoryAllowed(this.form.categoryId)) this.form.categoryId = '';
+        if (!isAreaOfApplication(this.areas, this.form.applicationAreaId, this.form.applicationId)) this.form.applicationAreaId = '';
         this.onFormChange();
+    }
+
+    // Seçili uygulamanın aktif hata alanları (isteğe bağlı seçim)
+    get createAreas(): RequestApplicationAreaResponse[] {
+        return areasForApplication(this.areas, this.form.applicationId);
+    }
+
+    get selectedAreaHint(): string {
+        return this.areas.find(area => area.id === this.form.applicationAreaId)?.description?.trim() ?? '';
     }
 
     // Uygulamaya bağlı kategori yalnız o uygulamada, bağı olmayan kategori her uygulamada seçilir
@@ -908,6 +1042,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
             priorityId: this.createPriorityId || null,
             userId: this.currentUserId,
             applicationId: this.form.applicationId,
+            applicationAreaId: this.form.applicationAreaId || null,
             categoryId: this.form.categoryId,
             subject: this.form.subject.trim(),
             description: this.form.description.trim(),

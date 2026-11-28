@@ -9,7 +9,14 @@ export interface RequestStatusResponse {
     updatedDate: string;
     // Talep bu duruma geçince (ya da bu durumla kapatılınca) talep sahibine e-posta gider
     notifyRequester?: boolean;
+    // Yanıt hatırlatması: açık talep bu durumda bu kadar gün beklerse talep sahibine hatırlatma gider; boşsa gitmez
+    reminderAfterDays?: number | null;
+    // Hatırlatmadan bu kadar gün sonra da yanıt gelmezse talep otomatik tamamlanır; boşsa tamamlanmaz
+    autoCloseAfterDays?: number | null;
 }
+
+// Hatırlatma süreleri (gün): 0 ya da boş kapalı, 1-60 geçerli (API aynı aralığı denetler)
+export const REQUEST_STATUS_REMINDER_MAX_DAYS = 60;
 
 export interface CreateRequestStatusRequest {
     name: string;
@@ -17,6 +24,8 @@ export interface CreateRequestStatusRequest {
     order: number;
     colorCode?: string | null;
     notifyRequester?: boolean;
+    reminderAfterDays?: number | null;
+    autoCloseAfterDays?: number | null;
 }
 
 export interface UpdateRequestStatusRequest {
@@ -26,4 +35,7 @@ export interface UpdateRequestStatusRequest {
     colorCode?: string | null;
     isBlocked: boolean;
     notifyRequester?: boolean;
+    // 0: kapalı; gönderilmezse değişmez
+    reminderAfterDays?: number | null;
+    autoCloseAfterDays?: number | null;
 }

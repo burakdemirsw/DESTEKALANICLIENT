@@ -2225,6 +2225,158 @@ paths:
                 $ref: "#/components/schemas/ApiResponseOfObject"
       security:
         - Bearer: []
+  /api/RequestApplicationAreas/paged:
+    post:
+      tags:
+        - RequestApplicationAreas
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequestApplicationAreaPagedRequest"
+          text/json:
+            schema:
+              $ref: "#/components/schemas/RequestApplicationAreaPagedRequest"
+          application/*+json:
+            schema:
+              $ref: "#/components/schemas/RequestApplicationAreaPagedRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfPagedResultOfRequestApplicationAreaResponse"
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfPagedResultOfRequestApplicationAreaResponse"
+            text/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfPagedResultOfRequestApplicationAreaResponse"
+      security:
+        - Bearer: []
+  /api/RequestApplicationAreas/{id}:
+    get:
+      tags:
+        - RequestApplicationAreas
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfRequestApplicationAreaResponse"
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfRequestApplicationAreaResponse"
+            text/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfRequestApplicationAreaResponse"
+      security:
+        - Bearer: []
+  /api/RequestApplicationAreas:
+    post:
+      tags:
+        - RequestApplicationAreas
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRequestApplicationAreaRequest"
+          text/json:
+            schema:
+              $ref: "#/components/schemas/CreateRequestApplicationAreaRequest"
+          application/*+json:
+            schema:
+              $ref: "#/components/schemas/CreateRequestApplicationAreaRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfRequestApplicationAreaResponse"
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfRequestApplicationAreaResponse"
+            text/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfRequestApplicationAreaResponse"
+      security:
+        - Bearer: []
+  /api/RequestApplicationAreas/update/{id}:
+    post:
+      tags:
+        - RequestApplicationAreas
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateRequestApplicationAreaRequest"
+          text/json:
+            schema:
+              $ref: "#/components/schemas/UpdateRequestApplicationAreaRequest"
+          application/*+json:
+            schema:
+              $ref: "#/components/schemas/UpdateRequestApplicationAreaRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfObject"
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfObject"
+            text/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfObject"
+      security:
+        - Bearer: []
+  /api/RequestApplicationAreas/delete/{id}:
+    post:
+      tags:
+        - RequestApplicationAreas
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfObject"
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfObject"
+            text/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfObject"
+      security:
+        - Bearer: []
   /api/RequestPriorities/paged:
     post:
       tags:
@@ -2824,6 +2976,27 @@ paths:
                 $ref: "#/components/schemas/ApiResponseOfListOfUserRequestHistoryResponse"
       security:
         - Bearer: []
+  /api/UserRequests/{id}/reminders:
+    get:
+      tags:
+        - UserRequestActivity
+      summary: Talep sahibine giden yanıt hatırlatmaları / otomatik tamamlanma bildirimleri ve sıradaki planlı işlem (yalnız destek yöneticisi).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfUserRequestRemindersResponse"
+      security:
+        - Bearer: []
   /api/UserRequests/{id}/messages/mark-read:
     post:
       tags:
@@ -3154,6 +3327,9 @@ paths:
               type: object
               properties:
                 ApplicationId:
+                  type: string
+                  format: uuid
+                ApplicationAreaId:
                   type: string
                   format: uuid
                 CategoryId:
@@ -7403,6 +7579,42 @@ components:
           type:
             - "null"
             - string
+    ApiResponseOfPagedResultOfRequestApplicationAreaResponse:
+      type: object
+      properties:
+        statusCode:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+            - integer
+            - string
+          format: int32
+        data:
+          oneOf:
+            - type: "null"
+            - $ref: "#/components/schemas/PagedResultOfRequestApplicationAreaResponse"
+        dataCount:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+            - "null"
+            - integer
+            - string
+          format: int32
+        traceId:
+          type:
+            - "null"
+            - string
+        errorCode:
+          type:
+            - "null"
+            - string
+        innerError:
+          type:
+            - "null"
+            - string
+        message:
+          type:
+            - "null"
+            - string
     ApiResponseOfPagedResultOfRequestPriorityResponse:
       type: object
       properties:
@@ -7668,6 +7880,42 @@ components:
           oneOf:
             - type: "null"
             - $ref: "#/components/schemas/RequestCategoryResponse"
+        dataCount:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+            - "null"
+            - integer
+            - string
+          format: int32
+        traceId:
+          type:
+            - "null"
+            - string
+        errorCode:
+          type:
+            - "null"
+            - string
+        innerError:
+          type:
+            - "null"
+            - string
+        message:
+          type:
+            - "null"
+            - string
+    ApiResponseOfRequestApplicationAreaResponse:
+      type: object
+      properties:
+        statusCode:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+            - integer
+            - string
+          format: int32
+        data:
+          oneOf:
+            - type: "null"
+            - $ref: "#/components/schemas/RequestApplicationAreaResponse"
         dataCount:
           pattern: ^-?(?:0|[1-9]\d*)$
           type:
@@ -9209,6 +9457,18 @@ components:
         notifyRequester:
           type: boolean
           description: Talep bu duruma geçince talep sahibine e-posta gitsin mi (varsayılan false).
+        reminderAfterDays:
+          type:
+            - "null"
+            - integer
+          format: int32
+          description: Yanıt gelmezse kaç gün sonra talep sahibine hatırlatma gitsin (1-60); boş ya da 0 gitmez.
+        autoCloseAfterDays:
+          type:
+            - "null"
+            - integer
+          format: int32
+          description: Hatırlatmadan kaç gün sonra talep otomatik tamamlansın (1-60); boş ya da 0 tamamlanmaz.
     CreateRoleMenuRequest:
       required:
         - roleId
@@ -9367,6 +9627,12 @@ components:
           oneOf:
             - type: "null"
             - $ref: "#/components/schemas/RequestContactChoice"
+          default: null
+        applicationAreaId:
+          type:
+            - "null"
+            - string
+          format: uuid
           default: null
     CreateUserRequestWithFilesResponse:
       required:
@@ -10123,6 +10389,51 @@ components:
           type: boolean
         hasNextPage:
           type: boolean
+    PagedResultOfRequestApplicationAreaResponse:
+      required:
+        - items
+        - pageNumber
+        - pageSize
+        - totalCount
+        - totalPages
+        - hasPreviousPage
+        - hasNextPage
+      type: object
+      properties:
+        items:
+          type:
+            - "null"
+            - array
+          items:
+            $ref: "#/components/schemas/RequestApplicationAreaResponse"
+        pageNumber:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+            - integer
+            - string
+          format: int32
+        pageSize:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+            - integer
+            - string
+          format: int32
+        totalCount:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+            - integer
+            - string
+          format: int32
+        totalPages:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+            - integer
+            - string
+          format: int32
+        hasPreviousPage:
+          type: boolean
+        hasNextPage:
+          type: boolean
     PagedResultOfRequestPriorityResponse:
       required:
         - items
@@ -10521,6 +10832,143 @@ components:
         updatedDate:
           type: string
           format: date-time
+    RequestApplicationAreaResponse:
+      required:
+        - id
+        - applicationId
+        - applicationName
+        - name
+        - description
+        - order
+        - isBlocked
+        - createdDate
+        - updatedDate
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        applicationId:
+          type: string
+          format: uuid
+        applicationName:
+          type:
+            - "null"
+            - string
+        name:
+          type:
+            - "null"
+            - string
+        description:
+          type:
+            - "null"
+            - string
+        order:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+            - integer
+            - string
+          format: int32
+        isBlocked:
+          type: boolean
+        createdDate:
+          type: string
+          format: date-time
+        updatedDate:
+          type: string
+          format: date-time
+    CreateRequestApplicationAreaRequest:
+      required:
+        - applicationId
+        - name
+        - description
+        - order
+      type: object
+      properties:
+        applicationId:
+          type: string
+          format: uuid
+        name:
+          type:
+            - "null"
+            - string
+        description:
+          type:
+            - "null"
+            - string
+        order:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+            - integer
+            - string
+          format: int32
+    UpdateRequestApplicationAreaRequest:
+      required:
+        - applicationId
+        - name
+        - description
+        - order
+        - isBlocked
+      type: object
+      properties:
+        applicationId:
+          type: string
+          format: uuid
+        name:
+          type:
+            - "null"
+            - string
+        description:
+          type:
+            - "null"
+            - string
+        order:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+            - integer
+            - string
+          format: int32
+        isBlocked:
+          type: boolean
+    RequestApplicationAreaPagedRequest:
+      required:
+        - companyId
+      type: object
+      properties:
+        companyId:
+          type: string
+          format: uuid
+        pageNumber:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+            - integer
+            - string
+          format: int32
+          default: 1
+        pageSize:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+            - integer
+            - string
+          format: int32
+          default: 20
+        searchTerm:
+          type:
+            - "null"
+            - string
+        sortBy:
+          type:
+            - "null"
+            - string
+        sortDescending:
+          type: boolean
+          default: false
+        applicationId:
+          type:
+            - "null"
+            - string
+          format: uuid
+          default: null
     RequestCategoryResponse:
       required:
         - id
@@ -10714,6 +11162,18 @@ components:
         notifyRequester:
           type: boolean
           description: Talep bu duruma geçince (ya da bu durumla kapatılınca) talep sahibine e-posta gider.
+        reminderAfterDays:
+          type:
+            - "null"
+            - integer
+          format: int32
+          description: Yanıt gelmezse kaç gün sonra talep sahibine hatırlatma gider; boşsa gitmez.
+        autoCloseAfterDays:
+          type:
+            - "null"
+            - integer
+          format: int32
+          description: Hatırlatmadan kaç gün sonra talep otomatik tamamlanır; boşsa tamamlanmaz.
     RoleMenuResponse:
       required:
         - id
@@ -11545,6 +12005,18 @@ components:
             - "null"
             - boolean
           description: Talep bu duruma geçince talep sahibine e-posta gitsin mi; gönderilmezse değişmez.
+        reminderAfterDays:
+          type:
+            - "null"
+            - integer
+          format: int32
+          description: Yanıt gelmezse kaç gün sonra hatırlatma gitsin (1-60); 0 kapalı, gönderilmezse değişmez.
+        autoCloseAfterDays:
+          type:
+            - "null"
+            - integer
+          format: int32
+          description: Hatırlatmadan kaç gün sonra otomatik tamamlansın (1-60); 0 kapalı, gönderilmezse değişmez.
     UpdateRoleMenuRequest:
       required:
         - canView
@@ -11656,6 +12128,12 @@ components:
             - string
         isBlocked:
           type: boolean
+        applicationAreaId:
+          type:
+            - "null"
+            - string
+          format: uuid
+          default: null
     UpdateUserTypeRequest:
       required:
         - name
@@ -11769,8 +12247,11 @@ components:
           type: string
           format: uuid
         userId:
-          type: string
+          type:
+            - "null"
+            - string
           format: uuid
+          description: Boşsa değişikliği sistem yapmıştır (yanıt hatırlatması, otomatik tamamlama).
         userName:
           type:
             - "null"
@@ -11779,6 +12260,7 @@ components:
           type:
             - "null"
             - string
+          description: Status, Priority, AssignedUser, Category, Application, Closed, Reopened, Rated, ReminderSent, AutoClosed.
         oldValue:
           type:
             - "null"
@@ -11790,6 +12272,92 @@ components:
         createdDate:
           type: string
           format: date-time
+    ApiResponseOfUserRequestRemindersResponse:
+      type: object
+      properties:
+        statusCode:
+          type: integer
+          format: int32
+        data:
+          $ref: "#/components/schemas/UserRequestRemindersResponse"
+        message:
+          type:
+            - "null"
+            - string
+    UserRequestRemindersResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          description: Yeniden eskiye.
+          items:
+            $ref: "#/components/schemas/UserRequestReminderResponse"
+        nextReminderDate:
+          type:
+            - "null"
+            - string
+          format: date-time
+          description: Yanıt gelmezse hatırlatmanın gideceği tarih (bu bekleme döneminde henüz gitmediyse).
+        plannedAutoCloseDate:
+          type:
+            - "null"
+            - string
+          format: date-time
+          description: Hatırlatma gittiyse, yanıt gelmezse talebin otomatik tamamlanacağı tarih.
+        reminderAfterDays:
+          type:
+            - "null"
+            - integer
+          format: int32
+          description: Talebin şu anki durumunun hatırlatma süresi (gün); boşsa kapalı.
+        autoCloseAfterDays:
+          type:
+            - "null"
+            - integer
+          format: int32
+          description: Talebin şu anki durumunun otomatik tamamlama süresi (gün); boşsa kapalı.
+    UserRequestReminderResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          description: Reminder (yanıt hatırlatması) ya da AutoClosed (yanıt gelmediği için tamamlandı).
+        createdDate:
+          type: string
+          format: date-time
+        statusName:
+          type:
+            - "null"
+            - string
+        recipientName:
+          type:
+            - "null"
+            - string
+        recipientEmail:
+          type:
+            - "null"
+            - string
+        autoCloseDate:
+          type:
+            - "null"
+            - string
+          format: date-time
+          description: Hatırlatmada yazılan otomatik tamamlanma tarihi.
+        deliveryStatus:
+          type: string
+          description: sent, pending, failed, noMail (e-posta adresi yok), unknown (kuyruk kaydı silinmiş).
+        sentDate:
+          type:
+            - "null"
+            - string
+          format: date-time
+        deliveryError:
+          type:
+            - "null"
+            - string
     UserRequestMentionCandidateResponse:
       required:
         - userId
@@ -11893,6 +12461,26 @@ components:
             - string
           format: uuid
         priorityId:
+          type:
+            - "null"
+            - string
+          format: uuid
+        startDate:
+          type:
+            - "null"
+            - string
+          format: date-time
+        endDate:
+          type:
+            - "null"
+            - string
+          format: date-time
+        filterCompanyId:
+          type:
+            - "null"
+            - string
+          format: uuid
+        applicationAreaId:
           type:
             - "null"
             - string
@@ -12095,6 +12683,17 @@ components:
             - string
           default: null
         contactValue:
+          type:
+            - "null"
+            - string
+          default: null
+        applicationAreaId:
+          type:
+            - "null"
+            - string
+          format: uuid
+          default: null
+        applicationAreaName:
           type:
             - "null"
             - string

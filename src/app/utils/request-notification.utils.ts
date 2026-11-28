@@ -17,6 +17,7 @@ const TYPE_ICONS: Record<string, string> = {
     resolved: 'fa-star',
     reopened: 'fa-rotate-left',
     mention: 'fa-at',
+    reminder: 'fa-hourglass-half',
 };
 
 export function getNotificationIcon(type: string): string {

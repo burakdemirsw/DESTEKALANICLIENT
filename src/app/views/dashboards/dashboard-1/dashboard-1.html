@@ -390,7 +390,8 @@
         </div>
       </div>
 
-      @if (latestReleaseNote) {
+      <!-- Sürüm Notları yalnız yöneticiye açık (menüsü yalnız yönetici rolünde) -->
+      @if (isAdmin && latestReleaseNote) {
         <div class="col-12 col-xl-4">
           <div class="sa-panel">
             <div class="sa-panel-head">

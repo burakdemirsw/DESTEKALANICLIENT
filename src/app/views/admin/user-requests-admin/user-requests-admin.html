@@ -119,7 +119,12 @@
                                                 <span class="text-muted fst-italic">Atanmadı</span>
                                             }
                                         </td>
-                                        <td>{{ item.applicationName || '-' }}</td>
+                                        <td>
+                                            {{ item.applicationName || '-' }}
+                                            @if (item.applicationAreaName) {
+                                                <div class="small text-muted">{{ item.applicationAreaName }}</div>
+                                            }
+                                        </td>
                                         <td>{{ item.categoryName || getCategoryName(item.categoryId) }}</td>
                                         <td>
                                             <span class="badge bg-warning-subtle text-warning">
@@ -251,6 +256,7 @@
     <app-request-edit-modal
         [request]="editingRequest"
         [applications]="applications"
+        [areas]="areas"
         [categories]="categories"
         [priorities]="priorities"
         [statuses]="statuses"

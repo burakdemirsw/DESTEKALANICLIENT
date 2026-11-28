@@ -47,8 +47,9 @@
 
         @if (showFilters) {
             <div class="sa-filter">
+                <!-- Üst satır: arama, şirket (yalnız yönetici), açılış tarihi aralığı -->
                 <div class="row g-2 g-lg-3">
-                    <div class="col-12 col-lg-4">
+                    <div class="col-12" [class.col-sm-6]="showCompanyFilter" [class.col-xl-4]="showCompanyFilter" [class.col-xl-6]="!showCompanyFilter">
                         <input
                             type="search"
                             class="form-control"
@@ -58,11 +59,53 @@
                             (ngModelChange)="onSearchInput()"
                             (keyup.enter)="onFilterChange()">
                     </div>
+                    @if (showCompanyFilter) {
+                        <div class="col-12 col-sm-6 col-xl-2">
+                            <select class="form-select" aria-label="Şirket" [(ngModel)]="filters.companyId" (change)="onFilterChange()">
+                                <option value="">Şirket (Tümü)</option>
+                                @for (company of companies; track company.id) {
+                                    <option [value]="company.id">{{ company.name }}</option>
+                                }
+                            </select>
+                        </div>
+                    }
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="input-group" title="Bu günden itibaren açılan talepler">
+                            <span class="input-group-text">Başlangıç</span>
+                            <input type="date" class="form-control" aria-label="Açılış tarihi başlangıcı"
+                                   [class.is-invalid]="dateRangeInvalid" [max]="filters.endDate"
+                                   [(ngModel)]="filters.startDate" (change)="onDateChange()">
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="input-group" title="Bu güne kadar açılan talepler">
+                            <span class="input-group-text">Bitiş</span>
+                            <input type="date" class="form-control" aria-label="Açılış tarihi bitişi"
+                                   [class.is-invalid]="dateRangeInvalid" [min]="filters.startDate"
+                                   [(ngModel)]="filters.endDate" (change)="onDateChange()">
+                        </div>
+                    </div>
+                    @if (dateRangeInvalid) {
+                        <div class="col-12 small text-danger">Bitiş tarihi başlangıç tarihinden önce olamaz; liste güncellenmedi.</div>
+                    }
+                </div>
+                <!-- Alt satır: uygulama, hata alanı (uygulamaya bağlı), kategori, öncelik -->
+                <div class="row g-2 g-lg-3 mt-0">
                     <div class="col-12 col-sm-6 col-lg">
-                        <select class="form-select" aria-label="Uygulama" [(ngModel)]="filters.applicationId" (change)="onFilterChange()">
+                        <select class="form-select" aria-label="Uygulama" [(ngModel)]="filters.applicationId" (change)="onApplicationFilterChange()">
                             <option value="">Uygulama (Tümü)</option>
                             @for (application of applications; track application.id) {
                                 <option [value]="application.id">{{ application.applicationName }}</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-12 col-sm-6 col-lg">
+                        <select class="form-select" aria-label="Hata alanı" [(ngModel)]="filters.areaId" (change)="onFilterChange()"
+                                [disabled]="!filterAreas.length"
+                                [title]="filters.applicationId ? (filterAreas.length ? '' : 'Bu uygulamada hata alanı yok') : 'Önce uygulama seçin'">
+                            <option value="">Hata Alanı (Tümü)</option>
+                            @for (area of filterAreas; track area.id) {
+                                <option [value]="area.id">{{ area.name }}{{ area.isBlocked ? ' (pasif)' : '' }}</option>
                             }
                         </select>
                     </div>
@@ -108,6 +151,9 @@
                             <th class="actions-col">İşlemler</th>
                             <th>Talep No</th>
                             <th>Konu</th>
+                            @if (isAdmin) {
+                                <th class="d-none d-xl-table-cell">Şirket</th>
+                            }
                             <th class="d-none d-lg-table-cell">Kullanıcı</th>
                             <th class="d-none d-lg-table-cell">Atanan Kişi</th>
                             <th class="d-none d-xl-table-cell">Kategori</th>
@@ -161,7 +207,12 @@
                                         <span class="ur-unread" [title]="item.unreadCount + ' okunmamış mesaj'">{{ item.unreadCount }} yeni</span>
                                     }
                                     @if (item.applicationName) {
-                                        <div class="sa-cell-sub">{{ item.applicationName }}</div>
+                                        <div class="sa-cell-sub">
+                                            {{ item.applicationName }}
+                                            @if (item.applicationAreaName) {
+                                                <span>› {{ item.applicationAreaName }}</span>
+                                            }
+                                        </div>
                                     }
                                     @if (waitingLabel(item) || (item.isOverdue && !isClosed(item))) {
                                         <div class="ur-flags">
@@ -173,8 +224,19 @@
                                             }
                                         </div>
                                     }
+                                    <!-- Şirket kolonu gizliyken (xl altı) şirket konunun altında yazar -->
+                                    @if (isAdmin && (item.companyId || item.companyDescription)) {
+                                        <div class="sa-cell-sub d-xl-none text-break">
+                                            <ng-container [ngTemplateOutlet]="companyLink" [ngTemplateOutletContext]="{ $implicit: item }" />
+                                        </div>
+                                    }
                                     <div class="sa-cell-sub d-md-none">{{ getRelativeTimeLabel(item.createdDate) }}</div>
                                 </td>
+                                @if (isAdmin) {
+                                    <td class="d-none d-xl-table-cell text-break">
+                                        <ng-container [ngTemplateOutlet]="companyLink" [ngTemplateOutletContext]="{ $implicit: item }" />
+                                    </td>
+                                }
                                 <td class="d-none d-lg-table-cell">{{ getOwnerName(item) }}</td>
                                 <td class="d-none d-lg-table-cell">
                                     @if (item.assignedUserId) {
@@ -200,7 +262,7 @@
                             </tr>
                         } @empty {
                             <tr>
-                                <td colspan="10" class="sa-empty">
+                                <td [attr.colspan]="isAdmin ? 11 : 10" class="sa-empty">
                                     Talep bulunamadı.
                                     @if (hasActiveFilters) {
                                         <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline" (click)="clearFilters()">Filtreleri temizle</button>
@@ -247,6 +309,7 @@
     <app-request-edit-modal
         [request]="editingRequest"
         [applications]="applications"
+        [areas]="areas"
         [categories]="categories"
         [priorities]="priorities"
         [statuses]="statuses"
@@ -301,6 +364,25 @@
                                 @if (shouldShowErrorFor('applicationId')) {
                                     <div class="invalid-feedback d-block">Uygulama seçimi zorunludur.</div>
                                 }
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" for="createArea">
+                                    Hata Alanı <span class="sa-muted fw-normal">(isteğe bağlı)</span>
+                                </label>
+                                <select id="createArea" class="form-select" [disabled]="!createAreas.length"
+                                        [(ngModel)]="form.applicationAreaId" (ngModelChange)="onFormChange()" name="applicationAreaId">
+                                    <option value="">{{ !form.applicationId ? 'Önce uygulama seçin' : (createAreas.length ? 'Belirtmek istemiyorum' : 'Bu uygulamada hata alanı yok') }}</option>
+                                    @for (area of createAreas; track area.id) {
+                                        <option [value]="area.id">{{ area.name }}</option>
+                                    }
+                                </select>
+                                <div class="ur-hint mt-1">
+                                    @if (selectedAreaHint) {
+                                        {{ selectedAreaHint }}
+                                    } @else {
+                                        Sorun uygulamanın hangi bölümündeyse seçin; emin değilseniz boş bırakabilirsiniz.
+                                    }
+                                </div>
                             </div>
                             <div class="col-md-6 mb-3">
                                 <label class="form-label" for="createCategory">Kategori</label>
@@ -453,3 +535,12 @@
         </div>
     </div>
 }
+
+<!-- Talebin şirketi (yalnız yönetici): şirket detayına bağlantı -->
+<ng-template #companyLink let-item>
+    @if (item.companyId) {
+        <a [routerLink]="['/admin/companies', item.companyId]">{{ item.companyDescription || 'Şirket' }}</a>
+    } @else {
+        {{ item.companyDescription || '-' }}
+    }
+</ng-template>

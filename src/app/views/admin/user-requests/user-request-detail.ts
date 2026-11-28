@@ -25,11 +25,15 @@ import {
 import { UserRequestActivityEvent, UserRequestHistoryResponse } from '@/app/core/models/user-request/user-request-activity.models';
 import { UserRequestMentionCandidate } from '@/app/core/models/user-request/user-request-mention.models';
 import { RequestCategoryResponse } from '@/app/core/models/request-category/request-category.models';
+import { RequestApplicationAreaResponse } from '@/app/core/models/request-application-area/request-application-area.models';
+import { RequestApplicationAreasService } from '@/app/core/services/request-application-areas.service';
+import { areasForApplication } from '@/app/utils/request-application-area';
 import { RequestPriorityResponse } from '@/app/core/models/request-priority/request-priority.models';
 import { RequestStatusResponse } from '@/app/core/models/request-status/request-status.models';
 import { User } from '@/app/core/models/user/user.models';
 import { ConfirmModal } from '@app/components/confirm-modal';
 import { CompanyContactsPanel } from '@app/components/company-contacts-panel/company-contacts-panel';
+import { RequestRemindersPanel } from '@app/components/request-reminders-panel/request-reminders-panel';
 import { MentionSuggestions } from '@app/components/mention-suggestions/mention-suggestions';
 import { sanitizeAttachmentFileName } from '@/app/utils/file-security';
 import {
@@ -72,7 +76,7 @@ const MAX_RATING_COMMENT_LENGTH = 1000;
 
 @Component({
     selector: 'app-user-request-detail-page',
-    imports: [CommonModule, FormsModule, RouterModule, ConfirmModal, CompanyContactsPanel, MentionSuggestions],
+    imports: [CommonModule, FormsModule, RouterModule, ConfirmModal, CompanyContactsPanel, RequestRemindersPanel, MentionSuggestions],
     templateUrl: './user-request-detail.html',
     styleUrl: './user-request-detail.scss',
 })
@@ -102,6 +106,8 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     history: UserRequestHistoryResponse[] = [];
     threadItems: ThreadItem[] = [];
     categories: RequestCategoryResponse[] = [];
+    // Uygulamaların hata alanları: yalnız yöneticide yüklenir (Düzenle penceresi)
+    areas: RequestApplicationAreaResponse[] = [];
     priorities: RequestPriorityResponse[] = [];
     statuses: RequestStatusResponse[] = [];
     users: User[] = [];
@@ -174,6 +180,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     editAttempted = false;
     editForm = {
         categoryId: '',
+        applicationAreaId: '',
         subject: '',
         description: '',
         isBlocked: false,
@@ -196,6 +203,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         private authStateService: AuthStateService,
         private userRequestSignalRService: UserRequestSignalRService,
         private requestNotificationsService: UserRequestNotificationsService,
+        private areasService: RequestApplicationAreasService,
     ) {}
 
     ngOnInit(): void {
@@ -479,8 +487,13 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
 
         // Kullanıcı listesi yalnız yöneticinin atama seçimi için gerekir; talep açan kullanıcıya yüklenmez.
         if (this.hasAdminRole) {
-            await Promise.all([this.loadCannedReplies(), this.loadAssignees()]);
+            await Promise.all([this.loadCannedReplies(), this.loadAssignees(), this.loadAreas()]);
         }
+    }
+
+    // Alınamazsa Düzenle penceresinde hata alanı seçimi gösterilmez; talepteki alan korunur
+    private async loadAreas(): Promise<void> {
+        this.areas = await this.areasService.getAll();
     }
 
     private async loadCannedReplies(): Promise<void> {
@@ -640,9 +653,21 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
                 return 'talebi yeniden açtı';
             case 'Rated':
                 return `çözümü onayladı ve ${value || ''} puan verdi`;
+            // Sistemin yaptıkları (yanıt hatırlatması; newValue: hatırlatmada yazılan tamamlanma tarihi)
+            case 'ReminderSent':
+                return value
+                    ? `yanıt hatırlatması gönderdi (yanıt gelmezse ${value} tarihinde otomatik tamamlanacak)`
+                    : 'yanıt hatırlatması gönderdi';
+            case 'AutoClosed':
+                return 'yanıt gelmediği için talebi otomatik tamamladı';
             default:
                 return `${entry.fieldName} alanını değiştirdi`;
         }
+    }
+
+    // Hatırlatmalar paneli bunu izler: durum ya da son güncelleme (yeni yanıt) değişince planı yeniden okur
+    get remindersRefreshKey(): string {
+        return `${this.request?.statusId ?? ''}|${this.request?.updatedDate ?? ''}|${this.history.length}`;
     }
 
     isRequestOwnerMessage(message: UserRequestMessageResponse): boolean {
@@ -1102,6 +1127,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         return {
             assignedUserId: request.assignedUserId || null,
             applicationId: request.applicationId || null,
+            applicationAreaId: request.applicationAreaId || null,
             categoryId: request.categoryId,
             statusId: request.statusId,
             priorityId: request.priorityId,
@@ -1221,12 +1247,18 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         return 'Dosya';
     }
 
-    // ── Düzenleme (konu, açıklama, kategori, aktiflik) ──
+    // ── Düzenleme (konu, açıklama, hata alanı, kategori, aktiflik) ──
+    // Talebin uygulamasının hata alanları (talepte seçili olan pasif olsa da görünür)
+    get editAreas(): RequestApplicationAreaResponse[] {
+        return areasForApplication(this.areas, this.request?.applicationId, this.request?.applicationAreaId);
+    }
+
     openEditModal(): void {
         if (!this.request || !this.canEditRequest()) return;
         this.editAttempted = false;
         this.editForm = {
             categoryId: this.request.categoryId ?? '',
+            applicationAreaId: this.request.applicationAreaId ?? '',
             subject: this.request.subject ?? '',
             description: this.request.description ?? '',
             isBlocked: this.request.isBlocked ?? false,
@@ -1252,6 +1284,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         try {
             await this.requestService.update(this.request.id, this.buildUpdateBody({
                 categoryId: this.editForm.categoryId,
+                applicationAreaId: (this.request.applicationId && this.editForm.applicationAreaId) || null,
                 subject: this.editForm.subject.trim(),
                 description: this.editForm.description.trim(),
                 isBlocked: this.editForm.isBlocked,

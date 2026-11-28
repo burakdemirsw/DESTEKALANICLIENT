@@ -378,6 +378,12 @@
                             <dt>Uygulama</dt>
                             <dd>{{ request.applicationName || '-' }}</dd>
                         </div>
+                        @if (request.applicationAreaName) {
+                            <div>
+                                <dt>Hata Alanı</dt>
+                                <dd>{{ request.applicationAreaName }}</dd>
+                            </div>
+                        }
                         <div>
                             <dt>Kategori</dt>
                             <dd>{{ request.categoryName || getCategoryName(request.categoryId) }}</dd>
@@ -512,6 +518,11 @@
                     </dl>
                 </div>
 
+                <!-- Talep sahibine giden yanıt hatırlatmaları ve sıradaki planlı işlem; yalnız yönetici -->
+                @if (hasAdminRole) {
+                    <app-request-reminders-panel [requestId]="request.id" [refreshKey]="remindersRefreshKey" />
+                }
+
                 <!-- Talebin şirketinin iletişim bilgileri (AnyDesk No, Telefon No vb.); yalnız yönetici -->
                 @if (hasAdminRole && request.companyId) {
                     <app-company-contacts-panel [companyId]="request.companyId" [companyName]="request.companyDescription ?? ''" />
@@ -568,6 +579,22 @@
                         <label for="editDescription">Açıklama</label>
                         <textarea id="editDescription" class="form-control" [(ngModel)]="editForm.description" name="editDescription" rows="4"></textarea>
                     </div>
+                    @if (editAreas.length) {
+                        <div class="form-group-modern">
+                            <label for="editApplicationAreaId">
+                                Hata Alanı <span class="text-muted fw-normal">(isteğe bağlı)</span>
+                            </label>
+                            <select id="editApplicationAreaId" class="form-select" [(ngModel)]="editForm.applicationAreaId" name="editApplicationAreaId">
+                                <option value="">Belirtilmedi</option>
+                                @for (area of editAreas; track area.id) {
+                                    <option [value]="area.id">{{ area.name }}{{ area.isBlocked ? ' (pasif)' : '' }}</option>
+                                }
+                            </select>
+                            @if (request?.applicationName) {
+                                <div class="reply-hint mt-1">{{ request?.applicationName }} uygulamasının hata alanları.</div>
+                            }
+                        </div>
+                    }
                     <div class="form-group-modern">
                         <label for="editCategoryId">Kategori</label>
                         <select id="editCategoryId" class="form-select" [class.is-invalid]="editAttempted && !editForm.categoryId"

@@ -1,0 +1,53 @@
+@if (visible) {
+    <div class="sa-panel rr-panel">
+        <div class="sa-panel-head">
+            <div class="min-w-0">
+                <h2 class="sa-panel-title">Hatırlatmalar</h2>
+                @if (settingsNote) {
+                    <span class="sa-panel-note">{{ settingsNote }}</span>
+                }
+            </div>
+            <a class="rr-settings small" routerLink="/admin/request-statuses" title="Süreler Talep Durumları'nda ayarlanır">
+                <i class="fa-solid fa-gear me-1" aria-hidden="true"></i>Süreler
+            </a>
+        </div>
+
+        @if (loadError) {
+            <div class="sa-empty">
+                <p class="mb-2 text-break">{{ loadError }}</p>
+                <button type="button" class="btn btn-sm btn-light" [disabled]="loading" (click)="load()">Tekrar Dene</button>
+            </div>
+        } @else {
+            @if (planText) {
+                <div class="rr-plan">
+                    <i class="fa-regular fa-clock me-2 text-muted" aria-hidden="true"></i>{{ planText }}
+                </div>
+            }
+            <ul class="rr-list">
+                @for (row of rows; track row.id) {
+                    <li class="rr-item">
+                        <i [class]="row.icon + ' rr-icon text-muted'" aria-hidden="true"></i>
+                        <div class="rr-main">
+                            <div class="rr-title">{{ row.label }}</div>
+                            <div class="rr-meta">{{ row.date }}</div>
+                            @if (row.recipient) {
+                                <div class="rr-meta rr-break">{{ row.recipient }}</div>
+                            }
+                            @if (row.autoCloseNote) {
+                                <div class="rr-meta">{{ row.autoCloseNote }}</div>
+                            }
+                            <div class="rr-delivery" [class.text-danger]="row.failed" [attr.title]="row.error || null">
+                                {{ row.delivery }}
+                            </div>
+                            @if (row.failed && row.error) {
+                                <div class="rr-meta rr-break">{{ row.error }}</div>
+                            }
+                        </div>
+                    </li>
+                } @empty {
+                    <li class="sa-empty rr-empty">Bu talebe henüz hatırlatma gönderilmedi.</li>
+                }
+            </ul>
+        }
+    </div>
+}

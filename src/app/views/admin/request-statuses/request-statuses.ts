@@ -3,16 +3,55 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { PageTitle } from '@app/components/page-title';
 import { RequestStatusesService } from '@/app/core/services/request-statuses.service';
-import { RequestStatusResponse, CreateRequestStatusRequest, UpdateRequestStatusRequest } from '@/app/core/models/request-status/request-status.models';
+import {
+    RequestStatusResponse,
+    CreateRequestStatusRequest,
+    UpdateRequestStatusRequest,
+    REQUEST_STATUS_REMINDER_MAX_DAYS,
+} from '@/app/core/models/request-status/request-status.models';
 import { AuthStateService } from '@core/services/auth-state.service';
 import { RowActions } from '@app/components/row-actions/row-actions';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
 import { ConfirmModal } from '@app/components/confirm-modal';
 
+// Ekle / düzenle penceresinin alanları. Hatırlatma ve otomatik tamamlama anahtarla açılır; kapalıysa API'ye 0 gider.
+interface RequestStatusForm {
+    name: string;
+    description: string;
+    order: number;
+    colorCode: string;
+    isBlocked: boolean;
+    notifyRequester: boolean;
+    reminderEnabled: boolean;
+    reminderAfterDays: number | null;
+    autoCloseEnabled: boolean;
+    autoCloseAfterDays: number | null;
+}
+
+// Anahtar açılınca önerilen süreler (gün)
+const DEFAULT_REMINDER_DAYS = 2;
+const DEFAULT_AUTO_CLOSE_DAYS = 3;
+
+function emptyForm(): RequestStatusForm {
+    return {
+        name: '',
+        description: '',
+        order: 0,
+        colorCode: '#64748b',
+        isBlocked: false,
+        notifyRequester: false,
+        reminderEnabled: false,
+        reminderAfterDays: DEFAULT_REMINDER_DAYS,
+        autoCloseEnabled: true,
+        autoCloseAfterDays: DEFAULT_AUTO_CLOSE_DAYS,
+    };
+}
+
 @Component({
     selector: 'app-request-statuses-page',
     imports: [CommonModule, FormsModule, PageTitle, RowActions, ConfirmModal],
     templateUrl: './request-statuses.html',
+    styleUrl: './request-statuses.scss',
 })
 export class RequestStatusesPage implements OnInit {
     statuses: RequestStatusResponse[] = [];
@@ -29,14 +68,9 @@ export class RequestStatusesPage implements OnInit {
     totalPages = 1;
     totalPagesArray: number[] = [];
 
-    form: any = {
-        name: '',
-        description: '',
-        order: 0,
-        colorCode: '#64748b',
-        isBlocked: false,
-        notifyRequester: false,
-    };
+    form: RequestStatusForm = emptyForm();
+    saving = false;
+    readonly reminderMaxDays = REQUEST_STATUS_REMINDER_MAX_DAYS;
 
     constructor(private statusService: RequestStatusesService, private authStateService: AuthStateService) {}
 
@@ -83,13 +117,15 @@ export class RequestStatusesPage implements OnInit {
     openCreate(): void {
         this.editMode = false;
         this.selectedStatus = null;
-        this.form = { name: '', description: '', order: 0, colorCode: '#64748b', isBlocked: false, notifyRequester: false };
+        this.form = emptyForm();
         this.showModal = true;
     }
 
     openEdit(status: RequestStatusResponse): void {
         this.editMode = true;
         this.selectedStatus = status;
+        const reminderDays = status.reminderAfterDays ?? null;
+        const autoCloseDays = status.autoCloseAfterDays ?? null;
         this.form = {
             name: status.name,
             description: status.description,
@@ -97,11 +133,52 @@ export class RequestStatusesPage implements OnInit {
             colorCode: status.colorCode ?? '#64748b',
             isBlocked: status.isBlocked ?? false,
             notifyRequester: status.notifyRequester ?? false,
+            reminderEnabled: !!reminderDays,
+            reminderAfterDays: reminderDays || DEFAULT_REMINDER_DAYS,
+            // Hatırlatma kapalı durumda anahtar açılınca otomatik tamamlama önerilen süreyle gelir
+            autoCloseEnabled: reminderDays ? !!autoCloseDays : true,
+            autoCloseAfterDays: autoCloseDays || DEFAULT_AUTO_CLOSE_DAYS,
         };
         this.showModal = true;
     }
 
+    // Tablodaki "Hatırlatma" kolonu: "2 gün · 3 gün sonra tamamlanır"
+    reminderLabel(status: RequestStatusResponse): string {
+        if (!status.reminderAfterDays) return '';
+        const closeText = status.autoCloseAfterDays ? ` · ${status.autoCloseAfterDays} gün sonra tamamlanır` : '';
+        return `${status.reminderAfterDays} gün${closeText}`;
+    }
+
+    get reminderDaysError(): string {
+        return this.form.reminderEnabled ? this.daysError(this.form.reminderAfterDays) : '';
+    }
+
+    get autoCloseDaysError(): string {
+        return this.form.reminderEnabled && this.form.autoCloseEnabled ? this.daysError(this.form.autoCloseAfterDays) : '';
+    }
+
+    get canSave(): boolean {
+        return !this.saving && !this.reminderDaysError && !this.autoCloseDaysError;
+    }
+
+    private daysError(value: number | null): string {
+        const days = Number(value);
+        if (value === null || !Number.isInteger(days) || days < 1 || days > this.reminderMaxDays) {
+            return `1 ile ${this.reminderMaxDays} arasında tam gün girin.`;
+        }
+        return '';
+    }
+
+    // Kapalı anahtar 0 olarak gider (API'de kapalı demektir)
+    private reminderPayload(): { reminderAfterDays: number; autoCloseAfterDays: number } {
+        const reminderAfterDays = this.form.reminderEnabled ? Number(this.form.reminderAfterDays) : 0;
+        const autoCloseAfterDays = this.form.reminderEnabled && this.form.autoCloseEnabled ? Number(this.form.autoCloseAfterDays) : 0;
+        return { reminderAfterDays, autoCloseAfterDays };
+    }
+
     async save(): Promise<void> {
+        if (!this.canSave) return;
+        this.saving = true;
         try {
             if (this.editMode && this.selectedStatus) {
                 const req: UpdateRequestStatusRequest = {
@@ -111,6 +188,7 @@ export class RequestStatusesPage implements OnInit {
                     colorCode: this.form.colorCode,
                     isBlocked: this.form.isBlocked,
                     notifyRequester: this.form.notifyRequester,
+                    ...this.reminderPayload(),
                 };
                 await this.statusService.update(this.selectedStatus.id, req);
             } else {
@@ -120,19 +198,23 @@ export class RequestStatusesPage implements OnInit {
                     order: Number(this.form.order) || 0,
                     colorCode: this.form.colorCode,
                     notifyRequester: this.form.notifyRequester,
+                    ...this.reminderPayload(),
                 };
                 await this.statusService.create(req);
             }
             this.showModal = false;
             await this.loadStatuses();
-        } catch (err: any) {
+        } catch (err) {
             console.error('Save error:', err);
-            if (err.status === 400 && JSON.stringify(err.error)?.includes('No route matches')) {
+            const httpError = err as { status?: number; error?: unknown } | null;
+            if (httpError?.status === 400 && JSON.stringify(httpError.error)?.includes('No route matches')) {
                 this.showModal = false;
                 await this.loadStatuses();
                 return;
             }
             showToast('error', describeHttpError(err) || 'Kaydedilemedi.');
+        } finally {
+            this.saving = false;
         }
     }
 

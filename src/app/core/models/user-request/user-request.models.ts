@@ -22,7 +22,13 @@ export interface UserRequestContactInfo {
     contactValue?: string | null;
 }
 
-export interface UserRequest extends UserRequestActivityInfo, UserRequestContactInfo {
+// Uygulamanın hata alanı (isteğe bağlı; örn. Raf Takip > Paketleme). Eski API'de gelmez.
+export interface UserRequestAreaInfo {
+    applicationAreaId?: string | null;
+    applicationAreaName?: string | null;
+}
+
+export interface UserRequest extends UserRequestActivityInfo, UserRequestContactInfo, UserRequestAreaInfo {
     id: string;
     requestNo?: string | null;
     userId: string;
@@ -58,7 +64,7 @@ export interface UserRequest extends UserRequestActivityInfo, UserRequestContact
     pageUrl?: string | null;
 }
 
-export interface UserRequestResponse extends UserRequestActivityInfo, UserRequestContactInfo {
+export interface UserRequestResponse extends UserRequestActivityInfo, UserRequestContactInfo, UserRequestAreaInfo {
     id: string;
     userId: string;
     assignedUserId?: string | null;
@@ -101,6 +107,8 @@ export interface CreateUserRequestRequest {
     pageUrl?: string | null;
     // İletişim tercihi (isteğe bağlı); with-files ucunda düz alanlar olarak gider (UserRequestsService)
     contact?: RequestContactChoiceRequest | null;
+    // Uygulamanın hata alanı (isteğe bağlı); seçilen uygulamaya ait olmalı
+    applicationAreaId?: string | null;
 }
 
 // POST UserRequests/with-files yanıtı. failedFiles: denetimden geçip sunucuda kaydedilemeyen dosyaların adları.
@@ -118,6 +126,8 @@ export interface UpdateUserRequestRequest {
     subject: string;
     description: string;
     isBlocked: boolean;
+    // Uç tüm alanları birlikte alır: boş gönderilirse talepteki hata alanı kaldırılır
+    applicationAreaId: string | null;
 }
 
 export interface UserRequestMessage {
@@ -209,4 +219,11 @@ export interface UserRequestPagedRequest {
     categoryId?: string;
     statusId?: string;
     priorityId?: string;
+    /** Açılış tarihi aralığı (yyyy-MM-dd, iki uç da dahil) */
+    startDate?: string;
+    endDate?: string;
+    /** Yalnız bu şirketin talepleri (yönetici; şirket kullanıcısını API zaten kendi şirketiyle sınırlar) */
+    filterCompanyId?: string;
+    /** Yalnız bu hata alanındaki talepler */
+    applicationAreaId?: string;
 }

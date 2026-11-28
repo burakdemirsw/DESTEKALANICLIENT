@@ -37,13 +37,9 @@
   <footer class="home-foot">
     <span class="foot-note">
       © {{ year }} {{ appName }} · Talepleriniz için tek adres
-      <!-- Sürüm notları giriş istediği için bağlantı yalnız oturum açıkken -->
+      <!-- Sürüm Notları yalnız yöneticiye açık; bu sayfa rolü bilmediği için sürüm düz metindir -->
       <span class="d-inline-block" [title]="'Yayın: ' + buildDate">·
-        @if (isSignedIn) {
-          <a routerLink="/release-notes" class="text-reset">Sürüm {{ appVersion }}</a>
-        } @else {
-          Sürüm {{ appVersion }}
-        }
+        Sürüm {{ appVersion }}
         · Yayın tarihi {{ releaseDate }}
       </span>
     </span>

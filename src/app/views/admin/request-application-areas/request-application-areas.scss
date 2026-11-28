@@ -1,0 +1,44 @@
+// Hata Alanları
+
+.ha-backdrop {
+    background: rgba(9, 9, 11, 0.55);
+}
+
+.ha-name-cell {
+    min-width: 180px;
+    max-width: 520px;
+}
+
+// Açıklamanın ilk iki satırı; tamamı title'da ve düzenle penceresinde
+.ha-description {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+// Pasif alan soluk görünür
+.ha-blocked .ha-name-cell {
+    opacity: 0.6;
+}
+
+.ha-order {
+    max-width: 140px;
+}
+
+@media (max-width: 575.98px) {
+    .header-action {
+        width: 100%;
+    }
+
+    .ha-name-cell {
+        min-width: 0;
+    }
+
+    // iPhone Safari odaklanınca sayfayı yakınlaştırmasın
+    .form-control,
+    .form-select {
+        font-size: 16px;
+    }
+}

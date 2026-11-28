@@ -37,6 +37,19 @@
                                 }
                             </select>
                         </div>
+                        @if (activeAreas.length) {
+                            <div class="col-12 col-md-6 mb-3">
+                                <label class="form-label" for="requestEditArea">
+                                    Hata Alanı <span class="text-muted fw-normal">(isteğe bağlı)</span>
+                                </label>
+                                <select id="requestEditArea" class="form-select" [(ngModel)]="form.applicationAreaId" name="applicationAreaId">
+                                    <option value="">Belirtilmedi</option>
+                                    @for (area of activeAreas; track area.id) {
+                                        <option [value]="area.id">{{ area.name }}{{ area.isBlocked ? ' (pasif)' : '' }}</option>
+                                    }
+                                </select>
+                            </div>
+                        }
                         <div class="col-12 col-md-6 mb-3">
                             <label class="form-label" for="requestEditCategory">Kategori</label>
                             <select id="requestEditCategory" class="form-select" [class.is-invalid]="showError('categoryId')"

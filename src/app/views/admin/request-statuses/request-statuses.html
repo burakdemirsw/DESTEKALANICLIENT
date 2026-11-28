@@ -33,6 +33,7 @@
                                     <th>Sıra</th>
                                     <th>Renk Kodu</th>
                                     <th class="d-none d-md-table-cell">E-posta</th>
+                                    <th class="d-none d-md-table-cell">Hatırlatma</th>
                                     <th>Durum</th>
                                 </tr>
                             </thead>
@@ -73,6 +74,15 @@
                                                 <span class="text-muted">—</span>
                                             }
                                         </td>
+                                        <td class="d-none d-md-table-cell">
+                                            @if (reminderLabel(item); as label) {
+                                                <span title="Müşteriden yanıt gelmezse talep sahibine hatırlatma gider">
+                                                    <i class="fa-regular fa-hourglass-half me-1 text-muted"></i>{{ label }}
+                                                </span>
+                                            } @else {
+                                                <span class="text-muted">—</span>
+                                            }
+                                        </td>
                                         <td>
                                             @if (item.isBlocked) {
                                                 <span class="badge bg-danger-subtle text-danger">Pasif</span>
@@ -82,7 +92,7 @@
                                         </td>
                                     </tr>
                                 } @empty {
-                                    <tr><td colspan="7" class="text-center text-muted">Talep durumu bulunamadı.</td></tr>
+                                    <tr><td colspan="8" class="text-center text-muted">Talep durumu bulunamadı.</td></tr>
                                 }
                             </tbody>
                         </table>
@@ -124,7 +134,7 @@
 <!-- Modal -->
 @if (showModal) {
     <div class="modal fade show d-block" tabindex="-1" style="background: rgba(0,0,0,0.5)">
-        <div class="modal-dialog">
+        <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">{{ editMode ? 'Durum Düzenle' : 'Yeni Durum' }}</h5>
@@ -161,6 +171,52 @@
                                 Yan menüdeki bildirim her durum değişikliğinde gider.
                             </div>
                         </div>
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" [(ngModel)]="form.reminderEnabled" name="reminderEnabled" id="reminderEnabledSwitch">
+                                <label class="form-check-label" for="reminderEnabledSwitch">Müşteriden yanıt gelmezse hatırlat</label>
+                            </div>
+                            <div class="form-text">
+                                Açık talep bu durumda beklerken talep sahibine "yanıtınızı bekliyoruz" e-postası ve bildirimi
+                                gider. Müşteri yanıt yazınca sayım durur; siz yeniden yanıtlayınca baştan başlar.
+                            </div>
+                            @if (form.reminderEnabled) {
+                                <div class="mt-2">
+                                    <label class="form-label" for="reminderAfterDays">Kaç gün sonra hatırlatılsın?</label>
+                                    <div class="input-group rs-days">
+                                        <input type="number" class="form-control" id="reminderAfterDays" name="reminderAfterDays"
+                                               [(ngModel)]="form.reminderAfterDays" min="1" [max]="reminderMaxDays" step="1"
+                                               [class.is-invalid]="!!reminderDaysError">
+                                        <span class="input-group-text">gün</span>
+                                    </div>
+                                    @if (reminderDaysError) {
+                                        <div class="invalid-feedback d-block">{{ reminderDaysError }}</div>
+                                    }
+                                </div>
+                                <div class="form-check form-switch mt-3">
+                                    <input class="form-check-input" type="checkbox" [(ngModel)]="form.autoCloseEnabled" name="autoCloseEnabled" id="autoCloseEnabledSwitch">
+                                    <label class="form-check-label" for="autoCloseEnabledSwitch">Hatırlatmaya da yanıt gelmezse talebi otomatik tamamla</label>
+                                </div>
+                                @if (form.autoCloseEnabled) {
+                                    <div class="mt-2">
+                                        <label class="form-label" for="autoCloseAfterDays">Hatırlatmadan kaç gün sonra tamamlansın?</label>
+                                        <div class="input-group rs-days">
+                                            <input type="number" class="form-control" id="autoCloseAfterDays" name="autoCloseAfterDays"
+                                                   [(ngModel)]="form.autoCloseAfterDays" min="1" [max]="reminderMaxDays" step="1"
+                                                   [class.is-invalid]="!!autoCloseDaysError">
+                                            <span class="input-group-text">gün</span>
+                                        </div>
+                                        @if (autoCloseDaysError) {
+                                            <div class="invalid-feedback d-block">{{ autoCloseDaysError }}</div>
+                                        }
+                                        <div class="form-text">
+                                            Hatırlatma e-postasında talebin tamamlanacağı tarih yazar; o tarihte de yanıt
+                                            gelmezse talep "Tamamlandı" olur ve talep sahibine bildirilir.
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
                         @if (editMode) {
                             <div class="mb-3">
                                 <div class="form-check form-switch">
@@ -173,7 +229,12 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-light" (click)="closeModal()">İptal</button>
-                    <button type="button" class="btn btn-primary" (click)="save()">{{ editMode ? 'Güncelle' : 'Kaydet' }}</button>
+                    <button type="button" class="btn btn-primary" [disabled]="!canSave" (click)="save()">
+                        @if (saving) {
+                            <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                        }
+                        {{ editMode ? 'Güncelle' : 'Kaydet' }}
+                    </button>
                 </div>
             </div>
         </div>

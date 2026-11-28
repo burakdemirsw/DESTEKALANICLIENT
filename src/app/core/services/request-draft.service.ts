@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 
 export interface RequestDraft {
     applicationId: string;
+    // Uygulamanın hata alanı (isteğe bağlı; eski taslaklarda yoktur)
+    applicationAreaId?: string;
     categoryId: string;
     subject: string;
     description: string;
@@ -24,6 +26,7 @@ export class RequestDraftService {
             const draft = JSON.parse(raw) as Partial<RequestDraft>;
             const result: RequestDraft = {
                 applicationId: typeof draft.applicationId === 'string' ? draft.applicationId : '',
+                applicationAreaId: typeof draft.applicationAreaId === 'string' ? draft.applicationAreaId : '',
                 categoryId: typeof draft.categoryId === 'string' ? draft.categoryId : '',
                 subject: typeof draft.subject === 'string' ? draft.subject : '',
                 description: typeof draft.description === 'string' ? draft.description : '',

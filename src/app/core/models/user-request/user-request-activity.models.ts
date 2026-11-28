@@ -3,9 +3,11 @@
 export interface UserRequestHistoryResponse {
     id: string;
     requestId: string;
-    userId: string;
+    // Boşsa (userName de boş) değişikliği sistem yapmıştır; ekranda "Sistem" yazar
+    userId?: string | null;
     userName: string;
-    // Status, Priority, AssignedUser, Category, Application, Closed, Reopened, Rated
+    // Status, Priority, AssignedUser, Category, Application, Closed, Reopened, Rated; sistemin yaptıkları:
+    // ReminderSent (yanıt hatırlatması; newValue yazılan tamamlanma tarihi), AutoClosed (yanıt gelmediği için tamamlandı)
     fieldName: string;
     oldValue?: string | null;
     newValue?: string | null;

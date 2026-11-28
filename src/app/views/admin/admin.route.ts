@@ -8,6 +8,7 @@ import { RoleAssignmentsPage } from './role-assignments/role-assignments';
 import { RoleMenusPage } from './role-menus/role-menus';
 import { RequestCategoriesPage } from './request-categories/request-categories';
 import { RequestApplicationsPage } from './request-applications/request-applications';
+import { RequestApplicationAreasPage } from './request-application-areas/request-application-areas';
 import { RequestPrioritiesPage } from './request-priorities/request-priorities';
 import { RequestStatusesPage } from './request-statuses/request-statuses';
 import { CannedRepliesPage } from './canned-replies/canned-replies';
@@ -49,6 +50,12 @@ export const ADMIN_ROUTES: Routes = [
         path: 'admin/request-applications',
         component: RequestApplicationsPage,
         data: { title: 'Talep Uygulamaları' },
+        canActivate: [AuthGuard],
+    },
+    {
+        path: 'admin/request-application-areas',
+        component: RequestApplicationAreasPage,
+        data: { title: 'Hata Alanları' },
         canActivate: [AuthGuard],
     },
     {

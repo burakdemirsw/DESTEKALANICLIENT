@@ -19,6 +19,7 @@ import {
     UserRequestHistoryResponse,
 } from '../models/user-request/user-request-activity.models';
 import { UserRequestMentionCandidate } from '../models/user-request/user-request-mention.models';
+import { UserRequestRemindersResponse } from '../models/user-request/user-request-reminder.models';
 import { RequestContactOptionsResponse } from '../models/company-contact/company-contact.models';
 import { ApiResponse } from '../models/api-response.model';
 import { AdminPaginationRequest, buildPaginationRequest, buildAdminPaginationRequest, PagedResult } from '../models/pagination.model';
@@ -140,6 +141,9 @@ export class UserRequestsService {
         if (request.applicationId) {
             formData.append('applicationId', request.applicationId);
         }
+        if (request.applicationAreaId) {
+            formData.append('applicationAreaId', request.applicationAreaId);
+        }
         formData.append('categoryId', request.categoryId);
         formData.append('subject', request.subject);
         formData.append('description', request.description);
@@ -180,6 +184,7 @@ export class UserRequestsService {
         await this.update(id, {
             assignedUserId,
             applicationId: current.applicationId || null,
+            applicationAreaId: current.applicationAreaId || null,
             categoryId: current.categoryId,
             statusId: current.statusId,
             priorityId: current.priorityId,
@@ -258,6 +263,11 @@ export class UserRequestsService {
     // ── Talep hareketleri (geçmiş, okundu, çözüm onayı, yeniden açma) ──
     getHistory(requestId: string): Promise<ApiResponse<UserRequestHistoryResponse[]>> {
         return this.http.get<UserRequestHistoryResponse[]>({ controller: 'UserRequests', action: `${requestId}/history` });
+    }
+
+    // Talep sahibine giden yanıt hatırlatmaları ve sıradaki planlı işlem (yalnız destek yöneticisi)
+    getReminders(requestId: string): Promise<ApiResponse<UserRequestRemindersResponse>> {
+        return this.http.get<UserRequestRemindersResponse>({ controller: 'UserRequests', action: `${requestId}/reminders` });
     }
 
     // Karşı taraftan gelen okunmamış mesajları okundu yapar

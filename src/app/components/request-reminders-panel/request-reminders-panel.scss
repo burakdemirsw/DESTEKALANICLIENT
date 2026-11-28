@@ -1,0 +1,72 @@
+// Talebin yanıt hatırlatmaları paneli (talep detayının sağ kolonu). Panel iskeleti ortak .sa-* sınıflarından gelir.
+
+// Panel gösterilmediğinde sağ kolonda boşluk bırakmaz
+:host {
+    display: contents;
+}
+
+.rr-panel {
+    height: auto;
+}
+
+.rr-settings {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    color: var(--ins-secondary-color);
+    text-decoration: none;
+
+    &:hover {
+        color: var(--ins-body-color);
+    }
+}
+
+.rr-plan {
+    padding: 0.625rem 1.25rem;
+    border-top: 1px solid var(--ins-border-color);
+    background: #f7f7f9;
+    font-size: 0.8125rem;
+}
+
+.rr-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.rr-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem 1.25rem;
+    border-top: 1px solid var(--ins-border-color);
+}
+
+.rr-icon {
+    margin-top: 0.2rem;
+    width: 1rem;
+    text-align: center;
+}
+
+.rr-main {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.rr-title {
+    font-weight: 500;
+}
+
+.rr-meta,
+.rr-delivery {
+    color: var(--ins-secondary-color);
+    font-size: 0.8125rem;
+}
+
+.rr-break {
+    overflow-wrap: anywhere;
+}
+
+.rr-empty {
+    border-top: 1px solid var(--ins-border-color);
+}

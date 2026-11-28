@@ -21,6 +21,8 @@ import { RequestCategoryResponse } from '@/app/core/models/request-category/requ
 import { RequestApplicationResponse } from '@/app/core/models/request-application/request-application.models';
 import { RequestPriorityResponse } from '@/app/core/models/request-priority/request-priority.models';
 import { RequestStatusResponse } from '@/app/core/models/request-status/request-status.models';
+import { RequestApplicationAreaResponse } from '@/app/core/models/request-application-area/request-application-area.models';
+import { RequestApplicationAreasService } from '@/app/core/services/request-application-areas.service';
 import { AuthStateService } from '@core/services/auth-state.service';
 
 interface AdminCreateForm {
@@ -45,6 +47,8 @@ export class UserRequestsAdminPage implements OnInit, OnDestroy {
     filteredItems: UserRequestResponse[] = [];
     pagedItems: UserRequestResponse[] = [];
     applications: RequestApplicationResponse[] = [];
+    /** Uygulamaların hata alanları (Talep Düzenle penceresinde seçilir). */
+    areas: RequestApplicationAreaResponse[] = [];
     categories: RequestCategoryResponse[] = [];
     priorities: RequestPriorityResponse[] = [];
     statuses: RequestStatusResponse[] = [];
@@ -85,6 +89,7 @@ export class UserRequestsAdminPage implements OnInit, OnDestroy {
         private authStateService: AuthStateService,
         private urlState: UrlQueryStateService,
         private route: ActivatedRoute,
+        private areasService: RequestApplicationAreasService,
     ) {}
 
     ngOnInit(): void {
@@ -92,6 +97,7 @@ export class UserRequestsAdminPage implements OnInit, OnDestroy {
         this.readStateFromUrl();
         this.loadRequests();
         this.loadApplications();
+        this.areasService.getAll().then(areas => (this.areas = areas));
         this.loadCategories();
         this.loadPriorities();
         this.loadStatuses();

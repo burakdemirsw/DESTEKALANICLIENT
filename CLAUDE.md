@@ -16,7 +16,8 @@ değiştirilmez.
   müşteri panelleri 26.11.2026'da client, API ve veritabanından kaldırıldı. Bunlara ait sayfa, servis, model, uç nokta ya
   da tablo yeniden eklenmez; gerekiyorsa önce kullanıcıya sorulur.
   - Kalan sayfalar: Anasayfa (`/dashboard`); Destek Merkezi (`/admin/user-requests`, `/admin/user-requests/all`,
-    `/admin/user-requests/:id`, `/admin/request-applications`, `/admin/request-categories`,
+    `/admin/user-requests/:id`, `/admin/request-applications`, `/admin/request-application-areas`,
+    `/admin/request-categories`,
     `/admin/request-responsibles`, `/admin/request-statuses`, `/admin/request-priorities`,
     `/admin/canned-replies`); Şirket Bilgileri
     (`/admin/company-detail`); Sistem Yönetimi (`/admin/companies`, `/admin/companies/:id`, `/admin/company-contacts`,
@@ -35,6 +36,18 @@ değiştirilmez.
     `UserRequests/contact-options`'tan gelir: şirket kullanıcısına da açıktır, yalnız kendi şirketinin bilgilerini
     döner; yeni yazılan bilgi istenirse şirkete eklenir. Seçilen bilgi talebe kopyalanır, talep detayında Talep
     Bilgileri'nde görünür.
+  - **Yanıt hatırlatması / otomatik tamamlama** (28.11.2026): süreler durum bazında Talep Durumları'nda verilir
+    ("Müşteriden yanıt gelmezse hatırlat", "… otomatik tamamla"; örn. Cevaplandı). Hatırlatmayı ve tamamlamayı API'nin
+    arka plan işi yapar; client yalnız ayarı yazar ve gösterir. Talep detayında yöneticiye Hatırlatmalar paneli
+    (`components/request-reminders-panel`, `UserRequests/{id}/reminders`) gönderilenleri ve sıradaki planı gösterir;
+    sistemin yaptığı değişiklik geçmişte "Sistem" adıyla (`ReminderSent`, `AutoClosed`) yazar.
+  - **Hata alanı** (28.11.2026): talep uygulamasının alt başlığıdır (örn. Raf Takip > Sipariş Toplama, Paketleme);
+    Hata Alanları ekranında (`/admin/request-application-areas`, `RequestApplicationAreas`) uygulamaya bağlı tanımlanır.
+    Yeni talep formunda uygulamadan sonra isteğe bağlı seçilir, talep listesi (`alan` query param) ve Excel buna göre
+    süzülür / yazar. Seçim kuralı tek yerdedir: `utils/request-application-area.ts` (pasif alan yeni talepte
+    listelenmez, talepte seçili olan korunur). Okuma ucu şirket kullanıcısına açık, yazma uçları yalnız yönetici.
+    Talep güncelleme ucu tüm alanları birlikte aldığı için `applicationAreaId` gönderilmezse alan silinir: güncelleme
+    gövdesi kuran her yer (`assign`, talep detayı, Talep Düzenle) onu da gönderir.
   - **Destek talebi yapısını bozacak hiçbir alan kaldırılmaz.** Talep, talep mesajı / dosya eki, talep uygulaması,
     kategori, durum, öncelik, mail ayarları (bildirim e-postası) ve dosya depolama ayarları (S3 / Cloudinary) bu yapının
     parçasıdır.
@@ -48,11 +61,14 @@ değiştirilmez.
   seçilir. Talep, uygulamasının ya da kategorisinin sorumlularına düşer (Tüm Talepler > "Bana Düşenler" ve e-posta);
   sorumlusu olmayan talep tüm yöneticilere düşer. Sorumlu yalnız `Destek Alanı Yönetici` rolündeki kullanıcı olabilir.
 - **Yan menü yalnız destek alanını içerir:** Anasayfa, Destek Merkezi (Destek Taleplerim, Tüm Talepler, Talep
-  Uygulamaları, Talep Kategorileri, Talep Sorumluları, Talep Durumları, Talep Öncelikleri, Hazır Yanıtlar), Şirket
-  Bilgileri, Sistem
-  Yönetimi (Şirketler, Şirket İletişim Bilgileri, İletişim Tipleri, … Sistem Logları) ve en altta ayrı öğe olarak Sürüm Notları (`release-notes`, iki rolde de görünür). Yeni
-  sayfa bu gruplardan birine eklenir (bkz. "Yeni Sayfa / Menü"); `Destek Alanı` rolüne yalnız Anasayfa, Destek
-  Taleplerim, Şirket Bilgileri, profil ve Sürüm Notları atanmıştır.
+  Uygulamaları, Hata Alanları, Talep Kategorileri, Talep Sorumluları, Talep Durumları, Talep Öncelikleri, Hazır Yanıtlar), Şirket
+  Bilgileri, Sistem Yönetimi (Şirketler, Şirket İletişim Bilgileri, İletişim Tipleri, … Sistem Logları, Sürüm Notları).
+  Yeni sayfa bu gruplardan birine eklenir (bkz. "Yeni Sayfa / Menü"); `Destek Alanı` rolüne yalnız Anasayfa, Destek
+  Taleplerim, Şirket Bilgileri ve profil atanmıştır.
+  - **Sürüm Notları (`/release-notes`) yalnız yöneticiye açıktır** (28.11.2026): menüsü Sistem Yönetimi'nin en
+    altındadır, yalnız `Destek Alanı Yönetici` rolüne atanır. Sayfaya giden bağlantılar (Anasayfa'daki "Son
+    Güncellemede Neler Değişti" paneli vb.) şirket kullanıcısına gösterilmez, yoksa 403'e düşer; rolü bilmeyen sayfada
+    (tanıtım sayfası `/home`) sürüm düz metindir.
 
 ## Build ve Yerel Sunucu
 

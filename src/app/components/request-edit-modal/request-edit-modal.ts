@@ -9,19 +9,22 @@ import { RequestCategoryResponse } from '@core/models/request-category/request-c
 import { RequestPriorityResponse } from '@core/models/request-priority/request-priority.models';
 import { RequestStatusResponse } from '@core/models/request-status/request-status.models';
 import { RequestResponsibleUser } from '@core/models/request-responsible/request-responsible.models';
+import { RequestApplicationAreaResponse } from '@core/models/request-application-area/request-application-area.models';
 import { fullName } from '@/app/utils/support-request.utils';
+import { areasForApplication, isAreaOfApplication } from '@/app/utils/request-application-area';
 
 /** Modalın ihtiyaç duyduğu talep alanları; liste satırı (UserRequest / UserRequestResponse) doğrudan verilebilir. */
 export type EditableUserRequest = Pick<
     UserRequest,
     | 'id' | 'requestNo' | 'subject' | 'description' | 'applicationId' | 'categoryId' | 'statusId' | 'priorityId' | 'isBlocked'
-    | 'assignedUserId' | 'assignedUserName' | 'assignedUserLastName'
+    | 'assignedUserId' | 'assignedUserName' | 'assignedUserLastName' | 'applicationAreaId'
 >;
 
 interface RequestEditForm {
     subject: string;
     description: string;
     applicationId: string;
+    applicationAreaId: string;
     categoryId: string;
     priorityId: string;
     statusId: string;
@@ -44,6 +47,8 @@ type RequiredField = 'subject' | 'categoryId' | 'priorityId' | 'statusId';
 export class RequestEditModal implements OnInit, AfterViewInit {
     @Input({ required: true }) request!: EditableUserRequest;
     @Input() applications: RequestApplicationResponse[] = [];
+    /** Uygulamaların hata alanları; verilmezse alan seçimi gösterilmez (talepteki alan korunur). */
+    @Input() areas: RequestApplicationAreaResponse[] = [];
     @Input() categories: RequestCategoryResponse[] = [];
     @Input() priorities: RequestPriorityResponse[] = [];
     @Input() statuses: RequestStatusResponse[] = [];
@@ -59,6 +64,7 @@ export class RequestEditModal implements OnInit, AfterViewInit {
         subject: '',
         description: '',
         applicationId: '',
+        applicationAreaId: '',
         categoryId: '',
         priorityId: '',
         statusId: '',
@@ -81,6 +87,7 @@ export class RequestEditModal implements OnInit, AfterViewInit {
             subject: request.subject ?? '',
             description: request.description ?? '',
             applicationId: request.applicationId ?? '',
+            applicationAreaId: request.applicationAreaId ?? '',
             categoryId: request.categoryId ?? '',
             priorityId: request.priorityId ?? '',
             statusId: request.statusId ?? '',
@@ -118,6 +125,11 @@ export class RequestEditModal implements OnInit, AfterViewInit {
         return this.categories.filter(c => c.id === this.form.categoryId || (!c.isBlocked && this.isCategoryAllowed(c)));
     }
 
+    // Seçili uygulamanın hata alanları (talepte seçili olan pasif olsa da görünür)
+    get activeAreas(): RequestApplicationAreaResponse[] {
+        return areasForApplication(this.areas, this.form.applicationId, this.request.applicationAreaId);
+    }
+
     get activePriorities(): RequestPriorityResponse[] {
         return this.priorities.filter(p => !p.isBlocked || p.id === this.form.priorityId);
     }
@@ -136,6 +148,11 @@ export class RequestEditModal implements OnInit, AfterViewInit {
     onApplicationChange(): void {
         const category = this.categories.find(c => c.id === this.form.categoryId);
         if (category && !this.isCategoryAllowed(category)) this.form.categoryId = '';
+        // Alanlar yüklendiyse başka uygulamanın alanı temizlenir; yüklenmediyse uygulama değişince alan kalkar
+        const keepArea = this.areas.length
+            ? isAreaOfApplication(this.areas, this.form.applicationAreaId, this.form.applicationId)
+            : this.form.applicationId === (this.request.applicationId ?? '');
+        if (!keepArea) this.form.applicationAreaId = '';
     }
 
     private isCategoryAllowed(category: RequestCategoryResponse): boolean {
@@ -164,6 +181,7 @@ export class RequestEditModal implements OnInit, AfterViewInit {
             subject: this.form.subject.trim(),
             description: this.form.description.trim(),
             applicationId: this.form.applicationId || null,
+            applicationAreaId: (this.form.applicationId && this.form.applicationAreaId) || null,
             categoryId: this.form.categoryId,
             priorityId: this.form.priorityId,
             statusId: this.form.statusId,
