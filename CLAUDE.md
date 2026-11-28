@@ -55,6 +55,10 @@ değiştirilmez.
     şirket kullanıcısı yalnız kendi eklediği, tamamlanmamış maddeyi düzenler / siler (API maddede `canEdit` döner).
     Sınırlar (500 karakter, 50 madde) `utils/request-checklist.ts` ile API'deki `RequestChecklistPolicy`'de birlikte
     değişir. Madde işlemleri şimdilik bildirim (zil / mail) ve geçmiş kaydı üretmez.
+  - **Mesaj aralığı** (29.11.2026): her mesaj bildirim (zil + e-posta) ürettiği için şirket kullanıcısı aynı talebe son
+    mesajından 10 sn geçmeden yeni mesaj gönderemez (yönetici muaf; yeniden açma açıklaması sınırlanmaz). Sınırı API
+    uygular (429, `USER_REQUEST_MESSAGE_001`); talep detayı Gönder düğmesini pasif yapıp geri sayım gösterir. Süre
+    `utils/request-message-cooldown.ts` ile API'deki `RequestMessagePolicy`'de birlikte değişir.
   - **Destek talebi yapısını bozacak hiçbir alan kaldırılmaz.** Talep, talep mesajı / dosya eki, talep uygulaması,
     kategori, durum, öncelik, mail ayarları (bildirim e-postası) ve dosya depolama ayarları (S3 / Cloudinary) bu yapının
     parçasıdır.

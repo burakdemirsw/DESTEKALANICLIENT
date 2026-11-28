@@ -52,6 +52,7 @@ import { formatDateTime, fullName, getRelativeTimeLabel, isRequestClosed, toTime
 import { getRequestActivityText, getRequestActivityTitle } from '@/app/utils/request-activity.utils';
 import { showNotificationToast } from '@/app/utils/notification-toast';
 import { requestPageUrlHref } from '@/app/utils/request-page-url';
+import { isMessageTooSoonError, MessageCooldown } from '@/app/utils/request-message-cooldown';
 import { contactLink, findContactMethod, RequestContactMethodInfo } from '@/app/utils/request-contact-method';
 import { filterMentionCandidates, findMentionQuery, insertMention, MessagePart, splitMentions } from '@/app/utils/request-mention.utils';
 
@@ -131,6 +132,8 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     dragActive = false;
     // İç not: yalnız destek yöneticileri görür (her gönderimden sonra kapanır, yanlışlıkla iç not kalmasın)
     composeInternal = false;
+    // Şirket kullanıcısı mesajdan sonra yenisini kısa bir süre gönderemez (sınırı API uygular; burada geri sayım)
+    readonly messageCooldown = new MessageCooldown();
 
     // @anma: talebi görebilen kişiler. Kimin anıldığını sunucu mesaj metninden bulur ve o kişiye e-posta + zil gönderir;
     // burada yalnız öneri listesi ve mesajdaki vurgu var. Eski API'de uç yoksa liste boş kalır.
@@ -236,6 +239,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     ngOnDestroy(): void {
         this.destroyed = true;
         this.cleanupSignalR();
+        this.messageCooldown.stop();
         Object.values(this.attachmentImageUrls).forEach(url => URL.revokeObjectURL(url));
         this.attachmentImageUrls = {};
         Object.values(this.attachmentMediaUrls).forEach(url => URL.revokeObjectURL(url));
@@ -942,7 +946,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     }
 
     async sendMessage(): Promise<void> {
-        if (this.sending || !this.canComposeMessage()) return;
+        if (this.sending || this.messageCooldown.active || !this.canComposeMessage()) return;
         this.replyAttempted = true;
         if (!this.hasMinReplyMessageLength()) return;
 
@@ -977,9 +981,15 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
             this.replyAttempted = false;
             this.showCannedReplies = false;
             this.composeInternal = false;
+            if (!this.hasAdminRole) this.messageCooldown.start();
             await Promise.all([this.loadRequest(), this.loadMessages(), this.loadHistory()]);
         } catch (err) {
-            this.toast('error', 'Mesaj gönderilemedi. ' + this.describeError(err));
+            // Süre dolmadan gönderildi (ör. başka sekmeden yazılmış): yazılan metin kalır, geri sayım başlar
+            if (isMessageTooSoonError(err)) {
+                this.messageCooldown.start();
+            } else {
+                this.toast('error', 'Mesaj gönderilemedi. ' + this.describeError(err));
+            }
         } finally {
             this.sending = false;
         }

@@ -1,0 +1,5 @@
+Sürüm 2.0.0.10 - 29.11.2026 01:09
+
+Talep Detayı
+- Bir talebe yanıt gönderdikten sonra aynı talebe yeni yanıt 10 saniye sonra gönderilebilir; kalan süre yanıt kutusunun
+  altında görünür. Yazdığınız metin bu sırada silinmez.
