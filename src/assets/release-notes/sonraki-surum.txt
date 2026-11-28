@@ -1,37 +1,3 @@
 # Sıradaki sürümün notları. Build alınınca (ng build) buradaki maddeler v<sürüm>.txt dosyasına taşınır
 # (örn. v2.0.0.1.txt), bu dosyada yalnız '#' ile başlayan satırlar kalır.
 # Müşterinin anlayacağı dille yazılır: ekran adı başlık, altında "- " ile ne değiştiği. Kod, tablo, dosya adı yazılmaz.
-Anasayfa
-- "Son Güncellemede Neler Değişti" paneli yalnız yöneticilere gösteriliyor.
-
-Sürüm Notları
-- Sürüm Notları yan menüde Sistem Yönetimi'nin altına taşındı; yalnız yöneticiler görüyor.
-
-Destek Taleplerim
-- Talepler açılış tarihine göre süzülebiliyor: başlangıç ve bitiş tarihi seçilebilir.
-- Yöneticiler talepleri şirkete göre süzebiliyor.
-- Yöneticiler listede talebin şirketini görüyor; şirket adına tıklanınca şirketin sayfası açılıyor.
-- Yeni talep açarken uygulamayı seçtikten sonra isteğe bağlı olarak "Hata Alanı" seçilebiliyor (örn. Raf Takip için
-  Sipariş Toplama, Paketleme, Entegrasyon, Faturalaştırma).
-- Talepler hata alanına göre süzülebiliyor; listede uygulamanın yanında seçilen hata alanı görünüyor.
-- Excel'e aktarılan listeye "Hata Alanı" sütunu eklendi.
-- Yöneticiler talebi listeden düzenlerken (Destek Taleplerim, Tüm Talepler) hata alanını değiştirebiliyor.
-
-Hata Alanları
-- Yöneticiler için yeni ekran (Destek Merkezi > Hata Alanları): her talep uygulamasının hata alanları eklenip
-  düzenlenebiliyor, sıralanabiliyor ya da pasif yapılabiliyor. Uygulamalar için hazır hata alanları tanımlandı.
-
-Talep Durumları
-- Durum düzenlenirken "Müşteriden yanıt gelmezse hatırlat" açılabiliyor: talep bu durumda belirlenen gün kadar
-  beklerse talep sahibine "Yanıtınızı bekliyoruz" e-postası ve bildirimi gidiyor.
-- İstenirse hatırlatmaya da yanıt gelmezse talep, belirlenen gün sonra otomatik olarak tamamlanıyor; hatırlatma
-  e-postasında tamamlanacağı tarih yazıyor.
-- Listede her durumun hatırlatma süresi görünüyor.
-
-Talep Detayı
-- Yöneticiler için "Hatırlatmalar" paneli eklendi: talep sahibine giden hatırlatmalar ve otomatik tamamlanma
-  bildirimleri, kime gittiği, ne zaman gittiği ve e-postanın gönderilip gönderilmediği görünüyor.
-- Yanıt gelmezse sıradaki hatırlatmanın ya da otomatik tamamlanmanın tarihi panelde yazıyor.
-- Hatırlatma ve otomatik tamamlanma talebin geçmişinde "Sistem" adıyla görünüyor.
-- Talep Bilgileri'nde talebin hata alanı görünüyor; yöneticiler "Düzenle" penceresinden hata alanını
-  değiştirebiliyor.
