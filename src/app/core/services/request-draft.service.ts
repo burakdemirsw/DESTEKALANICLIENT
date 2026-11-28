@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { CHECKLIST_MAX_ITEMS } from '@/app/utils/request-checklist';
 
 export interface RequestDraft {
     applicationId: string;
@@ -9,6 +10,8 @@ export interface RequestDraft {
     description: string;
     // Sorunun yaşandığı sayfanın adresi (isteğe bağlı; eski taslaklarda yoktur)
     pageUrl?: string;
+    // Kontrol listesi maddeleri (isteğe bağlı; eski taslaklarda yoktur)
+    checklistItems?: string[];
     savedAt: string;
 }
 
@@ -31,6 +34,9 @@ export class RequestDraftService {
                 subject: typeof draft.subject === 'string' ? draft.subject : '',
                 description: typeof draft.description === 'string' ? draft.description : '',
                 pageUrl: typeof draft.pageUrl === 'string' ? draft.pageUrl : '',
+                checklistItems: Array.isArray(draft.checklistItems)
+                    ? draft.checklistItems.filter((item): item is string => typeof item === 'string').slice(0, CHECKLIST_MAX_ITEMS)
+                    : [],
                 savedAt: typeof draft.savedAt === 'string' ? draft.savedAt : '',
             };
             return this.hasContent(result) ? result : null;
@@ -63,7 +69,7 @@ export class RequestDraftService {
     }
 
     // Yalnız uygulama seçilmiş boş form taslak sayılmaz
-    private hasContent(draft: Pick<RequestDraft, 'subject' | 'description' | 'pageUrl'>): boolean {
-        return !!(draft.subject.trim() || draft.description.trim() || draft.pageUrl?.trim());
+    private hasContent(draft: Pick<RequestDraft, 'subject' | 'description' | 'pageUrl' | 'checklistItems'>): boolean {
+        return !!(draft.subject.trim() || draft.description.trim() || draft.pageUrl?.trim() || draft.checklistItems?.length);
     }
 }

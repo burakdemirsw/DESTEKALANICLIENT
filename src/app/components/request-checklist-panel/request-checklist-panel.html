@@ -1,0 +1,131 @@
+@if (visible) {
+    <div class="sa-panel cl-panel">
+        <div class="sa-panel-head cl-head">
+            <div class="min-w-0">
+                <h2 class="sa-panel-title"><i class="fa-regular fa-square-check me-2 text-muted" aria-hidden="true"></i>Kontrol Listesi</h2>
+                @if (items.length > 0) {
+                    <span class="sa-panel-note">{{ completedCount }} / {{ items.length }} tamamlandı</span>
+                }
+            </div>
+            @if (canAddMore && !adding && !loadError) {
+                <button type="button" class="btn btn-sm btn-light cl-add-btn" (click)="openAdd()">
+                    <i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Madde Ekle
+                </button>
+            }
+        </div>
+
+        @if (loadError) {
+            <div class="sa-empty">
+                <p class="mb-2 text-break">{{ loadError }}</p>
+                <button type="button" class="btn btn-sm btn-light" [disabled]="loading" (click)="load()">Tekrar Dene</button>
+            </div>
+        } @else {
+            @if (items.length > 0) {
+                <div class="cl-progress">
+                    <span class="cl-progress-label">%{{ progress }}</span>
+                    <div class="progress cl-progress-bar" role="progressbar" aria-label="Tamamlanan maddeler"
+                         [attr.aria-valuenow]="progress" aria-valuemin="0" aria-valuemax="100">
+                        <div class="progress-bar" [style.width.%]="progress"></div>
+                    </div>
+                </div>
+            }
+
+            <ul class="cl-list">
+                @for (item of items; track item.id) {
+                    <li class="cl-item" [class.is-done]="item.isCompleted">
+                        @if (canComplete) {
+                            <label class="cl-check" [title]="item.isCompleted ? 'Tamamlanmadı yap' : 'Tamamlandı işaretle'">
+                                <input class="form-check-input" type="checkbox" [checked]="item.isCompleted"
+                                       [disabled]="togglingIds.has(item.id)" (change)="toggle(item)"
+                                       [attr.aria-label]="item.text + (item.isCompleted ? ' (tamamlandı)' : '')" />
+                            </label>
+                        } @else {
+                            <span class="cl-check" [title]="item.isCompleted ? 'Tamamlandı' : 'Bekliyor'">
+                                <i [class]="item.isCompleted ? 'fa-solid fa-circle-check text-primary' : 'fa-regular fa-circle text-muted'"
+                                   aria-hidden="true"></i>
+                                <span class="visually-hidden">{{ item.isCompleted ? 'Tamamlandı' : 'Bekliyor' }}</span>
+                            </span>
+                        }
+
+                        <div class="cl-main">
+                            @if (editingId === item.id) {
+                                <textarea #editInput class="form-control cl-input" rows="2" aria-label="Madde metni"
+                                          [maxLength]="maxTextLength" [(ngModel)]="editText" name="editText"
+                                          [disabled]="editSaving" (keydown)="onEditKeydown($event)"></textarea>
+                                <div class="cl-form-actions">
+                                    <button type="button" class="btn btn-sm btn-primary" [disabled]="editSaving || !editText.trim()" (click)="saveEdit()">
+                                        @if (editSaving) {
+                                            <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                                        }
+                                        Kaydet
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-light" [disabled]="editSaving" (click)="cancelEdit()">Vazgeç</button>
+                                </div>
+                            } @else {
+                                <div class="cl-text" [title]="createdNote(item)">{{ item.text }}</div>
+                                @if (item.isCompleted && completedNote(item)) {
+                                    <div class="cl-meta">
+                                        <i class="fa-solid fa-check me-1" aria-hidden="true"></i>{{ completedNote(item) }}
+                                    </div>
+                                }
+                            }
+                        </div>
+
+                        @if (item.canEdit && editingId !== item.id) {
+                            <app-row-actions label="Madde işlemleri">
+                                <button type="button" class="dropdown-item" (click)="startEdit(item)">
+                                    <i class="fa-regular fa-pen-to-square me-2 text-muted" aria-hidden="true"></i>Düzenle
+                                </button>
+                                <div class="dropdown-divider"></div>
+                                <button type="button" class="dropdown-item text-danger" (click)="askDelete(item)">
+                                    <i class="fa-regular fa-trash-can me-2" aria-hidden="true"></i>Sil
+                                </button>
+                            </app-row-actions>
+                        }
+                    </li>
+                } @empty {
+                    @if (!adding) {
+                        <li class="cl-empty">
+                            {{ canComplete
+                                ? 'Talepte birden çok iş varsa her birini ayrı madde olarak ekleyin; yaptıkça işaretleyin.'
+                                : 'Talebinizde birden çok iş varsa her birini ayrı madde olarak ekleyin; destek ekibi yaptıkça işaretler.' }}
+                        </li>
+                    }
+                }
+            </ul>
+
+            @if (adding) {
+                <div class="cl-add">
+                    <textarea #addInput class="form-control cl-input" rows="2" aria-label="Yeni madde"
+                              placeholder="Madde yazın... Enter ekler, Esc kapatır."
+                              [maxLength]="maxTextLength" [(ngModel)]="newText" name="newText"
+                              [disabled]="addSaving" (keydown)="onAddKeydown($event)"></textarea>
+                    <div class="cl-form-actions">
+                        <button type="button" class="btn btn-sm btn-primary" [disabled]="addSaving || !newText.trim()" (click)="submitAdd()">
+                            @if (addSaving) {
+                                <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                            }
+                            Ekle
+                        </button>
+                        <button type="button" class="btn btn-sm btn-light" [disabled]="addSaving" (click)="cancelAdd()">Vazgeç</button>
+                    </div>
+                </div>
+            }
+
+            @if (canAdd && items.length >= maxItems) {
+                <div class="cl-meta cl-limit">Bir talebe en çok {{ maxItems }} madde eklenebilir.</div>
+            }
+        }
+    </div>
+}
+
+@if (itemToDelete) {
+    <app-confirm-modal
+        title="Maddeyi Sil"
+        [message]="deleteMessage"
+        confirmText="Maddeyi Sil"
+        [danger]="true"
+        [busy]="deleting"
+        (confirmed)="confirmDelete()"
+        (cancelled)="itemToDelete = null" />
+}

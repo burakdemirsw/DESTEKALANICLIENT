@@ -1,0 +1,16 @@
+Sürüm 2.0.0.9 - 29.11.2026 00:46
+
+Destek Taleplerim
+- Yeni talep açarken açıklamaya yapıştırılan ekran görüntüleri açıklamanın hemen üstünde küçük resim olarak
+  görünüyor; istenmeyen resim üzerindeki çarpıyla kaldırılabiliyor.
+- Yapıştırılan resmin üzerine çizilebiliyor: resmin köşesindeki kalem simgesine tıklanınca açılan pencerede kalem,
+  fosforlu kalem, dikdörtgen ve okla sorun işaretlenebiliyor; silgi, geri al ve yinele var. Kaydedilince talebe
+  çizimli resim ekleniyor, çizim sonradan yeniden açılıp düzenlenebiliyor.
+- Yeni talep formuna "Kontrol Listesi" eklendi: talepte birden çok iş varsa her biri ayrı madde olarak yazılabiliyor.
+
+Talep Detayı
+- Talebin yanıtlarının üstünde Kontrol Listesi görünüyor: maddeler, kaçının tamamlandığı ve ilerleme çubuğu.
+  Talep açık olduğu sürece yeni madde eklenebiliyor; kendi eklediğiniz ve henüz tamamlanmamış maddeyi
+  düzenleyip silebiliyorsunuz.
+- Destek ekibi maddeleri yaptıkça işaretliyor; tamamlanan maddenin üstü çiziliyor, kimin ne zaman tamamladığı
+  altında yazıyor.

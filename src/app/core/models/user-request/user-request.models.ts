@@ -109,6 +109,8 @@ export interface CreateUserRequestRequest {
     contact?: RequestContactChoiceRequest | null;
     // Uygulamanın hata alanı (isteğe bağlı); seçilen uygulamaya ait olmalı
     applicationAreaId?: string | null;
+    // Kontrol listesi maddeleri (isteğe bağlı; kuralı utils/request-checklist.ts)
+    checklistItems?: string[] | null;
 }
 
 // POST UserRequests/with-files yanıtı. failedFiles: denetimden geçip sunucuda kaydedilemeyen dosyaların adları.

@@ -1,0 +1,136 @@
+// Talebin kontrol listesi paneli (talep detayı, yanıtların üstü). Panel iskeleti ortak .sa-* sınıflarından gelir.
+
+// Panel gösterilmediğinde ana kolonda boşluk bırakmaz
+:host {
+    display: contents;
+}
+
+.cl-panel {
+    height: auto;
+    margin-bottom: 1rem;
+}
+
+.cl-head {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.cl-add-btn {
+    min-height: 36px;
+}
+
+.cl-progress {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 1.25rem 0.75rem;
+}
+
+.cl-progress-label {
+    min-width: 2.5rem;
+    color: var(--ins-secondary-color);
+    font-size: 0.75rem;
+}
+
+.cl-progress-bar {
+    flex: 1 1 auto;
+    height: 6px;
+}
+
+.cl-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cl-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.375rem 0.75rem 0.375rem 0.5rem;
+    border-top: 1px solid var(--ins-border-color);
+}
+
+// Dokunma alanı en az 36px
+.cl-check {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    cursor: pointer;
+
+    .form-check-input {
+        width: 1.125rem;
+        height: 1.125rem;
+        margin: 0;
+        cursor: pointer;
+    }
+}
+
+span.cl-check {
+    cursor: default;
+}
+
+.cl-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-top: 0.4rem;
+}
+
+.cl-text {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.is-done .cl-text {
+    color: var(--ins-secondary-color);
+    text-decoration: line-through;
+}
+
+.cl-meta {
+    color: var(--ins-secondary-color);
+    font-size: 0.75rem;
+}
+
+.cl-empty {
+    padding: 0.75rem 1.25rem;
+    border-top: 1px solid var(--ins-border-color);
+    color: var(--ins-secondary-color);
+    font-size: 0.8125rem;
+}
+
+.cl-add {
+    padding: 0.75rem 1.25rem;
+    border-top: 1px solid var(--ins-border-color);
+    background: #f7f7f9;
+}
+
+.cl-input {
+    resize: vertical;
+}
+
+.cl-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    padding-bottom: 0.25rem;
+
+    .btn {
+        min-height: 36px;
+    }
+}
+
+.cl-limit {
+    padding: 0.5rem 1.25rem 0.75rem;
+}
+
+// iPhone Safari odaklanınca yakınlaştırmasın
+@media (max-width: 575.98px) {
+    .cl-input {
+        font-size: 16px;
+    }
+}

@@ -20,6 +20,7 @@ import {
 } from '../models/user-request/user-request-activity.models';
 import { UserRequestMentionCandidate } from '../models/user-request/user-request-mention.models';
 import { UserRequestRemindersResponse } from '../models/user-request/user-request-reminder.models';
+import { UserRequestChecklistItemResponse } from '../models/user-request/user-request-checklist.models';
 import { RequestContactOptionsResponse } from '../models/company-contact/company-contact.models';
 import { ApiResponse } from '../models/api-response.model';
 import { AdminPaginationRequest, buildPaginationRequest, buildAdminPaginationRequest, PagedResult } from '../models/pagination.model';
@@ -162,6 +163,8 @@ export class UserRequestsService {
             if (contact.value) formData.append('contactValue', contact.value);
             formData.append('saveContact', String(contact.saveToCompany));
         }
+        // Kontrol listesi maddeleri: her madde ayrı "checklistItems" alanı (API: List<string>)
+        (request.checklistItems ?? []).forEach(item => formData.append('checklistItems', item));
         files.forEach(file => formData.append('files', file, file.name));
 
         const response = await this.http.post<CreateUserRequestWithFilesResponse>(
@@ -268,6 +271,31 @@ export class UserRequestsService {
     // Talep sahibine giden yanıt hatırlatmaları ve sıradaki planlı işlem (yalnız destek yöneticisi)
     getReminders(requestId: string): Promise<ApiResponse<UserRequestRemindersResponse>> {
         return this.http.get<UserRequestRemindersResponse>({ controller: 'UserRequests', action: `${requestId}/reminders` });
+    }
+
+    // ── Kontrol listesi (talepteki birden çok iş / sorun) ──
+    getChecklist(requestId: string): Promise<ApiResponse<UserRequestChecklistItemResponse[]>> {
+        return this.http.get<UserRequestChecklistItemResponse[]>({ controller: 'UserRequests', action: `${requestId}/checklist` });
+    }
+
+    addChecklistItem(requestId: string, text: string): Promise<ApiResponse<UserRequestChecklistItemResponse>> {
+        return this.http.post<UserRequestChecklistItemResponse>({ controller: 'UserRequests', action: `${requestId}/checklist` }, { text });
+    }
+
+    updateChecklistItem(itemId: string, text: string): Promise<ApiResponse<UserRequestChecklistItemResponse>> {
+        return this.http.post<UserRequestChecklistItemResponse>({ controller: 'UserRequests', action: `checklist/update/${itemId}` }, { text });
+    }
+
+    // Yalnız destek yöneticisi
+    setChecklistItemCompleted(itemId: string, isCompleted: boolean): Promise<ApiResponse<UserRequestChecklistItemResponse>> {
+        return this.http.post<UserRequestChecklistItemResponse>(
+            { controller: 'UserRequests', action: `checklist/set-completed/${itemId}` },
+            { isCompleted },
+        );
+    }
+
+    deleteChecklistItem(itemId: string): Promise<ApiResponse<unknown>> {
+        return this.http.post<unknown>({ controller: 'UserRequests', action: `checklist/delete/${itemId}` }, {});
     }
 
     // Karşı taraftan gelen okunmamış mesajları okundu yapar

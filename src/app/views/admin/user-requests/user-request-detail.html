@@ -74,6 +74,10 @@
 
         <div class="row g-3 align-items-start">
             <div class="col-12 col-xl-8">
+                <!-- Talepteki birden çok iş / sorun; ekleme herkese, işaretleme yalnız yöneticiye açık (yetkiyi API verir) -->
+                <app-request-checklist-panel [requestId]="request.id" [canAdd]="canAddChecklistItem"
+                                             [canComplete]="hasAdminRole" [refreshKey]="remindersRefreshKey" />
+
                 <div class="sa-panel">
                     <div class="sa-panel-head td-panel-head">
                         <h2 class="sa-panel-title">Yanıtlar</h2>

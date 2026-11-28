@@ -48,6 +48,13 @@ değiştirilmez.
     listelenmez, talepte seçili olan korunur). Okuma ucu şirket kullanıcısına açık, yazma uçları yalnız yönetici.
     Talep güncelleme ucu tüm alanları birlikte aldığı için `applicationAreaId` gönderilmezse alan silinir: güncelleme
     gövdesi kuran her yer (`assign`, talep detayı, Talep Düzenle) onu da gönderir.
+  - **Talep kontrol listesi** (29.11.2026): talepte birden çok iş varsa her biri madde olur (`UserRequests/{id}/checklist`,
+    `checklist/update|set-completed|delete/{itemId}`). Talep detayında yanıtların üstünde
+    `components/request-checklist-panel`, yeni talep formunda "Kontrol Listesi" (taslağa da yazılır). Madde eklemeyi
+    talebi gören herkes yapar (şirket kullanıcısı yalnız açık talepte), tamamlandı işaretini yalnız yönetici koyar;
+    şirket kullanıcısı yalnız kendi eklediği, tamamlanmamış maddeyi düzenler / siler (API maddede `canEdit` döner).
+    Sınırlar (500 karakter, 50 madde) `utils/request-checklist.ts` ile API'deki `RequestChecklistPolicy`'de birlikte
+    değişir. Madde işlemleri şimdilik bildirim (zil / mail) ve geçmiş kaydı üretmez.
   - **Destek talebi yapısını bozacak hiçbir alan kaldırılmaz.** Talep, talep mesajı / dosya eki, talep uygulaması,
     kategori, durum, öncelik, mail ayarları (bildirim e-postası) ve dosya depolama ayarları (S3 / Cloudinary) bu yapının
     parçasıdır.

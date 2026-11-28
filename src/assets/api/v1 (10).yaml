@@ -2997,6 +2997,128 @@ paths:
                 $ref: "#/components/schemas/ApiResponseOfUserRequestRemindersResponse"
       security:
         - Bearer: []
+  /api/UserRequests/{id}/checklist:
+    get:
+      tags:
+        - UserRequestChecklist
+      summary: Talebin kontrol listesi maddeleri (sırasıyla). canEdit, giriş yapanın maddeyi düzenleyip silip silemeyeceğidir.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfListOfUserRequestChecklistItemResponse"
+      security:
+        - Bearer: []
+    post:
+      tags:
+        - UserRequestChecklist
+      summary: Talebe madde ekler (listenin sonuna). Şirket kullanıcısı kapanmış talebe ekleyemez (409). En çok 50 madde.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUserRequestChecklistItemRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfUserRequestChecklistItemResponse"
+      security:
+        - Bearer: []
+  /api/UserRequests/checklist/update/{itemId}:
+    post:
+      tags:
+        - UserRequestChecklist
+      summary: Maddenin metnini değiştirir (yönetici her maddeyi; şirket kullanıcısı açık talepte kendi eklediği, tamamlanmamış maddeyi).
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserRequestChecklistItemRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfUserRequestChecklistItemResponse"
+      security:
+        - Bearer: []
+  /api/UserRequests/checklist/set-completed/{itemId}:
+    post:
+      tags:
+        - UserRequestChecklist
+      summary: Maddeyi tamamlandı / tamamlanmadı yapar. Yalnız destek yöneticisi.
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetUserRequestChecklistItemCompletedRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfUserRequestChecklistItemResponse"
+      security:
+        - Bearer: []
+  /api/UserRequests/checklist/delete/{itemId}:
+    post:
+      tags:
+        - UserRequestChecklist
+      summary: Maddeyi siler (düzenleme kuralıyla aynı).
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfObject"
+      security:
+        - Bearer: []
   /api/UserRequests/{id}/messages/mark-read:
     post:
       tags:
@@ -3361,6 +3483,11 @@ paths:
                 SaveContact:
                   type: boolean
                   default: true
+                ChecklistItems:
+                  type: array
+                  description: Talebin kontrol listesi maddeleri (isteğe bağlı; her madde ayrı alan, en çok 50, her biri en çok 500 karakter).
+                  items:
+                    type: string
         required: true
       responses:
         "200":
@@ -9634,6 +9761,102 @@ components:
             - string
           format: uuid
           default: null
+        checklistItems:
+          type:
+            - "null"
+            - array
+          description: Talebin kontrol listesi maddeleri (isteğe bağlı; boş satırlar atılır, en çok 50, her biri en çok 500 karakter).
+          items:
+            type: string
+          default: null
+    CreateUserRequestChecklistItemRequest:
+      required:
+        - text
+      type: object
+      properties:
+        text:
+          type: string
+    UpdateUserRequestChecklistItemRequest:
+      required:
+        - text
+      type: object
+      properties:
+        text:
+          type: string
+    SetUserRequestChecklistItemCompletedRequest:
+      required:
+        - isCompleted
+      type: object
+      properties:
+        isCompleted:
+          type: boolean
+    UserRequestChecklistItemResponse:
+      required:
+        - id
+        - text
+        - orderIndex
+        - isCompleted
+        - createdDate
+        - canEdit
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        text:
+          type: string
+        orderIndex:
+          type: integer
+          format: int32
+        isCompleted:
+          type: boolean
+        completedDate:
+          type:
+            - "null"
+            - string
+          format: date-time
+        completedByName:
+          type:
+            - "null"
+            - string
+        createdByName:
+          type:
+            - "null"
+            - string
+        createdDate:
+          type: string
+          format: date-time
+        canEdit:
+          type: boolean
+          description: Giriş yapan maddeyi düzenleyip silebilir mi (yönetici her maddeyi; şirket kullanıcısı açık talepte kendi eklediği, tamamlanmamış maddeyi).
+    ApiResponseOfUserRequestChecklistItemResponse:
+      type: object
+      properties:
+        statusCode:
+          type: integer
+          format: int32
+        data:
+          $ref: "#/components/schemas/UserRequestChecklistItemResponse"
+        message:
+          type:
+            - "null"
+            - string
+    ApiResponseOfListOfUserRequestChecklistItemResponse:
+      type: object
+      properties:
+        statusCode:
+          type: integer
+          format: int32
+        data:
+          type:
+            - "null"
+            - array
+          items:
+            $ref: "#/components/schemas/UserRequestChecklistItemResponse"
+        message:
+          type:
+            - "null"
+            - string
     CreateUserRequestWithFilesResponse:
       required:
         - request
@@ -12883,6 +13106,7 @@ tags:
   - name: RequestStatuses
   - name: SupportReports
   - name: UserRequestActivity
+  - name: UserRequestChecklist
   - name: UserRequests
   - name: UserTypes
   - name: AwsS3Settings

@@ -1,0 +1,24 @@
+@if (files.length) {
+    <ul class="att-tiles" aria-label="Eklenen dosyalar">
+        @for (file of files; track file) {
+            <li class="att-tile" [title]="file.name">
+                @if (previewUrl(file); as url) {
+                    <img class="att-tile-img" [src]="url" [alt]="file.name">
+                } @else {
+                    <span class="att-tile-icon"><i [class]="iconOf(file)" aria-hidden="true"></i></span>
+                }
+                <span class="att-tile-name">{{ file.name }}</span>
+                @if (canAnnotate(file)) {
+                    <button type="button" class="att-tile-btn att-tile-annotate" [disabled]="disabled" [title]="annotateLabel(file)"
+                            [attr.aria-label]="annotateLabel(file)" (click)="annotateFile.emit(file)">
+                        <span class="att-tile-x"><i class="fa-solid fa-pen" aria-hidden="true"></i></span>
+                    </button>
+                }
+                <button type="button" class="att-tile-btn att-tile-remove" [disabled]="disabled"
+                        [attr.aria-label]="file.name + ' dosyasını kaldır'" (click)="removeFile.emit(file)">
+                    <span class="att-tile-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></span>
+                </button>
+            </li>
+        }
+    </ul>
+}

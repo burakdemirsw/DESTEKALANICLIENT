@@ -34,6 +34,7 @@ import { User } from '@/app/core/models/user/user.models';
 import { ConfirmModal } from '@app/components/confirm-modal';
 import { CompanyContactsPanel } from '@app/components/company-contacts-panel/company-contacts-panel';
 import { RequestRemindersPanel } from '@app/components/request-reminders-panel/request-reminders-panel';
+import { RequestChecklistPanel } from '@app/components/request-checklist-panel/request-checklist-panel';
 import { MentionSuggestions } from '@app/components/mention-suggestions/mention-suggestions';
 import { sanitizeAttachmentFileName } from '@/app/utils/file-security';
 import {
@@ -76,7 +77,10 @@ const MAX_RATING_COMMENT_LENGTH = 1000;
 
 @Component({
     selector: 'app-user-request-detail-page',
-    imports: [CommonModule, FormsModule, RouterModule, ConfirmModal, CompanyContactsPanel, RequestRemindersPanel, MentionSuggestions],
+    imports: [
+        CommonModule, FormsModule, RouterModule, ConfirmModal, CompanyContactsPanel, RequestRemindersPanel, RequestChecklistPanel,
+        MentionSuggestions,
+    ],
     templateUrl: './user-request-detail.html',
     styleUrl: './user-request-detail.scss',
 })
@@ -739,6 +743,11 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
 
     canComposeMessage(): boolean {
         return !this.isRequestCompleted() && (this.hasAdminRole || this.isCustomerRole);
+    }
+
+    // Kontrol listesine madde: yönetici her zaman, talep sahibi tarafı yalnız açık talepte (API de aynı kuralı uygular)
+    get canAddChecklistItem(): boolean {
+        return this.hasAdminRole || (this.isCustomerRole && !this.isRequestCompleted());
     }
 
     formatDate(dateStr?: string | null): string {

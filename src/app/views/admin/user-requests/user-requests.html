@@ -446,6 +446,12 @@
                             @if (selectedCategoryHint) {
                                 <div class="ur-hint mb-2"><i class="fa-regular fa-circle-question me-1"></i>{{ selectedCategoryHint }}</div>
                             }
+                            <!-- Açıklamaya yapıştırılan ekran görüntüleri; talep açılınca dosya eki olarak gönderilir -->
+                            <app-attachment-tiles [files]="descriptionFiles" [disabled]="saving" (removeFile)="removeAttachment($event)"
+                                                  [annotatable]="true" [annotatedFiles]="annotations" (annotateFile)="openAnnotator($event)" />
+                            @if (hasAnnotatableDescriptionImage) {
+                                <div class="ur-hint mb-2"><i class="fa-solid fa-pen me-1"></i>Resmin üzerine çizip sorunu işaretlemek için kalem simgesine dokunun.</div>
+                            }
                             <textarea id="createDescription" class="form-control" [class.is-invalid]="shouldShowErrorFor('description')"
                                       [disabled]="!canEnterDescription()" [(ngModel)]="form.description" (ngModelChange)="onFormChange()"
                                       (paste)="onPaste($event)" name="description" rows="5" required
@@ -460,6 +466,45 @@
                                     {{ descriptionLength }} / {{ minDescriptionLength }}+
                                 </span>
                             </div>
+                            @for (error of descriptionErrors; track $index) {
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            }
+                        </div>
+
+                        <!-- Talepte birden çok iş varsa maddeler; talep açılınca detaydaki Kontrol Listesi'ne geçer -->
+                        <div class="mb-3">
+                            <label class="form-label" for="createChecklistInput">
+                                Kontrol Listesi <span class="sa-muted fw-normal">(isteğe bağlı)</span>
+                            </label>
+                            <div class="ur-hint mb-2">Talebinizde birden çok iş varsa her birini ayrı madde olarak yazın; destek ekibi yaptıkça işaretler.</div>
+                            @if (form.checklistItems.length) {
+                                <ul class="ur-attach-list mb-2">
+                                    @for (item of form.checklistItems; track $index) {
+                                        <li>
+                                            <i class="fa-regular fa-square sa-muted" aria-hidden="true"></i>
+                                            <span class="flex-grow-1 small text-break">{{ item }}</span>
+                                            <button type="button" class="btn btn-sm btn-light ur-attach-remove" [disabled]="saving"
+                                                    [attr.aria-label]="($index + 1) + '. maddeyi kaldır'" (click)="removeChecklistItem($index)">
+                                                <i class="fa-solid fa-xmark"></i>
+                                            </button>
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                            @if (canAddChecklistItem) {
+                                <div class="d-flex gap-2">
+                                    <input id="createChecklistInput" type="text" class="form-control" autocomplete="off"
+                                           [maxlength]="checklistMaxTextLength" [disabled]="!canEnterDescription() || saving"
+                                           [(ngModel)]="newChecklistText" name="newChecklistText"
+                                           placeholder="Madde yazıp Enter'a basın" (keydown.enter)="addChecklistItem($event)">
+                                    <button type="button" class="btn btn-light text-nowrap" [disabled]="!newChecklistText.trim() || saving"
+                                            (click)="addChecklistItem()">
+                                        <i class="fa-solid fa-plus me-1"></i>Ekle
+                                    </button>
+                                </div>
+                            } @else {
+                                <div class="ur-hint">Bir talebe en çok {{ maxChecklistItems }} madde eklenebilir.</div>
+                            }
                         </div>
 
                         <div class="mb-3">
@@ -495,20 +540,25 @@
                                 </button>
                                 <span class="ur-hint">Ekran görüntüsünü yapıştırabilir ya da dosyaları bu pencereye sürükleyebilirsiniz.</span>
                             </div>
-                            @if (attachmentFiles.length) {
+                            <!-- Açıklamaya yapıştırılanlar açıklamanın üstünde gösterildiği için burada tekrar listelenmez -->
+                            @if (attachmentFiles.length > descriptionFiles.length) {
                                 <ul class="ur-attach-list">
-                                    @for (file of attachmentFiles; track $index) {
-                                        <li>
-                                            <i class="fa-regular fa-file sa-muted"></i>
-                                            <span class="ur-attach-name" [title]="file.name">{{ file.name }}</span>
-                                            <span class="ur-hint text-nowrap">{{ formatFileSize(file.size) }}</span>
-                                            <button type="button" class="btn btn-sm btn-light ur-attach-remove" [disabled]="saving"
-                                                    [attr.aria-label]="file.name + ' dosyasını kaldır'" (click)="removeAttachment($index)">
-                                                <i class="fa-solid fa-xmark"></i>
-                                            </button>
-                                        </li>
+                                    @for (file of attachmentFiles; track file) {
+                                        @if (!isDescriptionFile(file)) {
+                                            <li>
+                                                <i class="fa-regular fa-file sa-muted"></i>
+                                                <span class="ur-attach-name" [title]="file.name">{{ file.name }}</span>
+                                                <span class="ur-hint text-nowrap">{{ formatFileSize(file.size) }}</span>
+                                                <button type="button" class="btn btn-sm btn-light ur-attach-remove" [disabled]="saving"
+                                                        [attr.aria-label]="file.name + ' dosyasını kaldır'" (click)="removeAttachment(file)">
+                                                    <i class="fa-solid fa-xmark"></i>
+                                                </button>
+                                            </li>
+                                        }
                                     }
                                 </ul>
+                            } @else if (descriptionFiles.length) {
+                                <div class="ur-hint mt-1">Açıklamaya yapıştırdığınız {{ descriptionFiles.length }} dosya da talebe eklenecek.</div>
                             }
                             @for (error of attachmentErrors; track $index) {
                                 <div class="text-danger small mt-1">{{ error }}</div>
@@ -534,6 +584,12 @@
             </div>
         </div>
     </div>
+}
+
+<!-- Açıklamaya yapıştırılan resmin üzerine çizim (yeni talep penceresinin üstünde açılır) -->
+@if (annotating) {
+    <app-image-annotator [source]="annotating.source" [initialShapes]="annotating.shapes" [error]="annotationError"
+                         (saved)="onAnnotationSaved($event)" (cancelled)="closeAnnotator()" />
 }
 
 <!-- Talebin şirketi (yalnız yönetici): şirket detayına bağlantı -->

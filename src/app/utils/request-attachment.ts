@@ -84,6 +84,25 @@ export function mergeAttachments(current: File[], incoming: File[]): { files: Fi
     return { files, errors };
 }
 
+// Listedeki dosyayı yenisiyle değiştirir (resmin üzerine çizilince); denetim ve ad kuralı mergeAttachments'takiyle
+// aynıdır. Yeni dosya geçersizse liste değişmez, nedeni döner.
+export function replaceAttachment(current: File[], index: number, file: File): { files: File[]; error: string | null } {
+    const result = prepareAttachment(file);
+    if (result.error !== null) return { files: current, error: result.error };
+
+    const others = current.filter((_, i) => i !== index);
+    const totalSize = others.reduce((sum, f) => sum + f.size, 0);
+    if (totalSize + result.file.size > MAX_TOTAL_ATTACHMENT_BYTES) {
+        return { files: current, error: `${result.file.name}: birlikte gönderilen dosyaların toplamı 100 MB'ı geçemez.` };
+    }
+
+    const prepared = result.file;
+    const name = uniqueFileName(prepared.name, others.map(f => f.name));
+    const files = [...current];
+    files[index] = name === prepared.name ? prepared : new File([prepared], name, { type: prepared.type, lastModified: prepared.lastModified });
+    return { files, error: null };
+}
+
 function uniqueFileName(name: string, existingNames: string[]): string {
     const taken = new Set(existingNames.map(n => n.toLowerCase()));
     if (!taken.has(name.toLowerCase())) return name;

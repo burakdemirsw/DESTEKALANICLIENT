@@ -39,7 +39,9 @@ import {
     isFileDrag,
     MAX_REQUEST_ATTACHMENTS,
     mergeAttachments,
+    replaceAttachment,
 } from '@/app/utils/request-attachment';
+import { AnnotatedImage, AnnotationShape, isAnnotatableImage } from '@/app/utils/image-annotation';
 import {
     findStatusIdByName,
     formatDateTime,
@@ -51,12 +53,15 @@ import {
     REQUEST_LIST_DEFAULT_STATUS_NAME,
 } from '@/app/utils/support-request.utils';
 import { normalizeRequestPageUrl, REQUEST_PAGE_URL_MAX_LENGTH } from '@/app/utils/request-page-url';
+import { CHECKLIST_MAX_ITEMS, CHECKLIST_MAX_TEXT_LENGTH, normalizeChecklistTexts } from '@/app/utils/request-checklist';
 import { REQUEST_SUBJECT_MAX_LENGTH, requestSubjectHasLink } from '@/app/utils/request-subject';
 import { csvDateStamp, downloadCsv } from '@/app/utils/csv-export';
 import { RowActions } from '@app/components/row-actions/row-actions';
 import { ConfirmModal } from '@app/components/confirm-modal';
 import { RequestEditModal } from '@app/components/request-edit-modal/request-edit-modal';
 import { RequestContactPicker } from '@app/components/request-contact-picker/request-contact-picker';
+import { AttachmentTiles } from '@app/components/attachment-tiles/attachment-tiles';
+import { ImageAnnotator } from '@app/components/image-annotator/image-annotator';
 import { RequestContactOptionsResponse } from '@/app/core/models/company-contact/company-contact.models';
 import {
     availableContactMethods,
@@ -121,6 +126,8 @@ interface CreateForm {
     description: string;
     // Sorunun yaşandığı sayfanın adresi (isteğe bağlı)
     pageUrl: string;
+    // Kontrol listesi maddeleri (isteğe bağlı; talepte birden çok iş varsa)
+    checklistItems: string[];
 }
 
 interface CreatePrefill {
@@ -132,7 +139,7 @@ interface CreatePrefill {
 
 @Component({
     selector: 'app-user-requests-page',
-    imports: [CommonModule, FormsModule, RouterModule, RowActions, ConfirmModal, RequestEditModal, RequestContactPicker],
+    imports: [CommonModule, FormsModule, RouterModule, RowActions, ConfirmModal, RequestEditModal, RequestContactPicker, AttachmentTiles, ImageAnnotator],
     templateUrl: './user-requests.html',
     styleUrl: './user-requests.scss',
 })
@@ -149,6 +156,8 @@ export class UserRequestsPage implements OnInit, OnDestroy {
     readonly maxAttachments = MAX_REQUEST_ATTACHMENTS;
     readonly minDescriptionLength = UserRequestsPage.MIN_DESCRIPTION_LENGTH;
     readonly pageUrlMaxLength = REQUEST_PAGE_URL_MAX_LENGTH;
+    readonly checklistMaxTextLength = CHECKLIST_MAX_TEXT_LENGTH;
+    readonly maxChecklistItems = CHECKLIST_MAX_ITEMS;
     readonly subjectMaxLength = REQUEST_SUBJECT_MAX_LENGTH;
 
     private searchTimer: ReturnType<typeof setTimeout> | null = null;
@@ -196,12 +205,21 @@ export class UserRequestsPage implements OnInit, OnDestroy {
     createPriorityId = '';
     attachmentFiles: File[] = [];
     attachmentErrors: string[] = [];
+    // attachmentFiles'ın açıklamaya yapıştırılanları (açıklamanın üstünde gösterilir) ve onların hata metinleri
+    descriptionFiles: File[] = [];
+    descriptionErrors: string[] = [];
+    // Çizim penceresinde açık resim; çizilmiş eklerin çizimsiz hâli ve çizimleri (yeniden açılınca düzenlenebilsin diye)
+    annotating: { file: File; source: File; shapes: AnnotationShape[] } | null = null;
+    annotationError = '';
+    readonly annotations = new WeakMap<File, { source: File; shapes: AnnotationShape[] }>();
     dragActive = false;
     draftRestoredAt = '';
     similarRequests: UserRequestResponse[] = [];
     // "Sizinle nasıl iletişim kuralım?": şirketin yönteme bağlı bilgileri; alınamazsa (null) alan gösterilmez
     contactOptions: RequestContactOptionsResponse | null = null;
     contactChoice: RequestContactChoiceForm = emptyContactChoice();
+    // Kontrol listesine eklenmek üzere yazılan madde (Enter / Ekle ile form.checklistItems'a geçer)
+    newChecklistText = '';
 
     // Satır işlemleri (yalnız yönetici): üstlenme, düzenleme, kapatma / silme onayı
     assigningId: string | null = null;
@@ -272,7 +290,8 @@ export class UserRequestsPage implements OnInit, OnDestroy {
 
     @HostListener('document:keydown.escape')
     onEscape(): void {
-        if (this.showModal && !this.saving) this.closeModal();
+        // Çizim penceresi açıksa Esc yalnız onu kapatır (pencerenin kendi dinleyicisi; bu dinleyici ondan önce çalışır).
+        if (this.showModal && !this.saving && !this.annotating) this.closeModal();
     }
 
     // ── Satır işlemleri (Tüm Talepler'deki gibi; yalnız yöneticiye gösterilir, yetkiyi API verir) ──
@@ -749,7 +768,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
 
     // ── Yeni talep formu ──
     private emptyForm(): CreateForm {
-        return { applicationId: '', applicationAreaId: '', categoryId: '', subject: '', description: '', pageUrl: '' };
+        return { applicationId: '', applicationAreaId: '', categoryId: '', subject: '', description: '', pageUrl: '', checklistItems: [] };
     }
 
     openCreate(prefill?: CreatePrefill): void {
@@ -758,6 +777,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         this.similarRequests = [];
         this.draftRestoredAt = '';
         this.contactChoice = emptyContactChoice();
+        this.newChecklistText = '';
 
         this.createPriorityId = this.defaultPriorityId;
 
@@ -769,6 +789,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
                 subject: prefill.subject ?? '',
                 description: prefill.relatedRequestNo ? `İlgili talep: ${prefill.relatedRequestNo}\n\n` : '',
                 pageUrl: '',
+                checklistItems: [],
             };
         } else {
             const draft = this.draftService.load(this.currentUserId);
@@ -780,6 +801,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
                     subject: draft.subject,
                     description: draft.description,
                     pageUrl: draft.pageUrl ?? '',
+                    checklistItems: draft.checklistItems ?? [],
                 }
                 : this.emptyForm();
             this.draftRestoredAt = draft ? formatDateTime(draft.savedAt) : '';
@@ -811,6 +833,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
     clearDraft(): void {
         this.draftService.clear(this.currentUserId);
         this.form = this.emptyForm();
+        this.newChecklistText = '';
         this.draftRestoredAt = '';
         this.similarRequests = [];
         this.saveAttempted = false;
@@ -853,6 +876,26 @@ export class UserRequestsPage implements OnInit, OnDestroy {
             this.similarTimer = null;
             this.findSimilarRequests();
         }, UserRequestsPage.SIMILAR_DELAY_MS);
+    }
+
+    // ── Kontrol listesi (yeni talep formu) ──
+    get canAddChecklistItem(): boolean {
+        return this.form.checklistItems.length < this.maxChecklistItems;
+    }
+
+    // Enter form gönderimini değil madde eklemeyi tetikler
+    addChecklistItem(event?: Event): void {
+        event?.preventDefault();
+        const [text] = normalizeChecklistTexts([this.newChecklistText]);
+        if (!text || !this.canAddChecklistItem) return;
+        this.form.checklistItems = [...this.form.checklistItems, text.slice(0, this.checklistMaxTextLength)];
+        this.newChecklistText = '';
+        this.onFormChange();
+    }
+
+    removeChecklistItem(index: number): void {
+        this.form.checklistItems = this.form.checklistItems.filter((_, i) => i !== index);
+        this.onFormChange();
     }
 
     private saveDraftNow(): void {
@@ -970,7 +1013,8 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         return normalizeRequestPageUrl(this.form.pageUrl) === null;
     }
 
-    shouldShowErrorFor(field: keyof CreateForm): boolean {
+    // Kontrol listesi isteğe bağlıdır, hata gösterilmez
+    shouldShowErrorFor(field: Exclude<keyof CreateForm, 'checklistItems'>): boolean {
         if (!this.saveAttempted) return false;
         if (field === 'description') return this.descriptionLength < UserRequestsPage.MIN_DESCRIPTION_LENGTH;
         if (field === 'pageUrl') return this.isPageUrlInvalid();
@@ -980,15 +1024,16 @@ export class UserRequestsPage implements OnInit, OnDestroy {
     // ── Dosya eki ──
     onAttachmentSelected(event: Event): void {
         const input = event.target as HTMLInputElement;
-        this.addAttachments(Array.from(input.files ?? []));
+        this.addAttachments(Array.from(input.files ?? []), 'list');
         input.value = '';
     }
 
+    // Açıklamaya yapıştırılan ekran görüntüsü / dosya açıklamanın üstünde kutucuk olarak gösterilir.
     onPaste(event: ClipboardEvent): void {
         const files = getClipboardFiles(event);
         if (!files.length) return;
         event.preventDefault();
-        this.addAttachments(files);
+        this.addAttachments(files, 'description');
     }
 
     onDragOver(event: DragEvent): void {
@@ -1008,24 +1053,78 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         event.preventDefault();
         this.dragActive = false;
         const files = getDroppedFiles(event);
-        if (files.length) this.addAttachments(files);
+        if (files.length) this.addAttachments(files, 'list');
     }
 
-    // Geçersiz dosyaların nedenleri alanın altında dosya adıyla yazar (bkz. mergeAttachments).
-    private addAttachments(files: File[]): void {
+    // Eklenen dosyaların hepsi attachmentFiles'tadır ve birlikte gönderilir (sınır da ortaktır); açıklamaya
+    // yapıştırılanlar ayrıca descriptionFiles'ta tutulur, açıklamanın üstünde gösterilir, Dosya Ekleri listesinde
+    // tekrar görünmez. Geçersiz dosyaların nedenleri, dosyanın eklendiği alanın altında dosya adıyla yazar
+    // (bkz. mergeAttachments).
+    private addAttachments(files: File[], target: 'description' | 'list'): void {
         const { files: next, errors } = mergeAttachments(this.attachmentFiles, files);
+        if (target === 'description') {
+            this.descriptionFiles = [...this.descriptionFiles, ...next.slice(this.attachmentFiles.length)];
+        }
         this.attachmentFiles = next;
-        this.attachmentErrors = errors;
+        this.descriptionErrors = target === 'description' ? errors : [];
+        this.attachmentErrors = target === 'list' ? errors : [];
     }
 
-    removeAttachment(index: number): void {
-        this.attachmentFiles = this.attachmentFiles.filter((_, i) => i !== index);
+    isDescriptionFile(file: File): boolean {
+        return this.descriptionFiles.includes(file);
+    }
+
+    // ── Yapıştırılan resmin üzerine çizim ──
+    get hasAnnotatableDescriptionImage(): boolean {
+        return this.descriptionFiles.some(isAnnotatableImage);
+    }
+
+    // Daha önce çizilmiş resim çizimsiz hâli ve çizimleriyle açılır; eski çizimler de silinip düzenlenebilir.
+    openAnnotator(file: File): void {
+        if (this.saving) return;
+        const previous = this.annotations.get(file);
+        this.annotationError = '';
+        this.annotating = { file, source: previous?.source ?? file, shapes: previous?.shapes ?? [] };
+    }
+
+    // Çizimli resim ekte (ve açıklamanın üstündeki kutucukta) eski resmin yerine geçer. Dosya kurallara uymazsa
+    // (örn. 5 MB'ı geçerse) pencere açık kalır, nedeni pencerede yazar.
+    onAnnotationSaved(result: AnnotatedImage): void {
+        const current = this.annotating;
+        const index = current ? this.attachmentFiles.indexOf(current.file) : -1;
+        if (!current || index < 0) {
+            this.annotating = null;
+            return;
+        }
+
+        const { files, error } = replaceAttachment(this.attachmentFiles, index, result.file);
+        if (error !== null) {
+            this.annotationError = error;
+            return;
+        }
+        const replaced = files[index];
+        this.attachmentFiles = files;
+        this.descriptionFiles = this.descriptionFiles.map(f => (f === current.file ? replaced : f));
+        if (result.shapes.length) this.annotations.set(replaced, { source: current.source, shapes: result.shapes });
+        this.annotating = null;
+    }
+
+    closeAnnotator(): void {
+        this.annotating = null;
+    }
+
+    removeAttachment(file: File): void {
+        this.attachmentFiles = this.attachmentFiles.filter(f => f !== file);
+        this.descriptionFiles = this.descriptionFiles.filter(f => f !== file);
         this.attachmentErrors = [];
+        this.descriptionErrors = [];
     }
 
     clearAttachments(): void {
         this.attachmentFiles = [];
+        this.descriptionFiles = [];
         this.attachmentErrors = [];
+        this.descriptionErrors = [];
     }
 
     formatFileSize(bytes: number): string {
@@ -1048,6 +1147,10 @@ export class UserRequestsPage implements OnInit, OnDestroy {
             description: this.form.description.trim(),
             pageUrl: normalizeRequestPageUrl(this.form.pageUrl) || null,
             contact: toContactChoiceRequest(this.contactChoice),
+            // Yazılıp eklenmemiş madde de kaybolmasın diye listeye katılır
+            checklistItems: normalizeChecklistTexts([...this.form.checklistItems, this.newChecklistText])
+                .slice(0, this.maxChecklistItems)
+                .map(text => text.slice(0, this.checklistMaxTextLength)),
         };
 
         this.saving = true;
@@ -1059,6 +1162,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
             this.draftService.clear(this.currentUserId);
             this.showModal = false;
             this.saveAttempted = false;
+            this.newChecklistText = '';
             this.clearAttachments();
 
             if (failedFiles.length) {

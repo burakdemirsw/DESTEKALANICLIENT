@@ -8,8 +8,11 @@ const MEDIA_EXTENSIONS = new Set([
   '.mp3', '.m4a', '.wav', '.ogg', '.opus', '.aac',
 ]);
 
+// Tarayıcıda önizlemesi gösterilebilen resimler (SVG izin listesinde yoktur).
+const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp']);
+
 const ALLOWED_EXTENSIONS = new Set([
-  '.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp',
+  ...IMAGE_EXTENSIONS,
   '.pdf',
   '.docx', '.xlsx', '.pptx',
   '.txt', '.csv', '.log',
@@ -53,6 +56,10 @@ export function isAllowedAttachment(mimeType: string, fileName?: string): boolea
 
 export function isMediaAttachmentName(fileName: string): boolean {
   return MEDIA_EXTENSIONS.has(getAttachmentExtension(fileName));
+}
+
+export function isImageAttachmentName(fileName: string): boolean {
+  return IMAGE_EXTENSIONS.has(getAttachmentExtension(fileName));
 }
 
 // Dosya adını ekranda ve sunucuda güvenle kullanılacak hâle getirir (sunucu da aynı temizliği yapar): klasör kısmı,
