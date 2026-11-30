@@ -62,6 +62,8 @@ import { isMessageTooSoonError, MessageCooldown } from '@/app/utils/request-mess
 import { contactLink, findContactMethod, RequestContactMethodInfo } from '@/app/utils/request-contact-method';
 import { filterMentionCandidates, findMentionQuery, insertMention } from '@/app/utils/request-mention.utils';
 import { TypingEmitter, TypingIndicator } from '@/app/utils/request-typing';
+import { outsideHoursDetailNotice } from '@/app/utils/working-hours';
+import { WorkingHoursService } from '@core/services/working-hours.service';
 
 // Mesaj ve iç not "ReceiveRequestMessage" ile ayrıca gelir; anlık olaylardan bunlar dışındakiler (durum değişikliği,
 // güncelleme, kapatma, yeniden açma, çözüm onayı) talep detayında ayrıca işlenir.
@@ -238,6 +240,9 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     showCloseConfirm = false;
     closing = false;
 
+    // Mesai dışındaysa açık talepte talep sahibine gösterilir (Mesai Saatleri)
+    outsideHoursNotice = '';
+
     constructor(
         private route: ActivatedRoute,
         private router: Router,
@@ -254,6 +259,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         private userRequestSignalRService: UserRequestSignalRService,
         private requestNotificationsService: UserRequestNotificationsService,
         private areasService: RequestApplicationAreasService,
+        private workingHoursService: WorkingHoursService,
     ) {}
 
     ngOnInit(): void {
@@ -268,7 +274,17 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
             this.loadPriorities();
             this.loadStatuses();
             this.loadMentionCandidates();
+            this.loadOutsideHoursNotice();
             this.initializeSignalR();
+        }
+    }
+
+    // Mesai dışındaysa talep sahibine gösterilir; gelmezse gösterilmez
+    private async loadOutsideHoursNotice(): Promise<void> {
+        try {
+            this.outsideHoursNotice = outsideHoursDetailNotice(await this.workingHoursService.getStatus());
+        } catch {
+            this.outsideHoursNotice = '';
         }
     }
 
@@ -424,9 +440,13 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         if (this.editingMessage?.id === updated.id && !this.messageEditSaving) this.editingMessage = this.messages[index];
     }
 
-    // ── Mesaj düzenleme (yalnız yönetici; yetkiyi API verir) ──
+    // ── Mesaj düzenleme (yalnız yönetici, yalnız tamamlanmamış talepte; yetkiyi API verir) ──
+    canEditMessages(): boolean {
+        return this.hasAdminRole && !!this.request && !this.isRequestCompleted();
+    }
+
     openMessageEdit(message: UserRequestMessageResponse): void {
-        if (!this.hasAdminRole) return;
+        if (!this.canEditMessages()) return;
         this.editingMessage = message;
         this.messageEditText = message.message ?? '';
     }
@@ -447,6 +467,12 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     async saveMessageEdit(): Promise<void> {
         const message = this.editingMessage;
         if (!message || this.messageEditSaving || this.messageEditError || this.messageEditUnchanged) return;
+        // Pencere açıkken talep tamamlandıysa (başka biri kapattı) düzenleme yapılmaz
+        if (!this.canEditMessages()) {
+            this.editingMessage = null;
+            this.toast('warning', 'Talep tamamlandığı için mesaj düzenlenemez.');
+            return;
+        }
 
         this.messageEditSaving = true;
         try {

@@ -149,7 +149,7 @@
               @if (card.note) { <div class="db-kpi-note">{{ card.note }}</div> }
             </a>
           } @else {
-            <div class="sa-kpi">
+            <div class="sa-kpi" [class.db-kpi-danger]="card.danger">
               <div class="sa-kpi-label">{{ card.label }}</div>
               <div class="sa-kpi-figures"><span class="sa-kpi-value">{{ card.value ?? '-' }}</span></div>
               @if (card.note) { <div class="db-kpi-note">{{ card.note }}</div> }

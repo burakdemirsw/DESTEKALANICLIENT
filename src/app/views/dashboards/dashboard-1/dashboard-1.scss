@@ -48,6 +48,14 @@ a.db-kpi-link {
     font-size: 0.75rem;
 }
 
+// Uyarı kartı (talep hakkı doldu): değer ve not kırmızı
+.db-kpi-danger {
+    .sa-kpi-value,
+    .db-kpi-note {
+        color: var(--ins-danger-text-emphasis, #b02a37);
+    }
+}
+
 // ── Açılan / kapanan grafiği ──
 .db-legend {
     display: flex;

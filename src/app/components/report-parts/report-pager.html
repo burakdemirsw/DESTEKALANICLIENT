@@ -1,0 +1,20 @@
+<div class="sa-panel-foot">
+  <div class="small sa-muted">Toplam: {{ table.filteredItems.length }} kayıt | Sayfa {{ table.currentPage }} / {{ table.totalPages }}</div>
+  @if (table.totalPages > 1) {
+    <nav aria-label="Sayfalama">
+      <ul class="pagination pagination-sm mb-0">
+        <li class="page-item" [class.disabled]="table.currentPage === 1">
+          <button type="button" class="page-link" (click)="table.setPage(table.currentPage - 1)" [disabled]="table.currentPage === 1" aria-label="Önceki sayfa">&laquo;</button>
+        </li>
+        @for (page of table.totalPagesArray; track page) {
+          <li class="page-item" [class.active]="page === table.currentPage">
+            <button type="button" class="page-link" (click)="table.setPage(page)">{{ page }}</button>
+          </li>
+        }
+        <li class="page-item" [class.disabled]="table.currentPage === table.totalPages">
+          <button type="button" class="page-link" (click)="table.setPage(table.currentPage + 1)" [disabled]="table.currentPage === table.totalPages" aria-label="Sonraki sayfa">&raquo;</button>
+        </li>
+      </ul>
+    </nav>
+  }
+</div>

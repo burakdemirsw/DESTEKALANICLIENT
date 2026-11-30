@@ -1,0 +1,26 @@
+Sürüm 2.0.0.15 - 30.11.2026 19:28
+
+Anasayfa
+- Şirketinize günlük talep sınırı tanımlıysa bugün kalan talep hakkınız görünür; hak dolunca kırmızı yazılır.
+Destek Taleplerim
+- Yeni talep formundaki mesai saatleri dışı uyarısı kırmızı gösterilir.
+Talep Detayı
+- Mesai saatleri dışında açık talebinize girdiğinizde, talebinizle ilk çalışma saatinde ilgileneceğimiz kırmızı bir
+  uyarıyla yazar.
+- Tamamlanan talepte mesajlar artık düzenlenemez; talep yeniden açılırsa düzenleme yine yapılabilir.
+Raporlar
+- Yan menüye yöneticiler için yeni "Raporlar" bölümü eklendi: Şirket Bazlı, Uygulama Bazlı, Saat ve Gün Yoğunluğu ve
+  Temsilci Performansı.
+- Raporlar hazır dönemlerle (Son 30 Gün, Bu Ay, Geçen Ay, Son 3 Ay, Son 12 Ay, Bu Yıl, Geçen Yıl) ya da istenen tarih
+  aralığıyla (en çok 3 yıl) geriye dönük alınabilir; şirkete ve uygulamaya göre süzülebilir. Seçilen süzgeç sayfa
+  adresinde tutulur, bağlantı paylaşılınca aynı rapor açılır.
+- Her raporda açılan, tamamlanan, açık ve iptal edilen talep sayısı, ortalama çözüm süresi, hedef sürede kapanan
+  talep oranı ve memnuniyet yer alır; tablolar sıralanabilir, aranabilir ve Excel'e aktarılabilir.
+- Şirket Bazlı: şirketlerin talep sayıları ve çözüm performansı ile dönem içinde hangi şirketin ne zaman kaç talep
+  açtığı; şirketten talep listesine ve şirket detayına geçilebilir.
+- Uygulama Bazlı: uygulamalara ve hata alanlarına göre kırılım, hangi uygulamada hangi tür talep açıldığı ve
+  uygulamaların dönem içindeki talep sayısı.
+- Saat ve Gün Yoğunluğu: talepler haftanın hangi gün ve saatinde yoğunlaşıyor, mesai dışında ve hafta sonu kaç talep
+  açılıyor, dönem içinde açılan ve tamamlanan talep sayısı.
+- Temsilci Performansı: talepleri üstlenen kişilere göre çözüm süresi ve memnuniyet, ilk yanıt süresi, önceliğe göre
+  hedef süre uyumu ve memnuniyet dağılımı.

@@ -14,6 +14,8 @@ import { UrlQueryStateService } from '@core/services/url-query-state.service';
 import { SupportReportsService } from '@core/services/support-reports.service';
 import { RequestActivityNotifierService } from '@core/services/request-activity-notifier.service';
 import { SupportPerformanceReportResponse } from '@core/models/support-report/support-report.models';
+import { CompanyRequestSettingsService } from '@core/services/company-request-settings.service';
+import { DailyRequestQuotaResponse } from '@core/models/company-request-setting/company-request-setting.models';
 import { Subscription } from 'rxjs';
 import { UserRequestResponse } from '@core/models/user-request/user-request.models';
 import { RequestStatusResponse } from '@core/models/request-status/request-status.models';
@@ -63,6 +65,8 @@ interface WorkCard {
     note?: string;
     link?: string[];
     query?: Params;
+    // Uyarı (örn. talep hakkı doldu): değer ve not kırmızı yazılır
+    danger?: boolean;
 }
 
 interface BreakdownPanel {
@@ -119,6 +123,8 @@ export class Dashboard1 implements OnInit, OnDestroy {
     statuses: RequestStatusResponse[] = [];
     applications: RequestApplicationResponse[] = [];
     myAssignedOpenCount: number | null = null;
+    // Şirketin bugünkü talep hakkı (talep açan kullanıcı; sınır tanımlı değilse limit null)
+    dailyQuota: DailyRequestQuotaResponse | null = null;
     loading = false;
     itemsLoaded = false;
     itemsError = false;
@@ -156,6 +162,7 @@ export class Dashboard1 implements OnInit, OnDestroy {
         private readonly urlQueryState: UrlQueryStateService,
         private readonly supportReportsService: SupportReportsService,
         private readonly activityNotifier: RequestActivityNotifierService,
+        private readonly companyRequestSettingsService: CompanyRequestSettingsService,
     ) {}
 
     async ngOnInit(): Promise<void> {
@@ -271,8 +278,19 @@ export class Dashboard1 implements OnInit, OnDestroy {
 
     // ── Veri yükleme ──
     async refreshDashboard(silent = false): Promise<void> {
-        await Promise.all([this.loadItems(silent), this.loadMyAssigned(), this.loadPerformance(silent)]);
+        await Promise.all([this.loadItems(silent), this.loadMyAssigned(), this.loadPerformance(silent), this.loadDailyQuota()]);
         this.lastUpdated = new Date();
+    }
+
+    // Yalnız talep açan kullanıcı; gelmezse kart gösterilmez
+    private async loadDailyQuota(): Promise<void> {
+        if (this.isAdmin) return;
+        try {
+            this.dailyQuota = await this.companyRequestSettingsService.getMyDailyQuota();
+        } catch {
+            this.dailyQuota = null;
+        }
+        this.buildWorkCards();
     }
 
     private async loadPerformance(silent = false): Promise<void> {
@@ -511,7 +529,21 @@ export class Dashboard1 implements OnInit, OnDestroy {
             { label: 'Açık taleplerim', value: open.length },
             { label: 'Bu dönemde açılan', value: this.items.filter(item => isInRange(item.createdDate, this.range)).length, note: this.rangeLabel },
             { label: 'Bu dönemde kapanan', value: this.items.filter(item => isInRange(requestCompletedDate(item), this.range)).length, note: this.rangeLabel },
+            ...this.dailyQuotaCards(),
         ];
+    }
+
+    // Şirkete günlük talep sınırı tanımlıysa bugün kalan hak; hak dolduysa kırmızı
+    private dailyQuotaCards(): WorkCard[] {
+        const quota = this.dailyQuota;
+        if (!quota || quota.limit === null || quota.remaining === null) return [];
+        const exhausted = quota.remaining <= 0;
+        return [{
+            label: 'Bugün kalan talep hakkı',
+            value: quota.remaining,
+            note: exhausted ? 'Hak doldu; yeni talep yarın açılabilir' : `Günlük sınır ${quota.limit} talep`,
+            danger: exhausted,
+        }];
     }
 
     // ── Performans ──

@@ -32,3 +32,18 @@ export interface SupportPerformanceReportResponse {
     ratedCount: number;
     byManager: SupportPerformanceGroupItem[];
 }
+
+// Rapor ekranlarının süzgeci (Şirket / Uygulama / Saat ve Gün / Temsilci raporları). Tarihler yyyy-MM-dd, iki uç dahil;
+// boş companyId / applicationId tümü demektir.
+export interface RequestReportFilter {
+    startDate: string;
+    endDate: string;
+    companyId: string;
+    applicationId: string;
+}
+
+// Raporun hesaplandığı talepler. totalCount dönemdeki talep sayısıdır; items sınıra takıldıysa ondan azdır.
+export interface RequestReportData<T> {
+    items: T[];
+    totalCount: number;
+}

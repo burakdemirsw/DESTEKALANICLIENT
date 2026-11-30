@@ -24,6 +24,10 @@ import { WorkingHoursPage } from './working-hours/working-hours';
 import { UserTypesPage } from './user-types/user-types';
 import { RequestResponsiblesPage } from './request-responsibles/request-responsibles';
 import { AppLogsPage } from './app-logs/app-logs';
+import { CompanyReportPage } from './reports/company-report/company-report';
+import { ApplicationReportPage } from './reports/application-report/application-report';
+import { TimeReportPage } from './reports/time-report/time-report';
+import { AgentReportPage } from './reports/agent-report/agent-report';
 import { Profile } from '@/app/views/apps/users/profile/profile';
 import { ReleaseNotesPage } from '@/app/views/release-notes/release-notes';
 import { AuthGuard } from '@/app/core/guards/auth.guard';
@@ -89,6 +93,33 @@ export const ADMIN_ROUTES: Routes = [
         path: 'admin/canned-replies',
         component: CannedRepliesPage,
         data: { title: 'Hazır Yanıtlar' },
+        canActivate: [AuthGuard],
+    },
+
+    // ── Raporlar (yalnız yönetici) ──────────────────────────────────────────
+    // Dönemde açılan taleplerden tarayıcıda hesaplanır; dönem / şirket / uygulama adreste tutulur
+    {
+        path: 'admin/reports/companies',
+        component: CompanyReportPage,
+        data: { title: 'Şirket Bazlı Rapor' },
+        canActivate: [AuthGuard],
+    },
+    {
+        path: 'admin/reports/applications',
+        component: ApplicationReportPage,
+        data: { title: 'Uygulama Bazlı Rapor' },
+        canActivate: [AuthGuard],
+    },
+    {
+        path: 'admin/reports/hours',
+        component: TimeReportPage,
+        data: { title: 'Saat ve Gün Yoğunluğu' },
+        canActivate: [AuthGuard],
+    },
+    {
+        path: 'admin/reports/agents',
+        component: AgentReportPage,
+        data: { title: 'Temsilci Performansı' },
         canActivate: [AuthGuard],
     },
 

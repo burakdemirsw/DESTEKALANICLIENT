@@ -36,6 +36,14 @@ export function isRequestCompleted(request: { statusName?: string | null } | nul
     return normalize(request?.statusName ?? '') === normalize(COMPLETED_STATUS_NAME);
 }
 
+// Durumu "İptal" (ya da "İptal Edildi") olan talep iptal edilmiştir; raporlarda açık sayılmaz.
+export const CANCELLED_STATUS_NAME = 'İptal';
+
+export function isRequestCancelled(request: { statusName?: string | null } | null | undefined): boolean {
+    const normalize = (value: string) => value.trim().toLocaleLowerCase('tr');
+    return normalize(request?.statusName ?? '').startsWith(normalize(CANCELLED_STATUS_NAME));
+}
+
 // Tamamlanan talebin kapanış zamanı: kapatılırken yazılan tarih; durum listeden değiştirilip tarih yazılmadıysa son
 // güncelleme. Tamamlanmamış talepte boş döner.
 export function requestCompletedDate(request: { statusName?: string | null; closedDate?: string | null; updatedDate?: string | null }): string | null {

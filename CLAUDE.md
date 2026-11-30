@@ -19,7 +19,8 @@ değiştirilmez.
     `/admin/user-requests/:id`, `/admin/request-applications`, `/admin/request-application-areas`,
     `/admin/request-categories`,
     `/admin/request-responsibles`, `/admin/company-request-settings`, `/admin/request-statuses`, `/admin/request-priorities`,
-    `/admin/canned-replies`, `/admin/working-hours`); Şirket Bilgileri
+    `/admin/canned-replies`, `/admin/working-hours`); Raporlar (`/admin/reports/companies`,
+    `/admin/reports/applications`, `/admin/reports/hours`, `/admin/reports/agents`); Şirket Bilgileri
     (`/admin/company-detail`); Sistem Yönetimi (`/admin/companies`, `/admin/companies/:id`, `/admin/company-contacts`,
     `/admin/contact-types`, `/admin/user-types`, `/admin/roles`, `/admin/role-assignments`, `/admin/menus`,
     `/admin/role-menus`, `/admin/mail-settings`, `/admin/aws-s3-settings`, `/admin/cloudinary-settings`,
@@ -79,24 +80,37 @@ değiştirilmez.
     - **Günlük talep sınırı** (30.11.2026): aynı ekranda şirkete "Günlük Talep Sınırı" verilir (boş = sınırsız,
       `dailyRequestLimit`; güncelleme gövdesinde gönderilmezse sınır kalkar). Gün takvim günüdür (sunucu saatiyle 00:00),
       iptal edilenler dahil o gün açılan tüm talepler sayılır; yönetici sınıra takılmaz ama açtığı talep sayılır. Sınırı
-      API uygular (429, `COMPANY_REQUEST_LIMIT_001`); talep açılınca toast'ta bugün kalan hak yazar
-      (`CompanyRequestSettings/my-daily-quota`). Aralık (1–1000) `utils/daily-request-limit.ts` ile API'deki
+      API uygular (429, `COMPANY_REQUEST_LIMIT_001`); talep açılınca toast'ta ve Anasayfa'da ("Bugün kalan talep
+      hakkı" kartı, hak dolunca kırmızı) bugün kalan hak yazar (`CompanyRequestSettings/my-daily-quota`). Aralık (1–1000) `utils/daily-request-limit.ts` ile API'deki
       `DailyRequestLimitPolicy`'de birlikte değişir.
   - **Mesai Saatleri** (30.11.2026; `/admin/working-hours`, `WorkingHours`, yalnız yönetici): haftanın her günü açık /
     kapalı ve tek saat aralığı (bitiş dahil değil). Mesai kaydedilene kadar tanımsızdır ve bildirim yapılmaz. Mesai
-    dışında müşteriye ilk çalışma saati bildirilir: yeni talep formunun üstünde, talep açılınca toast'ta
-    (`WorkingHours/status`, şirket kullanıcısına açık; yöneticiye gösterilmez) ve "Talebiniz Alındı" e-postasında
+    dışında müşteriye ilk çalışma saati bildirilir: yeni talep formunun üstünde, açık talebin detayında (kırmızı
+    `.warning-note`), talep açılınca toast'ta (`WorkingHours/status`, şirket kullanıcısına açık; yöneticiye
+    gösterilmez) ve "Talebiniz Alındı" e-postasında
     (API). Kural API'deki `WorkingHoursPolicy`'dedir (sunucu saati); client metinleri `utils/working-hours.ts`'tedir.
     Resmî tatiller tanımlı değildir.
   - **Görüldü, yazıyor, mesaj düzenleme** (30.11.2026): talep detayında mesajı gönderen tarafa "Gönderildi / Görüldü"
     gösterilir (`isRead`, `readDate`; karşı taraf okuyunca SignalR `RequestMessagesRead`). "Yazıyor" bilgisi kayda
     geçmez: `utils/request-typing.ts` (süreler tek yerde) → hub `SendTyping` → `RequestTyping`; iç not yazılırken
-    gönderilmez. Mesajı yalnız yönetici düzenler (`UserRequests/messages/{id}/update`); mesajda "Düzenlendi" ve
+    gönderilmez. Mesajı yalnız yönetici ve yalnız tamamlanmamış talepte düzenler (`UserRequests/messages/{id}/update`;
+    tamamlanan talepte düğme gizlenir, API kontrolü henüz yok); mesajda "Düzenlendi" ve
     zamanı herkese, düzenleyenin adı yalnız yöneticiye görünür (`RequestMessageUpdated`). Düzenleme bildirim üretmez.
   - **Toplu durum değiştirme** (30.11.2026): Destek Taleplerim'de (`/admin/user-requests`) yönetici sayfadaki talepleri
     seçip durumlarını birlikte değiştirir. API'de toplu uç yoktur: `UserRequestsService.setStatus` her talebi yeniden
     okuyup güncelleme ucuyla sırayla değiştirir (talep detayındaki hızlı durum değişikliğiyle aynı; her talep ayrı
     geçmiş / bildirim üretir). Seçim yalnız ekrandaki sayfanın talepleridir.
+  - **Raporlar** (30.11.2026; yan menüde ayrı "Raporlar" grubu, yalnız yönetici): Şirket Bazlı
+    (`/admin/reports/companies`), Uygulama Bazlı (`/admin/reports/applications`, hata alanı kırılımıyla), Saat ve Gün
+    Yoğunluğu (`/admin/reports/hours`) ve Temsilci Performansı (`/admin/reports/agents`). API'de rapor ucu yoktur:
+    seçilen dönemde AÇILAN talepler `UserRequests/paged` ile (dönem, şirket, uygulama süzgeciyle; en çok 20.000 talep)
+    alınıp tarayıcıda hesaplanır (`SupportReportsService.getRequestsForReport`, hesaplar `utils/request-reports.ts`,
+    dönemler `utils/report-period.ts`, en çok 3 yıl). Tamamlanan = durumu Tamamlandı (Anasayfa ile aynı), iptal = durumu
+    İptal, açık = geri kalanlar; çözüm süresi açılıştan tamamlanmaya. Yalnız ilk yanıt süresi API'nin
+    `SupportReports/performance` ucundan gelir (o uç şirket / uygulama süzgeci almaz, süzgeçli raporda gösterilmez).
+    Ortak parçalar: süzgeç `components/report-filters` (adreste `donem`, `baslangic`, `bitis`, `sirket`, `uygulama`),
+    özet / ısı tablosu / sayfalama `components/report-parts`, sayfa tabanı `views/admin/reports/request-report-page.ts`,
+    stiller `assets/scss/pages/_reports.scss`. Yeni rapor bu parçalarla yazılır, menüsü Raporlar grubuna eklenir.
   - **Destek talebi yapısını bozacak hiçbir alan kaldırılmaz.** Talep, talep mesajı / dosya eki, talep uygulaması,
     kategori, durum, öncelik, mail ayarları (bildirim e-postası) ve dosya depolama ayarları (S3 / Cloudinary) bu yapının
     parçasıdır.
@@ -110,7 +124,8 @@ değiştirilmez.
   seçilir. Talep, uygulamasının ya da kategorisinin sorumlularına düşer (Tüm Talepler > "Bana Düşenler" ve e-posta);
   sorumlusu olmayan talep tüm yöneticilere düşer. Sorumlu yalnız `Destek Alanı Yönetici` rolündeki kullanıcı olabilir.
 - **Yan menü yalnız destek alanını içerir:** Anasayfa, Destek Merkezi (Destek Taleplerim, Tüm Talepler, Talep
-  Uygulamaları, Hata Alanları, Talep Kategorileri, Talep Sorumluları, Şirket Talep Ayarları, Talep Durumları, Talep Öncelikleri, Hazır Yanıtlar, Mesai Saatleri), Şirket
+  Uygulamaları, Hata Alanları, Talep Kategorileri, Talep Sorumluları, Şirket Talep Ayarları, Talep Durumları, Talep Öncelikleri, Hazır Yanıtlar, Mesai Saatleri), Raporlar
+  (Şirket Bazlı, Uygulama Bazlı, Saat ve Gün Yoğunluğu, Temsilci Performansı; yalnız yönetici), Şirket
   Bilgileri, Sistem Yönetimi (Şirketler, Şirket İletişim Bilgileri, İletişim Tipleri, … Sistem Logları, Sürüm Notları).
   Yeni sayfa bu gruplardan birine eklenir (bkz. "Yeni Sayfa / Menü"); `Destek Alanı` rolüne yalnız Anasayfa, Destek
   Taleplerim, Şirket Bilgileri ve profil atanmıştır.
@@ -207,7 +222,7 @@ değiştirilmez.
   `isUserAuthorized(userId, url)` sorar: rolüne menüsü atanmamış sayfa 403'e düşer.
   1. Menü kaydı (/admin/menus): `name`, `url` (route'un adresi, `/admin/xxx`; guard `:param` kısımlarını atar),
      `icon` (Font Awesome sınıfı, örn. `fa-solid fa-code-branch`), `parentId` (ilgili menü grubu: Anasayfa, Destek
-     Merkezi, Şirket Bilgileri, Sistem Yönetimi), `orderIndex`.
+     Merkezi, Raporlar, Şirket Bilgileri, Sistem Yönetimi), `orderIndex`.
   2. Rol eşleşmesi (/admin/role-menus): sayfayı görecek rol(ler)e menü atanır (roller: "Destek Alanı Yönetici",
      "Destek Alanı").
   - Hangi gruba / role ekleneceği belli değilse kullanıcıya sorulur. Kayıt ekrandan eklenecekse kullanıcıya girilecek
@@ -281,6 +296,9 @@ değiştirilmez.
   - Aktif / Pasif durum rozetleri `.github` kurallarındaki gibi kalır. Bunun dışında farklı renk yalnız iptal, silme
     gibi geri alınması zor ya da olumsuz alanlarda kullanılır (silme düğmesi, iptal edilen kayıt); bunlar renk yerine
     farklı biçimde de (soluk satır, küçük kırmızı nokta, çerçeveli düğme) gösterilebilir.
+  - **Kullanıcıyı uyaran bilgi yazıları kırmızıdır** (30.11.2026, kullanıcı isteği): mesai dışı notu, talep hakkı
+    doldu vb. Ortak sınıf `.warning-note` (`src/styles.scss`; kırmızı yazı, ince kırmızı çerçeve, solda simge +
+    `<span>` metin, `role="alert"`). Nötr açıklama / yardım metinleri gri kalır.
 
 ## Mobil Uyumluluk (Responsive)
 

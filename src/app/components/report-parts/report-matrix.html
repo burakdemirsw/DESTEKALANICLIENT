@@ -1,0 +1,56 @@
+<div class="table-responsive">
+  <table class="table rp-matrix" [class.rp-matrix--compact]="compact">
+    @if (caption) {
+      <caption class="visually-hidden">{{ caption }}</caption>
+    }
+    <thead>
+      <tr>
+        <th scope="col" class="rp-matrix-rowhead">{{ rowHeader }}</th>
+        @for (column of columns; track column.key) {
+          <th scope="col" [title]="column.title || column.label">{{ column.label }}</th>
+        }
+        <th scope="col" class="rp-matrix-total">Toplam</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows; track row.key; let r = $index) {
+        <tr>
+          <th scope="row" class="rp-matrix-rowhead" [class.sa-muted]="row.muted">
+            @if (row.link) {
+              <a [routerLink]="row.link">{{ row.label }}</a>
+            } @else {
+              {{ row.label }}
+            }
+          </th>
+          @for (column of columns; track column.key; let c = $index) {
+            @let cell = value(r, c);
+            <td class="rp-heat" [attr.data-level]="levels[r][c]" [title]="cellTitle(row, column, cell)">
+              @if (compact) {
+                <span class="visually-hidden">{{ cellTitle(row, column, cell) }}</span>
+              } @else {
+                {{ cell }}
+              }
+            </td>
+          }
+          <td class="rp-matrix-total">{{ rowTotals[r] }}</td>
+        </tr>
+      }
+    </tbody>
+    <tfoot>
+      <tr>
+        <th scope="row" class="rp-matrix-rowhead">Toplam</th>
+        @for (column of columns; track column.key; let c = $index) {
+          <td>{{ columnTotals[c] }}</td>
+        }
+        <td class="rp-matrix-total">{{ grandTotal }}</td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+<div class="rp-heat-legend" aria-hidden="true">
+  <span>Az</span>
+  @for (level of legendLevels; track level) {
+    <i class="rp-heat" [attr.data-level]="level"></i>
+  }
+  <span>Çok</span>
+</div>

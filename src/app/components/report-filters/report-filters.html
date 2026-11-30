@@ -1,0 +1,81 @@
+<div class="sa-panel rp-filters mb-3">
+  <div class="rp-filters-head">
+    <div class="rp-filters-summary">
+      @if (!expanded && applied) {
+        @for (part of summaryParts; track $index) {
+          <span>{{ part }}</span>
+        }
+      } @else {
+        <span class="rp-filters-title">Rapor Süzgeci</span>
+      }
+    </div>
+    <button type="button" class="btn btn-light btn-sm" [attr.aria-expanded]="expanded" (click)="toggle()">
+      <i class="fa-solid fa-sliders me-1"></i>{{ expanded ? 'Filtreleri Gizle' : 'Filtreleri Göster' }}
+      @if (!expanded && activeFilterCount) {
+        <span class="rp-filters-count">{{ activeFilterCount }}</span>
+      }
+    </button>
+  </div>
+
+  @if (expanded) {
+    <form class="rp-filters-body" (ngSubmit)="submit()">
+      <div class="row g-2 g-lg-3">
+        <div class="col-12 col-md-4 col-xl-2">
+          <label class="form-label small mb-1" for="reportPeriod">Dönem</label>
+          <select id="reportPeriod" name="period" class="form-select" [(ngModel)]="form.period" (ngModelChange)="onPeriodChange()">
+            @for (period of periods; track period.key) {
+              <option [ngValue]="period.key">{{ period.label }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+          <label class="form-label small mb-1" for="reportStart">Başlangıç</label>
+          <input id="reportStart" name="startDate" type="date" class="form-control" [max]="form.endDate || todayKey"
+                 [(ngModel)]="form.startDate" (ngModelChange)="onDateChange()">
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+          <label class="form-label small mb-1" for="reportEnd">Bitiş</label>
+          <input id="reportEnd" name="endDate" type="date" class="form-control" [min]="form.startDate"
+                 [(ngModel)]="form.endDate" (ngModelChange)="onDateChange()">
+        </div>
+        @if (showCompany && companies.length) {
+          <div class="col-12 col-md-6" [class.col-xl-3]="showApplication && applications.length" [class.col-xl-6]="!(showApplication && applications.length)">
+            <label class="form-label small mb-1" for="reportCompany">Şirket</label>
+            <select id="reportCompany" name="companyId" class="form-select" [(ngModel)]="form.companyId">
+              <option value="">Tüm şirketler</option>
+              @for (company of companies; track company.id) {
+                <option [value]="company.id">{{ company.name }}</option>
+              }
+            </select>
+          </div>
+        }
+        @if (showApplication && applications.length) {
+          <div class="col-12 col-md-6" [class.col-xl-3]="showCompany && companies.length" [class.col-xl-6]="!(showCompany && companies.length)">
+            <label class="form-label small mb-1" for="reportApplication">Uygulama</label>
+            <select id="reportApplication" name="applicationId" class="form-select" [(ngModel)]="form.applicationId">
+              <option value="">Tüm uygulamalar</option>
+              @for (application of applications; track application.id) {
+                <option [value]="application.id">{{ application.name }}</option>
+              }
+            </select>
+          </div>
+        }
+      </div>
+
+      @if (rangeError) {
+        <div class="text-danger small mt-2">{{ rangeError }}</div>
+      }
+
+      <div class="rp-filters-actions">
+        <button type="button" class="btn btn-light" [disabled]="loading" (click)="reset()">Temizle</button>
+        <button type="submit" class="btn btn-primary" [disabled]="loading || !!rangeError">
+          @if (loading) {
+            <span class="spinner-border spinner-border-sm me-2" role="status"></span>Hesaplanıyor...
+          } @else {
+            <i class="fa-solid fa-chart-column me-2"></i>Raporla
+          }
+        </button>
+      </div>
+    </form>
+  }
+</div>

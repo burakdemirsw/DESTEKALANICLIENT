@@ -414,8 +414,8 @@
                 </div>
                 <div class="modal-body">
                     @if (!isAdmin && outsideHoursNotice) {
-                        <div class="ur-note mb-3">
-                            <i class="fa-regular fa-clock me-2"></i>{{ outsideHoursNotice }}
+                        <div class="warning-note mb-3" role="alert">
+                            <i class="fa-regular fa-clock"></i><span>{{ outsideHoursNotice }}</span>
                         </div>
                     }
                     @if (draftRestoredAt) {

@@ -1,0 +1,351 @@
+//
+// _reports.scss
+// Rapor sayfalarının (Raporlar: Şirket Bazlı, Uygulama Bazlı, Saat ve Gün Yoğunluğu, Temsilci Performansı) ortak
+// görünümü. Panel, KPI ve tablo _support.scss'ten (.sa-*) gelir; burada yalnız rapora özgü parçalar var.
+// Tek vurgu rengi (tema moru), geri kalanı gri; yoğunluk tek renkli ton skalasıyla gösterilir.
+//
+
+// Yeniden hesaplanırken eski sonuç soluk kalır (yerine iskelet gelmez, sayfa zıplamaz)
+.rp-stale {
+    opacity: 0.55;
+    transition: opacity 0.15s ease;
+    pointer-events: none;
+}
+
+.rp-note {
+    padding: 0.625rem 1rem;
+    border: 1px solid var(--#{$prefix}border-color);
+    border-radius: 10px;
+    background: var(--#{$prefix}secondary-bg);
+    color: var(--#{$prefix}secondary-color);
+    font-size: 0.8125rem;
+}
+
+.rp-kpi-note {
+    margin-top: 0.5rem;
+    color: var(--#{$prefix}secondary-color);
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+
+    // Olumsuz durum (hedef süreyi aşan açık talep)
+    &--alert {
+        color: var(--#{$prefix}danger);
+    }
+}
+
+.rp-kpi-unit {
+    color: var(--#{$prefix}secondary-color);
+    font-size: 0.875rem;
+}
+
+// Panel başlığında arama kutusu
+.rp-search {
+    width: 100%;
+    max-width: 260px;
+}
+
+// Sıralanabilen kolon başlığı
+.rp-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 28px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    white-space: nowrap;
+
+    > i {
+        font-size: 0.6875rem;
+        opacity: 0.45;
+    }
+
+    &:hover > i,
+    [aria-sort] > & > i {
+        opacity: 1;
+    }
+}
+
+.text-end > .rp-sort {
+    flex-direction: row-reverse;
+}
+
+// Oran sütunu: sayı + ince çubuk
+.rp-share {
+    min-width: 6.5rem;
+
+    > span {
+        display: block;
+        margin-bottom: 0.25rem;
+        font-family: var(--#{$prefix}font-monospace);
+        font-size: 0.75rem;
+    }
+}
+
+// Uygulama tablosunda hata alanı alt satırı
+.rp-subrow > td {
+    background: var(--#{$prefix}body-bg) !important;
+    font-size: 0.8125rem;
+}
+
+.rp-subrow-label {
+    display: inline-block;
+    padding-left: 1.75rem;
+    position: relative;
+
+    &::before {
+        content: '';
+        position: absolute;
+        left: 0.625rem;
+        top: 50%;
+        width: 0.625rem;
+        border-top: 1px solid var(--#{$prefix}border-color);
+    }
+}
+
+.rp-expand {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    margin-right: 0.375rem;
+    border: 1px solid var(--#{$prefix}border-color);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--#{$prefix}secondary-color);
+    vertical-align: middle;
+
+    > i {
+        transition: transform 0.15s ease;
+    }
+
+    &[aria-expanded="true"] > i {
+        transform: rotate(90deg);
+    }
+}
+
+// ── Isı tablosu (satır × kolon sayıları) ──
+.rp-matrix {
+    margin: 0;
+    font-size: 0.8125rem;
+
+    > thead > tr > th,
+    > tfoot > tr > th,
+    > tfoot > tr > td {
+        padding: 0.5rem 0.375rem;
+        color: var(--#{$prefix}secondary-color);
+        font-size: 0.6875rem;
+        font-weight: 600;
+        white-space: nowrap;
+        text-align: center;
+        background: var(--#{$prefix}body-bg);
+    }
+
+    > tbody > tr > th,
+    > tbody > tr > td {
+        padding: 0.4375rem 0.375rem;
+        border-bottom: 0;
+        vertical-align: middle;
+    }
+
+    .rp-matrix-rowhead {
+        min-width: 9rem;
+        max-width: 16rem;
+        padding-left: 1.25rem;
+        font-weight: 500;
+        text-align: left;
+        overflow-wrap: anywhere;
+    }
+
+    .rp-matrix-total {
+        padding-right: 1.25rem;
+        font-family: var(--#{$prefix}font-monospace);
+        font-weight: 600;
+        text-align: right;
+    }
+
+    a {
+        color: var(--#{$prefix}body-color);
+
+        &:hover {
+            color: var(--#{$prefix}link-color);
+            text-decoration: underline;
+        }
+    }
+}
+
+// Hücre zemini: tema morunun 5 tonu (0 = boş). Hücreler arasında 2px boşluk kalır.
+.rp-heat {
+    position: relative;
+    z-index: 0;
+    min-width: 2.5rem;
+    font-family: var(--#{$prefix}font-monospace);
+    font-size: 0.75rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 1px;
+        z-index: -1;
+        border-radius: 4px;
+        background: var(--#{$prefix}purple);
+        opacity: 0;
+    }
+
+    &[data-level="0"] {
+        color: var(--#{$prefix}secondary-color);
+    }
+
+    &[data-level="1"]::before { opacity: 0.1; }
+    &[data-level="2"]::before { opacity: 0.25; }
+    &[data-level="3"]::before { opacity: 0.42; }
+    &[data-level="4"]::before { opacity: 0.62; }
+    &[data-level="5"]::before { opacity: 1; }
+
+    &[data-level="5"] {
+        color: #fff;
+        font-weight: 600;
+    }
+}
+
+// Sayı yazılmayan sık yoğunluk haritası (gün × saat)
+.rp-matrix--compact {
+    .rp-heat {
+        min-width: 1.5rem;
+        height: 1.75rem;
+        padding: 0 !important;
+    }
+
+    > thead > tr > th {
+        padding: 0.375rem 0.125rem;
+    }
+}
+
+.rp-heat-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.375rem;
+    padding: 0.625rem 1.25rem;
+    border-top: 1px solid var(--#{$prefix}border-color);
+    color: var(--#{$prefix}secondary-color);
+    font-size: 0.75rem;
+
+    > .rp-heat {
+        display: inline-block;
+        width: 1.25rem;
+        min-width: 0;
+        height: 0.875rem;
+    }
+}
+
+// ── Sütun grafik (saatler, dönem dilimleri) ──
+.rp-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 180px;
+    border-bottom: 1px solid var(--#{$prefix}border-color);
+}
+
+.rp-chart-col {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.25rem;
+}
+
+.rp-chart-count {
+    font-family: var(--#{$prefix}font-monospace);
+    font-size: 0.625rem;
+    color: var(--#{$prefix}secondary-color);
+    white-space: nowrap;
+}
+
+.rp-chart-bars {
+    width: 100%;
+    max-width: 24px;
+    height: 85%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 2px;
+}
+
+.rp-chart-bar {
+    flex: 1 1 0;
+    min-width: 2px;
+    border-radius: 4px 4px 0 0;
+    background: var(--#{$prefix}purple);
+
+    &--muted {
+        background: #a1a1aa;
+    }
+}
+
+.rp-chart-labels {
+    display: flex;
+    gap: 4px;
+    margin-top: 0.375rem;
+
+    > span {
+        flex: 1 1 0;
+        min-width: 0;
+        color: var(--#{$prefix}secondary-color);
+        font-size: 0.625rem;
+        text-align: center;
+        white-space: nowrap;
+    }
+}
+
+.rp-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.875rem;
+    color: var(--#{$prefix}secondary-color);
+    font-size: 0.75rem;
+
+    > span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+    }
+}
+
+.rp-legend-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--#{$prefix}purple);
+
+    &--muted {
+        background: #a1a1aa;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .rp-search {
+        max-width: none;
+        font-size: 16px;
+    }
+
+    .rp-chart,
+    .rp-chart-labels {
+        gap: 2px;
+    }
+
+    .rp-chart-count {
+        display: none;
+    }
+}

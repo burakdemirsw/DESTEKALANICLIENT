@@ -74,6 +74,13 @@
 
         <div class="row g-3 align-items-start">
             <div class="col-12 col-xl-8">
+                <!-- Mesai dışında açık talebe giren talep sahibine ilk çalışma saati (Mesai Saatleri) -->
+                @if (isRequesterSide && !isRequestCompleted() && outsideHoursNotice) {
+                    <div class="warning-note mb-3" role="alert">
+                        <i class="fa-regular fa-clock"></i><span>{{ outsideHoursNotice }}</span>
+                    </div>
+                }
+
                 <!-- Talepteki birden çok iş / sorun; ekleme herkese, işaretleme yalnız yöneticiye açık (yetkiyi API verir) -->
                 <app-request-checklist-panel [requestId]="request.id" [canAdd]="canAddChecklistItem"
                                              [canComplete]="hasAdminRole" [refreshKey]="remindersRefreshKey" />
@@ -156,7 +163,7 @@
                                                 {{ formatDate(msg.createdDate) }}
                                                 <span class="d-none d-sm-inline">· {{ getRelativeTimeLabel(msg.createdDate) }}</span>
                                             </span>
-                                            @if (hasAdminRole) {
+                                            @if (canEditMessages()) {
                                                 <button type="button" class="td-icon-btn td-msg-edit" (click)="openMessageEdit(msg)"
                                                         title="Mesajı düzenle" aria-label="Mesajı düzenle">
                                                     <i class="fa-solid fa-pen"></i>

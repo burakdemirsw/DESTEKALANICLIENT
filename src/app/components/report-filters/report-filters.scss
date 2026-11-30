@@ -1,0 +1,85 @@
+// Rapor süzgeci: ince çerçeveli panel, başlığı küçük ve gri (bkz. CLAUDE.md "Tasarım")
+.rp-filters {
+    height: auto;
+    overflow: visible;
+}
+
+.rp-filters-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.625rem 1.25rem;
+}
+
+.rp-filters-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    min-width: 0;
+    color: var(--ins-secondary-color);
+    font-size: 0.8125rem;
+
+    > span {
+        overflow-wrap: anywhere;
+    }
+
+    > span + span::before {
+        content: '·';
+        margin-right: 0.75rem;
+    }
+}
+
+.rp-filters-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.rp-filters-count {
+    display: inline-block;
+    min-width: 1.25rem;
+    margin-left: 0.375rem;
+    border-radius: 999px;
+    background: var(--ins-primary-bg-subtle);
+    color: var(--ins-primary);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    text-align: center;
+}
+
+.rp-filters-body {
+    padding: 0.875rem 1.25rem 1rem;
+    border-top: 1px solid var(--ins-border-color);
+    background: var(--ins-body-bg);
+}
+
+.rp-filters-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.875rem;
+
+    > .btn {
+        min-height: 38px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .rp-filters-head > .btn {
+        width: 100%;
+    }
+
+    .rp-filters-actions > .btn {
+        flex: 1 1 0;
+    }
+
+    .rp-filters-body .form-control,
+    .rp-filters-body .form-select {
+        font-size: 16px;
+    }
+}
