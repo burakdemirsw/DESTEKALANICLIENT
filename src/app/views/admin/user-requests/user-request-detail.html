@@ -90,7 +90,14 @@
                         <!-- Açıklama sunucuda ilk mesaj olarak kaydedilmediyse (eski talepler) akışın ilk kaydı olarak gösterilir -->
                         @if (showDescriptionCard) {
                             <article class="td-msg td-msg--origin">
-                                <div class="td-avatar" aria-hidden="true">{{ getInitial(ownerName) }}</div>
+                                @let ownerPhoto = avatarUrl(request.userPhotoUrl);
+                                <div class="td-avatar" aria-hidden="true">
+                                    @if (ownerPhoto) {
+                                        <img class="td-avatar-img" [src]="ownerPhoto" alt="" loading="lazy" referrerpolicy="no-referrer" (error)="onAvatarError(ownerPhoto)" />
+                                    } @else {
+                                        {{ getInitial(ownerName) }}
+                                    }
+                                </div>
                                 <div class="td-msg-main">
                                     <div class="td-msg-head">
                                         <span class="td-msg-name">{{ ownerName }}</span>
@@ -121,8 +128,13 @@
                                 @let msg = item.message;
                                 @let isStaff = isStaffMessage(msg);
                                 <article class="td-msg" [class.td-msg--staff]="isStaff && !msg.isInternal" [class.td-msg--internal]="msg.isInternal">
+                                    @let senderPhoto = avatarUrl(msg.senderPhotoUrl);
                                     <div class="td-avatar" [class.td-avatar--staff]="isStaff" aria-hidden="true">
-                                        {{ getInitial(getMessageSenderLabel(msg)) }}
+                                        @if (senderPhoto) {
+                                            <img class="td-avatar-img" [src]="senderPhoto" alt="" loading="lazy" referrerpolicy="no-referrer" (error)="onAvatarError(senderPhoto)" />
+                                        } @else {
+                                            {{ getInitial(getMessageSenderLabel(msg)) }}
+                                        }
                                     </div>
                                     <div class="td-msg-main">
                                         <div class="td-msg-head">

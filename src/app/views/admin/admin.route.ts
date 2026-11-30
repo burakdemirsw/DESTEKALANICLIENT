@@ -20,6 +20,7 @@ import { CompanyDetailPage } from './companies/company-detail';
 import { CompanyContactsPage } from './company-contacts/company-contacts';
 import { ContactTypesPage } from './contact-types/contact-types';
 import { CompanyRequestSettingsPage } from './company-request-settings/company-request-settings';
+import { WorkingHoursPage } from './working-hours/working-hours';
 import { UserTypesPage } from './user-types/user-types';
 import { RequestResponsiblesPage } from './request-responsibles/request-responsibles';
 import { AppLogsPage } from './app-logs/app-logs';
@@ -129,6 +130,13 @@ export const ADMIN_ROUTES: Routes = [
         path: 'admin/company-request-settings',
         component: CompanyRequestSettingsPage,
         data: { title: 'Şirket Talep Ayarları' },
+        canActivate: [AuthGuard],
+    },
+    // Destek ekibinin mesai saatleri; mesai dışı talepte müşteriye bildirilir (yalnız yönetici)
+    {
+        path: 'admin/working-hours',
+        component: WorkingHoursPage,
+        data: { title: 'Mesai Saatleri' },
         canActivate: [AuthGuard],
     },
 

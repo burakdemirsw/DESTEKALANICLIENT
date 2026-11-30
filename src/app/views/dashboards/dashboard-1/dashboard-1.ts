@@ -24,9 +24,10 @@ import {
     fullName,
     getDurationLabel,
     getRelativeTimeLabel,
-    isRequestClosed,
+    isRequestCompleted,
     parseDateKey,
     REQUEST_LIST_ALL_STATUSES,
+    requestCompletedDate,
     toDateKey,
     toTime,
 } from '@/app/utils/support-request.utils';
@@ -352,7 +353,7 @@ export class Dashboard1 implements OnInit, OnDestroy {
         try {
             const response = await this.userRequestsService.getByAssignedUser(this.currentUserId);
             const items = Array.isArray(response?.data) ? response.data : [];
-            this.myAssignedOpenCount = items.filter(item => !isRequestClosed(item)).length;
+            this.myAssignedOpenCount = items.filter(item => !isRequestCompleted(item)).length;
         } catch {
             this.myAssignedOpenCount = null;
         }
@@ -487,7 +488,7 @@ export class Dashboard1 implements OnInit, OnDestroy {
         const open = openRequests(this.items);
         const today = presetRange('bugun');
         const openedToday = this.items.filter(item => isInRange(item.createdDate, today)).length;
-        const closedToday = this.items.filter(item => isInRange(item.closedDate, today)).length;
+        const closedToday = this.items.filter(item => isInRange(requestCompletedDate(item), today)).length;
 
         // Son mesajın kimden geldiği yeni API'de gelir; gelmiyorsa "yanıt bekleyen" kartı gösterilmez
         const hasReplyInfo = open.some(item => typeof item.lastMessageFromManager === 'boolean');
@@ -509,7 +510,7 @@ export class Dashboard1 implements OnInit, OnDestroy {
             ...(hasReplyInfo ? [{ label: 'Sizden yanıt bekleyen', value: awaitingCustomer, note: 'Destek ekibi yanıtladı' }] : []),
             { label: 'Açık taleplerim', value: open.length },
             { label: 'Bu dönemde açılan', value: this.items.filter(item => isInRange(item.createdDate, this.range)).length, note: this.rangeLabel },
-            { label: 'Bu dönemde kapanan', value: this.items.filter(item => isInRange(item.closedDate, this.range)).length, note: this.rangeLabel },
+            { label: 'Bu dönemde kapanan', value: this.items.filter(item => isInRange(requestCompletedDate(item), this.range)).length, note: this.rangeLabel },
         ];
     }
 

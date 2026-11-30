@@ -24,6 +24,7 @@ import { RequestStatusResponse } from '@/app/core/models/request-status/request-
 import { RequestApplicationAreaResponse } from '@/app/core/models/request-application-area/request-application-area.models';
 import { RequestApplicationAreasService } from '@/app/core/services/request-application-areas.service';
 import { AuthStateService } from '@core/services/auth-state.service';
+import { getRelativeTimeLabel } from '@/app/utils/support-request.utils';
 
 interface AdminCreateForm {
     applicationId: string;
@@ -36,6 +37,7 @@ interface AdminCreateForm {
     selector: 'app-user-requests-admin-page',
     imports: [CommonModule, FormsModule, RouterModule, PageTitle, ConfirmModal, RowActions, RequestEditModal],
     templateUrl: './user-requests-admin.html',
+    styleUrl: './user-requests-admin.scss',
 })
 export class UserRequestsAdminPage implements OnInit, OnDestroy {
     /**
@@ -343,6 +345,11 @@ export class UserRequestsAdminPage implements OnInit, OnDestroy {
         } catch {
             return dateStr;
         }
+    }
+
+    // Telefonda tarih kolonu yerine konunun altında yazar ("19 dk önce")
+    getRelativeTimeLabel(dateStr?: string | null): string {
+        return getRelativeTimeLabel(dateStr);
     }
 
     private readStateFromUrl(): void {

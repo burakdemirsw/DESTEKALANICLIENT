@@ -22,9 +22,9 @@
                     <app-company-priority-levels (changed)="onLevelsChanged()" />
                 } @else {
                     <p class="text-muted small mb-3">
-                        Her şirketin yeni talepte seçebileceği uygulamalar ve şirketin öncelik seviyesi. Uygulama
-                        atanmamış şirket yeni talepte uygulama seçemez. Öncelikli şirketlerin açık talepleri talep
-                        listesinde üstte gelir.
+                        Her şirketin yeni talepte seçebileceği uygulamalar, günde açabileceği en çok talep ve şirketin
+                        öncelik seviyesi. Uygulama atanmamış şirket yeni talepte uygulama seçemez. Öncelikli şirketlerin
+                        açık talepleri talep listesinde üstte gelir.
                     </p>
                     <div class="row g-2 mb-3">
                         <div class="col-12 col-md-6 col-xl-4">
@@ -55,6 +55,7 @@
                                         <th class="actions-col">İşlemler</th>
                                         <th>Şirket</th>
                                         <th class="d-none d-md-table-cell">Öncelik</th>
+                                        <th class="d-none d-md-table-cell text-nowrap">Günlük Sınır</th>
                                         <th class="d-none d-md-table-cell">Uygulamalar</th>
                                         <th class="text-center">Durum</th>
                                     </tr>
@@ -79,11 +80,21 @@
                                                 <div class="small text-muted d-md-none text-break">
                                                     Öncelik: {{ item.priorityLevelName || '-' }}
                                                 </div>
+                                                <div class="small text-muted d-md-none">
+                                                    Günlük sınır: {{ item.dailyRequestLimit ?? 'Sınırsız' }}
+                                                </div>
                                                 <div class="small text-muted d-md-none text-break">
                                                     {{ applicationNames(item) || 'Uygulama atanmadı' }}
                                                 </div>
                                             </td>
                                             <td class="d-none d-md-table-cell text-break">{{ item.priorityLevelName || '-' }}</td>
+                                            <td class="d-none d-md-table-cell">
+                                                @if (item.dailyRequestLimit) {
+                                                    {{ item.dailyRequestLimit }} talep
+                                                } @else {
+                                                    <span class="text-muted">Sınırsız</span>
+                                                }
+                                            </td>
                                             <td class="d-none d-md-table-cell crs-applications-cell">
                                                 @if (applicationNames(item)) {
                                                     <span class="text-break">{{ applicationNames(item) }}</span>
@@ -101,7 +112,7 @@
                                         </tr>
                                     } @empty {
                                         <tr>
-                                            <td colspan="5" class="text-center text-muted py-4">
+                                            <td colspan="6" class="text-center text-muted py-4">
                                                 Kayıt bulunamadı.
                                                 @if (filterText.trim()) {
                                                     <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline" (click)="clearFilter()">Aramayı temizle</button>
@@ -161,6 +172,24 @@
                             <div class="form-text">Öncelikli şirketin açık talepleri talep listesinde üstte gelir.</div>
                         </div>
 
+                        <div class="mb-3">
+                            <label class="form-label" for="crsDailyLimit">Günlük Talep Sınırı</label>
+                            <input id="crsDailyLimit" type="number" class="form-control crs-limit-input" name="dailyRequestLimit"
+                                   inputmode="numeric" [min]="dailyLimitMin" [max]="dailyLimitMax" step="1"
+                                   placeholder="Sınırsız" [class.is-invalid]="!dailyLimitValid"
+                                   [(ngModel)]="formDailyLimit">
+                            @if (!dailyLimitValid) {
+                                <div class="invalid-feedback d-block">
+                                    {{ dailyLimitMin }} ile {{ dailyLimitMax }} arasında bir tam sayı girin; sınırsız için boş bırakın.
+                                </div>
+                            } @else {
+                                <div class="form-text">
+                                    Şirket kullanıcıları bir günde en çok bu kadar talep açabilir (gece 00:00'da sıfırlanır,
+                                    iptal edilenler de sayılır). Boş bırakılırsa sınır yoktur.
+                                </div>
+                            }
+                        </div>
+
                         <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-1">
                             <span class="form-label mb-0" id="crsApplicationsLabel">Talep Açabileceği Uygulamalar</span>
                             @if (modalApplications.length) {
@@ -199,7 +228,7 @@
                 </div>
                 <div class="modal-footer flex-wrap">
                     <button type="button" class="btn btn-light" [disabled]="saving" (click)="closeModal()">Vazgeç</button>
-                    <button type="submit" form="companyRequestSettingForm" class="btn btn-primary" [disabled]="saving">
+                    <button type="submit" form="companyRequestSettingForm" class="btn btn-primary" [disabled]="saving || !dailyLimitValid">
                         @if (saving) {
                             <span class="spinner-border spinner-border-sm me-1" role="status"></span>Kaydediliyor...
                         } @else {

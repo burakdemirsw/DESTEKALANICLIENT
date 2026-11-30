@@ -506,10 +506,10 @@ a.sa-cell-main:hover {
         width: 100%;
     }
 
-    // İkincil başlık düğmeleri (.sa-head-half) yan yana yarım genişlikte; ana düğme altta tam genişlikte kalır
+    // İkincil başlık düğmeleri (.sa-head-half) yan yana, satırı yazılarına göre paylaşır; ana düğme altta tam genişlikte kalır
     .sa-head-actions > .btn.sa-head-half {
         width: auto;
-        flex: 1 1 0;
+        flex: 1 1 auto;
     }
 
     // Yana kayan sekme şeridi (.sa-tabs-scroll): sekmeler alt satırlara dökülmez, şerit parmakla kaydırılır

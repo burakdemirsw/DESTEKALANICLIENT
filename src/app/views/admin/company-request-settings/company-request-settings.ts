@@ -13,6 +13,7 @@ import {
 } from '@core/models/company-request-setting/company-request-setting.models';
 import { RequestApplicationResponse } from '@core/models/request-application/request-application.models';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
+import { DAILY_REQUEST_LIMIT_MAX, DAILY_REQUEST_LIMIT_MIN, isValidDailyRequestLimit } from '@/app/utils/daily-request-limit';
 
 type SettingsTab = 'companies' | 'levels';
 
@@ -28,8 +29,8 @@ const LIST_QUERY = {
 const LEVELS_TAB_VALUE = 'seviyeler';
 
 /**
- * Şirket Talep Ayarları: her şirketin hangi talep uygulamalarına talep açabileceği ve şirketin öncelik seviyesi
- * (öncelikli şirketlerin açık talepleri yöneticinin talep listesinde üstte gelir). Öncelik seviyeleri ikinci sekmede
+ * Şirket Talep Ayarları: her şirketin hangi talep uygulamalarına talep açabileceği, günlük talep sınırı ve şirketin
+ * öncelik seviyesi (öncelikli şirketlerin açık talepleri yöneticinin talep listesinde üstte gelir). Öncelik seviyeleri ikinci sekmede
  * tanımlanır (`CompanyPriorityLevels`). Yalnız yönetici (yetkiyi API verir).
  */
 @Component({
@@ -63,6 +64,10 @@ export class CompanyRequestSettingsPage implements OnInit, OnDestroy {
     showModal = false;
     selectedItem: CompanyRequestSettingResponse | null = null;
     formPriorityLevelId = '';
+    // Boş = sınırsız
+    formDailyLimit: number | null = null;
+    readonly dailyLimitMin = DAILY_REQUEST_LIMIT_MIN;
+    readonly dailyLimitMax = DAILY_REQUEST_LIMIT_MAX;
     selectedApplicationIds = new Set<string>();
     // Pencere açılırken belirlenir: işareti kaldırılan pasif uygulama pencere kapanana dek listede kalır
     modalApplications: RequestApplicationResponse[] = [];
@@ -188,6 +193,7 @@ export class CompanyRequestSettingsPage implements OnInit, OnDestroy {
     openEdit(item: CompanyRequestSettingResponse): void {
         this.selectedItem = item;
         this.formPriorityLevelId = item.priorityLevelId ?? '';
+        this.formDailyLimit = item.dailyRequestLimit ?? null;
         this.selectedApplicationIds = new Set(item.applicationIds ?? []);
         this.modalLevels = this.levels.filter(l => !l.isBlocked || l.id === item.priorityLevelId);
         this.modalApplications = this.applications.filter(a => !a.isBlocked || this.selectedApplicationIds.has(a.id));
@@ -220,15 +226,20 @@ export class CompanyRequestSettingsPage implements OnInit, OnDestroy {
         return this.modalApplications.filter(a => this.selectedApplicationIds.has(a.id)).length;
     }
 
+    get dailyLimitValid(): boolean {
+        return isValidDailyRequestLimit(this.formDailyLimit);
+    }
+
     async save(): Promise<void> {
         const target = this.selectedItem;
-        if (!target || this.saving) return;
+        if (!target || this.saving || !this.dailyLimitValid) return;
 
         this.saving = true;
         try {
             await this.settingsService.update(target.companyId, {
                 priorityLevelId: this.formPriorityLevelId || null,
                 applicationIds: Array.from(this.selectedApplicationIds),
+                dailyRequestLimit: this.formDailyLimit ?? null,
             });
             this.showModal = false;
             showToast('success', 'Şirket talep ayarları kaydedildi.');

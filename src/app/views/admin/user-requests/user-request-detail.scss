@@ -73,6 +73,14 @@
     }
 }
 
+// Profil fotoğrafı daireyi doldurur (oranı bozulmadan kırpılır)
+.td-avatar-img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
 .td-msg-main {
     flex: 1 1 auto;
     min-width: 0;

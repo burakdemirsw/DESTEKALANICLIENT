@@ -19,7 +19,7 @@ değiştirilmez.
     `/admin/user-requests/:id`, `/admin/request-applications`, `/admin/request-application-areas`,
     `/admin/request-categories`,
     `/admin/request-responsibles`, `/admin/company-request-settings`, `/admin/request-statuses`, `/admin/request-priorities`,
-    `/admin/canned-replies`); Şirket Bilgileri
+    `/admin/canned-replies`, `/admin/working-hours`); Şirket Bilgileri
     (`/admin/company-detail`); Sistem Yönetimi (`/admin/companies`, `/admin/companies/:id`, `/admin/company-contacts`,
     `/admin/contact-types`, `/admin/user-types`, `/admin/roles`, `/admin/role-assignments`, `/admin/menus`,
     `/admin/role-menus`, `/admin/mail-settings`, `/admin/aws-s3-settings`, `/admin/cloudinary-settings`,
@@ -76,11 +76,27 @@ değiştirilmez.
     döner); tanımlı olmayan uygulamayı API 403 ile reddeder. Öncelikli şirketlerin açık talepleri yöneticinin
     listesinde üstte sıralanır (sırayı API verir), şirket adının yanında seviye görünür (`companyPriorityName` yalnız
     yöneticiye döner). Ayar güncelleme ucu tüm alanları birlikte alır: gönderilmeyen eşleştirme silinir.
+    - **Günlük talep sınırı** (30.11.2026): aynı ekranda şirkete "Günlük Talep Sınırı" verilir (boş = sınırsız,
+      `dailyRequestLimit`; güncelleme gövdesinde gönderilmezse sınır kalkar). Gün takvim günüdür (sunucu saatiyle 00:00),
+      iptal edilenler dahil o gün açılan tüm talepler sayılır; yönetici sınıra takılmaz ama açtığı talep sayılır. Sınırı
+      API uygular (429, `COMPANY_REQUEST_LIMIT_001`); talep açılınca toast'ta bugün kalan hak yazar
+      (`CompanyRequestSettings/my-daily-quota`). Aralık (1–1000) `utils/daily-request-limit.ts` ile API'deki
+      `DailyRequestLimitPolicy`'de birlikte değişir.
+  - **Mesai Saatleri** (30.11.2026; `/admin/working-hours`, `WorkingHours`, yalnız yönetici): haftanın her günü açık /
+    kapalı ve tek saat aralığı (bitiş dahil değil). Mesai kaydedilene kadar tanımsızdır ve bildirim yapılmaz. Mesai
+    dışında müşteriye ilk çalışma saati bildirilir: yeni talep formunun üstünde, talep açılınca toast'ta
+    (`WorkingHours/status`, şirket kullanıcısına açık; yöneticiye gösterilmez) ve "Talebiniz Alındı" e-postasında
+    (API). Kural API'deki `WorkingHoursPolicy`'dedir (sunucu saati); client metinleri `utils/working-hours.ts`'tedir.
+    Resmî tatiller tanımlı değildir.
   - **Görüldü, yazıyor, mesaj düzenleme** (30.11.2026): talep detayında mesajı gönderen tarafa "Gönderildi / Görüldü"
     gösterilir (`isRead`, `readDate`; karşı taraf okuyunca SignalR `RequestMessagesRead`). "Yazıyor" bilgisi kayda
     geçmez: `utils/request-typing.ts` (süreler tek yerde) → hub `SendTyping` → `RequestTyping`; iç not yazılırken
     gönderilmez. Mesajı yalnız yönetici düzenler (`UserRequests/messages/{id}/update`); mesajda "Düzenlendi" ve
     zamanı herkese, düzenleyenin adı yalnız yöneticiye görünür (`RequestMessageUpdated`). Düzenleme bildirim üretmez.
+  - **Toplu durum değiştirme** (30.11.2026): Destek Taleplerim'de (`/admin/user-requests`) yönetici sayfadaki talepleri
+    seçip durumlarını birlikte değiştirir. API'de toplu uç yoktur: `UserRequestsService.setStatus` her talebi yeniden
+    okuyup güncelleme ucuyla sırayla değiştirir (talep detayındaki hızlı durum değişikliğiyle aynı; her talep ayrı
+    geçmiş / bildirim üretir). Seçim yalnız ekrandaki sayfanın talepleridir.
   - **Destek talebi yapısını bozacak hiçbir alan kaldırılmaz.** Talep, talep mesajı / dosya eki, talep uygulaması,
     kategori, durum, öncelik, mail ayarları (bildirim e-postası) ve dosya depolama ayarları (S3 / Cloudinary) bu yapının
     parçasıdır.
@@ -94,7 +110,7 @@ değiştirilmez.
   seçilir. Talep, uygulamasının ya da kategorisinin sorumlularına düşer (Tüm Talepler > "Bana Düşenler" ve e-posta);
   sorumlusu olmayan talep tüm yöneticilere düşer. Sorumlu yalnız `Destek Alanı Yönetici` rolündeki kullanıcı olabilir.
 - **Yan menü yalnız destek alanını içerir:** Anasayfa, Destek Merkezi (Destek Taleplerim, Tüm Talepler, Talep
-  Uygulamaları, Hata Alanları, Talep Kategorileri, Talep Sorumluları, Şirket Talep Ayarları, Talep Durumları, Talep Öncelikleri, Hazır Yanıtlar), Şirket
+  Uygulamaları, Hata Alanları, Talep Kategorileri, Talep Sorumluları, Şirket Talep Ayarları, Talep Durumları, Talep Öncelikleri, Hazır Yanıtlar, Mesai Saatleri), Şirket
   Bilgileri, Sistem Yönetimi (Şirketler, Şirket İletişim Bilgileri, İletişim Tipleri, … Sistem Logları, Sürüm Notları).
   Yeni sayfa bu gruplardan birine eklenir (bkz. "Yeni Sayfa / Menü"); `Destek Alanı` rolüne yalnız Anasayfa, Destek
   Taleplerim, Şirket Bilgileri ve profil atanmıştır.

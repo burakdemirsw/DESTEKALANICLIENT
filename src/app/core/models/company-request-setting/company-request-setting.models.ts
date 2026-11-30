@@ -1,4 +1,4 @@
-// Şirket Talep Ayarları: şirketin talep açabileceği uygulamalar ve şirketin öncelik seviyesi.
+// Şirket Talep Ayarları: şirketin talep açabileceği uygulamalar, öncelik seviyesi ve günlük talep sınırı.
 
 export interface CompanyRequestSettingResponse {
     companyId: string;
@@ -7,13 +7,24 @@ export interface CompanyRequestSettingResponse {
     priorityLevelId: string | null;
     priorityLevelName: string | null;
     priorityLevelOrder: number | null;
+    // null = sınırsız
+    dailyRequestLimit: number | null;
     applicationIds: string[];
 }
 
-// Tüm alanlar birlikte yazılır: gönderilmeyen uygulama eşleştirmesi silinir, priorityLevelId null ise öncelik kalkar.
+// Tüm alanlar birlikte yazılır: gönderilmeyen uygulama eşleştirmesi silinir, priorityLevelId null ise öncelik,
+// dailyRequestLimit null ise sınır kalkar.
 export interface UpdateCompanyRequestSettingRequest {
     priorityLevelId: string | null;
     applicationIds: string[];
+    dailyRequestLimit: number | null;
+}
+
+// Giriş yapanın şirketinin bugünkü talep hakkı; limit null ise sınır yoktur (yönetici ya da sınırsız şirket)
+export interface DailyRequestQuotaResponse {
+    limit: number | null;
+    usedToday: number;
+    remaining: number | null;
 }
 
 // Öncelik seviyesi: sırası (order) küçük olan daha önceliklidir.

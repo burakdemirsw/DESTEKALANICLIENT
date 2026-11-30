@@ -27,6 +27,22 @@ export function isRequestClosed(request: ClosableRequest | null | undefined, sta
     return CLOSED_STATUS_NAMES.includes(name);
 }
 
+// Durumu "Tamamlandı" olan talep kapanmıştır. Anasayfa açık / kapanan sayılarını yalnız buna göre hesaplar
+// (kapanış tarihi dolu olsa da durumu değişmiş talep açık sayılır).
+export const COMPLETED_STATUS_NAME = 'Tamamlandı';
+
+export function isRequestCompleted(request: { statusName?: string | null } | null | undefined): boolean {
+    const normalize = (value: string) => value.trim().toLocaleLowerCase('tr').replaceAll('ı', 'i');
+    return normalize(request?.statusName ?? '') === normalize(COMPLETED_STATUS_NAME);
+}
+
+// Tamamlanan talebin kapanış zamanı: kapatılırken yazılan tarih; durum listeden değiştirilip tarih yazılmadıysa son
+// güncelleme. Tamamlanmamış talepte boş döner.
+export function requestCompletedDate(request: { statusName?: string | null; closedDate?: string | null; updatedDate?: string | null }): string | null {
+    if (!isRequestCompleted(request)) return null;
+    return request.closedDate || request.updatedDate || null;
+}
+
 export function toTime(value?: string | null): number {
     if (!value) return 0;
     const time = new Date(value).getTime();

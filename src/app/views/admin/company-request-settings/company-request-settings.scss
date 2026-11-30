@@ -20,6 +20,11 @@
     font-style: italic;
 }
 
+// Günlük talep sınırı: kısa sayı alanı (telefonda tam genişlik)
+.crs-limit-input {
+    max-width: 12rem;
+}
+
 .crs-link {
     padding: 0;
     vertical-align: baseline;
@@ -60,6 +65,10 @@
 @media (max-width: 575.98px) {
     .crs-company-cell {
         min-width: 0;
+    }
+
+    .crs-limit-input {
+        max-width: none;
     }
 
     // Tam ekran pencerede liste pencereyle birlikte kayar

@@ -1,7 +1,8 @@
 import { UserRequestResponse } from '@core/models/user-request/user-request.models';
-import { isRequestClosed, toTime } from '@/app/utils/support-request.utils';
+import { isRequestCompleted, requestCompletedDate, toTime } from '@/app/utils/support-request.utils';
 
 // Anasayfa hesapları: dönem, açılan / kapanan grafiği ve dağılımlar. Ekrandan bağımsız, saf fonksiyonlardır.
+// Kapanan = durumu Tamamlandı olan talep (bkz. isRequestCompleted); açık = geri kalanlar.
 
 export type RangeKey = 'bugun' | '7' | '30' | '90' | 'ozel';
 
@@ -110,7 +111,7 @@ export function buildChartBuckets(items: UserRequestResponse[], range: DateRange
     for (const item of items) {
         const openedBucket = bucketOf(item.createdDate);
         if (openedBucket) openedBucket.opened++;
-        const closedBucket = bucketOf(item.closedDate);
+        const closedBucket = bucketOf(requestCompletedDate(item));
         if (closedBucket) closedBucket.closed++;
     }
 
@@ -150,7 +151,7 @@ export function buildBreakdown(
 }
 
 export function openRequests(items: UserRequestResponse[]): UserRequestResponse[] {
-    return items.filter(item => !isRequestClosed(item));
+    return items.filter(item => !isRequestCompleted(item));
 }
 
 export function oldestOpenRequests(items: UserRequestResponse[], limit = 5): UserRequestResponse[] {

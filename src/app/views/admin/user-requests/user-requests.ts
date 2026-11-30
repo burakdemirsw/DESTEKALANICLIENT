@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener, ElementRef, Injector, ViewChild, afterNextRender, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -9,6 +9,7 @@ import { RequestPrioritiesService } from '@/app/core/services/request-priorities
 import { RequestStatusesService } from '@/app/core/services/request-statuses.service';
 import { RequestApplicationsService } from '@/app/core/services/request-applications.service';
 import { CompanyRequestSettingsService } from '@/app/core/services/company-request-settings.service';
+import { WorkingHoursService } from '@/app/core/services/working-hours.service';
 import { UserMenuService } from '@/app/core/services/user-menu.service';
 import { RequestDraftService } from '@/app/core/services/request-draft.service';
 import { SupportRoleService } from '@/app/core/services/support-role.service';
@@ -56,8 +57,11 @@ import {
 } from '@/app/utils/support-request.utils';
 import { normalizeRequestPageUrl, REQUEST_PAGE_URL_MAX_LENGTH } from '@/app/utils/request-page-url';
 import { CHECKLIST_MAX_ITEMS, CHECKLIST_MAX_TEXT_LENGTH, normalizeChecklistTexts } from '@/app/utils/request-checklist';
+import { outsideHoursCreatedNotice, outsideHoursFormNotice } from '@/app/utils/working-hours';
+import { remainingQuotaNotice } from '@/app/utils/daily-request-limit';
 import { REQUEST_SUBJECT_MAX_LENGTH, requestSubjectHasLink } from '@/app/utils/request-subject';
 import { csvDateStamp, downloadCsv } from '@/app/utils/csv-export';
+import { centerInHorizontalStrip, isPhoneViewport } from '@/app/utils/viewport';
 import { RowActions } from '@app/components/row-actions/row-actions';
 import { ConfirmModal } from '@app/components/confirm-modal';
 import { RequestEditModal } from '@app/components/request-edit-modal/request-edit-modal';
@@ -173,6 +177,9 @@ export class UserRequestsPage implements OnInit, OnDestroy {
     private loadSeq = 0;
     private activitySubscription: Subscription | null = null;
     private activityRefreshTimer: ReturnType<typeof setTimeout> | null = null;
+    private readonly injector = inject(Injector);
+    // Durum sekmeleri şeridi (telefonda yana kayar)
+    @ViewChild('statusTabs') private statusTabsRef?: ElementRef<HTMLElement>;
 
     isAdmin = false;
 
@@ -190,7 +197,8 @@ export class UserRequestsPage implements OnInit, OnDestroy {
     loading = true; // seçim listeleri yüklenirken "Talep bulunamadı" görünmesin
     loadError = false;
     exporting = false;
-    showFilters = true;
+    // Telefonda filtreler kapalı açılır (liste ekranın altında kalmasın); düğmede uygulanan filtre sayısı görünür
+    showFilters = !isPhoneViewport();
     currentPage = 1;
     pageSize = UserRequestsPage.LIST_PAGE_SIZE;
     totalCount = 0;
@@ -230,11 +238,23 @@ export class UserRequestsPage implements OnInit, OnDestroy {
     // Kontrol listesine eklenmek üzere yazılan madde (Enter / Ekle ile form.checklistItems'a geçer)
     newChecklistText = '';
 
+    // Mesai dışındaysa yeni talep formunun üstünde gösterilir (Mesai Saatleri; yönetici görmez)
+    outsideHoursNotice = '';
+
     // Satır işlemleri (yalnız yönetici): üstlenme, düzenleme, kapatma / silme onayı
     assigningId: string | null = null;
     editingRequest: UserRequest | null = null;
     pendingAction: { kind: 'close' | 'delete'; request: UserRequest } | null = null;
     actionBusy = false;
+
+    // Toplu durum değiştirme (yalnız yönetici). Seçim ekrandaki sayfanın talepleridir; liste değişince ekranda
+    // kalmayan talepler seçimden düşer.
+    selectedIds = new Set<string>();
+    showBulkStatus = false;
+    bulkStatusId = '';
+    bulkBusy = false;
+    bulkDone = 0;
+    bulkTotal = 0;
 
     constructor(
         private route: ActivatedRoute,
@@ -254,6 +274,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         private areasService: RequestApplicationAreasService,
         private clipboardService: ClipboardService,
         private companyRequestSettingsService: CompanyRequestSettingsService,
+        private workingHoursService: WorkingHoursService,
     ) {}
 
     async ngOnInit(): Promise<void> {
@@ -280,6 +301,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         ]);
 
         this.readListQuery();
+        this.scrollActiveTabIntoView();
         const prefill = this.readNewRequestQuery();
         await this.loadRequests();
 
@@ -386,6 +408,114 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         } finally {
             this.actionBusy = false;
         }
+    }
+
+    // ── Toplu durum değiştirme (yalnız yöneticiye gösterilir, yetkiyi API verir) ──
+    isSelected(item: UserRequest): boolean {
+        return this.selectedIds.has(item.id);
+    }
+
+    toggleSelected(item: UserRequest): void {
+        const next = new Set(this.selectedIds);
+        if (!next.delete(item.id)) next.add(item.id);
+        this.selectedIds = next;
+    }
+
+    get allPageSelected(): boolean {
+        return this.requests.length > 0 && this.requests.every(item => this.selectedIds.has(item.id));
+    }
+
+    // Başlıktaki kutu: sayfadakilerin hepsi seçiliyse seçimi kaldırır, değilse hepsini seçer
+    toggleSelectPage(): void {
+        this.selectedIds = this.allPageSelected ? new Set() : new Set(this.requests.map(item => item.id));
+    }
+
+    clearSelection(): void {
+        this.selectedIds = new Set();
+    }
+
+    private pruneSelection(): void {
+        if (!this.selectedIds.size) return;
+        const visible = new Set(this.requests.map(item => item.id));
+        this.selectedIds = new Set([...this.selectedIds].filter(id => visible.has(id)));
+    }
+
+    // Pasif durum seçilemez
+    get bulkStatusOptions(): RequestStatusResponse[] {
+        return this.statuses.filter(status => !status.isBlocked);
+    }
+
+    // Seçilen durumda talep sahibine e-posta gidiyorsa (Talep Durumları) pencerede yazar
+    get bulkStatusNotifies(): boolean {
+        return !!this.statuses.find(status => status.id === this.bulkStatusId)?.notifyRequester;
+    }
+
+    openBulkStatus(): void {
+        if (!this.selectedIds.size) return;
+        this.bulkStatusId = '';
+        this.showBulkStatus = true;
+    }
+
+    cancelBulkStatus(): void {
+        if (!this.bulkBusy) this.showBulkStatus = false;
+    }
+
+    // Talepler sırayla, talep detayındaki durum değişikliğiyle aynı uçla güncellenir; her talep tek tek değiştirilmiş gibi
+    // geçmiş ve bildirim üretir. Zaten o durumda olan talebe istek atılmaz. Değiştirilemeyenler seçili kalır.
+    async confirmBulkStatus(): Promise<void> {
+        const statusId = this.bulkStatusId;
+        if (!statusId || this.bulkBusy || !this.selectedIds.size) return;
+
+        const targets = this.requests.filter(item => this.selectedIds.has(item.id));
+        const failed: UserRequest[] = [];
+        let changed = 0;
+        let firstError: unknown = null;
+
+        this.bulkBusy = true;
+        this.bulkDone = 0;
+        this.bulkTotal = targets.length;
+        try {
+            for (const item of targets) {
+                try {
+                    if (await this.requestService.setStatus(item.id, statusId)) changed++;
+                } catch (err) {
+                    failed.push(item);
+                    firstError ??= err;
+                }
+                this.bulkDone++;
+            }
+        } finally {
+            this.bulkBusy = false;
+        }
+
+        this.showBulkStatus = false;
+        this.selectedIds = new Set(failed.map(item => item.id));
+        this.reportBulkStatus(this.getStatusName(statusId), changed, targets.length - changed - failed.length, failed, firstError);
+        await this.loadRequests(true);
+    }
+
+    private reportBulkStatus(statusName: string, changed: number, unchanged: number, failed: UserRequest[], error: unknown): void {
+        const unchangedText = unchanged ? `${unchanged} talep zaten bu durumdaydı.` : '';
+        if (!failed.length) {
+            this.toast(
+                'success',
+                changed ? `${changed} talebin durumu “${statusName}” yapıldı.` : 'Seçili talepler zaten bu durumdaydı.',
+                changed ? unchangedText : '',
+            );
+            return;
+        }
+
+        const failedNos = failed.map(item => item.requestNo || item.subject || 'Talep').join(', ');
+        this.toast(
+            changed || unchanged ? 'warning' : 'error',
+            `${failed.length} talebin durumu değiştirilemedi.`,
+            [
+                changed ? `${changed} talebin durumu “${statusName}” yapıldı.` : '',
+                unchangedText,
+                `Değiştirilemeyenler seçili bırakıldı: ${failedNos}.`,
+                this.describeError(error),
+            ].filter(Boolean).join(' '),
+        );
     }
 
     // ── Adres çubuğu ──
@@ -504,6 +634,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
 
             const paged = response?.data;
             this.requests = paged?.items ?? [];
+            this.pruneSelection();
             this.totalCount = paged?.totalCount ?? this.requests.length;
             this.totalPages = Math.max(1, paged?.totalPages ?? Math.ceil(this.totalCount / this.pageSize));
 
@@ -518,6 +649,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         } catch {
             if (seq !== this.loadSeq || silent) return;
             this.requests = [];
+            this.clearSelection();
             this.loadError = true;
         } finally {
             if (seq === this.loadSeq) this.loading = false;
@@ -562,7 +694,18 @@ export class UserRequestsPage implements OnInit, OnDestroy {
     async setStatusFilter(statusId: string): Promise<void> {
         if (this.filters.statusId === statusId) return;
         this.filters.statusId = statusId;
+        this.scrollActiveTabIntoView();
         await this.onFilterChange();
+    }
+
+    // Telefonda yana kayan sekme şeridinde seçili sekme ortaya gelir (adresten açılan sekme ekranın dışında kalmasın).
+    // Sekme sınıfı bir sonraki çizimde değiştiği için ölçüm o çizimden sonra yapılır.
+    private scrollActiveTabIntoView(): void {
+        afterNextRender(() => {
+            const strip = this.statusTabsRef?.nativeElement;
+            const activeTab = strip?.querySelector<HTMLElement>('.sa-tab.active');
+            if (strip && activeTab) centerInHorizontalStrip(strip, activeTab);
+        }, { injector: this.injector });
     }
 
     // Uygulama değişince başka uygulamanın hata alanı süzgeçten kalkar
@@ -595,7 +738,15 @@ export class UserRequestsPage implements OnInit, OnDestroy {
     // Temizle sayfayı açılış hâline döndürür: arama ve filtreler boşalır, "Yeni" sekmesine dönülür.
     async clearFilters(): Promise<void> {
         this.filters = this.emptyFilters(this.defaultStatusId);
+        this.scrollActiveTabIntoView();
         await this.onFilterChange();
+    }
+
+    // Filtre alanındaki dolu süzgeç sayısı (durum sekmeleri hariç); filtreler kapalıyken düğmede gösterilir
+    get activeFilterCount(): number {
+        const f = this.filters;
+        return [f.searchTerm.trim(), f.applicationId, f.areaId, f.categoryId, f.priorityId, f.companyId, f.startDate, f.endDate]
+            .filter(Boolean).length;
     }
 
     get hasActiveFilters(): boolean {
@@ -850,6 +1001,28 @@ export class UserRequestsPage implements OnInit, OnDestroy {
 
         this.showModal = true;
         this.findSimilarRequests();
+        void this.loadOutsideHoursNotice();
+    }
+
+    // Not gelmezse gösterilmez; talep açmayı engellemez
+    private async loadOutsideHoursNotice(): Promise<void> {
+        this.outsideHoursNotice = '';
+        try {
+            this.outsideHoursNotice = outsideHoursFormNotice(await this.workingHoursService.getStatus());
+        } catch {
+            this.outsideHoursNotice = '';
+        }
+    }
+
+    // Talep açıldıktan sonra müşteriye: mesai dışındaysa ilk çalışma saati, şirketin sınırı varsa bugün kalan hakkı.
+    // Biri gelmezse o bilgi yazılmaz (talep zaten açılmıştır).
+    private async createdNotices(): Promise<string> {
+        if (this.isAdmin) return '';
+        const [status, quota] = await Promise.all([
+            this.workingHoursService.getStatus().catch(() => null),
+            this.companyRequestSettingsService.getMyDailyQuota().catch(() => null),
+        ]);
+        return [outsideHoursCreatedNotice(status), remainingQuotaNotice(quota)].filter(Boolean).join(' ');
     }
 
     closeModal(): void {
@@ -1213,10 +1386,11 @@ export class UserRequestsPage implements OnInit, OnDestroy {
             this.newChecklistText = '';
             this.clearAttachments();
 
+            const notices = await this.createdNotices();
             if (failedFiles.length) {
-                this.toast('warning', `Talep açıldı ama şu dosyalar kaydedilemedi: ${failedFiles.join(', ')}. Detay sayfasından tekrar ekleyebilirsiniz.`);
+                this.toast('warning', `Talep açıldı ama şu dosyalar kaydedilemedi: ${failedFiles.join(', ')}. Detay sayfasından tekrar ekleyebilirsiniz.`, notices);
             } else {
-                this.toast('success', 'Talebiniz oluşturuldu.');
+                this.toast('success', 'Talebiniz oluşturuldu.', notices);
             }
 
             if (id) {
@@ -1237,8 +1411,10 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         this[name] = null;
     }
 
-    private toast(icon: 'success' | 'error' | 'info' | 'warning', title: string): void {
-        Swal.fire({ toast: true, position: 'top-end', icon, title, showConfirmButton: false, timer: icon === 'error' || icon === 'warning' ? 4500 : 2500 });
+    // Ek metin (mesai dışı / kalan hak) varsa okunabilsin diye toast daha uzun kalır
+    private toast(icon: 'success' | 'error' | 'info' | 'warning', title: string, text = ''): void {
+        const timer = text ? 8000 : icon === 'error' || icon === 'warning' ? 4500 : 2500;
+        Swal.fire({ toast: true, position: 'top-end', icon, title, text: text || undefined, showConfirmButton: false, timer });
     }
 
     private describeError(err: unknown): string {

@@ -220,6 +220,8 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     attachmentMediaUrls: Record<string, string> = {};
     loadingMediaIds = new Set<string>();
     failedAttachmentIds = new Set<string>();
+    // Açılamayan profil fotoğrafı adresleri: avatar yeniden denenmeden baş harfe döner
+    private failedAvatarUrls = new Set<string>();
     downloadingAttachmentId: string | null = null;
     private loadingAttachmentIds = new Set<string>();
     private destroyed = false;
@@ -856,6 +858,16 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
 
     getInitial(name: string): string {
         return (name || '?').trim().charAt(0).toLocaleUpperCase('tr-TR') || '?';
+    }
+
+    // Avatarda gösterilecek profil fotoğrafı; yoksa ya da açılamadıysa boş döner (baş harf gösterilir)
+    avatarUrl(url?: string | null): string | null {
+        const value = url?.trim();
+        return value && !this.failedAvatarUrls.has(value) ? value : null;
+    }
+
+    onAvatarError(url: string): void {
+        this.failedAvatarUrls.add(url);
     }
 
     // Sıradaki yanıtın kimden beklendiği; kapalı talepte gösterilmez.

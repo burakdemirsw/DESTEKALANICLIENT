@@ -179,14 +179,32 @@ export class UserRequestsService {
         return this.http.post<any>({ controller: 'UserRequests', action: `update/${id}` }, request);
     }
 
-    // Talebi verilen kullanıcıya atar (listelerdeki "Üstlen"). Ayrı atama ucu yok; güncelleme ucu tüm alanları istediği
-    // için talep önce sunucudan yeniden okunur, listede eski kalan bir alan başkasının değişikliğini ezmez.
+    // Talebi verilen kullanıcıya atar (listelerdeki "Üstlen"). Ayrı atama ucu yok.
     async assign(id: string, assignedUserId: string): Promise<void> {
+        const current = await this.getCurrent(id);
+        await this.update(id, this.toUpdateBody(current, { assignedUserId }));
+    }
+
+    // Talebin durumunu değiştirir (listedeki toplu durum değiştirme). Ayrı durum ucu yok; talep detayındaki hızlı durum
+    // değişikliğiyle aynı uç kullanılır. Talep zaten o durumdaysa istek atılmaz, false döner.
+    async setStatus(id: string, statusId: string): Promise<boolean> {
+        const current = await this.getCurrent(id);
+        if (current.statusId === statusId) return false;
+        await this.update(id, this.toUpdateBody(current, { statusId }));
+        return true;
+    }
+
+    // Güncelleme ucu tüm alanları istediği için talep önce sunucudan yeniden okunur; listede eski kalan bir alan
+    // başkasının değişikliğini ezmez.
+    private async getCurrent(id: string): Promise<UserRequestResponse> {
         const current = (await this.getById(id))?.data;
         if (!current) throw new Error('Talep bulunamadı.');
+        return current;
+    }
 
-        await this.update(id, {
-            assignedUserId,
+    private toUpdateBody(current: UserRequestResponse, override: Partial<UpdateUserRequestRequest>): UpdateUserRequestRequest {
+        return {
+            assignedUserId: current.assignedUserId || null,
             applicationId: current.applicationId || null,
             applicationAreaId: current.applicationAreaId || null,
             categoryId: current.categoryId,
@@ -195,7 +213,8 @@ export class UserRequestsService {
             subject: current.subject ?? '',
             description: current.description ?? '',
             isBlocked: current.isBlocked ?? false,
-        });
+            ...override,
+        };
     }
 
     close(id: string): Promise<ApiResponse<any>> {

@@ -55,6 +55,8 @@ export interface UserRequest extends UserRequestActivityInfo, UserRequestContact
     userName?: string | null;
     userLastName?: string | null;
     userEmail?: string | null;
+    // Talep açanın profil fotoğrafı (talep detayında avatar; eski API'de gelmez)
+    userPhotoUrl?: string | null;
     assignedUserName?: string | null;
     assignedUserLastName?: string | null;
     categoryName?: string | null;
@@ -177,6 +179,8 @@ export interface UserRequestMessageResponse {
     isEdited?: boolean;
     editedDate?: string | null;
     editedByUserName?: string | null;
+    // Gönderenin profil fotoğrafı (avatar; yoksa baş harf gösterilir, eski API'de gelmez)
+    senderPhotoUrl?: string | null;
 }
 
 // Mesaj metnini düzenleme (yalnız destek yöneticisi)

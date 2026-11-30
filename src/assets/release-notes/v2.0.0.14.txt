@@ -1,0 +1,27 @@
+Sürüm 2.0.0.14 - 30.11.2026 18:59
+
+Destek Taleplerim
+- Telefonda filtreler kapalı açılır, liste hemen görünür; uygulanan filtre sayısı "Filtreleri Göster" düğmesinde yazar.
+- Telefonda durum sekmeleri tek satırda yana kaydırılır; seçili sekme ortada görünür.
+- Telefonda "Filtreleri Göster" ve "Excel'e Aktar" düğmeleri yan yana durur.
+- Şirketinize günlük talep sınırı tanımlandıysa talep açıldıktan sonra bugün kalan talep hakkınız yazar; hak dolunca
+  yeni talep ertesi gün açılabilir.
+- Mesai saatleri dışında yeni talep formunda ve talep açılınca, talebinizle ilk çalışma saatinde ilgileneceğimiz
+  bilgisi gösterilir; aynı bilgi "Talebiniz Alındı" e-postasında da yazar.
+- Yöneticiler listede talepleri işaretleyip durumlarını tek seferde değiştirebilir ("Durumu Değiştir"); sayfadaki
+  taleplerin hepsi tek tıkla seçilir. Değiştirilemeyen talep olursa seçili kalır, yeniden denenebilir.
+Tüm Talepler
+- Telefonda talep listesi kart görünümünde açılır: talep numarası, durumu ve işlemler üstte; konu, uygulama, talebi
+  açan ve ne zaman açıldığı altında yazar.
+- Talep numarası tıklanınca talep detayı açılır.
+- Uzun konular kısaltılmadan tamamı görünür; durum ve öncelik sade gri etiketle / düz yazıyla gösterilir.
+Şirket Talep Ayarları
+- Her şirket için günlük talep sınırı tanımlanabilir (boş bırakılırsa sınır yoktur); sınır listede de görünür.
+Mesai Saatleri
+- Yeni ekran: destek ekibinin her gün için çalışma saatleri (açık / kapalı, başlangıç ve bitiş) buradan belirlenir.
+Anasayfa
+- Kapanan ve açık talep sayıları talebin durumuna göre hesaplanır: durumu "Tamamlandı" olan talep kapanmış, diğerleri
+  açık sayılır ("Bugün kapanan", "Bu dönemde kapanan", "Açılan ve Kapanan Talepler" grafiği, açık talep kartları,
+  "En Uzun Süredir Açık").
+Talep Detayı
+- Yanıtlarda ve talep açıklamasında yazanın profil fotoğrafı görünür; fotoğrafı olmayanın adının baş harfi gösterilir.
