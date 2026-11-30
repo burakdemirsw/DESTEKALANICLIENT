@@ -86,7 +86,7 @@
                         }
                     </div>
 
-                    <div class="td-thread" #chatBody>
+                    <div class="td-thread" #chatBody (scroll)="onThreadScroll()">
                         <!-- Açıklama sunucuda ilk mesaj olarak kaydedilmediyse (eski talepler) akışın ilk kaydı olarak gösterilir -->
                         @if (showDescriptionCard) {
                             <article class="td-msg td-msg--origin">
@@ -155,7 +155,7 @@
                                             @if (isImageAttachment(msg) && !failedAttachmentIds.has(msg.id)) {
                                                 @if (attachmentImageUrls[msg.id]; as imageUrl) {
                                                     <button type="button" class="td-attachment-image" (click)="openImagePreview(msg)" aria-label="Resmi büyüt">
-                                                        <img [src]="imageUrl" [alt]="getAttachmentFileName(msg)" />
+                                                        <img [src]="imageUrl" [alt]="getAttachmentFileName(msg)" (load)="onThreadImageLoad()" />
                                                     </button>
                                                 } @else {
                                                     <div class="td-attachment td-attachment-loading">
@@ -252,6 +252,11 @@
                                                 <button type="button" class="td-canned-text" (click)="insertCannedReply(reply)" [title]="reply.text">
                                                     <span class="td-canned-title">{{ reply.title }}</span>
                                                     <span class="td-canned-preview">{{ reply.text }}</span>
+                                                    @if (reply.requestStatusName) {
+                                                        <span class="td-canned-status">
+                                                            <i class="fa-solid fa-arrow-right me-1"></i>Gönderince durum sorulur: {{ reply.requestStatusName }}
+                                                        </span>
+                                                    }
                                                 </button>
                                                 <button type="button" class="td-icon-btn" (click)="removeCannedReply(reply)" title="Hazır yanıtı sil" aria-label="Hazır yanıtı sil">
                                                     <i class="fa-regular fa-trash-can"></i>
@@ -287,6 +292,7 @@
                                           aria-label="Yanıtınız"
                                           [class.is-invalid]="shouldShowReplyLengthWarning()"
                                           [(ngModel)]="newMessage"
+                                          (ngModelChange)="onNewMessageChange($event)"
                                           name="newMessage"
                                           [disabled]="sending"
                                           [placeholder]="composeInternal ? 'İç not yazın... Yalnız destek ekibi görür.' : 'Yanıtınızı yazın... Ekran görüntüsünü Ctrl+V ile yapıştırabilirsiniz.'"
@@ -304,11 +310,14 @@
                             @for (error of attachmentErrors; track $index) {
                                 <div class="text-danger small mt-1">{{ error }}</div>
                             }
-                            @for (file of attachmentFiles; track $index) {
-                                <div class="selected-file-chip mt-2">
-                                    <span><i class="fa-regular fa-file me-1"></i>{{ file.name }}</span>
-                                    <button type="button" class="btn btn-sm btn-light" [disabled]="sending"
-                                            [attr.aria-label]="file.name + ' dosyasını kaldır'" (click)="removeAttachment($index)">Kaldır</button>
+                            <!-- Eklenen dosyalar; resmin üzerine göndermeden önce çizilebilir (kalem) -->
+                            @if (attachmentFiles.length) {
+                                <div class="mt-2">
+                                    <app-attachment-tiles [files]="attachmentFiles" [disabled]="sending" (removeFile)="removeAttachment($event)"
+                                                          [annotatable]="true" [annotatedFiles]="annotations" (annotateFile)="openAnnotator($event)" />
+                                    @if (hasAnnotatableAttachment) {
+                                        <div class="reply-hint"><i class="fa-solid fa-pen me-1"></i>Resmin üzerine çizip işaretlemek için kalem simgesine dokunun.</div>
+                                    }
                                 </div>
                             }
 
@@ -550,18 +559,16 @@
     </div>
 }
 
-@if (previewImageUrl) {
-    <div class="image-preview-backdrop" (click)="closeImagePreview()">
-        <div class="image-preview-modal" (click)="$event.stopPropagation()">
-            <button type="button" class="image-preview-close" (click)="closeImagePreview()" aria-label="Kapat">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-            <img [src]="previewImageUrl" [alt]="previewImageName || 'Resim önizleme'" class="image-preview-full" />
-            @if (previewImageName) {
-                <div class="image-preview-name">{{ previewImageName }}</div>
-            }
-        </div>
-    </div>
+<!-- Resim önizleme: akıştaki resimler arasında ok tuşlarıyla (masaüstü) ya da yana kaydırarak (telefon) gezilir -->
+@if (previewImageId; as activeImageId) {
+    <app-image-lightbox [images]="galleryImages" [activeId]="activeImageId"
+                        (activeIdChange)="previewImageId = $event" (closed)="closeImagePreview()" />
+}
+
+<!-- Yanıta eklenen resmin üzerine çizim (gönderilmeden önce) -->
+@if (annotating) {
+    <app-image-annotator [source]="annotating.source" [initialShapes]="annotating.shapes" [error]="annotationError"
+                         (saved)="onAnnotationSaved($event)" (cancelled)="closeAnnotator()" />
 }
 
 <!-- ═══ Düzenleme ═══ -->
@@ -732,4 +739,15 @@
         [busy]="cannedSaving"
         (confirmed)="confirmRemoveCannedReply()"
         (cancelled)="cannedReplyToDelete = null" />
+}
+
+<!-- Durum bağlı hazır yanıt gönderilince: talep o duruma çekilsin mi? -->
+@if (cannedStatusPrompt) {
+    <app-confirm-modal
+        title="Talep Durumunu Değiştir"
+        [message]="cannedStatusMessage"
+        confirmText="Durumu Değiştir"
+        [busy]="quickSaving === 'statusId'"
+        (confirmed)="confirmCannedStatusChange()"
+        (cancelled)="cannedStatusPrompt = null" />
 }

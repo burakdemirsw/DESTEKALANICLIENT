@@ -59,6 +59,11 @@ değiştirilmez.
     mesajından 10 sn geçmeden yeni mesaj gönderemez (yönetici muaf; yeniden açma açıklaması sınırlanmaz). Sınırı API
     uygular (429, `USER_REQUEST_MESSAGE_001`); talep detayı Gönder düğmesini pasif yapıp geri sayım gösterir. Süre
     `utils/request-message-cooldown.ts` ile API'deki `RequestMessagePolicy`'de birlikte değişir.
+  - **Hazır yanıta bağlı durum** (30.11.2026): Hazır Yanıtlar'da yanıta isteğe bağlı talep durumu bağlanır
+    (`CannedReplies.requestStatusId`). Talep detayında bu yanıt eklenip gönderilince (iç not değilse, talep zaten o
+    durumda değilse) "Talep X durumuna çekilecektir" onayı sorulur; onaylanırsa durum sağ paneldeki hızlı değişiklikle
+    (`saveQuickField`) değişir. Durumu API kendiliğinden değiştirmez. Hazır yanıt güncelleme ucu tüm alanları birlikte
+    alır: `requestStatusId` gönderilmezse eşleştirme silinir.
   - **Destek talebi yapısını bozacak hiçbir alan kaldırılmaz.** Talep, talep mesajı / dosya eki, talep uygulaması,
     kategori, durum, öncelik, mail ayarları (bildirim e-postası) ve dosya depolama ayarları (S3 / Cloudinary) bu yapının
     parçasıdır.

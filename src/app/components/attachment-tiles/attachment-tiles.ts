@@ -24,7 +24,8 @@ const FILE_ICONS: Record<string, string> = {
 };
 
 /**
- * Eklenen dosyaların kutucuk görünümü (yeni talepte açıklamaya yapıştırılanlar): resim küçük önizlemesiyle, diğer
+ * Eklenen dosyaların kutucuk görünümü (yeni talepte açıklamaya yapıştırılanlar, talep detayında yanıta eklenenler):
+ * resim küçük önizlemesiyle, diğer
  * dosyalar türünün simgesiyle gösterilir. X dosyayı kaldırır; liste çağıranda durur (`removeFile` olayı):
  *
  *   <app-attachment-tiles [files]="descriptionFiles" [disabled]="saving" (removeFile)="removeAttachment($event)" />

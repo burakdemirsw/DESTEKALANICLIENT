@@ -1,0 +1,17 @@
+Sürüm 2.0.0.11 - 30.11.2026 11:47
+
+Talep Detayı
+- Talep açılınca yanıtlar en son mesaja kaydırılmış olarak geliyor; sonradan yüklenen resimler ve değişiklik kayıtları
+  son mesajı aşağı itmiyor.
+- Yanıtlardaki bir resme tıklayınca açılan büyük görünümde yanıtlardaki tüm resimler arasında gezilebiliyor: bilgisayarda
+  sol / sağ ok tuşlarıyla ya da yandaki oklarla, telefonda parmakla sağa / sola kaydırarak. Üstte kaçıncı resimde
+  olduğunuz görünüyor (örn. 2 / 5).
+- Talep durumu bağlı bir hazır yanıt gönderildikten sonra "Talep … durumuna çekilecektir. Onaylıyor musunuz?" diye
+  soruluyor; onaylanırsa talebin durumu değişiyor, vazgeçilirse durum aynı kalıyor. İç notlarda sorulmuyor.
+- Yanıta eklenen dosyalar küçük kutucuklar hâlinde görünüyor; resimlerin önizlemesi çıkıyor. Resmin köşesindeki kalem
+  simgesiyle göndermeden önce resmin üzerine çizim yapılabiliyor (kalem, fosforlu kalem, dikdörtgen, ok, silgi). Çizim
+  kaydedilince resim çizimli hâliyle gönderiliyor; kalem simgesine yeniden dokunarak çizim düzenlenebiliyor.
+
+Hazır Yanıtlar
+- Hazır yanıta isteğe bağlı olarak bir talep durumu (örn. Cevaplandı) bağlanabiliyor. Bağlı durum listede ve talep
+  detayındaki hazır yanıt listesinde görünüyor.

@@ -10,7 +10,8 @@
             <div class="card-body">
                 <p class="text-muted small mb-3">
                     Talep detayında yanıt yazarken tek tıkla eklenen metinler. Destek ekibinde ortaktır: buradaki değişiklik
-                    tüm yöneticiler için geçerlidir. Pasif yanıtlar yanıt kutusunda görünmez.
+                    tüm yöneticiler için geçerlidir. Pasif yanıtlar yanıt kutusunda görünmez. Yanıta talep durumu
+                    bağlanırsa yanıt gönderildikten sonra talebin o duruma çekilmesi sorulur.
                 </p>
                 <div class="d-flex mb-3">
                     <input type="search" class="form-control form-control-sm cr-search"
@@ -39,6 +40,7 @@
                                     <th class="actions-col">İşlemler</th>
                                     <th class="d-none d-md-table-cell">Sıra</th>
                                     <th>Başlık / Metin</th>
+                                    <th class="d-none d-md-table-cell">Talep Durumu</th>
                                     <th class="d-none d-lg-table-cell">Ekleyen</th>
                                     <th class="d-none d-xl-table-cell">Son Değişiklik</th>
                                     <th class="text-center">Durum</th>
@@ -62,6 +64,19 @@
                                         <td class="cr-text-cell">
                                             <div class="fw-semibold text-break">{{ item.title }}</div>
                                             <div class="small text-muted cr-preview" [title]="item.text">{{ item.text }}</div>
+                                            <!-- Telefonda durum kolonu gizli: durum metnin altında yazar -->
+                                            @if (item.requestStatusName) {
+                                                <div class="small text-muted d-md-none mt-1">
+                                                    <i class="fa-solid fa-arrow-right me-1"></i>{{ item.requestStatusName }}
+                                                </div>
+                                            }
+                                        </td>
+                                        <td class="d-none d-md-table-cell text-break">
+                                            @if (item.requestStatusName) {
+                                                <i class="fa-solid fa-arrow-right me-1 text-muted"></i>{{ item.requestStatusName }}
+                                            } @else {
+                                                <span class="text-muted">-</span>
+                                            }
                                         </td>
                                         <td class="d-none d-lg-table-cell text-break">{{ item.createdByUserName || '-' }}</td>
                                         <td class="d-none d-xl-table-cell small text-muted text-nowrap">{{ lastChanged(item) | date:'dd.MM.yyyy HH:mm' }}</td>
@@ -74,7 +89,7 @@
                                         </td>
                                     </tr>
                                 } @empty {
-                                    <tr><td colspan="6" class="text-center text-muted py-4">Kayıt bulunamadı.</td></tr>
+                                    <tr><td colspan="7" class="text-center text-muted py-4">Kayıt bulunamadı.</td></tr>
                                 }
                             </tbody>
                         </table>
@@ -149,6 +164,21 @@
                                 <div class="form-text">Yanıt kutusunda bu sıraya göre listelenir.</div>
                             }
                         </div>
+                        @if (statuses.length) {
+                            <div class="mb-3">
+                                <label class="form-label" for="crStatus">Gönderildikten Sonra Talep Durumu</label>
+                                <select id="crStatus" class="form-select cr-status" name="requestStatusId" [(ngModel)]="form.requestStatusId">
+                                    <option value="">Durum değiştirilmesin</option>
+                                    @for (status of statusOptions; track status.id) {
+                                        <option [value]="status.id">{{ status.name }}{{ status.isBlocked ? ' (pasif)' : '' }}</option>
+                                    }
+                                </select>
+                                <div class="form-text">
+                                    Seçilirse bu yanıt gönderildikten sonra "Talep bu duruma çekilecektir, onaylıyor musunuz?" diye
+                                    sorulur; onaylanmazsa durum değişmez.
+                                </div>
+                            </div>
+                        }
                         @if (isEdit) {
                             <div class="form-check form-switch">
                                 <input class="form-check-input" type="checkbox" id="crBlocked" name="isBlocked" [(ngModel)]="form.isBlocked">

@@ -36,6 +36,10 @@ import { CompanyContactsPanel } from '@app/components/company-contacts-panel/com
 import { RequestRemindersPanel } from '@app/components/request-reminders-panel/request-reminders-panel';
 import { RequestChecklistPanel } from '@app/components/request-checklist-panel/request-checklist-panel';
 import { MentionSuggestions } from '@app/components/mention-suggestions/mention-suggestions';
+import { ImageLightbox, LightboxImage } from '@app/components/image-lightbox/image-lightbox';
+import { AttachmentTiles } from '@app/components/attachment-tiles/attachment-tiles';
+import { ImageAnnotator } from '@app/components/image-annotator/image-annotator';
+import { AnnotatedImage, AnnotationShape, isAnnotatableImage } from '@/app/utils/image-annotation';
 import { sanitizeAttachmentFileName } from '@/app/utils/file-security';
 import {
     ATTACHMENT_ACCEPT,
@@ -46,6 +50,7 @@ import {
     isFileDrag,
     MAX_REQUEST_ATTACHMENTS,
     mergeAttachments,
+    replaceAttachment,
     saveAttachmentBlob,
 } from '@/app/utils/request-attachment';
 import { formatDateTime, fullName, getRelativeTimeLabel, isRequestClosed, toTime } from '@/app/utils/support-request.utils';
@@ -69,6 +74,13 @@ const QUICK_FIELD_LABELS: Record<QuickField, string> = {
     assignedUserId: 'Atanan kişi',
 };
 
+// Hazır yanıta bağlı durum: yanıt gönderilince talebin çekilmesi sorulan durum
+interface CannedStatusTarget {
+    id: string;
+    name: string;
+    notifyRequester: boolean;
+}
+
 // Yanıt akışındaki kayıt: mesaj ya da değişiklik geçmişi satırı (tarihe göre birlikte sıralanır)
 type ThreadItem =
     | { kind: 'message'; key: string; date: number; message: UserRequestMessageResponse }
@@ -80,7 +92,7 @@ const MAX_RATING_COMMENT_LENGTH = 1000;
     selector: 'app-user-request-detail-page',
     imports: [
         CommonModule, FormsModule, RouterModule, ConfirmModal, CompanyContactsPanel, RequestRemindersPanel, RequestChecklistPanel,
-        MentionSuggestions,
+        MentionSuggestions, ImageLightbox, AttachmentTiles, ImageAnnotator,
     ],
     templateUrl: './user-request-detail.html',
     styleUrl: './user-request-detail.scss',
@@ -94,6 +106,8 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     @ViewChild('messageFileInput') private messageFileInputRef?: ElementRef<HTMLInputElement>;
     @ViewChild('replyTextarea') private replyTextareaRef?: ElementRef<HTMLTextAreaElement>;
     private shouldScrollToBottom = false;
+    // Kullanıcı akışta yukarı kaymadıkça akış en altta tutulur: sonradan gelen geçmiş kaydı ya da resim son mesajı aşağı itmez.
+    private stickToBottom = true;
     private signalRSubscription: Subscription | null = null;
     private activitySubscription: Subscription | null = null;
     private resyncSubscription: Subscription | null = null;
@@ -130,6 +144,11 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     replyAttempted = false;
     sending = false;
     dragActive = false;
+    // Eklenen resmin üzerine gönderilmeden çizim (yeni talep formundaki gibi). annotations: çizimli dosya → çizimsiz
+    // hâli ve çizimler; resim yeniden açılınca eski çizimler de düzenlenebilsin diye tutulur.
+    annotating: { file: File; source: File; shapes: AnnotationShape[] } | null = null;
+    annotationError = '';
+    readonly annotations = new WeakMap<File, { source: File; shapes: AnnotationShape[] }>();
     // İç not: yalnız destek yöneticileri görür (her gönderimden sonra kapanır, yanlışlıkla iç not kalmasın)
     composeInternal = false;
     // Şirket kullanıcısı mesajdan sonra yenisini kısa bir süre gönderemez (sınırı API uygular; burada geri sayım)
@@ -148,6 +167,9 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     showCannedReplies = false;
     cannedReplyToDelete: CannedReply | null = null;
     cannedSaving = false;
+    // Yanıt kutusuna eklenen son durum bağlı hazır yanıtın durumu: yanıt gönderilince talebin bu duruma çekilmesi sorulur
+    private pendingCannedStatus: CannedStatusTarget | null = null;
+    cannedStatusPrompt: CannedStatusTarget | null = null;
 
     // Çözüm onayı ve puan (talep sahibi tarafı)
     showRatingModal = false;
@@ -169,8 +191,9 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     // "Benzer yeni talep aç" bağlantısının adres parametreleri
     similarRequestQuery: Params = {};
 
-    previewImageUrl: string | null = null;
-    previewImageName: string | null = null;
+    // Resim önizlemesi: akıştaki yüklenmiş resimler mesaj sırasıyla galeride gezilir (açık olanın mesaj id'si)
+    previewImageId: string | null = null;
+    galleryImages: LightboxImage[] = [];
 
     // Ekler herkese açık adreste durmaz; yetkili uçtan Blob olarak indirilir. Resimler blob: adresiyle gösterilir
     // (mesaj id → adres), sayfadan çıkılınca adresler bırakılır.
@@ -229,8 +252,9 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         }
     }
 
+    // Mesajlar talepten önce gelirse akış henüz ekranda değildir; kaydırma akış görünene kadar bekler.
     ngAfterViewChecked(): void {
-        if (this.shouldScrollToBottom) {
+        if (this.shouldScrollToBottom && this.chatBodyRef) {
             this.scrollToBottom();
             this.shouldScrollToBottom = false;
         }
@@ -254,7 +278,9 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
 
     @HostListener('document:keydown.escape')
     onEscape(): void {
-        if (this.previewImageUrl) {
+        // Çizim penceresi Esc'i kendisi karşılar (kapanır); arkadaki pencereler açık kalır.
+        if (this.annotating) return;
+        if (this.previewImageId) {
             this.closeImagePreview();
         } else if (this.showRatingModal && !this.ratingSaving) {
             this.showRatingModal = false;
@@ -270,6 +296,17 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     private scrollToBottom(): void {
         const el = this.chatBodyRef?.nativeElement;
         if (el) el.scrollTop = el.scrollHeight;
+    }
+
+    // Alta 40px'ten yakınken akış en altta tutulur; kullanıcı yukarı kaydırınca bırakılır.
+    onThreadScroll(): void {
+        const el = this.chatBodyRef?.nativeElement;
+        if (el) this.stickToBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+    }
+
+    // Resim yüklenince akış uzar; kullanıcı alttaysa son mesaj yeniden gösterilir.
+    onThreadImageLoad(): void {
+        if (this.stickToBottom) this.scrollToBottom();
     }
 
     // ── Anlık mesaj ve talep değişiklikleri (SignalR) ──
@@ -402,6 +439,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
             this.buildMessageParts();
             this.buildThread();
             this.loadImageAttachments();
+            this.refreshGalleryImages();
             this.shouldScrollToBottom = true;
             if (!document.hidden) this.markMessagesRead();
         } catch {
@@ -420,6 +458,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
             this.history = [];
         }
         this.buildThread();
+        if (this.stickToBottom) this.shouldScrollToBottom = true;
     }
 
     private buildThread(): void {
@@ -932,9 +971,46 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         this.attachmentErrors = errors;
     }
 
-    removeAttachment(index: number): void {
-        this.attachmentFiles = this.attachmentFiles.filter((_, i) => i !== index);
+    removeAttachment(file: File): void {
+        this.attachmentFiles = this.attachmentFiles.filter(f => f !== file);
         this.attachmentErrors = [];
+    }
+
+    // ── Eklenen resmin üzerine çizim ──
+    get hasAnnotatableAttachment(): boolean {
+        return this.attachmentFiles.some(isAnnotatableImage);
+    }
+
+    // Daha önce çizilmiş resim çizimsiz hâli ve çizimleriyle açılır; eski çizimler de silinip düzenlenebilir.
+    openAnnotator(file: File): void {
+        if (this.sending) return;
+        const previous = this.annotations.get(file);
+        this.annotationError = '';
+        this.annotating = { file, source: previous?.source ?? file, shapes: previous?.shapes ?? [] };
+    }
+
+    // Çizimli resim ekte eski resmin yerine geçer. Dosya kurallara uymazsa (örn. 5 MB'ı geçerse) pencere açık kalır,
+    // nedeni pencerede yazar. Pencere açıkken resim ekten çıktıysa (yanıt gönderildi vb.) kayıt yok sayılır.
+    onAnnotationSaved(result: AnnotatedImage): void {
+        const current = this.annotating;
+        const index = current ? this.attachmentFiles.indexOf(current.file) : -1;
+        if (!current || index < 0) {
+            this.annotating = null;
+            return;
+        }
+
+        const { files, error } = replaceAttachment(this.attachmentFiles, index, result.file);
+        if (error !== null) {
+            this.annotationError = error;
+            return;
+        }
+        this.attachmentFiles = files;
+        if (result.shapes.length) this.annotations.set(files[index], { source: current.source, shapes: result.shapes });
+        this.annotating = null;
+    }
+
+    closeAnnotator(): void {
+        this.annotating = null;
     }
 
     clearAttachments(): void {
@@ -956,6 +1032,8 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         }
 
         const isInternal = this.hasAdminRole && this.composeInternal;
+        // İç notta durum sorulmaz: hazır yanıt müşteriye gitmedi
+        const cannedStatus = isInternal ? null : this.pendingCannedStatus;
         this.sending = true;
         try {
             if (this.attachmentFiles.length) {
@@ -977,12 +1055,14 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
             }
 
             this.newMessage = '';
+            this.pendingCannedStatus = null;
             this.clearAttachments();
             this.replyAttempted = false;
             this.showCannedReplies = false;
             this.composeInternal = false;
             if (!this.hasAdminRole) this.messageCooldown.start();
             await Promise.all([this.loadRequest(), this.loadMessages(), this.loadHistory()]);
+            this.askCannedStatusChange(cannedStatus);
         } catch (err) {
             // Süre dolmadan gönderildi (ör. başka sekmeden yazılmış): yazılan metin kalır, geri sayım başlar
             if (isMessageTooSoonError(err)) {
@@ -1002,11 +1082,52 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         if (this.showCannedReplies) this.loadCannedReplies();
     }
 
+    // Durum bağlı yanıt eklenince durum hatırlanır; birden çok eklenirse son eklenenin durumu sorulur
     insertCannedReply(reply: CannedReply): void {
         const current = this.newMessage.trimEnd();
         this.newMessage = current ? `${current}\n\n${reply.text}` : reply.text;
+        if (reply.requestStatusId) {
+            const status = this.statuses.find(s => s.id === reply.requestStatusId);
+            this.pendingCannedStatus = {
+                id: reply.requestStatusId,
+                name: status?.name ?? reply.requestStatusName ?? '',
+                notifyRequester: !!status?.notifyRequester,
+            };
+        }
         this.showCannedReplies = false;
         setTimeout(() => this.replyTextareaRef?.nativeElement.focus());
+    }
+
+    // Yanıt kutusu boşaltılınca eklenen hazır yanıtın durum sorusu da düşer
+    onNewMessageChange(value: string): void {
+        if (!value.trim()) this.pendingCannedStatus = null;
+    }
+
+    // Talep zaten o durumdaysa, durum silinmiş ya da pasif yapılmışsa sorulmaz.
+    // Durum listesi alınamadıysa hazır yanıttaki adla sorulur; yetkiyi ve durumu API denetler.
+    private askCannedStatusChange(target: CannedStatusTarget | null): void {
+        if (!target || !this.request || this.request.statusId === target.id) return;
+        const status = this.statuses.find(s => s.id === target.id);
+        if (this.statuses.length && (!status || status.isBlocked)) return;
+        this.cannedStatusPrompt = status
+            ? { id: status.id, name: status.name, notifyRequester: !!status.notifyRequester }
+            : target;
+    }
+
+    get cannedStatusMessage(): string {
+        const prompt = this.cannedStatusPrompt;
+        if (!prompt) return '';
+        const name = prompt.name ? `"${prompt.name}"` : 'hazır yanıta bağlı';
+        const mail = prompt.notifyRequester ? ' Talep sahibine durum e-postası gider.' : '';
+        return `Talep ${name} durumuna çekilecektir. Onaylıyor musunuz?${mail}`;
+    }
+
+    // Hata olursa saveQuickField bildirir; pencere iki durumda da kapanır (durum sağ panelden de değiştirilebilir)
+    async confirmCannedStatusChange(): Promise<void> {
+        const prompt = this.cannedStatusPrompt;
+        if (!prompt || this.quickSaving) return;
+        await this.saveQuickField('statusId', prompt.id);
+        this.cannedStatusPrompt = null;
     }
 
     // Yazılan metni ekibin ortak hazır yanıtlarına ekler
@@ -1221,6 +1342,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
                 .then(blob => {
                     if (this.destroyed) return;
                     this.attachmentImageUrls = { ...this.attachmentImageUrls, [id]: URL.createObjectURL(blob) };
+                    this.refreshGalleryImages();
                 })
                 .catch(() => this.failedAttachmentIds.add(id))
                 .finally(() => this.loadingAttachmentIds.delete(id));
@@ -1241,15 +1363,28 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     }
 
     openImagePreview(message: UserRequestMessageResponse): void {
-        const url = this.attachmentImageUrls[message.id];
-        if (!url) return;
-        this.previewImageUrl = url;
-        this.previewImageName = this.getAttachmentFileName(message);
+        if (!this.attachmentImageUrls[message.id]) return;
+        this.refreshGalleryImages();
+        this.previewImageId = message.id;
     }
 
     closeImagePreview(): void {
-        this.previewImageUrl = null;
-        this.previewImageName = null;
+        this.previewImageId = null;
+    }
+
+    // Galeri listesi yalnız değişince yeniden kurulur (şablonda getter her denetimde yeni dizi üretirdi). Resimler geç
+    // yüklendikçe listeye girer; açık resim id ile tutulduğu için yerinden kaymaz, listeden çıkarsa önizleme kapanır.
+    private refreshGalleryImages(): void {
+        this.galleryImages = this.messages
+            .filter(message => !!this.attachmentImageUrls[message.id])
+            .map(message => ({
+                id: message.id,
+                url: this.attachmentImageUrls[message.id],
+                name: this.getAttachmentFileName(message),
+            }));
+        if (this.previewImageId && !this.galleryImages.some(image => image.id === this.previewImageId)) {
+            this.closeImagePreview();
+        }
     }
 
     getAttachmentTypeLabel(message: UserRequestMessageResponse): string {

@@ -11,6 +11,9 @@ export interface CannedReply {
     id: string;
     title: string;
     text: string;
+    // Yanıt gönderilince sorulacak talep durumu; boşsa sorulmaz
+    requestStatusId: string | null;
+    requestStatusName: string | null;
 }
 
 // Destek yöneticilerinin ortak hazır yanıtları (API'de, ekip içinde ortak). Yalnız destek yöneticisi çağırabilir.
@@ -42,7 +45,13 @@ export class CannedRepliesService {
     // Yanıt kutusunda kullanılan aktif hazır yanıtlar
     async getAll(): Promise<CannedReply[]> {
         const response = await this.getAllRaw();
-        return (response?.data ?? []).map(item => ({ id: item.id, title: item.title, text: item.text }));
+        return (response?.data ?? []).map(item => ({
+            id: item.id,
+            title: item.title,
+            text: item.text,
+            requestStatusId: item.requestStatusId || null,
+            requestStatusName: item.requestStatusName || null,
+        }));
     }
 
     // Yazılan metni hazır yanıt olarak ekler; başlık metnin başından üretilir. Güncel listeyi döner.

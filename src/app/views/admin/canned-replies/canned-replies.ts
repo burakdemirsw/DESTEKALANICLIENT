@@ -5,8 +5,11 @@ import { ActivatedRoute } from '@angular/router';
 import { RowActions } from '@app/components/row-actions/row-actions';
 import { ConfirmModal } from '@app/components/confirm-modal';
 import { CannedRepliesService } from '@core/services/canned-replies.service';
+import { RequestStatusesService } from '@core/services/request-statuses.service';
 import { UrlQueryStateService } from '@core/services/url-query-state.service';
+import { AuthStateService } from '@core/services/auth-state.service';
 import { CannedReplyResponse } from '@core/models/canned-reply/canned-reply.models';
+import { RequestStatusResponse } from '@core/models/request-status/request-status.models';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
 
 interface CannedReplyForm {
@@ -14,16 +17,19 @@ interface CannedReplyForm {
     text: string;
     order: number | null;
     isBlocked: boolean;
+    // '' : durum sorulmaz
+    requestStatusId: string;
 }
 
 const MAX_TITLE_LENGTH = 100;
 const SEARCH_DEBOUNCE_MS = 400;
 
 function emptyForm(order: number): CannedReplyForm {
-    return { title: '', text: '', order, isBlocked: false };
+    return { title: '', text: '', order, isBlocked: false, requestStatusId: '' };
 }
 
 // Destek yöneticilerinin ortak hazır yanıtları: talep detayındaki yanıt kutusuna tek tıkla eklenen metinler.
+// Yanıta isteğe bağlı bir talep durumu bağlanır: yanıt gönderilince talep detayı talebi o duruma çekmeyi sorar.
 // Liste ucu sayfalı değil; arama ve sayfalama tarayıcıda yapılır. Yalnız yönetici.
 @Component({
     selector: 'app-canned-replies-page',
@@ -59,8 +65,13 @@ export class CannedRepliesPage implements OnInit, OnDestroy {
     deleteTarget: CannedReplyResponse | null = null;
     deleting = false;
 
+    // Yanıta bağlanabilecek talep durumları (alınamazsa seçim gösterilmez, yanıttaki durum korunur)
+    statuses: RequestStatusResponse[] = [];
+
     constructor(
         private service: CannedRepliesService,
+        private statusService: RequestStatusesService,
+        private authStateService: AuthStateService,
         private urlState: UrlQueryStateService,
         private route: ActivatedRoute,
     ) {}
@@ -68,6 +79,7 @@ export class CannedRepliesPage implements OnInit, OnDestroy {
     ngOnInit(): void {
         this.readStateFromUrl();
         this.loadItems();
+        this.loadStatuses();
     }
 
     ngOnDestroy(): void {
@@ -95,6 +107,11 @@ export class CannedRepliesPage implements OnInit, OnDestroy {
             : '';
     }
 
+    // Pasif durum yeni seçilmez; düzenlenen yanıtta seçili olan listede kalır
+    get statusOptions(): RequestStatusResponse[] {
+        return this.statuses.filter(status => !status.isBlocked || status.id === this.form.requestStatusId);
+    }
+
     get canSave(): boolean {
         return !this.saving && !this.titleError && !this.textError && !this.orderError;
     }
@@ -117,11 +134,25 @@ export class CannedRepliesPage implements OnInit, OnDestroy {
         this.writeStateToUrl();
     }
 
+    private async loadStatuses(): Promise<void> {
+        try {
+            const response = await this.statusService.getPaged({
+                companyId: this.authStateService.profile?.companyId ?? '',
+                pageNumber: 1,
+                pageSize: 1000,
+            });
+            this.statuses = [...(response?.data?.items ?? [])].sort((a, b) => a.order - b.order);
+        } catch {
+            this.statuses = [];
+        }
+    }
+
     applyFilterAndPaging(): void {
         const term = this.filterText.trim().toLocaleLowerCase('tr');
         this.filteredItems = term
             ? this.items.filter(item =>
-                [item.title, item.text, item.createdByUserName].some(value => (value ?? '').toLocaleLowerCase('tr').includes(term)))
+                [item.title, item.text, item.createdByUserName, item.requestStatusName]
+                    .some(value => (value ?? '').toLocaleLowerCase('tr').includes(term)))
             : [...this.items];
 
         this.totalPages = Math.max(1, Math.ceil(this.filteredItems.length / this.pageSize));
@@ -172,6 +203,7 @@ export class CannedRepliesPage implements OnInit, OnDestroy {
             text: item.text ?? '',
             order: item.order,
             isBlocked: item.isBlocked,
+            requestStatusId: item.requestStatusId ?? '',
         };
         this.modalError = '';
         this.showModal = true;
@@ -189,11 +221,12 @@ export class CannedRepliesPage implements OnInit, OnDestroy {
         const title = this.form.title.trim();
         const text = this.form.text.trim();
         const order = this.form.order ?? 0;
+        const requestStatusId = this.form.requestStatusId || null;
         try {
             if (this.selectedItem) {
-                await this.service.update(this.selectedItem.id, { title, text, order, isBlocked: this.form.isBlocked });
+                await this.service.update(this.selectedItem.id, { title, text, order, isBlocked: this.form.isBlocked, requestStatusId });
             } else {
-                await this.service.create({ title, text, order });
+                await this.service.create({ title, text, order, requestStatusId });
             }
             this.showModal = false;
             showToast('success', wasEdit ? 'Hazır yanıt güncellendi.' : 'Hazır yanıt eklendi.');
