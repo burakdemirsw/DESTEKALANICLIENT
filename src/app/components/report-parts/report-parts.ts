@@ -2,28 +2,62 @@ import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core
 import { RouterLink } from '@angular/router';
 import { ReportPagerState, ReportSortState } from '@/app/utils/report-table';
 import {
+    compareCount,
+    compareDuration,
+    comparePercent,
+    compareRating,
     completionPercent,
     formatDuration,
     formatPercent,
     formatRating,
+    ReportDelta,
     RequestMetrics,
     withinTargetPercent,
 } from '@/app/utils/request-reports';
 
 // Rapor sayfalarının ortak parçaları. Görünüm src/assets/scss/pages/_reports.scss (.rp-*) ve _support.scss'tedir (.sa-*).
 
-/** Dönemin özet şeridi: açılan, tamamlanan, açık, iptal, çözüm süresi, hedef süre uyumu, memnuniyet. Sayfa ek kart
- *  verecekse içerik olarak (<div class="sa-kpi">) şeridin sonuna eklenir. */
+/** Önceki döneme göre değişim: ok + "+12 (%27)". Kötüleşme kırmızı, diğerleri gri. */
+@Component({
+    selector: 'app-report-delta',
+    template: `
+        @if (delta) {
+            <span class="rp-delta" [class.rp-delta--worse]="delta.worse" [attr.title]="title || null">
+                <i class="fa-solid" [class.fa-arrow-up]="delta.direction === 'up'" [class.fa-arrow-down]="delta.direction === 'down'"
+                   [class.fa-minus]="delta.direction === 'same'" aria-hidden="true"></i>{{ delta.label }}<span class="visually-hidden"> önceki döneme göre</span>
+            </span>
+        }
+    `,
+})
+export class ReportDeltaLabel {
+    @Input() delta: ReportDelta | null = null;
+    @Input() title = '';
+}
+
+interface SummaryDelta {
+    delta: ReportDelta | null;
+    title: string;
+}
+
+/** Dönemin özet şeridi: açılan, tamamlanan, açık, iptal, çözüm süresi, hedef süre uyumu, memnuniyet. previous verilirse
+ *  her kartta önceki döneme göre değişim yazar. Sayfa ek kart verecekse içerik olarak (<div class="sa-kpi">) şeridin
+ *  sonuna eklenir. */
 @Component({
     selector: 'app-report-summary',
+    imports: [ReportDeltaLabel],
     templateUrl: './report-summary.html',
 })
-export class ReportSummary {
+export class ReportSummary implements OnChanges {
     @Input({ required: true }) metrics!: RequestMetrics;
+    @Input() previous: RequestMetrics | null = null;
+    // Önceki dönemin tarihleri (ipucunda yazar)
+    @Input() previousText = '';
 
     readonly formatDuration = formatDuration;
     readonly formatPercent = formatPercent;
     readonly formatRating = formatRating;
+
+    deltas: Record<'opened' | 'completion' | 'cancelled' | 'resolution' | 'target' | 'satisfaction', SummaryDelta> | null = null;
 
     get completion(): number | null {
         return completionPercent(this.metrics);
@@ -32,9 +66,41 @@ export class ReportSummary {
     get withinTarget(): number | null {
         return withinTargetPercent(this.metrics);
     }
+
+    ngOnChanges(): void {
+        const current = this.metrics;
+        const previous = this.previous;
+        if (!previous) {
+            this.deltas = null;
+            return;
+        }
+        const title = (value: string) => `Önceki dönem${this.previousText ? ` (${this.previousText})` : ''}: ${value}`;
+        const previousCompletion = completionPercent(previous);
+        const previousTarget = withinTargetPercent(previous);
+        this.deltas = {
+            opened: { delta: compareCount(current.opened, previous.opened), title: title(`${previous.opened} talep`) },
+            completion: {
+                delta: comparePercent(completionPercent(current), previousCompletion, 'higher'),
+                title: title(`${previous.completed} tamamlanan, ${formatPercent(previousCompletion)}`),
+            },
+            cancelled: { delta: compareCount(current.cancelled, previous.cancelled), title: title(`${previous.cancelled} iptal`) },
+            resolution: {
+                delta: compareDuration(current.avgResolutionMinutes, previous.avgResolutionMinutes),
+                title: title(formatDuration(previous.avgResolutionMinutes)),
+            },
+            target: {
+                delta: comparePercent(withinTargetPercent(current), previousTarget, 'higher'),
+                title: title(formatPercent(previousTarget)),
+            },
+            satisfaction: {
+                delta: compareRating(current.avgSatisfaction, previous.avgSatisfaction),
+                title: title(formatRating(previous.avgSatisfaction)),
+            },
+        };
+    }
 }
 
-/** Yükleniyor / hata / boş sonuç / sınıra takılan dönem bilgisi */
+/** Yükleniyor / hata / boş sonuç / sınıra takılan dönem bilgisi; karşılaştırmada önceki dönemin durumu */
 @Component({
     selector: 'app-report-status',
     templateUrl: './report-status.html',
@@ -45,6 +111,10 @@ export class ReportStatus {
     @Input() loadError = false;
     @Input() count = 0;
     @Input() totalCount = 0;
+    // Önceki dönem alınamadıysa karşılaştırma gösterilmez
+    @Input() previousError = false;
+    @Input() previousCount = 0;
+    @Input() previousTotalCount = 0;
     @Output() retry = new EventEmitter<void>();
 }
 

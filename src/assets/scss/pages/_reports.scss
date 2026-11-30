@@ -38,6 +38,30 @@
     font-size: 0.875rem;
 }
 
+// Önceki döneme göre değişim: gri; yalnız kötüleşme kırmızı (bkz. request-reports.ts DeltaPolarity)
+.rp-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--#{$prefix}secondary-color);
+    font-family: var(--#{$prefix}font-monospace);
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+
+    > i {
+        font-size: 0.625rem;
+    }
+
+    &--worse {
+        color: var(--#{$prefix}danger);
+    }
+}
+
+.rp-kpi-delta {
+    margin-top: 0.375rem;
+}
+
 // Panel başlığında arama kutusu
 .rp-search {
     width: 100%;
@@ -289,7 +313,7 @@
     background: var(--#{$prefix}purple);
 
     &--muted {
-        background: #a1a1aa;
+        background: #8b8b94; // beyaz zeminde en az 3:1 kontrast
     }
 }
 
@@ -330,7 +354,7 @@
     background: var(--#{$prefix}purple);
 
     &--muted {
-        background: #a1a1aa;
+        background: #8b8b94; // beyaz zeminde en az 3:1 kontrast
     }
 }
 

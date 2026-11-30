@@ -17,3 +17,17 @@
     hesaplandı. Kesin sonuç için aralığı daraltın.
   </div>
 }
+
+@if (loaded && !loadError && count) {
+  @if (previousError) {
+    <div class="rp-note mb-3">
+      <i class="fa-solid fa-circle-info me-2"></i>Önceki dönemin talepleri alınamadı; karşılaştırma gösterilmiyor.
+      <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline" (click)="retry.emit()">Tekrar dene</button>
+    </div>
+  } @else if (previousCount < previousTotalCount) {
+    <div class="rp-note mb-3">
+      <i class="fa-solid fa-circle-info me-2"></i>Önceki dönemde {{ previousTotalCount }} talep var; karşılaştırma ilk
+      {{ previousCount }} talep üzerinden yapıldı.
+    </div>
+  }
+}

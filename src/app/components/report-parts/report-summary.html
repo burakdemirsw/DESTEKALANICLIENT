@@ -2,7 +2,11 @@
   <div class="sa-kpi">
     <div class="sa-kpi-label">Açılan Talep</div>
     <div class="sa-kpi-figures"><span class="sa-kpi-value">{{ metrics.opened }}</span></div>
-    <div class="rp-kpi-note">Seçilen dönemde</div>
+    @if (deltas) {
+      <div class="rp-kpi-delta"><app-report-delta [delta]="deltas.opened.delta" [title]="deltas.opened.title" /></div>
+    } @else {
+      <div class="rp-kpi-note">Seçilen dönemde</div>
+    }
   </div>
   <div class="sa-kpi">
     <div class="sa-kpi-label">Tamamlanan</div>
@@ -10,6 +14,9 @@
       <span class="sa-kpi-value">{{ metrics.completed }}</span>
       <span class="sa-kpi-share">{{ formatPercent(completion) }}</span>
     </div>
+    @if (deltas) {
+      <div class="rp-kpi-delta"><app-report-delta [delta]="deltas.completion.delta" [title]="deltas.completion.title" /></div>
+    }
     <div class="sa-meter"><span [style.width.%]="completion ?? 0"></span></div>
   </div>
   <div class="sa-kpi">
@@ -24,15 +31,24 @@
   <div class="sa-kpi">
     <div class="sa-kpi-label">İptal</div>
     <div class="sa-kpi-figures"><span class="sa-kpi-value">{{ metrics.cancelled }}</span></div>
+    @if (deltas) {
+      <div class="rp-kpi-delta"><app-report-delta [delta]="deltas.cancelled.delta" [title]="deltas.cancelled.title" /></div>
+    }
   </div>
   <div class="sa-kpi">
     <div class="sa-kpi-label">Ort. Çözüm Süresi</div>
     <div class="sa-kpi-figures"><span class="sa-kpi-value">{{ formatDuration(metrics.avgResolutionMinutes) }}</span></div>
+    @if (deltas) {
+      <div class="rp-kpi-delta"><app-report-delta [delta]="deltas.resolution.delta" [title]="deltas.resolution.title" /></div>
+    }
     <div class="rp-kpi-note">Ortanca {{ formatDuration(metrics.medianResolutionMinutes) }}</div>
   </div>
   <div class="sa-kpi">
     <div class="sa-kpi-label">Hedef Sürede Kapanan</div>
     <div class="sa-kpi-figures"><span class="sa-kpi-value">{{ formatPercent(withinTarget) }}</span></div>
+    @if (deltas) {
+      <div class="rp-kpi-delta"><app-report-delta [delta]="deltas.target.delta" [title]="deltas.target.title" /></div>
+    }
     <div class="rp-kpi-note">
       @if (metrics.withTargetCount) {
         {{ metrics.withinTargetCount }} / {{ metrics.withTargetCount }} talep
@@ -49,6 +65,9 @@
         <span class="rp-kpi-unit">/ 5</span>
       }
     </div>
+    @if (deltas) {
+      <div class="rp-kpi-delta"><app-report-delta [delta]="deltas.satisfaction.delta" [title]="deltas.satisfaction.title" /></div>
+    }
     <div class="rp-kpi-note">{{ metrics.ratedCount }} değerlendirme</div>
   </div>
   <ng-content />

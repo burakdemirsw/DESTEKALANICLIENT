@@ -70,6 +70,42 @@ export function reportRangeError(range: ReportDateRange): string {
     return '';
 }
 
+// Karşılaştırılan önceki dönem. Ay / yıl bazlı dönemler takvimle kayar (Geçen Ay → bir önceki ay, Bu Ay 1-30 Kasım →
+// 1-30 Ekim, Bu Yıl → geçen yılın aynı günlerine kadar); ay sonunda biten dönem önceki ayın sonunda biter. Son 30 Gün
+// ve özel aralıkta hemen önceki aynı uzunlukta dönem alınır.
+const PREVIOUS_MONTH_SHIFT: Partial<Record<ReportPeriodKey, number>> = {
+    'bu-ay': 1,
+    'gecen-ay': 1,
+    'son-3-ay': 3,
+    'son-12-ay': 12,
+    'bu-yil': 12,
+    'gecen-yil': 12,
+};
+
+export function previousReportRange(period: ReportPeriodKey, range: ReportDateRange): ReportDateRange | null {
+    const start = parseDateKey(range.startDate);
+    const end = parseDateKey(range.endDate);
+    if (!start || !end || end < start) return null;
+
+    const months = PREVIOUS_MONTH_SHIFT[period];
+    if (months) {
+        const endsAtMonthEnd = new Date(end.getFullYear(), end.getMonth(), end.getDate() + 1).getDate() === 1;
+        return { startDate: toDateKey(shiftMonths(start, months, false)), endDate: toDateKey(shiftMonths(end, months, endsAtMonthEnd)) };
+    }
+
+    const days = reportRangeDays(range);
+    return {
+        startDate: toDateKey(new Date(start.getFullYear(), start.getMonth(), start.getDate() - days)),
+        endDate: toDateKey(new Date(start.getFullYear(), start.getMonth(), start.getDate() - 1)),
+    };
+}
+
+// Tarihi verilen ay kadar geri alır; gün hedef ayda yoksa ayın son günü olur
+function shiftMonths(date: Date, months: number, toMonthEnd: boolean): Date {
+    const lastDay = new Date(date.getFullYear(), date.getMonth() - months + 1, 0).getDate();
+    return new Date(date.getFullYear(), date.getMonth() - months, toMonthEnd ? lastDay : Math.min(date.getDate(), lastDay));
+}
+
 // 2026-11-30 → 30.11.2026
 export function formatReportDate(key: string): string {
     const date = parseDateKey(key);

@@ -1,22 +1,25 @@
 import { Component, OnInit } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ReportFilters } from '@app/components/report-filters/report-filters';
-import { MatrixAxisItem, ReportMatrix, ReportStatus } from '@app/components/report-parts/report-parts';
+import { MatrixAxisItem, ReportDeltaLabel, ReportMatrix, ReportStatus } from '@app/components/report-parts/report-parts';
 import { WorkingHoursService } from '@core/services/working-hours.service';
 import { WorkingHourDay } from '@core/models/working-hour/working-hour.models';
 import { UserRequestResponse } from '@core/models/user-request/user-request.models';
 import { downloadCsv } from '@/app/utils/csv-export';
 import { isWithinWorkingDays } from '@/app/utils/working-hours';
-import { reportRangeDays } from '@/app/utils/report-period';
+import { ReportDateRange, reportRangeDays } from '@/app/utils/report-period';
 import { toTime } from '@/app/utils/support-request.utils';
 import {
     buildTrendAxis,
+    compareCount,
+    compareDecimal,
     completedPerBucket,
     computeMetrics,
     hourRangeLabel,
     openedPerBucket,
     percentOf,
     REPORT_WEEKDAYS,
+    ReportDelta,
     RequestMetrics,
     TREND_GRANULARITY_LABELS,
     weekdayHourMatrix,
@@ -49,16 +52,33 @@ interface TimeKpi {
     label: string;
     value: string;
     note: string;
+    // Önceki döneme göre değişim (sayılarda) ya da önceki dönemin değeri (en yoğun saat / gün)
+    delta?: ReportDelta | null;
+    deltaTitle?: string;
+    previousNote?: string;
+}
+
+// Bir dönemin saat / gün özeti (KPI'lar ve önceki dönemle karşılaştırma)
+interface TimeStats {
+    total: number;
+    days: number;
+    busiestHour: number | null;
+    busiestHourCount: number;
+    busiestDay: string | null;
+    busiestDayCount: number;
+    weekend: number;
+    // Mesai Saatleri tanımlı değilse null
+    outside: number | null;
 }
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
 const pad = (value: number) => String(value).padStart(2, '0');
 
 // Saat ve gün yoğunluğu: dönemde açılan talepler hangi gün / saatte geliyor, mesai dışında ne kadar talep açılıyor,
-// dönem içinde açılan ve tamamlanan sayısı nasıl değişiyor (yalnız yönetici).
+// dönem içinde açılan ve tamamlanan sayısı nasıl değişiyor; karşılaştırma açıksa önceki dönemle farklar (yalnız yönetici).
 @Component({
     selector: 'app-time-report',
-    imports: [NgTemplateOutlet, ReportFilters, ReportStatus, ReportMatrix],
+    imports: [NgTemplateOutlet, ReportFilters, ReportStatus, ReportMatrix, ReportDeltaLabel],
     templateUrl: './time-report.html',
 })
 export class TimeReportPage extends RequestReportPage implements OnInit {
@@ -101,26 +121,37 @@ export class TimeReportPage extends RequestReportPage implements OnInit {
         this.buildKpis();
     }
 
+    // Saate göre sütunlar; karşılaştırma açıksa her saatte önceki dönemin sütunu da (gri) yer alır
     private buildHours(): void {
-        const byHour = HOURS.map(() => [] as UserRequestResponse[]);
-        for (const item of this.items) {
-            const time = toTime(item.createdDate);
-            if (time) byHour[new Date(time).getHours()].push(item);
-        }
+        const byHour = this.splitByHour(this.items);
+        const previousByHour = this.previousItems ? this.splitByHour(this.previousItems).map(items => items.length) : null;
+
         this.hourRows = HOURS.map(hour => ({
             hour,
             label: hourRangeLabel(hour),
             share: percentOf(byHour[hour].length, this.items.length) ?? 0,
             metrics: computeMetrics(byHour[hour]),
         }));
-        this.hourBars = this.hourRows.map(row => ({
-            key: String(row.hour),
-            label: pad(row.hour),
-            title: `${row.label} · ${row.metrics.opened} talep`,
-            showLabel: row.hour % 3 === 0,
-            values: [row.metrics.opened],
-        }));
-        this.hourMax = Math.max(1, ...this.hourRows.map(row => row.metrics.opened));
+        this.hourBars = this.hourRows.map(row => {
+            const previous = previousByHour?.[row.hour];
+            return {
+                key: String(row.hour),
+                label: pad(row.hour),
+                title: `${row.label} · Bu dönem: ${row.metrics.opened}${previous === undefined ? '' : ` · Önceki dönem: ${previous}`}`,
+                showLabel: row.hour % 3 === 0,
+                values: previous === undefined ? [row.metrics.opened] : [row.metrics.opened, previous],
+            };
+        });
+        this.hourMax = Math.max(1, ...this.hourBars.flatMap(bar => bar.values));
+    }
+
+    private splitByHour(items: UserRequestResponse[]): UserRequestResponse[][] {
+        const byHour = HOURS.map(() => [] as UserRequestResponse[]);
+        for (const item of items) {
+            const time = toTime(item.createdDate);
+            if (time) byHour[new Date(time).getHours()].push(item);
+        }
+        return byHour;
     }
 
     private buildWeekdays(matrix: number[][]): void {
@@ -151,40 +182,88 @@ export class TimeReportPage extends RequestReportPage implements OnInit {
         this.trendNote = TREND_GRANULARITY_LABELS[axis.granularity];
     }
 
+    private statsOf(items: UserRequestResponse[], range: ReportDateRange): TimeStats {
+        const matrix = weekdayHourMatrix(items);
+        const hourTotals = HOURS.map(hour => matrix.reduce((sum, row) => sum + row[hour], 0));
+        const dayTotals = matrix.map(row => row.reduce((sum, value) => sum + value, 0));
+        const busiestHour = hourTotals.indexOf(Math.max(...hourTotals));
+        const busiestDay = dayTotals.indexOf(Math.max(...dayTotals));
+        const workingDays = this.workingDays;
+
+        return {
+            total: items.length,
+            days: Math.max(1, reportRangeDays(range)),
+            busiestHour: items.length ? busiestHour : null,
+            busiestHourCount: items.length ? hourTotals[busiestHour] : 0,
+            busiestDay: items.length ? REPORT_WEEKDAYS[busiestDay].label : null,
+            busiestDayCount: items.length ? dayTotals[busiestDay] : 0,
+            // Cumartesi ve Pazar (REPORT_WEEKDAYS'in son iki günü)
+            weekend: dayTotals[5] + dayTotals[6],
+            outside: workingDays
+                ? items.filter(item => {
+                    const time = toTime(item.createdDate);
+                    return time && !isWithinWorkingDays(new Date(time), workingDays);
+                }).length
+                : null,
+        };
+    }
+
     private buildKpis(): void {
-        const total = this.items.length;
-        const days = this.filter ? Math.max(1, reportRangeDays(this.filter)) : 1;
-        const busiestHour = this.hourRows.reduce((best, row) => (row.metrics.opened > best.metrics.opened ? row : best), this.hourRows[0]);
-        const busiestDay = this.weekdays.reduce((best, row) => (row.count > best.count ? row : best), this.weekdays[0]);
-        const weekend = this.weekdays.slice(5).reduce((sum, row) => sum + row.count, 0);
+        if (!this.filter) {
+            this.kpis = [];
+            return;
+        }
+        const current = this.statsOf(this.items, this.filter);
+        const previous = this.previousItems && this.previousRange ? this.statsOf(this.previousItems, this.previousRange) : null;
+        const previousTitle = (value: string) => `Önceki dönem (${this.previousText}): ${value}`;
+        const hourText = (hour: number | null) => (hour === null ? '-' : `${pad(hour)}:00`);
+        const average = (stats: TimeStats) => stats.total / stats.days;
+        const formatAverage = (value: number) => value.toLocaleString('tr-TR', { maximumFractionDigits: 1 });
 
         this.kpis = [
-            { label: 'Açılan Talep', value: String(total), note: this.periodText },
+            {
+                label: 'Açılan Talep',
+                value: String(current.total),
+                note: this.periodText,
+                delta: previous && compareCount(current.total, previous.total),
+                deltaTitle: previous ? previousTitle(`${previous.total} talep`) : '',
+            },
             {
                 label: 'Günlük Ortalama',
-                value: (total / days).toLocaleString('tr-TR', { maximumFractionDigits: 1 }),
-                note: `${days} gün`,
+                value: formatAverage(average(current)),
+                note: `${current.days} gün`,
+                delta: previous && compareDecimal(average(current), average(previous), 'neutral'),
+                deltaTitle: previous ? previousTitle(`${formatAverage(average(previous))} talep / gün`) : '',
             },
             {
                 label: 'En Yoğun Saat',
-                value: busiestHour?.metrics.opened ? `${pad(busiestHour.hour)}:00` : '-',
-                note: busiestHour?.metrics.opened ? `${busiestHour.label} · ${busiestHour.metrics.opened} talep` : '',
+                value: hourText(current.busiestHour),
+                note: current.busiestHour === null ? '' : `${hourRangeLabel(current.busiestHour)} · ${current.busiestHourCount} talep`,
+                previousNote: previous ? `Önceki dönem: ${hourText(previous.busiestHour)}` : '',
             },
             {
                 label: 'En Yoğun Gün',
-                value: busiestDay?.count ? busiestDay.label : '-',
-                note: busiestDay?.count ? `${busiestDay.count} talep · %${busiestDay.percent}` : '',
+                value: current.busiestDay ?? '-',
+                note: current.busiestDay ? `${current.busiestDayCount} talep · %${percentOf(current.busiestDayCount, current.total) ?? 0}` : '',
+                previousNote: previous ? `Önceki dönem: ${previous.busiestDay ?? '-'}` : '',
             },
-            { label: 'Hafta Sonu Açılan', value: String(weekend), note: `%${percentOf(weekend, total) ?? 0}` },
+            {
+                label: 'Hafta Sonu Açılan',
+                value: String(current.weekend),
+                note: `%${percentOf(current.weekend, current.total) ?? 0}`,
+                delta: previous && compareCount(current.weekend, previous.weekend),
+                deltaTitle: previous ? previousTitle(`${previous.weekend} talep`) : '',
+            },
         ];
 
-        const workingDays = this.workingDays;
-        if (workingDays) {
-            const outside = this.items.filter(item => {
-                const time = toTime(item.createdDate);
-                return time && !isWithinWorkingDays(new Date(time), workingDays);
-            }).length;
-            this.kpis.push({ label: 'Mesai Dışında Açılan', value: String(outside), note: `%${percentOf(outside, total) ?? 0} · Mesai Saatleri'ne göre` });
+        if (current.outside !== null) {
+            this.kpis.push({
+                label: 'Mesai Dışında Açılan',
+                value: String(current.outside),
+                note: `%${percentOf(current.outside, current.total) ?? 0} · Mesai Saatleri'ne göre`,
+                delta: previous && compareCount(current.outside, previous.outside),
+                deltaTitle: previous ? previousTitle(`${previous.outside} talep`) : '',
+            });
         }
     }
 
@@ -197,9 +276,10 @@ export class TimeReportPage extends RequestReportPage implements OnInit {
         return this.formatPercent(withinTargetPercent(metrics));
     }
 
-    // Gün × saat tablosu: her gün bir satır, saatler kolon; altında saat başına ayrıntı
+    // Gün × saat tablosu: her gün bir satır, saatler kolon; altında saat başına ayrıntı (karşılaştırmada önceki dönemle)
     exportCsv(): void {
         if (!this.items.length) return;
+        const previousByHour = this.previousItems ? this.splitByHour(this.previousItems).map(items => items.length) : null;
         const heatRows = REPORT_WEEKDAYS.map((day, index) => [
             day.label,
             ...this.heatValues[index],
@@ -214,11 +294,20 @@ export class TimeReportPage extends RequestReportPage implements OnInit {
                 ? ''
                 : (row.metrics.avgResolutionMinutes / 60).toLocaleString('tr-TR', { maximumFractionDigits: 1, useGrouping: false }),
             withinTargetPercent(row.metrics) ?? '',
+            ...(previousByHour ? [previousByHour[row.hour]] : []),
         ]);
         downloadCsv(this.exportFileName('saat-gun-raporu'), ['Gün', ...HOURS.map(hour => `${pad(hour)}:00`), 'Toplam'], [
             ...heatRows,
             [],
-            ['Saat', 'Açılan', 'Pay (%)', 'Tamamlanan', 'Ort. Çözüm (saat)', 'Hedef Sürede Kapanan (%)'],
+            [
+                'Saat',
+                'Açılan',
+                'Pay (%)',
+                'Tamamlanan',
+                'Ort. Çözüm (saat)',
+                'Hedef Sürede Kapanan (%)',
+                ...(previousByHour ? ['Önceki Dönem Açılan'] : []),
+            ],
             ...hourRows,
         ]);
     }

@@ -13,6 +13,7 @@ import {
     DEFAULT_REPORT_PERIOD,
     formatReportDate,
     isReportPeriodKey,
+    previousReportRange,
     REPORT_PERIODS,
     ReportPeriodKey,
     reportPeriodLabel,
@@ -22,6 +23,8 @@ import {
 
 export interface ReportFilterValue extends RequestReportFilter {
     period: ReportPeriodKey;
+    // Önceki dönemle karşılaştır (bkz. previousReportRange)
+    compare: boolean;
 }
 
 interface FilterOption {
@@ -36,6 +39,8 @@ const QUERY = {
     endDate: 'bitis',
     company: 'sirket',
     application: 'uygulama',
+    // Karşılaştırma varsayılan açıktır; yalnız kapalıyken adrese "0" yazılır
+    compare: 'karsilastir',
 } as const;
 
 /**
@@ -123,7 +128,19 @@ export class ReportFilters implements OnInit {
         const application = this.applications.find(item => item.id === value.applicationId);
         if (company) parts.push(`Şirket: ${company.name}`);
         if (application) parts.push(`Uygulama: ${application.name}`);
+        const previous = value.compare ? this.previousText(value) : '';
+        if (previous) parts.push(`Önceki dönem: ${previous}`);
         return parts;
+    }
+
+    // Formdaki dönemin karşılaştırılacağı önceki dönem: "01.10.2026 - 31.10.2026"; aralık geçersizse boş
+    get formPreviousText(): string {
+        return this.rangeError ? '' : this.previousText(this.form);
+    }
+
+    private previousText(value: ReportFilterValue): string {
+        const range = previousReportRange(value.period, value);
+        return range ? `${formatReportDate(range.startDate)} - ${formatReportDate(range.endDate)}` : '';
     }
 
     get activeFilterCount(): number {
@@ -132,7 +149,13 @@ export class ReportFilters implements OnInit {
     }
 
     private defaultValue(): ReportFilterValue {
-        return { period: DEFAULT_REPORT_PERIOD, ...reportPeriodRange(DEFAULT_REPORT_PERIOD), companyId: '', applicationId: '' };
+        return {
+            period: DEFAULT_REPORT_PERIOD,
+            ...reportPeriodRange(DEFAULT_REPORT_PERIOD),
+            companyId: '',
+            applicationId: '',
+            compare: true,
+        };
     }
 
     // Adresten gelen değer doğrulanır: bilinmeyen dönem, geçersiz tarih ya da listede olmayan şirket / uygulama yok sayılır
@@ -153,6 +176,7 @@ export class ReportFilters implements OnInit {
 
         value.companyId = this.showCompany ? pick(read(QUERY.company), this.companies) : '';
         value.applicationId = this.showApplication ? pick(read(QUERY.application), this.applications) : '';
+        value.compare = read(QUERY.compare) !== '0';
         this.form = value;
     }
 
@@ -166,6 +190,7 @@ export class ReportFilters implements OnInit {
             [QUERY.endDate]: isCustom ? value.endDate : null,
             [QUERY.company]: value.companyId,
             [QUERY.application]: value.applicationId,
+            [QUERY.compare]: value.compare ? null : '0',
         });
     }
 

@@ -12,15 +12,20 @@
   </div>
 
   <app-report-filters [loading]="loading" [(expanded)]="filtersExpanded" (search)="onSearch($event)" />
-  <app-report-status [loading]="loading" [loaded]="loaded" [loadError]="loadError" [count]="items.length" [totalCount]="totalCount" (retry)="retry()" />
+  <app-report-status [loading]="loading" [loaded]="loaded" [loadError]="loadError" [count]="items.length" [totalCount]="totalCount"
+                     [previousError]="previousError" [previousCount]="previousItems?.length ?? 0" [previousTotalCount]="previousTotalCount"
+                     (retry)="retry()" />
 
   @if (hasData) {
     <div [class.rp-stale]="loading">
-      <app-report-summary [metrics]="metrics">
+      <app-report-summary [metrics]="metrics" [previous]="previousMetrics" [previousText]="previousText">
         @if (performance; as report) {
           <div class="sa-kpi">
             <div class="sa-kpi-label">İlk Yanıt Süresi</div>
             <div class="sa-kpi-figures"><span class="sa-kpi-value">{{ formatDuration(report.averageFirstResponseMinutes) }}</span></div>
+            @if (firstResponseChange) {
+              <div class="rp-kpi-delta"><app-report-delta [delta]="firstResponseChange" [title]="firstResponseTitle" /></div>
+            }
             <div class="rp-kpi-note">Ortalama · ortanca {{ formatDuration(report.medianFirstResponseMinutes) }}</div>
           </div>
         }
@@ -38,6 +43,9 @@
               <tr>
                 <th appReportSort="label" [table]="table">Temsilci</th>
                 <th appReportSort="opened" [table]="table" class="text-end">Üstlenilen</th>
+                @if (comparing) {
+                  <th appReportSort="change" [table]="table" class="text-end d-none d-sm-table-cell">Önceki Döneme Göre</th>
+                }
                 <th class="d-none d-lg-table-cell">Pay</th>
                 <th appReportSort="completed" [table]="table" class="text-end">Tamamlanan</th>
                 <th appReportSort="open" [table]="table" class="text-end d-none d-md-table-cell">Açık</th>
@@ -53,6 +61,11 @@
                 <tr>
                   <td><span class="sa-cell-main" [class.sa-muted]="row.unassigned">{{ row.label }}</span></td>
                   <td class="text-end sa-mono">{{ row.metrics.opened }}</td>
+                  @if (comparing) {
+                    <td class="text-end text-nowrap d-none d-sm-table-cell">
+                      <app-report-delta [delta]="row.change" [title]="changeTitle(row.previousOpened)" />
+                    </td>
+                  }
                   <td class="rp-share d-none d-lg-table-cell">
                     <span>%{{ row.share }}</span>
                     <div class="sa-meter"><span [style.width.%]="row.share"></span></div>
@@ -63,7 +76,12 @@
                   </td>
                   <td class="text-end sa-mono d-none d-md-table-cell">{{ row.metrics.open }}</td>
                   <td class="text-end sa-mono d-none d-xl-table-cell" [class.text-danger]="row.metrics.overdueOpen > 0">{{ row.metrics.overdueOpen }}</td>
-                  <td class="text-end text-nowrap d-none d-md-table-cell">{{ formatDuration(row.metrics.avgResolutionMinutes) }}</td>
+                  <td class="text-end text-nowrap d-none d-md-table-cell">
+                    {{ formatDuration(row.metrics.avgResolutionMinutes) }}
+                    @if (row.resolutionChange) {
+                      <div class="small"><app-report-delta [delta]="row.resolutionChange" title="Ortalama çözüm süresi, önceki döneme göre" /></div>
+                    }
+                  </td>
                   <td class="text-end text-nowrap d-none d-xl-table-cell">{{ formatDuration(row.metrics.medianResolutionMinutes) }}</td>
                   <td class="text-end d-none d-lg-table-cell">{{ formatPercent(withinTargetPercent(row.metrics)) }}</td>
                   <td class="text-end text-nowrap d-none d-lg-table-cell">
@@ -75,7 +93,7 @@
                 </tr>
               } @empty {
                 <tr>
-                  <td colspan="10" class="text-center sa-muted py-4">Kayıt bulunamadı.</td>
+                  <td [attr.colspan]="comparing ? 11 : 10" class="text-center sa-muted py-4">Kayıt bulunamadı.</td>
                 </tr>
               }
             </tbody>

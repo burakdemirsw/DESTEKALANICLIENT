@@ -67,6 +67,15 @@
       }
 
       <div class="rp-filters-actions">
+        <div class="form-check rp-filters-compare">
+          <input id="reportCompare" name="compare" type="checkbox" class="form-check-input" [(ngModel)]="form.compare">
+          <label class="form-check-label" for="reportCompare">
+            Önceki dönemle karşılaştır
+            @if (formPreviousText) {
+              <span class="sa-muted small d-block">{{ formPreviousText }}</span>
+            }
+          </label>
+        </div>
         <button type="button" class="btn btn-light" [disabled]="loading" (click)="reset()">Temizle</button>
         <button type="submit" class="btn btn-primary" [disabled]="loading || !!rangeError">
           @if (loading) {

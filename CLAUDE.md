@@ -94,7 +94,7 @@ değiştirilmez.
     gösterilir (`isRead`, `readDate`; karşı taraf okuyunca SignalR `RequestMessagesRead`). "Yazıyor" bilgisi kayda
     geçmez: `utils/request-typing.ts` (süreler tek yerde) → hub `SendTyping` → `RequestTyping`; iç not yazılırken
     gönderilmez. Mesajı yalnız yönetici ve yalnız tamamlanmamış talepte düzenler (`UserRequests/messages/{id}/update`;
-    tamamlanan talepte düğme gizlenir, API kontrolü henüz yok); mesajda "Düzenlendi" ve
+    tamamlanan talepte düğme gizlenir, API 400 döner: `USER_REQUEST_MESSAGE_004`); mesajda "Düzenlendi" ve
     zamanı herkese, düzenleyenin adı yalnız yöneticiye görünür (`RequestMessageUpdated`). Düzenleme bildirim üretmez.
   - **Toplu durum değiştirme** (30.11.2026): Destek Taleplerim'de (`/admin/user-requests`) yönetici sayfadaki talepleri
     seçip durumlarını birlikte değiştirir. API'de toplu uç yoktur: `UserRequestsService.setStatus` her talebi yeniden
@@ -111,6 +111,13 @@ değiştirilmez.
     Ortak parçalar: süzgeç `components/report-filters` (adreste `donem`, `baslangic`, `bitis`, `sirket`, `uygulama`),
     özet / ısı tablosu / sayfalama `components/report-parts`, sayfa tabanı `views/admin/reports/request-report-page.ts`,
     stiller `assets/scss/pages/_reports.scss`. Yeni rapor bu parçalarla yazılır, menüsü Raporlar grubuna eklenir.
+    - **Önceki dönemle karşılaştırma** (30.11.2026; süzgeçte varsayılan açık, kapalıyken adreste `karsilastir=0`):
+      önceki dönemin talepleri aynı süzgeçle birlikte alınır. Önceki dönem `previousReportRange`'dedir: ay / yıl bazlı
+      hazır dönemler takvimle kayar (Bu Ay 1-30 Kas → 1-30 Eki, Geçen Yıl → bir önceki yıl), Son 30 Gün ve özel aralık
+      hemen önceki aynı uzunlukta dönemdir. Değişim kuralı `utils/request-reports.ts`'te (`compareCount`,
+      `comparePercent`, `compareDuration`, `compareRating`): kötüleşme kırmızı, artış / iyileşme gri (talep sayısı iyi /
+      kötü sayılmaz). Tablolarda "Önceki Döneme Göre" kolonu açılan talep değişimidir; yalnız önceki dönemde talebi
+      olan şirket / uygulama / temsilci de (bu dönemde 0) listelenir. Önceki dönem alınamazsa rapor yine açılır.
   - **Destek talebi yapısını bozacak hiçbir alan kaldırılmaz.** Talep, talep mesajı / dosya eki, talep uygulaması,
     kategori, durum, öncelik, mail ayarları (bildirim e-postası) ve dosya depolama ayarları (S3 / Cloudinary) bu yapının
     parçasıdır.

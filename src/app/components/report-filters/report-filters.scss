@@ -69,6 +69,23 @@
     }
 }
 
+// Karşılaştırma seçeneği düğmelerin solunda; telefonda kendi satırında
+.rp-filters-compare {
+    margin: 0 auto 0 0;
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-left: 0;
+
+    > .form-check-input {
+        width: 1.125rem;
+        height: 1.125rem;
+        margin: 0;
+        flex-shrink: 0;
+    }
+}
+
 @media (max-width: 575.98px) {
     .rp-filters-head > .btn {
         width: 100%;
@@ -76,6 +93,10 @@
 
     .rp-filters-actions > .btn {
         flex: 1 1 0;
+    }
+
+    .rp-filters-compare {
+        width: 100%;
     }
 
     .rp-filters-body .form-control,

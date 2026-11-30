@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { ReportFilters } from '@app/components/report-filters/report-filters';
 import {
     MatrixAxisItem,
+    ReportDeltaLabel,
     ReportMatrix,
     ReportPager,
     ReportSortHeader,
@@ -15,12 +16,14 @@ import { ReportTable } from '@/app/utils/report-table';
 import { downloadCsv } from '@/app/utils/csv-export';
 import {
     buildTrendAxis,
+    ComparedGroup,
     completionPercent,
     groupRequests,
     METRICS_CSV_HEADERS,
     metricsCsvCells,
     mostFrequentLabel,
     openedPerBucket,
+    ReportDelta,
     ReportGroup,
     RequestMetrics,
     TREND_GRANULARITY_LABELS,
@@ -46,6 +49,9 @@ interface ApplicationRow {
     topCategory: string;
     // Hata alanı seçilmiş talebi olan uygulamada alanlara göre kırılım; yoksa boş
     areas: AreaRow[];
+    // Önceki dönemde açılan talep ve değişim (karşılaştırma kapalıysa null)
+    previousOpened: number | null;
+    change: ReportDelta | null;
 }
 
 // Uygulama × kategori tablosunda gösterilen kategori ve dönem tablosunda gösterilen uygulama sayısı; gerisi "Diğer"
@@ -56,7 +62,18 @@ const MATRIX_TOP_APPLICATIONS = 10;
 // uygulama × kategori dağılımı ve uygulamaların dönem içindeki talep sayısı (yalnız yönetici).
 @Component({
     selector: 'app-application-report',
-    imports: [FormsModule, RouterLink, ReportFilters, ReportSummary, ReportStatus, ReportPager, ReportSortHeader, ReportMatrix, RowActions],
+    imports: [
+        FormsModule,
+        RouterLink,
+        ReportFilters,
+        ReportSummary,
+        ReportStatus,
+        ReportPager,
+        ReportSortHeader,
+        ReportMatrix,
+        ReportDeltaLabel,
+        RowActions,
+    ],
     templateUrl: './application-report.html',
 })
 export class ApplicationReportPage extends RequestReportPage {
@@ -66,6 +83,7 @@ export class ApplicationReportPage extends RequestReportPage {
         sorters: {
             label: row => row.label,
             opened: row => row.metrics.opened,
+            change: row => (row.previousOpened === null ? null : row.metrics.opened - row.previousOpened),
             completed: row => row.metrics.completed,
             open: row => row.metrics.open,
             overdue: row => row.metrics.overdueOpen,
@@ -88,14 +106,16 @@ export class ApplicationReportPage extends RequestReportPage {
     trendValues: number[][] = [];
 
     protected recompute(): void {
-        const groups = groupRequests(this.items, item => item.applicationId, item => item.applicationName, 'Uygulaması belirtilmemiş');
+        const compared = this.groupWithPrevious(item => item.applicationId, item => item.applicationName, 'Uygulaması belirtilmemiş');
+        // Tablolar yalnız bu dönemde talebi olan uygulamaları gösterir; ana tabloda önceki dönemdekiler de vardır
+        const groups = compared.filter(group => group.items.length);
         this.expandedKeys = new Set<string>();
-        this.table.setRows(groups.map(group => this.toRow(group)));
+        this.table.setRows(compared.map(group => this.toRow(group)));
         this.buildCategoryMatrix(groups);
         this.buildTrend(groups);
     }
 
-    private toRow(group: ReportGroup): ApplicationRow {
+    private toRow(group: ComparedGroup): ApplicationRow {
         const hasAreas = group.items.some(item => item.applicationAreaId);
         const areas = hasAreas
             ? groupRequests(group.items, item => item.applicationAreaId, item => item.applicationAreaName, 'Hata alanı seçilmemiş').map(area => ({
@@ -114,6 +134,8 @@ export class ApplicationReportPage extends RequestReportPage {
             share: group.share,
             topCategory: mostFrequentLabel(group.items, item => item.categoryName),
             areas,
+            previousOpened: group.previousOpened,
+            change: this.openedChange(group.metrics.opened, group.previousOpened),
         };
     }
 
@@ -182,10 +204,22 @@ export class ApplicationReportPage extends RequestReportPage {
         if (!rows.length) return;
         downloadCsv(
             this.exportFileName('uygulama-raporu'),
-            ['Uygulama', 'Hata Alanı', ...METRICS_CSV_HEADERS, 'En Sık Kategori'],
+            ['Uygulama', 'Hata Alanı', ...METRICS_CSV_HEADERS, ...this.changeCsvHeaders, 'En Sık Kategori'],
             rows.flatMap(row => [
-                [row.label, 'Tümü', ...metricsCsvCells(row.metrics, row.share), row.topCategory],
-                ...row.areas.map(area => [row.label, area.label, ...metricsCsvCells(area.metrics, area.share), '']),
+                [
+                    row.label,
+                    'Tümü',
+                    ...metricsCsvCells(row.metrics, row.share),
+                    ...this.changeCsvCells(row.previousOpened, row.change),
+                    row.topCategory,
+                ],
+                ...row.areas.map(area => [
+                    row.label,
+                    area.label,
+                    ...metricsCsvCells(area.metrics, area.share),
+                    ...this.changeCsvCells(null, null),
+                    '',
+                ]),
             ]),
         );
     }

@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { ReportFilters } from '@app/components/report-filters/report-filters';
 import {
     MatrixAxisItem,
+    ReportDeltaLabel,
     ReportMatrix,
     ReportPager,
     ReportSortHeader,
@@ -16,11 +17,11 @@ import { downloadCsv } from '@/app/utils/csv-export';
 import {
     buildTrendAxis,
     completionPercent,
-    groupRequests,
     METRICS_CSV_HEADERS,
     metricsCsvCells,
     mostFrequentLabel,
     openedPerBucket,
+    ReportDelta,
     ReportGroup,
     RequestMetrics,
     TREND_GRANULARITY_LABELS,
@@ -36,16 +37,31 @@ interface CompanyRow {
     metrics: RequestMetrics;
     share: number;
     topApplication: string;
+    // Önceki dönemde açılan talep ve değişim (karşılaştırma kapalıysa null)
+    previousOpened: number | null;
+    change: ReportDelta | null;
 }
 
 // Dönem tablosunda gösterilen şirket sayısı; gerisi "Diğer" satırında toplanır
 const TREND_TOP_COMPANIES = 10;
 
-// Şirket bazlı rapor: dönemde açılan taleplerin şirketlere göre sayısı, çözüm süresi, hedef süre uyumu, memnuniyet ve
-// şirketlerin dönem içindeki talep sayısı (yalnız yönetici).
+// Şirket bazlı rapor: dönemde açılan taleplerin şirketlere göre sayısı, çözüm süresi, hedef süre uyumu, memnuniyet,
+// önceki döneme göre değişim ve şirketlerin dönem içindeki talep sayısı (yalnız yönetici). Yalnız önceki dönemde talep
+// açmış şirketler de (bu dönemde 0) listede yer alır.
 @Component({
     selector: 'app-company-report',
-    imports: [FormsModule, RouterLink, ReportFilters, ReportSummary, ReportStatus, ReportPager, ReportSortHeader, ReportMatrix, RowActions],
+    imports: [
+        FormsModule,
+        RouterLink,
+        ReportFilters,
+        ReportSummary,
+        ReportStatus,
+        ReportPager,
+        ReportSortHeader,
+        ReportMatrix,
+        ReportDeltaLabel,
+        RowActions,
+    ],
     templateUrl: './company-report.html',
 })
 export class CompanyReportPage extends RequestReportPage {
@@ -55,6 +71,7 @@ export class CompanyReportPage extends RequestReportPage {
         sorters: {
             label: row => row.label,
             opened: row => row.metrics.opened,
+            change: row => (row.previousOpened === null ? null : row.metrics.opened - row.previousOpened),
             completed: row => row.metrics.completed,
             open: row => row.metrics.open,
             overdue: row => row.metrics.overdueOpen,
@@ -70,8 +87,7 @@ export class CompanyReportPage extends RequestReportPage {
     trendValues: number[][] = [];
 
     protected recompute(): void {
-        const groups = groupRequests(
-            this.items,
+        const groups = this.groupWithPrevious(
             item => item.companyId || item.companyDescription,
             item => item.companyDescription,
             'Şirketi belirtilmemiş',
@@ -79,14 +95,17 @@ export class CompanyReportPage extends RequestReportPage {
         this.table.setRows(
             groups.map(group => ({
                 key: group.key,
-                companyId: group.items.find(item => item.companyId)?.companyId ?? null,
+                companyId: [...group.items, ...group.previousItems].find(item => item.companyId)?.companyId ?? null,
                 label: group.label,
                 metrics: group.metrics,
                 share: group.share,
                 topApplication: mostFrequentLabel(group.items, item => item.applicationName),
+                previousOpened: group.previousOpened,
+                change: this.openedChange(group.metrics.opened, group.previousOpened),
             })),
         );
-        this.buildTrend(groups);
+        // Dönem tablosu yalnız bu dönemde talebi olan şirketleri gösterir
+        this.buildTrend(groups.filter(group => group.items.length));
     }
 
     // Satırlar en çok talep açan şirketler, kolonlar dönem dilimleri (günlük / haftalık / aylık)
@@ -119,8 +138,13 @@ export class CompanyReportPage extends RequestReportPage {
         if (!rows.length) return;
         downloadCsv(
             this.exportFileName('sirket-raporu'),
-            ['Şirket', ...METRICS_CSV_HEADERS, 'En Çok Talep Açılan Uygulama'],
-            rows.map(row => [row.label, ...metricsCsvCells(row.metrics, row.share), row.topApplication]),
+            ['Şirket', ...METRICS_CSV_HEADERS, ...this.changeCsvHeaders, 'En Çok Talep Açılan Uygulama'],
+            rows.map(row => [
+                row.label,
+                ...metricsCsvCells(row.metrics, row.share),
+                ...this.changeCsvCells(row.previousOpened, row.change),
+                row.topApplication,
+            ]),
         );
     }
 

@@ -1,0 +1,15 @@
+Sürüm 2.0.0.16 - 30.11.2026 19:59
+
+Raporlar
+- Raporlar artık önceki dönemle karşılaştırılır (Geçen Ay için bir önceki ay, Geçen Yıl için bir önceki yıl; Son 30
+  Gün ve özel aralıkta hemen önceki aynı uzunlukta dönem). Süzgeçteki "Önceki dönemle karşılaştır" seçeneğiyle
+  kapatılabilir.
+- Özet kartlarında açılan ve iptal edilen talep sayısının, tamamlanma oranının, çözüm süresinin, hedef sürede kapanma
+  oranının ve memnuniyetin önceki döneme göre değişimi yazar; kötüleşen değerler kırmızı gösterilir.
+- Şirket, uygulama ve temsilci tablolarında "Önceki Döneme Göre" kolonu eklendi; bu kolona göre sıralanabilir ve
+  Excel'e aktarılır. Önceki dönemde talep açıp bu dönemde açmayan şirketler de listede görünür.
+- Temsilci Performansı'nda ilk yanıt süresinin ve her temsilcinin ortalama çözüm süresinin önceki döneme göre
+  değişimi yazar.
+- Saat ve Gün Yoğunluğu'nda saate göre grafikte önceki dönem de gri sütunla gösterilir; en yoğun saat ve gün için
+  önceki dönemin değeri yazar.
+- Grafiklerdeki gri sütunlar daha kolay okunması için koyulaştırıldı.

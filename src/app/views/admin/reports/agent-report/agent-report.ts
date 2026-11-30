@@ -1,17 +1,27 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ReportFilters, ReportFilterValue } from '@app/components/report-filters/report-filters';
-import { ReportPager, ReportSortHeader, ReportStatus, ReportSummary } from '@app/components/report-parts/report-parts';
+import {
+    ReportDeltaLabel,
+    ReportPager,
+    ReportSortHeader,
+    ReportStatus,
+    ReportSummary,
+} from '@app/components/report-parts/report-parts';
 import { SupportPerformanceReportResponse } from '@core/models/support-report/support-report.models';
 import { ReportTable } from '@/app/utils/report-table';
 import { downloadCsv } from '@/app/utils/csv-export';
 import { fullName } from '@/app/utils/support-request.utils';
+import { previousReportRange } from '@/app/utils/report-period';
 import {
+    compareDuration,
     completionPercent,
+    computeMetrics,
     groupRequests,
     METRICS_CSV_HEADERS,
     metricsCsvCells,
     percentOf,
+    ReportDelta,
     RequestMetrics,
     withinTargetPercent,
 } from '@/app/utils/request-reports';
@@ -23,6 +33,10 @@ interface AgentRow {
     unassigned: boolean;
     metrics: RequestMetrics;
     share: number;
+    // Önceki dönemde üstlendiği talep, değişim ve ortalama çözüm süresi farkı (karşılaştırma kapalıysa null)
+    previousOpened: number | null;
+    change: ReportDelta | null;
+    resolutionChange: ReportDelta | null;
 }
 
 interface PriorityRow {
@@ -38,12 +52,13 @@ interface RatingRow {
     percent: number;
 }
 
-// Temsilci performansı: talepleri üstlenen (atanan) destek yöneticilerine göre sayı, çözüm süresi, hedef süre uyumu ve
-// memnuniyet; önceliğe göre hedef süre uyumu ve memnuniyet dağılımı (yalnız yönetici). İlk yanıt süresi API'nin
-// performans raporundan gelir; o rapor şirket / uygulama süzgeci almadığı için yalnız süzgeçsiz dönemde gösterilir.
+// Temsilci performansı: talepleri üstlenen (atanan) destek yöneticilerine göre sayı, çözüm süresi, hedef süre uyumu,
+// memnuniyet ve önceki döneme göre değişim; önceliğe göre hedef süre uyumu ve memnuniyet dağılımı (yalnız yönetici).
+// İlk yanıt süresi API'nin performans raporundan gelir; o rapor şirket / uygulama süzgeci almadığı için yalnız
+// süzgeçsiz dönemde gösterilir.
 @Component({
     selector: 'app-agent-report',
-    imports: [FormsModule, ReportFilters, ReportSummary, ReportStatus, ReportPager, ReportSortHeader],
+    imports: [FormsModule, ReportFilters, ReportSummary, ReportStatus, ReportPager, ReportSortHeader, ReportDeltaLabel],
     templateUrl: './agent-report.html',
 })
 export class AgentReportPage extends RequestReportPage {
@@ -53,6 +68,7 @@ export class AgentReportPage extends RequestReportPage {
         sorters: {
             label: row => row.label,
             opened: row => row.metrics.opened,
+            change: row => (row.previousOpened === null ? null : row.metrics.opened - row.previousOpened),
             completed: row => row.metrics.completed,
             open: row => row.metrics.open,
             overdue: row => row.metrics.overdueOpen,
@@ -66,6 +82,9 @@ export class AgentReportPage extends RequestReportPage {
     priorityRows: PriorityRow[] = [];
     ratingRows: RatingRow[] = [];
     performance: SupportPerformanceReportResponse | null = null;
+    // İlk yanıt süresinin önceki döneme göre farkı
+    firstResponseChange: ReportDelta | null = null;
+    firstResponseTitle = '';
     private performanceSeq = 0;
 
     override async onSearch(filter: ReportFilterValue): Promise<void> {
@@ -74,14 +93,25 @@ export class AgentReportPage extends RequestReportPage {
     }
 
     protected recompute(): void {
-        const agents = groupRequests(
-            this.items,
+        const agents = this.groupWithPrevious(
             item => item.assignedUserId,
             item => fullName(item.assignedUserName, item.assignedUserLastName),
             'Atanmamış',
         );
         this.table.setRows(
-            agents.map(group => ({ key: group.key, label: group.label, unassigned: !group.key, metrics: group.metrics, share: group.share })),
+            agents.map(group => ({
+                key: group.key,
+                label: group.label,
+                unassigned: !group.key,
+                metrics: group.metrics,
+                share: group.share,
+                previousOpened: group.previousOpened,
+                change: this.openedChange(group.metrics.opened, group.previousOpened),
+                resolutionChange:
+                    group.previousOpened === null
+                        ? null
+                        : compareDuration(group.metrics.avgResolutionMinutes, computeMetrics(group.previousItems).avgResolutionMinutes),
+            })),
         );
 
         this.priorityRows = groupRequests(this.items, item => item.priorityId, item => item.priorityName).map(group => ({
@@ -98,14 +128,28 @@ export class AgentReportPage extends RequestReportPage {
         });
     }
 
-    // Şirket ya da uygulama seçiliyse API raporu bu süzgeçle hesaplanamaz; ilk yanıt kartı gösterilmez
+    // Şirket ya da uygulama seçiliyse API raporu bu süzgeçle hesaplanamaz; ilk yanıt kartı gösterilmez.
+    // Karşılaştırma açıksa önceki dönemin raporu da birlikte istenir.
     private async loadPerformance(filter: ReportFilterValue): Promise<void> {
         const seq = ++this.performanceSeq;
         this.performance = null;
+        this.firstResponseChange = null;
+        this.firstResponseTitle = '';
         if (filter.companyId || filter.applicationId) return;
+
+        const previousRange = filter.compare ? previousReportRange(filter.period, filter) : null;
         try {
-            const response = await this.supportReportsService.getPerformance({ startDate: filter.startDate, endDate: filter.endDate });
-            if (seq === this.performanceSeq) this.performance = response?.data ?? null;
+            const [current, previous] = await Promise.all([
+                this.supportReportsService.getPerformance({ startDate: filter.startDate, endDate: filter.endDate }),
+                previousRange ? this.supportReportsService.getPerformance(previousRange).catch(() => null) : Promise.resolve(null),
+            ]);
+            if (seq !== this.performanceSeq) return;
+            this.performance = current?.data ?? null;
+            const before = previous?.data;
+            if (this.performance && before) {
+                this.firstResponseChange = compareDuration(this.performance.averageFirstResponseMinutes, before.averageFirstResponseMinutes);
+                this.firstResponseTitle = `Önceki dönem: ${this.formatDuration(before.averageFirstResponseMinutes)}`;
+            }
         } catch {
             if (seq === this.performanceSeq) this.performance = null;
         }
@@ -128,8 +172,8 @@ export class AgentReportPage extends RequestReportPage {
         if (!rows.length) return;
         downloadCsv(
             this.exportFileName('temsilci-performansi'),
-            ['Temsilci', ...METRICS_CSV_HEADERS],
-            rows.map(row => [row.label, ...metricsCsvCells(row.metrics, row.share)]),
+            ['Temsilci', ...METRICS_CSV_HEADERS, ...this.changeCsvHeaders],
+            rows.map(row => [row.label, ...metricsCsvCells(row.metrics, row.share), ...this.changeCsvCells(row.previousOpened, row.change)]),
         );
     }
 }

@@ -1,23 +1,31 @@
 import { Directive, inject } from '@angular/core';
 import { Params } from '@angular/router';
 import { SupportReportsService } from '@core/services/support-reports.service';
+import { RequestReportData } from '@core/models/support-report/support-report.models';
 import { UserRequestResponse } from '@core/models/user-request/user-request.models';
 import { ReportFilterValue } from '@app/components/report-filters/report-filters';
 import { REQUEST_LIST_ALL_STATUSES } from '@/app/utils/support-request.utils';
-import { formatReportDate } from '@/app/utils/report-period';
+import { formatReportDate, previousReportRange, ReportDateRange } from '@/app/utils/report-period';
 import {
+    ComparedGroup,
+    compareCount,
     completionPercent,
     computeMetrics,
     formatDuration,
     formatPercent,
     formatRating,
+    groupRequests,
+    ReportDelta,
     RequestMetrics,
     withinTargetPercent,
+    withPreviousGroups,
 } from '@/app/utils/request-reports';
 
 /**
- * Rapor sayfalarının ortak işleyişi: süzgeç gelince dönemde açılan talepler alınır, özet hesaplanır ve sayfanın
- * kendi hesabı (recompute) çalışır. Veri geldiyse filtre alanı kapanır; sonuç boşsa ya da hata olursa açık kalır.
+ * Rapor sayfalarının ortak işleyişi: süzgeç gelince dönemde açılan talepler (karşılaştırma açıksa önceki dönemin
+ * talepleri de, aynı süzgeçle ve birlikte) alınır, özet hesaplanır ve sayfanın kendi hesabı (recompute) çalışır. Veri
+ * geldiyse filtre alanı kapanır; sonuç boşsa ya da hata olursa açık kalır. Önceki dönem alınamazsa rapor yine
+ * gösterilir, yalnız karşılaştırma düşer.
  * Raporlar yalnız yöneticiye açıktır (menü yalnız "Destek Alanı Yönetici" rolünde); talepleri API kapsamıyla verir.
  */
 @Directive()
@@ -40,37 +48,60 @@ export abstract class RequestReportPage {
     loadError = false;
     filtersExpanded = true;
 
+    // Önceki dönem: karşılaştırma kapalıysa ya da alınamadıysa previousItems null
+    previousRange: ReportDateRange | null = null;
+    previousItems: UserRequestResponse[] | null = null;
+    previousMetrics: RequestMetrics | null = null;
+    previousTotalCount = 0;
+    previousError = false;
+
     private loadSeq = 0;
 
-    // Sayfanın tabloları / grafikleri items'tan yeniden hesaplanır (boş listede de çağrılır)
+    // Sayfanın tabloları / grafikleri items'tan (ve varsa previousItems'tan) yeniden hesaplanır; boş listede de çağrılır
     protected abstract recompute(): void;
 
     async onSearch(filter: ReportFilterValue): Promise<void> {
         const seq = ++this.loadSeq;
+        const previousRange = filter.compare ? previousReportRange(filter.period, filter) : null;
         this.filter = filter;
         this.loading = true;
         this.loadError = false;
         try {
-            const data = await this.supportReportsService.getRequestsForReport(filter);
+            const [data, previous] = await Promise.all([
+                this.supportReportsService.getRequestsForReport(filter),
+                previousRange
+                    ? this.supportReportsService.getRequestsForReport({ ...filter, ...previousRange }).catch(() => null)
+                    : Promise.resolve<RequestReportData<UserRequestResponse> | null>(null),
+            ]);
             if (seq !== this.loadSeq) return;
             this.items = data.items;
             this.totalCount = data.totalCount;
+            this.setPrevious(previousRange, previous);
             this.loaded = true;
             this.filtersExpanded = this.items.length === 0;
         } catch {
             if (seq !== this.loadSeq) return;
             this.items = [];
             this.totalCount = 0;
+            this.setPrevious(null, null);
             this.loaded = false;
             this.loadError = true;
             this.filtersExpanded = true;
         } finally {
             if (seq === this.loadSeq) {
                 this.metrics = computeMetrics(this.items);
+                this.previousMetrics = this.previousItems ? computeMetrics(this.previousItems) : null;
                 this.recompute();
                 this.loading = false;
             }
         }
+    }
+
+    private setPrevious(range: ReportDateRange | null, data: RequestReportData<UserRequestResponse> | null): void {
+        this.previousRange = range;
+        this.previousItems = data?.items ?? null;
+        this.previousTotalCount = data?.totalCount ?? 0;
+        this.previousError = !!range && !data;
     }
 
     retry(): void {
@@ -81,8 +112,45 @@ export abstract class RequestReportPage {
         return this.loaded && this.items.length > 0;
     }
 
+    get comparing(): boolean {
+        return this.previousItems !== null;
+    }
+
     get periodText(): string {
         return this.filter ? `${formatReportDate(this.filter.startDate)} - ${formatReportDate(this.filter.endDate)}` : '';
+    }
+
+    get previousText(): string {
+        const range = this.previousRange;
+        return range ? `${formatReportDate(range.startDate)} - ${formatReportDate(range.endDate)}` : '';
+    }
+
+    // Bu dönemin grupları, önceki dönemin aynı anahtarlı gruplarıyla eşlenmiş olarak (karşılaştırma kapalıysa eşleşmesiz)
+    protected groupWithPrevious(
+        keyOf: (item: UserRequestResponse) => string | null | undefined,
+        labelOf: (item: UserRequestResponse) => string | null | undefined,
+        emptyLabel?: string,
+    ): ComparedGroup[] {
+        const previous = this.previousItems ? groupRequests(this.previousItems, keyOf, labelOf, emptyLabel) : null;
+        return withPreviousGroups(groupRequests(this.items, keyOf, labelOf, emptyLabel), previous);
+    }
+
+    // Tablo satırının açılan talep değişimi ve ipucu
+    protected openedChange(opened: number, previousOpened: number | null): ReportDelta | null {
+        return compareCount(opened, previousOpened);
+    }
+
+    changeTitle(previousOpened: number | null): string {
+        return previousOpened === null ? '' : `Önceki dönem (${this.previousText}): ${previousOpened} talep`;
+    }
+
+    // Excel'de karşılaştırma kolonları (karşılaştırma kapalıysa boş)
+    protected get changeCsvHeaders(): string[] {
+        return this.comparing ? ['Önceki Dönem Açılan', 'Değişim'] : [];
+    }
+
+    protected changeCsvCells(previousOpened: number | null, change: ReportDelta | null): (string | number)[] {
+        return this.comparing ? [previousOpened ?? '', change?.label ?? ''] : [];
     }
 
     // Destek Taleplerim'i bu raporun dönemi ve süzgeciyle (tüm durumlar) açan parametreler; boş değerler adrese girmez

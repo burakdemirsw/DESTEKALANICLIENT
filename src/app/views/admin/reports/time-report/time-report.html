@@ -12,7 +12,9 @@
   </div>
 
   <app-report-filters [loading]="loading" [(expanded)]="filtersExpanded" (search)="onSearch($event)" />
-  <app-report-status [loading]="loading" [loaded]="loaded" [loadError]="loadError" [count]="items.length" [totalCount]="totalCount" (retry)="retry()" />
+  <app-report-status [loading]="loading" [loaded]="loaded" [loadError]="loadError" [count]="items.length" [totalCount]="totalCount"
+                     [previousError]="previousError" [previousCount]="previousItems?.length ?? 0" [previousTotalCount]="previousTotalCount"
+                     (retry)="retry()" />
 
   @if (hasData) {
     <div [class.rp-stale]="loading">
@@ -21,8 +23,14 @@
           <div class="sa-kpi">
             <div class="sa-kpi-label">{{ kpi.label }}</div>
             <div class="sa-kpi-figures"><span class="sa-kpi-value">{{ kpi.value }}</span></div>
+            @if (kpi.delta) {
+              <div class="rp-kpi-delta"><app-report-delta [delta]="kpi.delta" [title]="kpi.deltaTitle ?? ''" /></div>
+            }
             @if (kpi.note) {
               <div class="rp-kpi-note">{{ kpi.note }}</div>
+            }
+            @if (kpi.previousNote) {
+              <div class="rp-kpi-note">{{ kpi.previousNote }}</div>
             }
           </div>
         }
@@ -42,7 +50,14 @@
           <div class="sa-panel">
             <div class="sa-panel-head">
               <h2 class="sa-panel-title">Saate Göre Açılan Talepler</h2>
-              <span class="sa-panel-note">Açılış saati</span>
+              @if (comparing) {
+                <div class="rp-legend">
+                  <span><i class="rp-legend-dot"></i>Bu dönem</span>
+                  <span [title]="previousText"><i class="rp-legend-dot rp-legend-dot--muted"></i>Önceki dönem</span>
+                </div>
+              } @else {
+                <span class="sa-panel-note">Açılış saati</span>
+              }
             </div>
             <div class="sa-panel-body">
               <ng-container [ngTemplateOutlet]="columnChart" [ngTemplateOutletContext]="{ bars: hourBars, max: hourMax, label: 'Saate göre açılan talepler' }" />

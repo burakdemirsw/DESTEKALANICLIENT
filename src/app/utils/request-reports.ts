@@ -149,6 +149,37 @@ export function groupRequests(
         .sort((left, right) => right.items.length - left.items.length || left.label.localeCompare(right.label, 'tr'));
 }
 
+// Önceki dönemle eşlenmiş grup. Yalnız önceki dönemde talebi olan grup da (bu dönemde 0 talep) listeye girer.
+// previousOpened: karşılaştırma kapalıysa null.
+export interface ComparedGroup extends ReportGroup {
+    previousItems: UserRequestResponse[];
+    previousOpened: number | null;
+}
+
+export function withPreviousGroups(current: ReportGroup[], previous: ReportGroup[] | null): ComparedGroup[] {
+    if (!previous) return current.map(group => ({ ...group, previousItems: [], previousOpened: null }));
+
+    const previousByKey = new Map(previous.map(group => [group.key, group]));
+    const compared: ComparedGroup[] = current.map(group => {
+        const before = previousByKey.get(group.key);
+        return { ...group, previousItems: before?.items ?? [], previousOpened: before?.items.length ?? 0 };
+    });
+    const currentKeys = new Set(current.map(group => group.key));
+    for (const group of previous) {
+        if (currentKeys.has(group.key)) continue;
+        compared.push({
+            key: group.key,
+            label: group.label,
+            items: [],
+            metrics: computeMetrics([]),
+            share: 0,
+            previousItems: group.items,
+            previousOpened: group.items.length,
+        });
+    }
+    return compared;
+}
+
 // En sık görülen değerin adı (ör. şirketin en çok talep açtığı uygulama); yoksa boş
 export function mostFrequentLabel(
     items: readonly UserRequestResponse[],
@@ -186,6 +217,65 @@ export function formatPercent(value: number | null | undefined): string {
 
 export function formatRating(value?: number | null): string {
     return value === null || value === undefined ? '-' : value.toLocaleString('tr-TR', { maximumFractionDigits: 1 });
+}
+
+// ── Önceki dönemle karşılaştırma ──
+// higher: artması iyi (tamamlanma oranı, memnuniyet); lower: azalması iyi (çözüm süresi); neutral: iyi / kötü değil
+// (talep sayısı). Kötüleşme kırmızı gösterilir; artış ya da iyileşme gri kalır (tek vurgu rengi kuralı).
+export type DeltaPolarity = 'higher' | 'lower' | 'neutral';
+
+export interface ReportDelta {
+    label: string;
+    direction: 'up' | 'down' | 'same';
+    worse: boolean;
+}
+
+function toDelta(diff: number, label: string, polarity: DeltaPolarity): ReportDelta {
+    const direction = diff > 0 ? 'up' : diff < 0 ? 'down' : 'same';
+    const worse = (polarity === 'higher' && diff < 0) || (polarity === 'lower' && diff > 0);
+    return { label, direction, worse };
+}
+
+const signed = (value: string, diff: number) => (diff > 0 ? `+${value}` : diff < 0 ? `-${value}` : '±0');
+
+// Adet: "+12 (%27)"; önceki dönem 0 ise yüzde yazılmaz
+export function compareCount(current: number, previous: number | null | undefined, polarity: DeltaPolarity = 'neutral'): ReportDelta | null {
+    if (previous === null || previous === undefined) return null;
+    const diff = current - previous;
+    const percent = previous > 0 && diff !== 0 ? ` (%${Math.abs(Math.round((diff / previous) * 100))})` : '';
+    return toDelta(diff, `${signed(String(Math.abs(diff)), diff)}${percent}`, polarity);
+}
+
+// Oran farkı yüzde puanı olarak: "+5 puan"
+export function comparePercent(current: number | null, previous: number | null | undefined, polarity: DeltaPolarity): ReportDelta | null {
+    if (current === null || previous === null || previous === undefined) return null;
+    const diff = current - previous;
+    return toDelta(diff, diff ? `${signed(String(Math.abs(diff)), diff)} puan` : '±0 puan', polarity);
+}
+
+// Süre farkı: "-2,5 saat"
+export function compareDuration(current: number | null | undefined, previous: number | null | undefined): ReportDelta | null {
+    if (current === null || current === undefined || previous === null || previous === undefined) return null;
+    const diff = current - previous;
+    // Bir dakikadan küçük fark değişmedi sayılır
+    if (Math.abs(diff) < 1) return toDelta(0, '±0', 'lower');
+    return toDelta(diff, signed(formatDuration(Math.abs(diff)), diff), 'lower');
+}
+
+// Ondalıklı değer farkı (bir basamak): "+0,3"
+export function compareDecimal(
+    current: number | null | undefined,
+    previous: number | null | undefined,
+    polarity: DeltaPolarity,
+): ReportDelta | null {
+    if (current === null || current === undefined || previous === null || previous === undefined) return null;
+    const diff = Math.round((current - previous) * 10) / 10;
+    return toDelta(diff, signed(Math.abs(diff).toLocaleString('tr-TR', { maximumFractionDigits: 1 }), diff), polarity);
+}
+
+// Memnuniyet puanı farkı (artması iyi)
+export function compareRating(current: number | null | undefined, previous: number | null | undefined): ReportDelta | null {
+    return compareDecimal(current, previous, 'higher');
 }
 
 // ── Excel (CSV) ──

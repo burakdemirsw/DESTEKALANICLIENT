@@ -12,11 +12,13 @@
   </div>
 
   <app-report-filters [showCompany]="false" [loading]="loading" [(expanded)]="filtersExpanded" (search)="onSearch($event)" />
-  <app-report-status [loading]="loading" [loaded]="loaded" [loadError]="loadError" [count]="items.length" [totalCount]="totalCount" (retry)="retry()" />
+  <app-report-status [loading]="loading" [loaded]="loaded" [loadError]="loadError" [count]="items.length" [totalCount]="totalCount"
+                     [previousError]="previousError" [previousCount]="previousItems?.length ?? 0" [previousTotalCount]="previousTotalCount"
+                     (retry)="retry()" />
 
   @if (hasData) {
     <div [class.rp-stale]="loading">
-      <app-report-summary [metrics]="metrics" />
+      <app-report-summary [metrics]="metrics" [previous]="previousMetrics" [previousText]="previousText" />
 
       <div class="sa-panel mb-3">
         <div class="sa-panel-head">
@@ -31,6 +33,9 @@
                 <th class="actions-col">İşlemler</th>
                 <th appReportSort="label" [table]="table">Şirket</th>
                 <th appReportSort="opened" [table]="table" class="text-end">Açılan</th>
+                @if (comparing) {
+                  <th appReportSort="change" [table]="table" class="text-end d-none d-sm-table-cell">Önceki Döneme Göre</th>
+                }
                 <th class="d-none d-lg-table-cell">Pay</th>
                 <th appReportSort="completed" [table]="table" class="text-end">Tamamlanan</th>
                 <th appReportSort="open" [table]="table" class="text-end d-none d-md-table-cell">Açık</th>
@@ -64,6 +69,11 @@
                     }
                   </td>
                   <td class="text-end sa-mono">{{ row.metrics.opened }}</td>
+                  @if (comparing) {
+                    <td class="text-end text-nowrap d-none d-sm-table-cell">
+                      <app-report-delta [delta]="row.change" [title]="changeTitle(row.previousOpened)" />
+                    </td>
+                  }
                   <td class="rp-share d-none d-lg-table-cell">
                     <span>%{{ row.share }}</span>
                     <div class="sa-meter"><span [style.width.%]="row.share"></span></div>
@@ -86,7 +96,7 @@
                 </tr>
               } @empty {
                 <tr>
-                  <td colspan="11" class="text-center sa-muted py-4">Kayıt bulunamadı.</td>
+                  <td [attr.colspan]="comparing ? 12 : 11" class="text-center sa-muted py-4">Kayıt bulunamadı.</td>
                 </tr>
               }
             </tbody>
