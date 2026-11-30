@@ -1,0 +1,12 @@
+// Metindeki adres: altı çizili, tema bağlantı rengi; uzun adres satırı taşırmaz
+.lt-link {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    overflow-wrap: anywhere;
+}
+
+// @ ile anılan kişi
+.lt-mention {
+    color: var(--ins-primary);
+    font-weight: 600;
+}

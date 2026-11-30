@@ -40,7 +40,7 @@
                             }
                         </select>
                         @if (!typeOptions.length) {
-                            <div class="form-text text-danger">Aktif iletişim tipi yok; önce İletişim Tipleri sayfasından bir tip ekleyin.</div>
+                            <div class="form-text text-danger">{{ emptyTypesText }}</div>
                         }
                     </div>
 

@@ -100,7 +100,7 @@
                                             <span class="d-none d-sm-inline">· {{ getRelativeTimeLabel(request.createdDate) }}</span>
                                         </span>
                                     </div>
-                                    <div class="td-msg-body">{{ request.description }}</div>
+                                    <div class="td-msg-body"><app-linked-text [text]="request.description" /></div>
                                 </div>
                             </article>
                         }
@@ -147,8 +147,8 @@
                                         </div>
 
                                         @if (msg.message) {
-                                            <!-- Anılan kişilerin adı vurgulanır; metin parçalar hâlinde basılır (innerHTML yok) -->
-                                            <div class="td-msg-body">@for (part of messageParts[msg.id]; track $index) {<span [class.td-mention]="part.mention">{{ part.text }}</span>}</div>
+                                            <!-- Adresler yeni sekmede açılan bağlantı olur, anılan kişilerin adı vurgulanır (innerHTML yok) -->
+                                            <div class="td-msg-body"><app-linked-text [text]="msg.message" [mentionHandles]="mentionHandles" /></div>
                                         }
 
                                         @if (hasMessageAttachment(msg)) {
@@ -541,9 +541,11 @@
                     <app-request-reminders-panel [requestId]="request.id" [refreshKey]="remindersRefreshKey" />
                 }
 
-                <!-- Talebin şirketinin iletişim bilgileri (AnyDesk No, Telefon No vb.); yalnız yönetici -->
-                @if (hasAdminRole && request.companyId) {
-                    <app-company-contacts-panel [companyId]="request.companyId" [companyName]="request.companyDescription ?? ''" />
+                <!-- Talebin şirketinin iletişim bilgileri (AnyDesk No, Telefon No vb.). Yönetici ekler / düzenler / siler;
+                     şirket kullanıcısı kendi şirketininkileri görür ve ekler -->
+                @if (rolesLoaded && request.companyId) {
+                    <app-company-contacts-panel [companyId]="request.companyId" [companyName]="request.companyDescription ?? ''"
+                                                [canManage]="hasAdminRole" />
                 }
             </div>
         </div>

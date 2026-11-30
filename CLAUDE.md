@@ -26,9 +26,12 @@ değiştirilmez.
     `/admin/app-logs`); profil (`/users/profile`), sürüm notları, auth ve hata sayfaları.
   - **Şirket iletişim bilgileri** (27.11.2026): müşteriden sürekli istenen bilgiler (AnyDesk No, Telefon No vb.) şirkete
     bağlı tutulur. Tipler İletişim Tipleri'nde (`ContactTypes`), bilgiler Şirket İletişim Bilgileri'nde
-    (`CompanyContacts`) tanımlanır; talep detayında yöneticiye talebin şirketinin İletişim Bilgileri paneli
+    (`CompanyContacts`) tanımlanır; talep detayında talebin şirketinin İletişim Bilgileri paneli
     (`components/company-contacts-panel`) gösterilir, oradan da eklenir / düzenlenir. Ekle / düzenle penceresi ortaktır
-    (`components/company-contact-modal`). Uçların hepsi yalnız yöneticiye açıktır; şirket kullanıcısı göremez.
+    (`components/company-contact-modal`). Uçlar yalnız yöneticiye açıktır; 30.11.2026'dan beri tek istisna: şirket
+    kullanıcısı talep detayında kendi şirketinin bilgilerini görür ve ekler (panel `[canManage]="false"`:
+    `CompanyContacts/company/{şirket}` GET / POST, tipler `ContactTypes/active`; başka şirket API'de 403). Düzenleme,
+    silme, İletişim Tipleri ve Şirket İletişim Bilgileri ekranları yöneticide kalır.
   - **Talepte iletişim tercihi** (27.11.2026): yeni talep formunda "Sizinle nasıl iletişim kuralım?" (Telefon ile /
     Uzaktan bağlantı ile; isteğe bağlı) sorulur (`components/request-contact-picker`). Hangi tipin hangi yöntemde
     listeleneceği İletişim Tipleri'ndeki "Talepteki İletişim Yöntemi"dir. Yöntemlerin adı / simgesi tek yerdedir:

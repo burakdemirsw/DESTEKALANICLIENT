@@ -17,6 +17,13 @@ export interface ContactTypeResponse {
     contactMethod?: RequestContactMethod | null;
 }
 
+// Etkin (pasif olmayan) tip seçeneği (GET ContactTypes/active): şirket kullanıcısına da açıktır; talep detayındaki
+// İletişim Bilgileri panelinde müşterinin ekleme penceresi kullanır.
+export interface ContactTypeOptionResponse {
+    id: string;
+    name: string;
+}
+
 export interface CreateContactTypeRequest {
     name: string;
     description?: string | null;

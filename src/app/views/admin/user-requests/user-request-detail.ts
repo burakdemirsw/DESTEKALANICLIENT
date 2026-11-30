@@ -36,6 +36,7 @@ import { CompanyContactsPanel } from '@app/components/company-contacts-panel/com
 import { RequestRemindersPanel } from '@app/components/request-reminders-panel/request-reminders-panel';
 import { RequestChecklistPanel } from '@app/components/request-checklist-panel/request-checklist-panel';
 import { MentionSuggestions } from '@app/components/mention-suggestions/mention-suggestions';
+import { LinkedText } from '@app/components/linked-text/linked-text';
 import { ImageLightbox, LightboxImage } from '@app/components/image-lightbox/image-lightbox';
 import { AttachmentTiles } from '@app/components/attachment-tiles/attachment-tiles';
 import { ImageAnnotator } from '@app/components/image-annotator/image-annotator';
@@ -59,7 +60,7 @@ import { showNotificationToast } from '@/app/utils/notification-toast';
 import { requestPageUrlHref } from '@/app/utils/request-page-url';
 import { isMessageTooSoonError, MessageCooldown } from '@/app/utils/request-message-cooldown';
 import { contactLink, findContactMethod, RequestContactMethodInfo } from '@/app/utils/request-contact-method';
-import { filterMentionCandidates, findMentionQuery, insertMention, MessagePart, splitMentions } from '@/app/utils/request-mention.utils';
+import { filterMentionCandidates, findMentionQuery, insertMention } from '@/app/utils/request-mention.utils';
 
 // Mesaj ve iç not "ReceiveRequestMessage" ile ayrıca gelir; anlık olaylardan bunlar dışındakiler (durum değişikliği,
 // güncelleme, kapatma, yeniden açma, çözüm onayı) talep detayında ayrıca işlenir.
@@ -92,7 +93,7 @@ const MAX_RATING_COMMENT_LENGTH = 1000;
     selector: 'app-user-request-detail-page',
     imports: [
         CommonModule, FormsModule, RouterModule, ConfirmModal, CompanyContactsPanel, RequestRemindersPanel, RequestChecklistPanel,
-        MentionSuggestions, ImageLightbox, AttachmentTiles, ImageAnnotator,
+        MentionSuggestions, LinkedText, ImageLightbox, AttachmentTiles, ImageAnnotator,
     ],
     templateUrl: './user-request-detail.html',
     styleUrl: './user-request-detail.scss',
@@ -133,6 +134,8 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     assigneeOptions: User[] = [];
     hasAdminRole = false;
     isCustomerRole = false;
+    // Rol okunmadan role göre değişen paneller (İletişim Bilgileri) çizilmez; yönetici bir an müşteri görünümünü görmez
+    rolesLoaded = false;
     loading = false;
     messagesLoading = false;
     messagesLoaded = false;
@@ -159,8 +162,8 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     mentionCandidates: UserRequestMentionCandidate[] = [];
     mentionSuggestions: UserRequestMentionCandidate[] = [];
     mentionActiveIndex = 0;
-    messageParts: Record<string, MessagePart[]> = {};
-    private mentionHandles = new Set<string>();
+    // Mesajda vurgulanacak anma adları (app-linked-text); aday listesi gelince yeni küme atanır
+    mentionHandles: ReadonlySet<string> = new Set<string>();
 
     // Hazır yanıtlar (yönetici)
     cannedReplies: CannedReply[] = [];
@@ -436,7 +439,6 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
             this.messages = this.extractArray<UserRequestMessageResponse>(response?.data)
                 .sort((left, right) => toTime(left.createdDate) - toTime(right.createdDate));
             this.messagesLoaded = true;
-            this.buildMessageParts();
             this.buildThread();
             this.loadImageAttachments();
             this.refreshGalleryImages();
@@ -477,16 +479,6 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
             this.mentionCandidates = [];
         }
         this.mentionHandles = new Set(this.mentionCandidates.map(candidate => candidate.handle));
-        this.buildMessageParts();
-    }
-
-    // Mesaj metni düz metin ve anma parçalarına ayrılır (anılan kişinin adı vurgulanır)
-    private buildMessageParts(): void {
-        const parts: Record<string, MessagePart[]> = {};
-        for (const message of this.messages) {
-            if (message.message) parts[message.id] = splitMentions(message.message, this.mentionHandles);
-        }
-        this.messageParts = parts;
     }
 
     // Karşı taraftan gelen okunmamış mesajlar ve bu talebin zil bildirimleri okundu yapılır (hata kullanıcıya
@@ -531,6 +523,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         const roles = await this.supportRoleService.getCurrentRoles();
         this.hasAdminRole = roles.isAdmin;
         this.isCustomerRole = roles.isCustomer;
+        this.rolesLoaded = true;
 
         // Kullanıcı listesi yalnız yöneticinin atama seçimi için gerekir; talep açan kullanıcıya yüklenmez.
         if (this.hasAdminRole) {

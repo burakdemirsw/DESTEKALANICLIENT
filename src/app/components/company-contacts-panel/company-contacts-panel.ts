@@ -3,14 +3,17 @@ import { RouterModule } from '@angular/router';
 import { CompanyContactsService } from '@core/services/company-contacts.service';
 import { ContactTypesService } from '@core/services/contact-types.service';
 import { CompanyContactResponse } from '@core/models/company-contact/company-contact.models';
-import { ContactTypeResponse } from '@core/models/contact-type/contact-type.models';
 import { RowActions } from '@app/components/row-actions/row-actions';
 import { ConfirmModal } from '@app/components/confirm-modal';
-import { CompanyContactModal } from '@app/components/company-contact-modal/company-contact-modal';
+import {
+    CompanyContactModal,
+    CompanyContactTypeOption,
+} from '@app/components/company-contact-modal/company-contact-modal';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
 
-// Bir şirketin iletişim bilgileri paneli (AnyDesk No, Telefon No vb.): listeler, ekler, düzenler, siler.
-// Talep detayında yalnız destek yöneticisine gösterilir (API uçları da yalnız yöneticiye açıktır).
+// Bir şirketin iletişim bilgileri paneli (AnyDesk No, Telefon No vb.): listeler ve ekler; canManage ise (destek
+// yöneticisi) düzenler ve siler. Talep detayında talebin şirketi için gösterilir. Şirket kullanıcısı (canManage false)
+// yalnız kendi şirketinin bilgilerini görür ve ekler; başka şirket için API 403 döner.
 @Component({
     selector: 'app-company-contacts-panel',
     imports: [RouterModule, RowActions, ConfirmModal, CompanyContactModal],
@@ -20,9 +23,11 @@ import { describeHttpError, showToast } from '@/app/utils/feedback';
 export class CompanyContactsPanel implements OnChanges {
     @Input({ required: true }) companyId = '';
     @Input() companyName = '';
+    // false: şirket kullanıcısı görünümü (düzenle / sil yok, yalnız etkin tipler, şirket kendi Şirket Bilgileri sayfası)
+    @Input() canManage = true;
 
     contacts: CompanyContactResponse[] = [];
-    contactTypes: ContactTypeResponse[] = [];
+    contactTypes: CompanyContactTypeOption[] = [];
     loading = false;
     loadError = '';
 
@@ -42,7 +47,25 @@ export class CompanyContactsPanel implements OnChanges {
     ) {}
 
     ngOnChanges(changes: SimpleChanges): void {
-        if (changes['companyId'] && this.companyId) this.load();
+        // Yetki değişince tip listesi de değişir (yönetici pasifleri de alır); yükleme baştan yapılır
+        if ((changes['companyId'] || changes['canManage']) && this.companyId) this.load();
+    }
+
+    // Yönetici şirketi Şirketler'den açar; şirket kullanıcısının kendi şirketi Şirket Bilgileri sayfasındadır
+    get companyLink(): string[] {
+        return this.canManage ? ['/admin/companies', this.companyId] : ['/admin/company-detail'];
+    }
+
+    get emptyText(): string {
+        return this.canManage
+            ? 'Bu şirket için iletişim bilgisi girilmemiş.'
+            : 'Henüz iletişim bilgisi girilmemiş. Size ulaşabilmemiz için AnyDesk No, telefon gibi bilgilerinizi ekleyebilirsiniz.';
+    }
+
+    get emptyTypesText(): string {
+        return this.canManage
+            ? 'Aktif iletişim tipi yok; önce İletişim Tipleri sayfasından bir tip ekleyin.'
+            : 'Eklenebilecek iletişim tipi tanımlanmamış; lütfen destek ekibine bildirin.';
     }
 
     async load(): Promise<void> {
@@ -50,9 +73,10 @@ export class CompanyContactsPanel implements OnChanges {
         this.loading = true;
         this.loadError = '';
         try {
+            // Yönetici düzenlemede kaydın pasif tipini de görmeli; şirket kullanıcısı yalnız ekler, etkin tipler yeter
             const [contacts, types] = await Promise.all([
                 this.service.getByCompany(this.companyId),
-                this.contactTypesService.getAll(),
+                this.canManage ? this.contactTypesService.getAll() : this.contactTypesService.getActive(),
             ]);
             if (version !== this.loadVersion) return;
             this.contacts = contacts;
@@ -72,6 +96,7 @@ export class CompanyContactsPanel implements OnChanges {
     }
 
     openEdit(contact: CompanyContactResponse): void {
+        if (!this.canManage) return;
         this.editing = contact;
         this.showModal = true;
     }
@@ -87,6 +112,7 @@ export class CompanyContactsPanel implements OnChanges {
     }
 
     askDelete(contact: CompanyContactResponse): void {
+        if (!this.canManage) return;
         this.deleteTarget = contact;
     }
 

@@ -62,7 +62,7 @@
                                     <button type="button" class="btn btn-sm btn-light" [disabled]="editSaving" (click)="cancelEdit()">Vazgeç</button>
                                 </div>
                             } @else {
-                                <div class="cl-text" [title]="createdNote(item)">{{ item.text }}</div>
+                                <div class="cl-text" [title]="createdNote(item)"><app-linked-text [text]="item.text" /></div>
                                 @if (item.isCompleted && completedNote(item)) {
                                     <div class="cl-meta">
                                         <i class="fa-solid fa-check me-1" aria-hidden="true"></i>{{ completedNote(item) }}

@@ -4,6 +4,7 @@ import { UserRequestsService } from '@core/services/user-requests.service';
 import { UserRequestChecklistItemResponse } from '@core/models/user-request/user-request-checklist.models';
 import { ConfirmModal } from '@app/components/confirm-modal';
 import { RowActions } from '@app/components/row-actions/row-actions';
+import { LinkedText } from '@app/components/linked-text/linked-text';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
 import { formatDateTime } from '@/app/utils/support-request.utils';
 import { CHECKLIST_MAX_ITEMS, CHECKLIST_MAX_TEXT_LENGTH, checklistProgress } from '@/app/utils/request-checklist';
@@ -13,7 +14,7 @@ import { CHECKLIST_MAX_ITEMS, CHECKLIST_MAX_TEXT_LENGTH, checklistProgress } fro
 // gösterir (madde ekleme [canAdd], işaretleme [canComplete], düzenleme / silme maddenin canEdit'i).
 @Component({
     selector: 'app-request-checklist-panel',
-    imports: [FormsModule, ConfirmModal, RowActions],
+    imports: [FormsModule, ConfirmModal, RowActions, LinkedText],
     templateUrl: './request-checklist-panel.html',
     styleUrl: './request-checklist-panel.scss',
 })

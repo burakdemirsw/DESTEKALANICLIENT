@@ -114,12 +114,6 @@
     overflow-wrap: anywhere;
 }
 
-// Mesajda @ ile anılan kişi
-.td-mention {
-    color: var(--ins-primary);
-    font-weight: 600;
-}
-
 // Yazı alanı; "@" önerileri bunun üstünde açılır
 .td-composer-field {
     position: relative;

@@ -1,0 +1,11 @@
+Sürüm 2.0.0.12 - 30.11.2026 12:08
+
+Talep Detayı
+- Yanıtlarda, talep açıklamasında ve kontrol listesi maddelerinde yazılan web adresleri artık tıklanabilir bağlantı
+  olarak görünür; tıklanınca yeni sekmede açılır.
+- Talep açan şirket kullanıcıları da talep detayında şirketlerinin İletişim Bilgileri panelini görür ve AnyDesk No,
+  telefon gibi yeni iletişim bilgisi ekleyebilir; bilgiyi düzenlemek ya da silmek destek ekibindedir.
+Destek Taleplerim
+- Telefonda talep listesi kart görünümünde açılır: talep numarası, durumu ve işlemler üstte, konu altında tam
+  genişlikte yazar; konular artık harf harf bölünmez.
+- Tablette konu kolonu daha geniş görünür.

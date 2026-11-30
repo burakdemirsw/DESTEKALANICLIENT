@@ -3,7 +3,7 @@
         <div class="min-w-0">
             <h2 class="sa-panel-title">İletişim Bilgileri</h2>
             @if (companyName) {
-                <a class="sa-panel-note text-break" [routerLink]="['/admin/companies', companyId]">{{ companyName }}</a>
+                <a class="sa-panel-note text-break" [routerLink]="companyLink">{{ companyName }}</a>
             }
         </div>
         <button type="button" class="btn btn-light btn-sm cc-add" [disabled]="loading" (click)="openCreate()">
@@ -24,15 +24,18 @@
         <ul class="cc-list">
             @for (contact of contacts; track contact.id) {
                 <li class="cc-item">
-                    <app-row-actions label="İletişim bilgisi işlemleri">
-                        <button type="button" class="dropdown-item" (click)="openEdit(contact)">
-                            <i class="fa-regular fa-pen-to-square me-2 text-muted"></i>Düzenle
-                        </button>
-                        <div class="dropdown-divider"></div>
-                        <button type="button" class="dropdown-item text-danger" (click)="askDelete(contact)">
-                            <i class="fa-regular fa-trash-can me-2"></i>Sil
-                        </button>
-                    </app-row-actions>
+                    <!-- Düzenleme / silme yalnız destek yöneticisi (API de yalnız ona açıktır) -->
+                    @if (canManage) {
+                        <app-row-actions label="İletişim bilgisi işlemleri">
+                            <button type="button" class="dropdown-item" (click)="openEdit(contact)">
+                                <i class="fa-regular fa-pen-to-square me-2 text-muted"></i>Düzenle
+                            </button>
+                            <div class="dropdown-divider"></div>
+                            <button type="button" class="dropdown-item text-danger" (click)="askDelete(contact)">
+                                <i class="fa-regular fa-trash-can me-2"></i>Sil
+                            </button>
+                        </app-row-actions>
+                    }
                     <div class="cc-main">
                         <div class="cc-type">{{ contact.contactTypeName }}</div>
                         <div class="cc-value">{{ contact.value }}</div>
@@ -42,7 +45,7 @@
                     </div>
                 </li>
             } @empty {
-                <li class="sa-empty cc-empty">Bu şirket için iletişim bilgisi girilmemiş.</li>
+                <li class="sa-empty cc-empty">{{ emptyText }}</li>
             }
         </ul>
     }
@@ -54,6 +57,7 @@
         [companyId]="companyId"
         [companyName]="companyName"
         [contactTypes]="contactTypes"
+        [emptyTypesText]="emptyTypesText"
         (saved)="onSaved()"
         (cancelled)="closeModal()" />
 }

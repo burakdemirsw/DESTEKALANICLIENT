@@ -5428,7 +5428,22 @@ paths:
                 $ref: "#/components/schemas/ApiResponseOfObject"
       security:
         - Bearer: []
-  # ── İletişim Tipleri / Şirket İletişim Bilgileri (27.11.2026; tüm uçlar yalnız destek yöneticisi, aksi 403) ──
+  # ── İletişim Tipleri / Şirket İletişim Bilgileri (27.11.2026; yalnız destek yöneticisi, aksi 403. 30.11.2026'dan beri
+  #    ContactTypes/active ve CompanyContacts/company/{companyId} GET / POST şirket kullanıcısına kendi şirketi için açık) ──
+  /api/ContactTypes/active:
+    get:
+      tags:
+        - ContactTypes
+      description: Yeni iletişim bilgisinde seçilebilecek (pasif olmayan) tipler, sıraya sonra ada göre. Şirket kullanıcısına da açıktır.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfListOfContactTypeOptionResponse"
+      security:
+        - Bearer: []
   /api/ContactTypes/paged:
     post:
       tags:
@@ -5557,7 +5572,7 @@ paths:
     get:
       tags:
         - CompanyContacts
-      description: Şirketin tüm iletişim bilgileri (tip sırasına, sonra tip adına ve eklenme tarihine göre).
+      description: Şirketin tüm iletişim bilgileri (tip sırasına, sonra tip adına ve eklenme tarihine göre). Şirket kullanıcısı yalnız kendi şirketi (aksi 403).
       parameters:
         - name: companyId
           in: path
@@ -5577,7 +5592,7 @@ paths:
     post:
       tags:
         - CompanyContacts
-      description: Şirkete iletişim bilgisi ekler; şirket adresten gelir. Pasif tip 400, aynı şirket + tip + bilgi 409.
+      description: Şirkete iletişim bilgisi ekler; şirket adresten gelir. Pasif tip 400, aynı şirket + tip + bilgi 409. Şirket kullanıcısı yalnız kendi şirketine (aksi 403).
       parameters:
         - name: companyId
           in: path
@@ -5807,6 +5822,19 @@ components:
       properties:
         statusCode: { type: integer, format: int32 }
         data: { oneOf: [{ type: "null" }, { $ref: "#/components/schemas/ContactTypeResponse" }] }
+        errorCode: { type: ["null", string] }
+        message: { type: ["null", string] }
+    ContactTypeOptionResponse:
+      required: [id, name]
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+    ApiResponseOfListOfContactTypeOptionResponse:
+      type: object
+      properties:
+        statusCode: { type: integer, format: int32 }
+        data: { type: ["null", array], items: { $ref: "#/components/schemas/ContactTypeOptionResponse" } }
         errorCode: { type: ["null", string] }
         message: { type: ["null", string] }
     ApiResponseOfPagedResultOfContactTypeResponse:

@@ -9,8 +9,8 @@ import {
     UpdateCompanyContactRequest,
 } from '../models/company-contact/company-contact.models';
 
-// Şirketlerin iletişim bilgileri (Şirket İletişim Bilgileri ekranı ve talep detayındaki panel);
-// API uçları yalnız destek yöneticisine açıktır.
+// Şirketlerin iletişim bilgileri (Şirket İletişim Bilgileri ekranı ve talep detayındaki panel). getByCompany ve create
+// şirket kullanıcısına kendi şirketi için açıktır (başka şirkette API 403 döner); diğer uçlar yalnız destek yöneticisi.
 @Injectable({ providedIn: 'root' })
 export class CompanyContactsService {
     constructor(private http: HttpClientService) {}

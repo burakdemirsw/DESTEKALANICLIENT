@@ -1,0 +1,1 @@
+@for (part of parts; track $index) {@if (part.href) {<a class="lt-link" [href]="part.href" target="_blank" rel="noopener noreferrer" title="Yeni sekmede açılır">{{ part.text }}</a>} @else {<span [class.lt-mention]="part.mention">{{ part.text }}</span>}}

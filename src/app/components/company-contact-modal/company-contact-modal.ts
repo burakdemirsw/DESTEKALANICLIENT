@@ -2,13 +2,16 @@ import { Component, EventEmitter, HostListener, Input, OnInit, Output } from '@a
 import { FormsModule } from '@angular/forms';
 import { CompanyContactsService } from '@core/services/company-contacts.service';
 import { CompanyContactResponse } from '@core/models/company-contact/company-contact.models';
-import { ContactTypeResponse } from '@core/models/contact-type/contact-type.models';
+import { ContactTypeOptionResponse } from '@core/models/contact-type/contact-type.models';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
 
 export interface CompanyOption {
     id: string;
     name: string;
 }
+
+// Tip seçeneği: yönetici tüm tipleri verir (ContactTypeResponse, pasifler dahil), şirket kullanıcısı yalnız etkinleri
+export type CompanyContactTypeOption = ContactTypeOptionResponse & { isBlocked?: boolean };
 
 // API'deki sınırlarla aynı (CompanyContactService)
 const MAX_VALUE_LENGTH = 250;
@@ -30,7 +33,9 @@ export class CompanyContactModal implements OnInit {
     @Input() companies: CompanyOption[] = [];
     // Şirket listeden seçilirken başta seçili gelen şirket (örn. listede süzülen şirket)
     @Input() initialCompanyId = '';
-    @Input() contactTypes: ContactTypeResponse[] = [];
+    @Input() contactTypes: CompanyContactTypeOption[] = [];
+    // Seçilebilecek tip yokken alanın altındaki metin (şirket kullanıcısı İletişim Tipleri sayfasını açamaz)
+    @Input() emptyTypesText = 'Aktif iletişim tipi yok; önce İletişim Tipleri sayfasından bir tip ekleyin.';
     @Output() saved = new EventEmitter<void>();
     @Output() cancelled = new EventEmitter<void>();
 
@@ -72,7 +77,7 @@ export class CompanyContactModal implements OnInit {
     }
 
     // Pasif tip seçilemez; düzenlenen kaydın tipi pasifse listede kalır
-    get typeOptions(): ContactTypeResponse[] {
+    get typeOptions(): CompanyContactTypeOption[] {
         return this.contactTypes.filter(type => !type.isBlocked || type.id === this.contact?.contactTypeId);
     }
 

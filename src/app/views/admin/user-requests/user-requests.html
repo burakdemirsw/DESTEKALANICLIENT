@@ -145,7 +145,8 @@
             </div>
         } @else {
             <div class="table-responsive">
-                <table class="table table-centered table-hover sa-table">
+                <!-- Telefonda satırlar kart olur (sa-table-cards): üstte talep no, durum ve işlemler; altta konu -->
+                <table class="table table-centered table-hover sa-table sa-table-cards">
                     <thead>
                         <tr>
                             <th class="actions-col">İşlemler</th>
@@ -159,7 +160,7 @@
                             <th class="d-none d-xl-table-cell">Kategori</th>
                             <th class="d-none d-md-table-cell">Öncelik</th>
                             <th>Durum</th>
-                            <th class="d-none d-md-table-cell">Aktiflik</th>
+                            <th class="d-none d-lg-table-cell">Aktiflik</th>
                             <th class="d-none d-md-table-cell" [attr.aria-sort]="sortDirection === 'desc' ? 'descending' : 'ascending'">
                                 <button type="button" class="ur-sort-btn" (click)="toggleDateSort()"
                                         [title]="sortDirection === 'desc' ? 'Eskiden yeniye sırala' : 'Yeniden eskiye sırala'">
@@ -198,10 +199,10 @@
                                         }
                                     </app-row-actions>
                                 </td>
-                                <td class="text-nowrap">
+                                <td class="text-nowrap sa-card-key">
                                     <a class="sa-mono" [routerLink]="['/admin/user-requests', item.id]">{{ item.requestNo || 'Talep' }}</a>
                                 </td>
-                                <td>
+                                <td class="sa-card-body">
                                     <a class="sa-cell-main" [routerLink]="['/admin/user-requests', item.id]">{{ item.subject || '-' }}</a>
                                     @if (item.unreadCount) {
                                         <span class="ur-unread" [title]="item.unreadCount + ' okunmamış mesaj'">{{ item.unreadCount }} yeni</span>
@@ -224,13 +225,16 @@
                                             }
                                         </div>
                                     }
-                                    <!-- Şirket kolonu gizliyken (xl altı) şirket konunun altında yazar -->
+                                    <!-- Şirket kolonu gizliyken (xl altı) şirket, tarih kolonu gizliyken (md altı) göreli zaman
+                                         konunun altında yazar; telefonda ikisi tek satırdadır -->
                                     @if (isAdmin && (item.companyId || item.companyDescription)) {
                                         <div class="sa-cell-sub d-xl-none text-break">
                                             <ng-container [ngTemplateOutlet]="companyLink" [ngTemplateOutletContext]="{ $implicit: item }" />
+                                            <span class="d-md-none ms-1">· {{ getRelativeTimeLabel(item.createdDate) }}</span>
                                         </div>
+                                    } @else {
+                                        <div class="sa-cell-sub d-md-none">{{ getRelativeTimeLabel(item.createdDate) }}</div>
                                     }
-                                    <div class="sa-cell-sub d-md-none">{{ getRelativeTimeLabel(item.createdDate) }}</div>
                                 </td>
                                 @if (isAdmin) {
                                     <td class="d-none d-xl-table-cell text-break">
@@ -247,8 +251,8 @@
                                 </td>
                                 <td class="d-none d-xl-table-cell sa-muted">{{ item.categoryName || getCategoryName(item.categoryId) }}</td>
                                 <td class="d-none d-md-table-cell">{{ item.priorityName || getPriorityName(item.priorityId) }}</td>
-                                <td><span class="sa-pill">{{ item.statusName || getStatusName(item.statusId) }}</span></td>
-                                <td class="d-none d-md-table-cell">
+                                <td class="sa-card-tag"><span class="sa-pill">{{ item.statusName || getStatusName(item.statusId) }}</span></td>
+                                <td class="d-none d-lg-table-cell">
                                     @if (item.isBlocked) {
                                         <span class="badge bg-danger-subtle text-danger">Pasif</span>
                                     } @else {
