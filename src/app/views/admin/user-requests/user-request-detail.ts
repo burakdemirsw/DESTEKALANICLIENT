@@ -61,6 +61,7 @@ import { requestPageUrlHref } from '@/app/utils/request-page-url';
 import { isMessageTooSoonError, MessageCooldown } from '@/app/utils/request-message-cooldown';
 import { contactLink, findContactMethod, RequestContactMethodInfo } from '@/app/utils/request-contact-method';
 import { filterMentionCandidates, findMentionQuery, insertMention } from '@/app/utils/request-mention.utils';
+import { TypingEmitter, TypingIndicator } from '@/app/utils/request-typing';
 
 // Mesaj ve iç not "ReceiveRequestMessage" ile ayrıca gelir; anlık olaylardan bunlar dışındakiler (durum değişikliği,
 // güncelleme, kapatma, yeniden açma, çözüm onayı) talep detayında ayrıca işlenir.
@@ -112,6 +113,9 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     private signalRSubscription: Subscription | null = null;
     private activitySubscription: Subscription | null = null;
     private resyncSubscription: Subscription | null = null;
+    private messageUpdatedSubscription: Subscription | null = null;
+    private messagesReadSubscription: Subscription | null = null;
+    private typingSubscription: Subscription | null = null;
     private realtimeRefreshInProgress = false;
     private pendingRealtimeRefresh = false;
 
@@ -156,6 +160,17 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     composeInternal = false;
     // Şirket kullanıcısı mesajdan sonra yenisini kısa bir süre gönderemez (sınırı API uygular; burada geri sayım)
     readonly messageCooldown = new MessageCooldown();
+
+    // "Yazıyor" bilgisi: talebi o an açık tutan diğer kişilere gider, kayda geçmez. İç not yazılırken gönderilmez
+    // (şirket kullanıcısı iç notu görmez, yazıldığını da görmemeli).
+    readonly typingIndicator = new TypingIndicator();
+    private readonly typingEmitter = new TypingEmitter(isTyping =>
+        this.userRequestSignalRService.sendTyping(this.requestId, isTyping));
+
+    // Mesaj düzenleme (yalnız yönetici): mesaja "düzenlendi" bilgisi ve zamanı yazılır
+    editingMessage: UserRequestMessageResponse | null = null;
+    messageEditText = '';
+    messageEditSaving = false;
 
     // @anma: talebi görebilen kişiler. Kimin anıldığını sunucu mesaj metninden bulur ve o kişiye e-posta + zil gönderir;
     // burada yalnız öneri listesi ve mesajdaki vurgu var. Eski API'de uç yoksa liste boş kalır.
@@ -285,6 +300,8 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         if (this.annotating) return;
         if (this.previewImageId) {
             this.closeImagePreview();
+        } else if (this.editingMessage) {
+            this.closeMessageEdit();
         } else if (this.showRatingModal && !this.ratingSaving) {
             this.showRatingModal = false;
         } else if (this.showReopenModal && !this.reopening) {
@@ -322,8 +339,29 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
             const incomingRequestId = this.normalizeRequestId(message?.requestId || '');
             if (!incomingRequestId || incomingRequestId !== currentRequestId) return;
 
+            // Mesajı gelen kişi artık yazmıyordur
+            this.typingIndicator.clear(message.senderUserId);
             this.notifyIncomingMessage(message);
             this.triggerRealtimeMessagesRefresh();
+        });
+
+        // Yönetici bir mesajı düzenledi: mesaj yerinde güncellenir (yeniden yükleme yok, akış kaymaz)
+        this.messageUpdatedSubscription = this.userRequestSignalRService.messageUpdated$.subscribe(message => {
+            if (this.normalizeRequestId(message.requestId) !== currentRequestId) return;
+            this.replaceMessage(message);
+        });
+
+        // Karşı taraf mesajları gördü: bu tarafın gönderdiği mesajlar "görüldü" olur
+        this.messagesReadSubscription = this.userRequestSignalRService.messagesRead$.subscribe(event => {
+            if (event.requestId !== currentRequestId || !this.rolesLoaded || event.readByManager === this.hasAdminRole) return;
+            this.markOwnSideMessagesSeen(event.readDate);
+        });
+
+        this.typingSubscription = this.userRequestSignalRService.typing$.subscribe(event => {
+            if (event.requestId !== currentRequestId || this.isCurrentUser(event.userId)) return;
+            this.typingIndicator.update(event.userId, event.userName, event.isTyping);
+            // Gösterge akışın altında açılır; kullanıcı alttaysa görünür kalsın
+            if (event.isTyping && this.stickToBottom) this.shouldScrollToBottom = true;
         });
 
         // Karşı tarafın yaptığı durum / öncelik / atama değişikliği, kapatma, yeniden açma ve çözüm onayı mesaj gibi
@@ -346,7 +384,95 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
 
     // Kendi yaptığı değişikliği kişi zaten kaydedince görür; ikinci kez bildirilmez.
     private isOwnActivity(activity: UserRequestActivityEvent): boolean {
-        return !!this.currentUserId && activity.actorUserId.toLowerCase() === this.currentUserId.toLowerCase();
+        return this.isCurrentUser(activity.actorUserId);
+    }
+
+    private isCurrentUser(userId: string): boolean {
+        return !!this.currentUserId && (userId || '').toLowerCase() === this.currentUserId.toLowerCase();
+    }
+
+    // ── Görüldü bilgisi ──
+    // Mesaj giriş yapanın tarafından mı gönderildi (yönetici için destek ekibinin, şirket kullanıcısı için şirket
+    // tarafının mesajları). Görüldü işareti yalnız bu mesajlarda gösterilir; iç notta gösterilmez.
+    isOwnSideMessage(message: UserRequestMessageResponse): boolean {
+        return this.rolesLoaded && !message.isInternal && this.isStaffMessage(message) === this.hasAdminRole;
+    }
+
+    seenTitle(message: UserRequestMessageResponse): string {
+        if (!message.isRead) return 'Henüz görülmedi';
+        return message.readDate ? `Görüldü: ${this.formatDate(message.readDate)}` : 'Görüldü';
+    }
+
+    private markOwnSideMessagesSeen(readDate: string): void {
+        let changed = false;
+        this.messages = this.messages.map(message => {
+            if (message.isRead || !this.isOwnSideMessage(message)) return message;
+            changed = true;
+            return { ...message, isRead: true, readDate };
+        });
+        if (changed) this.buildThread();
+    }
+
+    // Düzenlenen mesajı listede yerinde değiştirir (tarih ve sıra aynı kalır)
+    private replaceMessage(updated: UserRequestMessageResponse): void {
+        const index = this.messages.findIndex(message => message.id === updated.id);
+        if (index < 0) return;
+        this.messages = this.messages.map((message, i) => (i === index ? { ...message, ...updated } : message));
+        this.buildThread();
+        if (this.editingMessage?.id === updated.id && !this.messageEditSaving) this.editingMessage = this.messages[index];
+    }
+
+    // ── Mesaj düzenleme (yalnız yönetici; yetkiyi API verir) ──
+    openMessageEdit(message: UserRequestMessageResponse): void {
+        if (!this.hasAdminRole) return;
+        this.editingMessage = message;
+        this.messageEditText = message.message ?? '';
+    }
+
+    closeMessageEdit(): void {
+        if (!this.messageEditSaving) this.editingMessage = null;
+    }
+
+    get messageEditError(): string {
+        if (!this.messageEditText.trim()) return 'Mesaj metni boş olamaz.';
+        return '';
+    }
+
+    get messageEditUnchanged(): boolean {
+        return this.messageEditText.trim() === (this.editingMessage?.message ?? '').trim();
+    }
+
+    async saveMessageEdit(): Promise<void> {
+        const message = this.editingMessage;
+        if (!message || this.messageEditSaving || this.messageEditError || this.messageEditUnchanged) return;
+
+        this.messageEditSaving = true;
+        try {
+            const response = await this.requestService.updateMessage(message.id, { message: this.messageEditText.trim() });
+            if (response?.data) this.replaceMessage(response.data);
+            this.editingMessage = null;
+            // Talebin açıklaması ilk mesajla aynıysa sunucu onu da günceller
+            await this.loadRequest();
+            this.toast('success', 'Mesaj düzenlendi.');
+        } catch (err) {
+            this.toast('error', 'Mesaj düzenlenemedi. ' + this.describeError(err));
+        } finally {
+            this.messageEditSaving = false;
+        }
+    }
+
+    // ── Yazıyor bilgisi ──
+    onComposerInput(): void {
+        this.updateMentionSuggestions();
+        if (this.composeInternal) {
+            this.typingEmitter.stop();
+            return;
+        }
+        this.typingEmitter.onInput(!!this.newMessage.trim());
+    }
+
+    stopTyping(): void {
+        this.typingEmitter.stop();
     }
 
     private notifyRequestChange(activity: UserRequestActivityEvent): void {
@@ -403,6 +529,15 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         this.activitySubscription = null;
         this.resyncSubscription?.unsubscribe();
         this.resyncSubscription = null;
+        this.messageUpdatedSubscription?.unsubscribe();
+        this.messageUpdatedSubscription = null;
+        this.messagesReadSubscription?.unsubscribe();
+        this.messagesReadSubscription = null;
+        this.typingSubscription?.unsubscribe();
+        this.typingSubscription = null;
+        // Odadan çıkmadan önce "yazmıyor" gönderilir; zamanlayıcılar kapatılır
+        this.typingEmitter.stop();
+        this.typingIndicator.reset();
 
         const currentRequestId = this.normalizeRequestId(this.requestId);
         if (currentRequestId) {
@@ -805,6 +940,13 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         await this.copy(this.request.contactValue, `${this.request.contactTypeName || 'İletişim bilgisi'} kopyalandı.`);
     }
 
+    // Kısaltılmış bağlantı metni değil, adresin tamamı kopyalanır
+    async copyPageUrl(): Promise<void> {
+        const url = this.pageUrlHref;
+        if (!url) return;
+        await this.copy(url, 'Sayfa adresi kopyalandı.');
+    }
+
     async copyRequestLink(): Promise<void> {
         const url = window.location.origin + this.router.serializeUrl(this.router.createUrlTree(['/admin/user-requests', this.requestId]));
         await this.copy(url, 'Talep bağlantısı kopyalandı.');
@@ -1027,6 +1169,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         const isInternal = this.hasAdminRole && this.composeInternal;
         // İç notta durum sorulmaz: hazır yanıt müşteriye gitmedi
         const cannedStatus = isInternal ? null : this.pendingCannedStatus;
+        this.typingEmitter.stop();
         this.sending = true;
         try {
             if (this.attachmentFiles.length) {

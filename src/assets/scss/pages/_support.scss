@@ -329,8 +329,9 @@ a.sa-cell-main:hover {
 // Üst satırda anahtar (.sa-card-key, örn. talep no), etiket (.sa-card-tag, örn. durum) ve İşlemler (⋮);
 // altında gövde (.sa-card-body, örn. konu ve alt bilgileri) tam genişlikte. md altında gizlenen kolonlar
 // (d-none d-md-table-cell) kartta da görünmez; gereken bilgi gövdenin alt satırlarında verilir.
+// Hem .sa-table'lı (Destek Taleplerim) hem düz Bootstrap tablolarında (Tüm Talepler) çalışır.
 @media (max-width: 767.98px) {
-    .sa-table.sa-table-cards {
+    .table.sa-table-cards {
         display: block;
 
         > thead {
@@ -390,6 +391,12 @@ a.sa-cell-main:hover {
             grid-column: 1 / -1;
             padding: 0.75rem 0;
         }
+    }
+
+    // Kartın (card-body) içindeki tabloda yatay boşluğu kart verir; satırlar arama kutusuyla aynı hizada durur
+    .card-body .table.sa-table-cards > tbody > tr {
+        padding-left: 0;
+        padding-right: 0;
     }
 }
 
@@ -497,6 +504,29 @@ a.sa-cell-main:hover {
     .sa-head-actions,
     .sa-head-actions > .btn {
         width: 100%;
+    }
+
+    // İkincil başlık düğmeleri (.sa-head-half) yan yana yarım genişlikte; ana düğme altta tam genişlikte kalır
+    .sa-head-actions > .btn.sa-head-half {
+        width: auto;
+        flex: 1 1 0;
+    }
+
+    // Yana kayan sekme şeridi (.sa-tabs-scroll): sekmeler alt satırlara dökülmez, şerit parmakla kaydırılır
+    .sa-tabs.sa-tabs-scroll {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+
+        > .sa-tab {
+            flex: 0 0 auto;
+            white-space: nowrap;
+        }
     }
 
     .sa-segment {

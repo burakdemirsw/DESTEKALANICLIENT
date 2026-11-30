@@ -183,3 +183,13 @@
 .ur-overdue {
     color: var(--ins-danger);
 }
+
+// Öncelikli şirket (Şirket Talep Ayarları): şirket adının yanında tema renginde küçük etiket
+.sa-company-priority {
+    display: inline-block;
+    margin-left: 0.25rem;
+    color: var(--ins-primary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}

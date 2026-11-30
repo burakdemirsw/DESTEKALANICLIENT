@@ -5,6 +5,7 @@ import {
     CreateUserRequestWithFilesResponse,
     UpdateUserRequestRequest,
     CreateUserRequestMessageRequest,
+    UpdateUserRequestMessageRequest,
     UserRequestAdminPagedRequest,
     UserRequestPagedRequest,
     UserRequestResponse,
@@ -220,6 +221,11 @@ export class UserRequestsService {
     // Talepte @ ile anılabilecek kişiler (talebi görebilenler). Anılan kişiyi sunucu mesaj metninden bulur ve bildirir.
     getMentionCandidates(requestId: string): Promise<ApiResponse<UserRequestMentionCandidate[]>> {
         return this.http.get<UserRequestMentionCandidate[]>({ controller: 'UserRequests', action: `${requestId}/mention-candidates` });
+    }
+
+    // Mesajın metnini düzenler (yalnız destek yöneticisi). Mesaja "düzenlendi" bilgisi ve zamanı yazılır.
+    updateMessage(messageId: string, request: UpdateUserRequestMessageRequest): Promise<ApiResponse<UserRequestMessageResponse>> {
+        return this.http.post<UserRequestMessageResponse>({ controller: 'UserRequests', action: `messages/${messageId}/update` }, request);
     }
 
     createMessage(request: CreateUserRequestMessageRequest): Promise<ApiResponse<any>> {

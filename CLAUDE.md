@@ -18,7 +18,7 @@ değiştirilmez.
   - Kalan sayfalar: Anasayfa (`/dashboard`); Destek Merkezi (`/admin/user-requests`, `/admin/user-requests/all`,
     `/admin/user-requests/:id`, `/admin/request-applications`, `/admin/request-application-areas`,
     `/admin/request-categories`,
-    `/admin/request-responsibles`, `/admin/request-statuses`, `/admin/request-priorities`,
+    `/admin/request-responsibles`, `/admin/company-request-settings`, `/admin/request-statuses`, `/admin/request-priorities`,
     `/admin/canned-replies`); Şirket Bilgileri
     (`/admin/company-detail`); Sistem Yönetimi (`/admin/companies`, `/admin/companies/:id`, `/admin/company-contacts`,
     `/admin/contact-types`, `/admin/user-types`, `/admin/roles`, `/admin/role-assignments`, `/admin/menus`,
@@ -49,6 +49,8 @@ değiştirilmez.
     Yeni talep formunda uygulamadan sonra isteğe bağlı seçilir, talep listesi (`alan` query param) ve Excel buna göre
     süzülür / yazar. Seçim kuralı tek yerdedir: `utils/request-application-area.ts` (pasif alan yeni talepte
     listelenmez, talepte seçili olan korunur). Okuma ucu şirket kullanıcısına açık, yazma uçları yalnız yönetici.
+    Yönetici yeni talep formunda listede olmayan alanı yerinde ekler (`components/request-area-quick-add`; yalnız ad,
+    sıra uygulamanın sonu).
     Talep güncelleme ucu tüm alanları birlikte aldığı için `applicationAreaId` gönderilmezse alan silinir: güncelleme
     gövdesi kuran her yer (`assign`, talep detayı, Talep Düzenle) onu da gönderir.
   - **Talep kontrol listesi** (29.11.2026): talepte birden çok iş varsa her biri madde olur (`UserRequests/{id}/checklist`,
@@ -67,6 +69,18 @@ değiştirilmez.
     durumda değilse) "Talep X durumuna çekilecektir" onayı sorulur; onaylanırsa durum sağ paneldeki hızlı değişiklikle
     (`saveQuickField`) değişir. Durumu API kendiliğinden değiştirmez. Hazır yanıt güncelleme ucu tüm alanları birlikte
     alır: `requestStatusId` gönderilmezse eşleştirme silinir.
+  - **Şirket Talep Ayarları** (30.11.2026; `/admin/company-request-settings`, `CompanyRequestSettings`, yalnız
+    yönetici): her şirketin talep açabileceği uygulamalar ve şirketin öncelik seviyesi (seviyeler aynı ekranda
+    tanımlanır: ad + sıra, sırası küçük olan daha öncelikli; `components/company-priority-levels`). Yeni talep formu
+    uygulamaları `CompanyRequestSettings/my-applications`'tan sınırlar (şirket kullanıcısına açık; yöneticiye tümü
+    döner); tanımlı olmayan uygulamayı API 403 ile reddeder. Öncelikli şirketlerin açık talepleri yöneticinin
+    listesinde üstte sıralanır (sırayı API verir), şirket adının yanında seviye görünür (`companyPriorityName` yalnız
+    yöneticiye döner). Ayar güncelleme ucu tüm alanları birlikte alır: gönderilmeyen eşleştirme silinir.
+  - **Görüldü, yazıyor, mesaj düzenleme** (30.11.2026): talep detayında mesajı gönderen tarafa "Gönderildi / Görüldü"
+    gösterilir (`isRead`, `readDate`; karşı taraf okuyunca SignalR `RequestMessagesRead`). "Yazıyor" bilgisi kayda
+    geçmez: `utils/request-typing.ts` (süreler tek yerde) → hub `SendTyping` → `RequestTyping`; iç not yazılırken
+    gönderilmez. Mesajı yalnız yönetici düzenler (`UserRequests/messages/{id}/update`); mesajda "Düzenlendi" ve
+    zamanı herkese, düzenleyenin adı yalnız yöneticiye görünür (`RequestMessageUpdated`). Düzenleme bildirim üretmez.
   - **Destek talebi yapısını bozacak hiçbir alan kaldırılmaz.** Talep, talep mesajı / dosya eki, talep uygulaması,
     kategori, durum, öncelik, mail ayarları (bildirim e-postası) ve dosya depolama ayarları (S3 / Cloudinary) bu yapının
     parçasıdır.
@@ -80,7 +94,7 @@ değiştirilmez.
   seçilir. Talep, uygulamasının ya da kategorisinin sorumlularına düşer (Tüm Talepler > "Bana Düşenler" ve e-posta);
   sorumlusu olmayan talep tüm yöneticilere düşer. Sorumlu yalnız `Destek Alanı Yönetici` rolündeki kullanıcı olabilir.
 - **Yan menü yalnız destek alanını içerir:** Anasayfa, Destek Merkezi (Destek Taleplerim, Tüm Talepler, Talep
-  Uygulamaları, Hata Alanları, Talep Kategorileri, Talep Sorumluları, Talep Durumları, Talep Öncelikleri, Hazır Yanıtlar), Şirket
+  Uygulamaları, Hata Alanları, Talep Kategorileri, Talep Sorumluları, Şirket Talep Ayarları, Talep Durumları, Talep Öncelikleri, Hazır Yanıtlar), Şirket
   Bilgileri, Sistem Yönetimi (Şirketler, Şirket İletişim Bilgileri, İletişim Tipleri, … Sistem Logları, Sürüm Notları).
   Yeni sayfa bu gruplardan birine eklenir (bkz. "Yeni Sayfa / Menü"); `Destek Alanı` rolüne yalnız Anasayfa, Destek
   Taleplerim, Şirket Bilgileri ve profil atanmıştır.

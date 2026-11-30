@@ -1,0 +1,22 @@
+Sürüm 2.0.0.13 - 30.11.2026 18:17
+
+Destek Taleplerim
+- Talep listesinde satırın işlemler menüsüne "Bağlantıyı Kopyala" eklendi; talebin bağlantısı detayına girmeden kopyalanıp
+  paylaşılabilir.
+- Yönetici, yeni talep açarken aradığı hata alanı listede yoksa "Yeni hata alanı ekle" ile seçili uygulamaya yerinde
+  ekleyebilir; eklenen alan talepte hemen seçilir.
+- Yeni talep açarken yalnız şirketinize tanımlı uygulamalar listelenir.
+- Yönetici listesinde öncelikli şirketlerin açık talepleri üstte sıralanır; şirket adının yanında öncelik seviyesi görünür.
+
+Talep Detayı
+- Gönderdiğiniz mesajın altında karşı tarafın mesajı görüp görmediği yazar ("Gönderildi" / "Görüldü"); karşı taraf
+  mesajı açtığı anda sayfayı yenilemeden güncellenir.
+- Karşı taraf yanıt yazarken mesajların altında "… yazıyor" bilgisi görünür.
+- Yönetici, talepteki mesajları düzenleyebilir. Düzenlenen mesajın altında "Düzenlendi" bilgisi ve düzenleme zamanı
+  yazar.
+- Talep Bilgileri'ndeki "Sorunun Yaşandığı Sayfa" adresinin yanına kopyalama düğmesi eklendi; adresin tamamı tek
+  tıkla kopyalanır.
+
+Şirket Talep Ayarları
+- Yeni ekran: her şirketin hangi uygulamalar için talep açabileceği buradan belirlenir.
+- Şirketlere öncelik seviyesi atanabilir, öncelik seviyeleri (ad ve sıra) aynı ekranda tanımlanır.

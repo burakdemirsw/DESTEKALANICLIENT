@@ -669,3 +669,107 @@
         flex: 1 1 0;
     }
 }
+
+// ── Mesajın alt bilgisi: düzenlendi / görüldü ──
+.td-msg-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.125rem 0.875rem;
+    margin-top: 0.375rem;
+    color: var(--ins-secondary-color);
+    font-size: 0.75rem;
+}
+
+.td-msg-seen {
+    margin-left: auto;
+
+    &.is-seen {
+        color: var(--ins-primary);
+    }
+}
+
+// Düzenle düğmesi başlık satırını yükseltmesin (dokunma alanı 36px kalır)
+.td-msg-edit {
+    margin: -0.5rem -0.375rem -0.5rem 0;
+    align-self: center;
+    font-size: 0.75rem;
+}
+
+// ── Yazıyor göstergesi ──
+.td-typing {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.25rem;
+    border-top: 1px solid var(--ins-border-color);
+    color: var(--ins-secondary-color);
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+}
+
+.td-typing-dots {
+    display: inline-flex;
+    gap: 3px;
+    flex-shrink: 0;
+
+    span {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: currentColor;
+        animation: td-typing-blink 1.2s infinite ease-in-out;
+
+        &:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        &:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+    }
+}
+
+@keyframes td-typing-blink {
+    0%,
+    80%,
+    100% {
+        opacity: 0.25;
+    }
+
+    40% {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .td-typing-dots span {
+        animation: none;
+    }
+}
+
+// Öncelikli şirket (Şirket Talep Ayarları)
+.td-company-priority {
+    display: inline-block;
+    margin-left: 0.375rem;
+    color: var(--ins-primary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+@media (max-width: 575.98px) {
+    .td-typing {
+        padding: 0.5rem 1rem;
+    }
+}
+
+// Telefonda tarih alt satıra iner; düzenle düğmesi ad satırının sağında kalır
+@media (max-width: 575.98px) {
+    .td-msg-date {
+        order: 2;
+    }
+
+    .td-msg-edit {
+        margin-left: auto;
+    }
+}

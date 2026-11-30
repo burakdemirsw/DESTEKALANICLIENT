@@ -1,0 +1,64 @@
+// Yeni talepte yöneticinin hata alanını yerinde eklemesi
+
+:host {
+    display: block;
+}
+
+// Dokunma alanı en az ~36px
+.rqa-trigger {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0;
+    font-size: 0.8125rem;
+    text-decoration: none;
+}
+
+.rqa {
+    margin-top: 0.5rem;
+    padding: 0.75rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+    background: #f7f7f9;
+}
+
+.rqa-label {
+    margin-bottom: 0.375rem;
+    font-size: 0.8125rem;
+}
+
+.rqa-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+
+    .form-control {
+        flex: 1 1 10rem;
+        min-width: 0;
+    }
+
+    .btn {
+        min-height: 36px;
+    }
+}
+
+.rqa-hint {
+    margin-top: 0.375rem;
+    font-size: 0.75rem;
+    color: var(--bs-secondary-color);
+    overflow-wrap: anywhere;
+}
+
+// Telefonda ad tam genişlik, düğmeler altında yan yana; yazı 16px (iPhone Safari yakınlaştırmasın)
+@media (max-width: 575.98px) {
+    .rqa-row {
+        .form-control {
+            flex-basis: 100%;
+            font-size: 16px;
+        }
+
+        .btn {
+            flex: 1 1 0;
+        }
+    }
+}

@@ -11,6 +11,7 @@ import { AuthStateService } from '@core/services/auth-state.service';
 import { RequestApplicationAreaResponse } from '@core/models/request-application-area/request-application-area.models';
 import { RequestApplicationResponse } from '@core/models/request-application/request-application.models';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
+import { nextAreaOrder, REQUEST_AREA_NAME_MAX_LENGTH } from '@/app/utils/request-application-area';
 
 interface AreaForm {
     applicationId: string;
@@ -20,7 +21,7 @@ interface AreaForm {
     isBlocked: boolean;
 }
 
-const MAX_NAME_LENGTH = 100;
+const MAX_NAME_LENGTH = REQUEST_AREA_NAME_MAX_LENGTH;
 const MAX_DESCRIPTION_LENGTH = 500;
 const SEARCH_DEBOUNCE_MS = 400;
 
@@ -222,9 +223,7 @@ export class RequestApplicationAreasPage implements OnInit, OnDestroy {
 
     // Yeni alan, uygulamanın alanlarının sonuna eklenir (sıra değiştirilebilir)
     private nextOrder(applicationId: string): number {
-        return this.items
-            .filter(item => item.applicationId === applicationId)
-            .reduce((max, item) => Math.max(max, item.order), 0) + 1;
+        return nextAreaOrder(this.items, applicationId);
     }
 
     // Listede bir uygulama süzülmüşse yeni alan o uygulamayla açılır

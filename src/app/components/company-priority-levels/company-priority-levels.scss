@@ -1,0 +1,30 @@
+// Şirket öncelik seviyeleri
+
+.cpl-backdrop {
+    background: rgba(9, 9, 11, 0.55);
+}
+
+.cpl-name-cell {
+    min-width: 160px;
+}
+
+// Pasif seviye soluk görünür
+.cpl-blocked .cpl-name-cell {
+    opacity: 0.6;
+}
+
+.cpl-order {
+    max-width: 140px;
+}
+
+@media (max-width: 575.98px) {
+    .cpl-name-cell {
+        min-width: 0;
+    }
+
+    // iPhone Safari odaklanınca sayfayı yakınlaştırmasın
+    .form-control,
+    .form-select {
+        font-size: 16px;
+    }
+}

@@ -19,6 +19,7 @@ import { CompaniesPage } from './companies/companies';
 import { CompanyDetailPage } from './companies/company-detail';
 import { CompanyContactsPage } from './company-contacts/company-contacts';
 import { ContactTypesPage } from './contact-types/contact-types';
+import { CompanyRequestSettingsPage } from './company-request-settings/company-request-settings';
 import { UserTypesPage } from './user-types/user-types';
 import { RequestResponsiblesPage } from './request-responsibles/request-responsibles';
 import { AppLogsPage } from './app-logs/app-logs';
@@ -121,6 +122,13 @@ export const ADMIN_ROUTES: Routes = [
         path: 'admin/contact-types',
         component: ContactTypesPage,
         data: { title: 'İletişim Tipleri' },
+        canActivate: [AuthGuard],
+    },
+    // Şirketin talep açabileceği uygulamalar ve öncelik seviyesi (yalnız yönetici)
+    {
+        path: 'admin/company-request-settings',
+        component: CompanyRequestSettingsPage,
+        data: { title: 'Şirket Talep Ayarları' },
         canActivate: [AuthGuard],
     },
 

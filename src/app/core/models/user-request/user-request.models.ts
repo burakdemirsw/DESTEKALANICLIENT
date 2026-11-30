@@ -28,7 +28,14 @@ export interface UserRequestAreaInfo {
     applicationAreaName?: string | null;
 }
 
-export interface UserRequest extends UserRequestActivityInfo, UserRequestContactInfo, UserRequestAreaInfo {
+// Talebin şirketinin öncelik seviyesi (Şirket Talep Ayarları). Yalnız yöneticiye gelir; öncelikli şirketlerin açık
+// talepleri listede üstte sıralanır. Sırası küçük olan daha önceliklidir.
+export interface UserRequestCompanyPriorityInfo {
+    companyPriorityName?: string | null;
+    companyPriorityOrder?: number | null;
+}
+
+export interface UserRequest extends UserRequestActivityInfo, UserRequestContactInfo, UserRequestAreaInfo, UserRequestCompanyPriorityInfo {
     id: string;
     requestNo?: string | null;
     userId: string;
@@ -64,7 +71,7 @@ export interface UserRequest extends UserRequestActivityInfo, UserRequestContact
     pageUrl?: string | null;
 }
 
-export interface UserRequestResponse extends UserRequestActivityInfo, UserRequestContactInfo, UserRequestAreaInfo {
+export interface UserRequestResponse extends UserRequestActivityInfo, UserRequestContactInfo, UserRequestAreaInfo, UserRequestCompanyPriorityInfo {
     id: string;
     userId: string;
     assignedUserId?: string | null;
@@ -164,6 +171,34 @@ export interface UserRequestMessageResponse {
     // Gönderen destek yöneticisi mi; iç not mu (yalnız yöneticiye gelir)
     isFromManager?: boolean;
     isInternal?: boolean;
+    // Karşı tarafın mesajı gördüğü an (isRead ile birlikte "görüldü"; eski kayıtlarda tarih boş olabilir)
+    readDate?: string | null;
+    // Mesajı destek yöneticisi düzenlediyse: düzenleme zamanı ve düzenleyen
+    isEdited?: boolean;
+    editedDate?: string | null;
+    editedByUserName?: string | null;
+}
+
+// Mesaj metnini düzenleme (yalnız destek yöneticisi)
+export interface UpdateUserRequestMessageRequest {
+    message: string;
+}
+
+// Talepteki mesajlar karşı tarafça görüldü (SignalR). readByManager: şirket tarafının mesajlarını destek ekibi gördü;
+// değilse destek ekibinin mesajlarını şirket tarafı gördü.
+export interface RequestMessagesReadEvent {
+    requestId: string;
+    readByManager: boolean;
+    readDate: string;
+}
+
+// Talep detayında "yazıyor" bilgisi (SignalR; kayda geçmez)
+export interface RequestTypingEvent {
+    requestId: string;
+    userId: string;
+    userName: string;
+    isFromManager: boolean;
+    isTyping: boolean;
 }
 
 export interface CreateUserRequestMessageRequest {

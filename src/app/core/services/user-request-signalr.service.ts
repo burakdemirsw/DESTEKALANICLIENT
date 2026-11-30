@@ -2,7 +2,11 @@ import { Injectable, OnDestroy } from '@angular/core';
 import * as signalR from '@microsoft/signalr';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { environment } from '@/environments/environment';
-import { UserRequestMessageResponse } from '@/app/core/models/user-request/user-request.models';
+import {
+    RequestMessagesReadEvent,
+    RequestTypingEvent,
+    UserRequestMessageResponse,
+} from '@/app/core/models/user-request/user-request.models';
 import { UserRequestActivityEvent } from '@/app/core/models/user-request/user-request-activity.models';
 
 const HUB_URL = environment.apiBaseUrl.replace('/api', '') + '/hubs/user-request';
@@ -31,6 +35,9 @@ export class UserRequestSignalRService implements OnDestroy {
     private activitySubject = new Subject<UserRequestActivityEvent>();
     private resyncSubject = new Subject<void>();
     private inboxChangedSubject = new Subject<void>();
+    private messageUpdatedSubject = new Subject<UserRequestMessageResponse>();
+    private messagesReadSubject = new Subject<RequestMessagesReadEvent>();
+    private typingSubject = new Subject<RequestTypingEvent>();
     private connectionStateSubject = new BehaviorSubject<'connected' | 'disconnected' | 'reconnecting'>('disconnected');
 
     newMessage$: Observable<UserRequestMessageResponse> = this.newMessageSubject.asObservable();
@@ -40,6 +47,12 @@ export class UserRequestSignalRService implements OnDestroy {
     resync$: Observable<void> = this.resyncSubject.asObservable();
     // Kullanıcının zil bildirimleri değişti (yeni bildirim ya da başka sekmede okundu); içerik API'den okunur
     inboxChanged$: Observable<void> = this.inboxChangedSubject.asObservable();
+    // Bir mesaj düzenlendi (yönetici); açık talep detayında mesaj yerinde güncellenir
+    messageUpdated$: Observable<UserRequestMessageResponse> = this.messageUpdatedSubject.asObservable();
+    // Talepteki mesajlar karşı tarafça görüldü
+    messagesRead$: Observable<RequestMessagesReadEvent> = this.messagesReadSubject.asObservable();
+    // Talebi açık tutan başka biri yanıt yazıyor / yazmayı bıraktı
+    typing$: Observable<RequestTypingEvent> = this.typingSubject.asObservable();
     connectionState$: Observable<'connected' | 'disconnected' | 'reconnecting'> = this.connectionStateSubject.asObservable();
 
     async start(): Promise<void> {
@@ -177,6 +190,16 @@ export class UserRequestSignalRService implements OnDestroy {
         }
     }
 
+    // "Yazıyor" bilgisi: yalnız katılınmış talep odasına gider. Bağlantı yoksa ya da gönderilemezse sessizce geçilir
+    // (gösterge karşı tarafta kendiliğinden kalkar).
+    sendTyping(requestId: string, isTyping: boolean): void {
+        const normalizedRequestId = this.normalizeRequestId(requestId);
+        if (!normalizedRequestId || normalizedRequestId !== this.currentRequestId) return;
+        if (!this.connection || this.connection.state !== signalR.HubConnectionState.Connected) return;
+
+        this.connection.send('SendTyping', normalizedRequestId, isTyping).catch(() => {});
+    }
+
     private registerHandlers(connection: signalR.HubConnection): void {
         connection.on('ReceiveRequestMessage', (payload: unknown) => {
             const message = this.normalizeIncomingMessage(payload);
@@ -192,6 +215,40 @@ export class UserRequestSignalRService implements OnDestroy {
         });
 
         connection.on('NotificationsChanged', () => this.inboxChangedSubject.next());
+
+        connection.on('RequestMessageUpdated', (payload: unknown) => {
+            const message = this.normalizeIncomingMessage(payload);
+            if (message) this.messageUpdatedSubject.next(message);
+        });
+
+        connection.on('RequestMessagesRead', (payload: unknown) => {
+            const data = this.asRecord(payload);
+            const requestId = this.normalizeRequestId(String(data?.['requestId'] ?? data?.['RequestId'] ?? ''));
+            if (!data || !requestId) return;
+            this.messagesReadSubject.next({
+                requestId,
+                readByManager: Boolean(data['readByManager'] ?? data['ReadByManager']),
+                readDate: String(data['readDate'] ?? data['ReadDate'] ?? new Date().toISOString()),
+            });
+        });
+
+        connection.on('RequestTyping', (payload: unknown) => {
+            const data = this.asRecord(payload);
+            const requestId = this.normalizeRequestId(String(data?.['requestId'] ?? data?.['RequestId'] ?? ''));
+            const userId = String(data?.['userId'] ?? data?.['UserId'] ?? '');
+            if (!data || !requestId || !userId) return;
+            this.typingSubject.next({
+                requestId,
+                userId,
+                userName: String(data['userName'] ?? data['UserName'] ?? ''),
+                isFromManager: Boolean(data['isFromManager'] ?? data['IsFromManager']),
+                isTyping: Boolean(data['isTyping'] ?? data['IsTyping']),
+            });
+        });
+    }
+
+    private asRecord(payload: unknown): Record<string, unknown> | null {
+        return payload && typeof payload === 'object' ? (payload as Record<string, unknown>) : null;
     }
 
     private normalizeIncomingMessage(payload: unknown): UserRequestMessageResponse | null {
@@ -222,6 +279,10 @@ export class UserRequestSignalRService implements OnDestroy {
             from: String(pick('from', 'From') ?? ''),
             isFromManager: Boolean(pick('isFromManager', 'IsFromManager')),
             isInternal: Boolean(pick('isInternal', 'IsInternal')),
+            readDate: (pick('readDate', 'ReadDate') as string | null | undefined) ?? null,
+            isEdited: Boolean(pick('isEdited', 'IsEdited')),
+            editedDate: (pick('editedDate', 'EditedDate') as string | null | undefined) ?? null,
+            editedByUserName: (pick('editedByUserName', 'EditedByUserName') as string | null | undefined) ?? null,
         };
     }
 

@@ -1,0 +1,75 @@
+// Şirket Talep Ayarları
+
+.crs-backdrop {
+    background: rgba(9, 9, 11, 0.55);
+}
+
+.crs-company-cell {
+    min-width: 180px;
+}
+
+.crs-applications-cell {
+    min-width: 200px;
+    max-width: 520px;
+    overflow-wrap: anywhere;
+}
+
+// Uygulaması olmayan şirket yeni talepte uygulama seçemez: soluk yazılır
+.crs-none {
+    opacity: 0.75;
+    font-style: italic;
+}
+
+.crs-link {
+    padding: 0;
+    vertical-align: baseline;
+}
+
+// Uygulama onay kutuları: ince gri çerçeve, uzun listede kendi içinde kayar
+.crs-application-list {
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.25rem;
+    background: #f7f7f9;
+    padding: 0.25rem 0.75rem;
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+// Dokunma alanı en az ~36px
+.crs-application {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 36px;
+    padding-left: 0;
+    margin-bottom: 0;
+
+    .form-check-input {
+        float: none;
+        flex-shrink: 0;
+        margin: 0;
+    }
+
+    .form-check-label {
+        flex-grow: 1;
+        padding: 0.375rem 0;
+        cursor: pointer;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .crs-company-cell {
+        min-width: 0;
+    }
+
+    // Tam ekran pencerede liste pencereyle birlikte kayar
+    .crs-application-list {
+        max-height: none;
+    }
+
+    // iPhone Safari odaklanınca sayfayı yakınlaştırmasın
+    .form-control,
+    .form-select {
+        font-size: 16px;
+    }
+}

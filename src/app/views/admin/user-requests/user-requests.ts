@@ -8,10 +8,12 @@ import { RequestCategoriesService } from '@/app/core/services/request-categories
 import { RequestPrioritiesService } from '@/app/core/services/request-priorities.service';
 import { RequestStatusesService } from '@/app/core/services/request-statuses.service';
 import { RequestApplicationsService } from '@/app/core/services/request-applications.service';
+import { CompanyRequestSettingsService } from '@/app/core/services/company-request-settings.service';
 import { UserMenuService } from '@/app/core/services/user-menu.service';
 import { RequestDraftService } from '@/app/core/services/request-draft.service';
 import { SupportRoleService } from '@/app/core/services/support-role.service';
 import { RequestActivityNotifierService } from '@/app/core/services/request-activity-notifier.service';
+import { ClipboardService } from '@/app/core/services/clipboard.service';
 import { Subscription } from 'rxjs';
 import { UrlQueryStateService } from '@core/services/url-query-state.service';
 import { AuthStateService } from '@core/services/auth-state.service';
@@ -62,6 +64,7 @@ import { RequestEditModal } from '@app/components/request-edit-modal/request-edi
 import { RequestContactPicker } from '@app/components/request-contact-picker/request-contact-picker';
 import { AttachmentTiles } from '@app/components/attachment-tiles/attachment-tiles';
 import { ImageAnnotator } from '@app/components/image-annotator/image-annotator';
+import { RequestAreaQuickAdd } from '@app/components/request-area-quick-add/request-area-quick-add';
 import { RequestContactOptionsResponse } from '@/app/core/models/company-contact/company-contact.models';
 import {
     availableContactMethods,
@@ -139,7 +142,10 @@ interface CreatePrefill {
 
 @Component({
     selector: 'app-user-requests-page',
-    imports: [CommonModule, FormsModule, RouterModule, RowActions, ConfirmModal, RequestEditModal, RequestContactPicker, AttachmentTiles, ImageAnnotator],
+    imports: [
+        CommonModule, FormsModule, RouterModule, RowActions, ConfirmModal, RequestEditModal, RequestContactPicker, AttachmentTiles,
+        ImageAnnotator, RequestAreaQuickAdd,
+    ],
     templateUrl: './user-requests.html',
     styleUrl: './user-requests.scss',
 })
@@ -174,6 +180,9 @@ export class UserRequestsPage implements OnInit, OnDestroy {
     requests: UserRequest[] = [];
     categories: RequestCategoryResponse[] = [];
     applications: RequestApplicationResponse[] = [];
+    // Yeni talepte seçilebilecek uygulamalar (Şirket Talep Ayarları): şirket kullanıcısında şirketine tanımlı olanlar,
+    // yöneticide tümü. null: bilinmiyor (uç alınamadı), seçim sınırlanmaz; yetkiyi yine API verir.
+    allowedApplicationIds: ReadonlySet<string> | null = null;
     // Uygulamaların hata alanları (pasifler dahil; yeni talepte yalnız aktifler listelenir)
     areas: RequestApplicationAreaResponse[] = [];
     priorities: RequestPriorityResponse[] = [];
@@ -243,6 +252,8 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         private activityNotifier: RequestActivityNotifierService,
         private companiesService: CompaniesService,
         private areasService: RequestApplicationAreasService,
+        private clipboardService: ClipboardService,
+        private companyRequestSettingsService: CompanyRequestSettingsService,
     ) {}
 
     async ngOnInit(): Promise<void> {
@@ -265,7 +276,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         // Yalnız yeni talep formunda kullanılır; listeyi bekletmez
         this.loadContactOptions();
         await Promise.all([
-            rolesReady, this.loadApplications(), this.loadAreas(), this.loadCategories(), this.loadPriorities(), this.loadStatuses(),
+            rolesReady, this.loadApplications(), this.loadAllowedApplications(), this.loadAreas(), this.loadCategories(), this.loadPriorities(), this.loadStatuses(),
         ]);
 
         this.readListQuery();
@@ -292,6 +303,17 @@ export class UserRequestsPage implements OnInit, OnDestroy {
     onEscape(): void {
         // Çizim penceresi açıksa Esc yalnız onu kapatır (pencerenin kendi dinleyicisi; bu dinleyici ondan önce çalışır).
         if (this.showModal && !this.saving && !this.annotating) this.closeModal();
+    }
+
+    // Talep detayının tam adresi panoya kopyalanır (detay sayfasındaki "Bağlantıyı Kopyala" ile aynı adres); herkese açık
+    async copyRequestLink(request: UserRequest): Promise<void> {
+        const url = window.location.origin + this.router.serializeUrl(this.router.createUrlTree(['/admin/user-requests', request.id]));
+        try {
+            await this.clipboardService.copyText(url);
+            this.toast('success', 'Talep bağlantısı kopyalandı.');
+        } catch {
+            this.toast('error', 'Kopyalanamadı.');
+        }
     }
 
     // ── Satır işlemleri (Tüm Talepler'deki gibi; yalnız yöneticiye gösterilir, yetkiyi API verir) ──
@@ -704,6 +726,16 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         }
     }
 
+    // Alınamazsa (eski API vb.) seçim sınırlanmaz; şirkete tanımlı olmayan uygulamayı API reddeder
+    private async loadAllowedApplications(): Promise<void> {
+        try {
+            const response = await this.companyRequestSettingsService.getMyApplications();
+            this.allowedApplicationIds = new Set((response?.data ?? []).map(application => application.id));
+        } catch {
+            this.allowedApplicationIds = null;
+        }
+    }
+
     // Alınamazsa hata alanı seçimi boş kalır; talep yine açılır
     private async loadAreas(): Promise<void> {
         this.areas = await this.areasService.getAll();
@@ -859,6 +891,14 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         return areasForApplication(this.areas, this.form.applicationId);
     }
 
+    // Yönetici formda hata alanı ekledi: listelere katılır; uygulama bu arada değişmediyse talepte seçilir
+    onAreaCreated(area: RequestApplicationAreaResponse): void {
+        this.areas = [...this.areas.filter(item => item.id !== area.id), area];
+        if (area.applicationId !== this.form.applicationId) return;
+        this.form.applicationAreaId = area.id;
+        this.onFormChange();
+    }
+
     get selectedAreaHint(): string {
         return this.areas.find(area => area.id === this.form.applicationAreaId)?.description?.trim() ?? '';
     }
@@ -959,8 +999,16 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         return item.lastMessageFromManager ? 'Yanıtınız bekleniyor' : '';
     }
 
+    // Yeni talep formundaki uygulamalar: şirkete tanımlı (Şirket Talep Ayarları) ve aktif olanlar
     get activeApplications(): RequestApplicationResponse[] {
-        return this.applications.filter(a => !a.isBlocked || a.id === this.form.applicationId);
+        const allowed = this.allowedApplicationIds;
+        return this.applications.filter(a =>
+            (!allowed || allowed.has(a.id)) && (!a.isBlocked || a.id === this.form.applicationId));
+    }
+
+    // Şirkete hiç uygulama tanımlanmamış: formda uygulama seçilemez, kullanıcıya nedeni yazılır
+    get hasNoAllowedApplication(): boolean {
+        return !!this.allowedApplicationIds && this.applications.length > 0 && this.activeApplications.length === 0;
     }
 
     get descriptionLength(): number {

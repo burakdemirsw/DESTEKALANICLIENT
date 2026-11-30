@@ -5,12 +5,17 @@
             <h1 class="sa-title">Kullanıcı Talepleri</h1>
             <p class="sa-subtitle">Toplam {{ totalCount }} kayıt</p>
         </div>
+        <!-- Telefonda Filtreler ve Excel yan yana (sa-head-half), Yeni Talep altta tam genişlikte -->
         <div class="sa-head-actions">
-            <button type="button" class="btn btn-light" (click)="toggleFilters()">
+            <button type="button" class="btn btn-light sa-head-half" (click)="toggleFilters()">
                 <i class="fa-solid me-2" [class.fa-filter]="!showFilters" [class.fa-filter-circle-xmark]="showFilters"></i>
                 {{ showFilters ? 'Filtreleri Gizle' : 'Filtreleri Göster' }}
+                <!-- Filtreler kapalıyken (telefonda varsayılan) uygulanan filtre sayısı; liste süzülmüş mü belli olsun -->
+                @if (!showFilters && activeFilterCount) {
+                    <span class="badge rounded-pill bg-primary ms-1" [title]="activeFilterCount + ' filtre uygulanıyor'">{{ activeFilterCount }}</span>
+                }
             </button>
-            <button type="button" class="btn btn-light" [disabled]="exporting || loading || !totalCount" (click)="exportCsv()"
+            <button type="button" class="btn btn-light sa-head-half" [disabled]="exporting || loading || !totalCount" (click)="exportCsv()"
                     title="Süzülmüş listeyi Excel'de açılan dosya olarak indir">
                 @if (exporting) {
                     <span class="spinner-border spinner-border-sm me-2" role="status"></span>
@@ -26,7 +31,8 @@
     </div>
 
     <div class="sa-panel">
-        <div class="sa-tabs" role="tablist" aria-label="Duruma göre filtrele">
+        <!-- Telefonda sekmeler tek satırda yana kayar (sa-tabs-scroll); seçili sekme şeridin ortasına getirilir -->
+        <div #statusTabs class="sa-tabs sa-tabs-scroll" role="tablist" aria-label="Duruma göre filtrele">
             <button type="button" role="tab" class="sa-tab" [class.active]="!filters.statusId"
                     [attr.aria-selected]="!filters.statusId" (click)="setStatusFilter('')">
                 Tümü
@@ -178,6 +184,9 @@
                                         <a class="dropdown-item" [routerLink]="['/admin/user-requests', item.id]">
                                             <i class="fa-regular fa-eye me-2 text-muted"></i>Detay
                                         </a>
+                                        <button type="button" class="dropdown-item" (click)="copyRequestLink(item)">
+                                            <i class="fa-solid fa-link me-2 text-muted"></i>Bağlantıyı Kopyala
+                                        </button>
                                         @if (isAdmin) {
                                             @if (canAssignToMe(item)) {
                                                 <button type="button" class="dropdown-item" [disabled]="!!assigningId" (click)="assignToMe(item)">
@@ -368,6 +377,12 @@
                                 @if (shouldShowErrorFor('applicationId')) {
                                     <div class="invalid-feedback d-block">Uygulama seçimi zorunludur.</div>
                                 }
+                                @if (hasNoAllowedApplication) {
+                                    <div class="form-text text-break">
+                                        <i class="fa-solid fa-circle-info me-1"></i>Şirketinize tanımlı bir uygulama bulunmuyor.
+                                        Talep açabilmek için destek ekibiyle iletişime geçin.
+                                    </div>
+                                }
                             </div>
                             <div class="col-md-6 mb-3">
                                 <label class="form-label" for="createArea">
@@ -387,6 +402,11 @@
                                         Sorun uygulamanın hangi bölümündeyse seçin; emin değilseniz boş bırakabilirsiniz.
                                     }
                                 </div>
+                                <!-- Yönetici aradığı alan listede yoksa seçili uygulamaya yerinde ekler -->
+                                @if (isAdmin && form.applicationId) {
+                                    <app-request-area-quick-add [applicationId]="form.applicationId" [areas]="areas" [disabled]="saving"
+                                                                (created)="onAreaCreated($event)" />
+                                }
                             </div>
                             <div class="col-md-6 mb-3">
                                 <label class="form-label" for="createCategory">Kategori</label>
@@ -602,5 +622,11 @@
         <a [routerLink]="['/admin/companies', item.companyId]">{{ item.companyDescription || 'Şirket' }}</a>
     } @else {
         {{ item.companyDescription || '-' }}
+    }
+    <!-- Öncelikli şirket (Şirket Talep Ayarları): açık talepleri listede üstte sıralanır -->
+    @if (item.companyPriorityName) {
+        <span class="sa-company-priority" title="Öncelikli şirket">
+            <i class="fa-solid fa-star me-1" aria-hidden="true"></i>{{ item.companyPriorityName }}
+        </span>
     }
 </ng-template>
