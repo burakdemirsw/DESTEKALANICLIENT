@@ -1,4 +1,4 @@
-// Destek talebi ekranlarının (Anasayfa, Talepler, Tüm Talepler, Talep Detayı) ortak yardımcıları.
+// Destek talebi ekranlarının (Anasayfa, Talepler, Talep Detayı) ortak yardımcıları.
 
 // API'deki RequestClosedPolicy ile birlikte değişir (tamamlanan talepte mesaj düzenleme API'de de reddedilir)
 const CLOSED_STATUS_NAMES = ['tamamlandı', 'tamamlandi', 'completed', 'closed', 'kapandı', 'kapandi', 'kapalı', 'kapali'];

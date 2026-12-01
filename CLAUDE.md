@@ -15,14 +15,14 @@ değiştirilmez.
   E-ticaret, yapay zeka, sohbet / mesajlaşma, sosyal medya, entegrasyon, abonelik / plan, takım, sipariş, ürün ve
   müşteri panelleri 26.11.2026'da client, API ve veritabanından kaldırıldı. Bunlara ait sayfa, servis, model, uç nokta ya
   da tablo yeniden eklenmez; gerekiyorsa önce kullanıcıya sorulur.
-  - Kalan sayfalar: Anasayfa (`/dashboard`); Destek Merkezi (`/admin/user-requests`, `/admin/user-requests/all`,
+  - Kalan sayfalar: Anasayfa (`/dashboard`); Destek Merkezi (`/admin/user-requests`,
     `/admin/user-requests/:id`, `/admin/request-applications`, `/admin/request-application-areas`,
     `/admin/request-categories`,
     `/admin/request-responsibles`, `/admin/company-request-settings`, `/admin/request-statuses`, `/admin/request-priorities`,
-    `/admin/canned-replies`, `/admin/working-hours`); Raporlar (`/admin/reports/companies`,
+    `/admin/canned-replies`, `/admin/working-hours`, `/admin/agent-tasks`); Raporlar (`/admin/reports/companies`,
     `/admin/reports/applications`, `/admin/reports/hours`, `/admin/reports/agents`); Şirket Bilgileri
     (`/admin/company-detail`); Sistem Yönetimi (`/admin/companies`, `/admin/companies/:id`, `/admin/company-contacts`,
-    `/admin/contact-types`, `/admin/user-types`, `/admin/roles`, `/admin/role-assignments`, `/admin/menus`,
+    `/admin/contact-types`, `/admin/user-labels`, `/admin/user-types`, `/admin/roles`, `/admin/role-assignments`, `/admin/menus`,
     `/admin/role-menus`, `/admin/mail-settings`, `/admin/aws-s3-settings`, `/admin/cloudinary-settings`,
     `/admin/app-logs`); profil (`/users/profile`), sürüm notları, auth ve hata sayfaları.
   - **Şirket iletişim bilgileri** (27.11.2026): müşteriden sürekli istenen bilgiler (AnyDesk No, Telefon No vb.) şirkete
@@ -100,6 +100,34 @@ değiştirilmez.
     seçip durumlarını birlikte değiştirir. API'de toplu uç yoktur: `UserRequestsService.setStatus` her talebi yeniden
     okuyup güncelleme ucuyla sırayla değiştirir (talep detayındaki hızlı durum değişikliğiyle aynı; her talep ayrı
     geçmiş / bildirim üretir). Seçim yalnız ekrandaki sayfanın talepleridir.
+    - **Toplu bilgilendirme maili** (01.12.2026): aynı seçimle "Bilgilendirme Maili" talep sahiplerine talebin güncel
+      durumunu ve destek ekibinin son yanıtını e-postayla yeniden bildirir (örn. Cevaplandı'da bekleyenlere). Her talep
+      için `UserRequests/{id}/notify-status` çağrılır (`UserRequestsService.sendStatusInfo`; yalnız yönetici); durum
+      değişmez, geçmişe `StatusInfoSent` yazılır. Talep sahibinin adresi yoksa uç `mailQueued: false` döner.
+  - **Şirket adına talep** (01.12.2026): yönetici yeni talep formunda "Şirket" seçerek başka şirket adına talep açar
+    (`CreateUserRequestRequest.targetCompanyId`, with-files'ta da; iletişim seçenekleri
+    `UserRequests/contact-options?targetCompanyId=`). Talep o şirketin talebi olur, şirketin kullanıcıları görür;
+    talep sahibi açan yöneticidir (kullanıcı isteği), bu yüzden yanıt bildirimleri müşteriye gitmez. API şirket
+    kullanıcısından gelen `targetCompanyId`'yi yok sayar. Alan adı bilerek `companyId` değildir (bkz. "Formlarda
+    companyId / userId Kullanma").
+  - **Kullanıcı etiketleri** (01.12.2026; `/admin/user-labels`, `UserLabels`, yalnız yönetici): Firma Sahibi, Depocu
+    vb.; bir kullanıcıya birden çok etiket, yetkiyi etkilemez. Kullanıcıya Şirketler > şirket detayı > Kullanıcılar
+    penceresinden atanır (`UserLabels/user/{userId}`: listenin tamamı birlikte gider). Etiketler yalnız yöneticiye
+    döner: kullanıcı listesinde `labels`, talep detayında `userLabels` (talep sahibinin adının altında).
+  - **Bildirim e-postası yalnız doğrulanmış adrese** (01.12.2026): API, e-postasını doğrulamamış şirket kullanıcısına
+    talep bildirim maili göndermez (zil gider); destek yöneticileri muaftır. Kayıt daveti, doğrulama kodu ve e-posta onay maili bu kuraldan etkilenmez.
+  - **Tüm Talepler sayfası kaldırıldı** (01.12.2026, kullanıcı isteği): `/admin/user-requests/all` Destek
+    Taleplerim'e yönlenir; "Bana Düşenler" listesi de kalktı (sorumlulara zil + e-posta gitmeye devam eder). Sayfa ve
+    liste yeniden eklenmez; gerekiyorsa önce kullanıcıya sorulur.
+  - **Otomatik Görevler / Agent hesabı** (01.12.2026; `/admin/agent-tasks`, `SupportAgent`, yalnız yönetici): "Destek
+    Asistanı" zamanlı görevlerin hesabıdır (giriş yapılamaz, rolü yoktur; API'de `SupportAgentDefaults`). Görevleri
+    API'nin arka plan işi yapar, client yalnız ayarı yazar ve her görev ayrı kaydedilir: yeni talebe bilgi mesajı
+    (açıldığı durumda yanıtsız bekleyen talebe N dakika sonra Asistan adına mesaj; durum değişmez, talep yöneticide
+    "yanıt bekliyor" kalır, e-posta gitmez), yanıt hatırlatma e-postasının konu / metni (süreler Talep Durumları'nda
+    kalır), bekleyen talepler özeti (N günden uzun süredir hareketsiz açık talepler günde bir kez ayardaki adreslere).
+    Metinler şablondur (`{talepNo}`, `{konu}`, `{adSoyad}` …). Ekran tanımları, sınırlar ve yer tutucular
+    `utils/support-agent-task.ts` ile API'deki `SupportAgentTaskPolicy`'de birlikte değişir. Yeni zamanlı görev bu
+    yapıya eklenir (API'de tanım + işleyici, client'ta tanım).
   - **Raporlar** (30.11.2026; yan menüde ayrı "Raporlar" grubu, yalnız yönetici): Şirket Bazlı
     (`/admin/reports/companies`), Uygulama Bazlı (`/admin/reports/applications`, hata alanı kırılımıyla), Saat ve Gün
     Yoğunluğu (`/admin/reports/hours`) ve Temsilci Performansı (`/admin/reports/agents`). API'de rapor ucu yoktur:
@@ -128,12 +156,12 @@ değiştirilmez.
     değiştirmesi API'de 403 ile engellenir; client'ta yalnız menüyü ya da düğmeyi gizlemek yetki sayılmaz. Yeni bir
     yönetim ekranının uçları API'de yönetici kontrolüyle yazılır (bkz. backend `CLAUDE.md`).
 - **Talepler sorumlulara düşer:** Talep Sorumluları ekranında her talep uygulaması / kategorisi için sorumlu yöneticiler
-  seçilir. Talep, uygulamasının ya da kategorisinin sorumlularına düşer (Tüm Talepler > "Bana Düşenler" ve e-posta);
+  seçilir. Talep, uygulamasının ya da kategorisinin sorumlularına düşer (zil + e-posta);
   sorumlusu olmayan talep tüm yöneticilere düşer. Sorumlu yalnız `Destek Alanı Yönetici` rolündeki kullanıcı olabilir.
-- **Yan menü yalnız destek alanını içerir:** Anasayfa, Destek Merkezi (Destek Taleplerim, Tüm Talepler, Talep
-  Uygulamaları, Hata Alanları, Talep Kategorileri, Talep Sorumluları, Şirket Talep Ayarları, Talep Durumları, Talep Öncelikleri, Hazır Yanıtlar, Mesai Saatleri), Raporlar
+- **Yan menü yalnız destek alanını içerir:** Anasayfa, Destek Merkezi (Destek Taleplerim, Talep
+  Uygulamaları, Hata Alanları, Talep Kategorileri, Talep Sorumluları, Şirket Talep Ayarları, Talep Durumları, Talep Öncelikleri, Hazır Yanıtlar, Mesai Saatleri, Otomatik Görevler), Raporlar
   (Şirket Bazlı, Uygulama Bazlı, Saat ve Gün Yoğunluğu, Temsilci Performansı; yalnız yönetici), Şirket
-  Bilgileri, Sistem Yönetimi (Şirketler, Şirket İletişim Bilgileri, İletişim Tipleri, … Sistem Logları, Sürüm Notları).
+  Bilgileri, Sistem Yönetimi (Şirketler, Şirket İletişim Bilgileri, Kullanıcı Etiketleri, İletişim Tipleri, … Sistem Logları, Sürüm Notları).
   Yeni sayfa bu gruplardan birine eklenir (bkz. "Yeni Sayfa / Menü"); `Destek Alanı` rolüne yalnız Anasayfa, Destek
   Taleplerim, Şirket Bilgileri ve profil atanmıştır.
   - **Sürüm Notları (`/release-notes`) yalnız yöneticiye açıktır** (28.11.2026): menüsü Sistem Yönetimi'nin en

@@ -8,6 +8,9 @@ import { AddressesService } from '@/app/core/services/addresses.service';
 import { NeighbourhoodsService } from '@/app/core/services/neighbourhoods.service';
 import { AuthStateService } from '@/app/core/services/auth-state.service';
 import { UsersService } from '@/app/core/services/users.service';
+import { UserLabelsService } from '@/app/core/services/user-labels.service';
+import { SupportRoleService } from '@/app/core/services/support-role.service';
+import { UserLabelResponse } from '@/app/core/models/user-label/user-label.models';
 import { CompanySettingsService } from '@/app/core/services/company-settings.service';
 import { Company, UpdateCompanyRequest } from '@/app/core/models/customer/company.models';
 import { CreateUserRequest, UserResponse, UpdateUserRequest } from '@/app/core/models/user/user.models';
@@ -31,6 +34,8 @@ interface UserFormModel {
     password: string;
     gender: string;
     isBlocked: boolean;
+    // Seçili etiketler (yalnız yönetici)
+    labelIds: string[];
 }
 
 @Component({
@@ -102,7 +107,12 @@ export class CompanyDetailPage implements OnInit, OnDestroy {
         password: '',
         gender: 'Erkek',
         isBlocked: false,
+        labelIds: [],
     };
+    // Kullanıcı etiketleri (yalnız yönetici; yetkiyi API verir). Alınamazsa etiket alanı gösterilmez
+    isAdmin = false;
+    labels: UserLabelResponse[] = [];
+    userModalError = '';
 
     // ═══ SETTINGS TAB ═══
     setting: CompanySetting | null = null;
@@ -128,9 +138,12 @@ export class CompanyDetailPage implements OnInit, OnDestroy {
         private authStateService: AuthStateService,
         private usersService: UsersService,
         private companySettingsService: CompanySettingsService,
+        private userLabelsService: UserLabelsService,
+        private supportRoleService: SupportRoleService,
     ) {}
 
     ngOnInit(): void {
+        this.loadLabels();
         // Bir şirketin detayından başkasınınkine geçilince bileşen yeniden kullanılır; her şirkette sayfa baştan yüklenir
         this.routeSub = this.route.paramMap.subscribe(params => {
             this.managedCompanyId = params.get('id') ?? '';
@@ -495,9 +508,36 @@ export class CompanyDetailPage implements OnInit, OnDestroy {
         return [];
     }
 
+    // Yalnız yönetici: etiket listesi (kullanıcı penceresinde seçilir)
+    private async loadLabels(): Promise<void> {
+        try {
+            this.isAdmin = (await this.supportRoleService.getCurrentRoles()).isAdmin;
+            if (!this.isAdmin) return;
+            const response = await this.userLabelsService.getAll();
+            this.labels = Array.isArray(response?.data) ? response.data : [];
+        } catch {
+            this.labels = [];
+        }
+    }
+
+    // Pencerede seçilebilecek etiketler: aktifler ve kullanıcıda zaten olan pasifler
+    get selectableLabels(): UserLabelResponse[] {
+        return this.labels.filter(label => !label.isBlocked || this.userForm.labelIds.includes(label.id));
+    }
+
+    isLabelSelected(labelId: string): boolean {
+        return this.userForm.labelIds.includes(labelId);
+    }
+
+    toggleLabel(labelId: string): void {
+        const ids = this.userForm.labelIds;
+        this.userForm.labelIds = ids.includes(labelId) ? ids.filter(id => id !== labelId) : [...ids, labelId];
+    }
+
     openCreateUser(): void {
         this.userModalMode = 'create';
         this.selectedUser = null;
+        this.userModalError = '';
         this.userForm = {
             name: '',
             lastName: '',
@@ -505,6 +545,7 @@ export class CompanyDetailPage implements OnInit, OnDestroy {
             password: '',
             gender: 'Erkek',
             isBlocked: false,
+            labelIds: [],
         };
         this.showUserModal = true;
     }
@@ -519,7 +560,9 @@ export class CompanyDetailPage implements OnInit, OnDestroy {
             password: '',
             gender: user.gender || 'Erkek',
             isBlocked: user.isBlocked,
+            labelIds: (user.labels ?? []).map(label => label.id),
         };
+        this.userModalError = '';
         this.showUserModal = true;
     }
 
@@ -547,7 +590,8 @@ export class CompanyDetailPage implements OnInit, OnDestroy {
                     gender: this.userForm.gender,
                 };
                 // Yönetici başka şirketi yönetiyorsa kullanıcı o şirkete eklenir; yoksa kendi şirketine
-                await this.usersService.create(req, this.managedCompanyId || undefined);
+                const created = await this.usersService.create(req, this.managedCompanyId || undefined);
+                await this.saveUserLabels(created?.data?.id, []);
                 this.successMessage = 'Kullanıcı başarıyla oluşturuldu.';
             } else {
                 if (!this.selectedUser) return;
@@ -558,6 +602,7 @@ export class CompanyDetailPage implements OnInit, OnDestroy {
                     isBlocked: this.userForm.isBlocked ?? false,
                 };
                 await this.usersService.update(this.selectedUser.id, req);
+                await this.saveUserLabels(this.selectedUser.id, (this.selectedUser.labels ?? []).map(label => label.id));
                 this.successMessage = 'Kullanıcı başarıyla güncellendi.';
             }
             this.showUserModal = false;
@@ -567,6 +612,20 @@ export class CompanyDetailPage implements OnInit, OnDestroy {
             this.errorMessage = 'Kullanıcı işlemi sırasında bir hata oluştu.';
         } finally {
             this.usersSaving = false;
+        }
+    }
+
+    // Etiketler kullanıcıdan ayrı uçla yazılır (yalnız yönetici); değişmediyse istek atılmaz. Etiket yazılamazsa
+    // kullanıcı yine kaydedilmiş olur, hata ayrıca bildirilir.
+    private async saveUserLabels(userId: string | undefined, previousIds: string[]): Promise<void> {
+        if (!this.isAdmin || !userId) return;
+        const wanted = this.userForm.labelIds;
+        const unchanged = wanted.length === previousIds.length && wanted.every(id => previousIds.includes(id));
+        if (unchanged) return;
+        try {
+            await this.userLabelsService.setUserLabels(userId, { labelIds: wanted });
+        } catch {
+            this.errorMessage = 'Kullanıcı kaydedildi ama etiketleri kaydedilemedi.';
         }
     }
 

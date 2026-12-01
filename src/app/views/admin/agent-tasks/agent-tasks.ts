@@ -1,0 +1,149 @@
+import { Component, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
+import { SupportAgentService } from '@core/services/support-agent.service';
+import { SupportAgentTaskResponse } from '@core/models/support-agent/support-agent.models';
+import { describeHttpError, showToast } from '@/app/utils/feedback';
+import { formatDateTime } from '@/app/utils/support-request.utils';
+import {
+    AGENT_BODY_MAX_LENGTH,
+    AGENT_MAX_RECIPIENTS,
+    AGENT_SUBJECT_MAX_LENGTH,
+    AGENT_TASK_DEFINITIONS,
+    AgentTaskDefinition,
+    parseAgentRecipients,
+} from '@/app/utils/support-agent-task';
+
+interface AgentTaskForm {
+    definition: AgentTaskDefinition;
+    isEnabled: boolean;
+    waitValue: number | null;
+    runHour: number;
+    subject: string;
+    body: string;
+    recipients: string;
+    lastRunDate: string | null;
+    saving: boolean;
+}
+
+/**
+ * Otomatik Görevler: Agent hesabının ("Destek Asistanı") zamanlı görevleri. Her görev kendi kartında ayrı kaydedilir;
+ * görevleri API'nin arka plan işi yapar, bu ekran yalnız ayarı yazar. Kural API'dedir (SupportAgentTaskPolicy), ekran
+ * tanımları utils/support-agent-task.ts'te. Yalnız yönetici (yetkiyi API verir).
+ */
+@Component({
+    selector: 'app-agent-tasks-page',
+    imports: [FormsModule, RouterModule],
+    templateUrl: './agent-tasks.html',
+    styleUrl: './agent-tasks.scss',
+})
+export class AgentTasksPage implements OnInit {
+    readonly subjectMaxLength = AGENT_SUBJECT_MAX_LENGTH;
+    readonly bodyMaxLength = AGENT_BODY_MAX_LENGTH;
+    readonly hours = Array.from({ length: 24 }, (_, hour) => hour);
+
+    loading = true;
+    loadError = '';
+    agentName = '';
+    // false: Agent hesabı veritabanında yok; talebe mesaj yazan görev çalışmaz
+    agentReady = true;
+    tasks: AgentTaskForm[] = [];
+
+    constructor(private supportAgentService: SupportAgentService) {}
+
+    async ngOnInit(): Promise<void> {
+        await this.load();
+    }
+
+    async load(): Promise<void> {
+        this.loading = true;
+        this.loadError = '';
+        try {
+            const data = (await this.supportAgentService.getTasks())?.data;
+            this.agentName = data?.agentName ?? '';
+            this.agentReady = data?.agentReady ?? false;
+            const stored = data?.tasks ?? [];
+            // API'nin tanımadığı görev gösterilmez (eski API)
+            this.tasks = AGENT_TASK_DEFINITIONS
+                .map(definition => ({ definition, task: stored.find(task => task.key === definition.key) }))
+                .filter((item): item is { definition: AgentTaskDefinition; task: SupportAgentTaskResponse } => !!item.task)
+                .map(item => this.toForm(item.definition, item.task));
+        } catch (err) {
+            this.tasks = [];
+            this.loadError = describeHttpError(err) || 'Otomatik görevler yüklenemedi.';
+        } finally {
+            this.loading = false;
+        }
+    }
+
+    hourLabel(hour: number): string {
+        return `${String(hour).padStart(2, '0')}:00`;
+    }
+
+    formatDate(value: string | null): string {
+        return formatDateTime(value);
+    }
+
+    // ── Doğrulama (kural API'de de uygulanır) ──
+    waitError(task: AgentTaskForm): string {
+        const wait = task.definition.wait;
+        if (!wait) return '';
+        const value = task.waitValue;
+        if (value === null || !Number.isInteger(value) || value < wait.min || value > wait.max) {
+            return `${wait.min} ile ${wait.max} arasında bir sayı girin.`;
+        }
+        return '';
+    }
+
+    recipientsError(task: AgentTaskForm): string {
+        if (!task.definition.hasSchedule) return '';
+        const { addresses, invalid } = parseAgentRecipients(task.recipients);
+        if (invalid) return `Geçersiz e-posta adresi: ${invalid}`;
+        if (addresses.length > AGENT_MAX_RECIPIENTS) return `En çok ${AGENT_MAX_RECIPIENTS} adres yazılabilir.`;
+        if (task.isEnabled && !addresses.length) return 'Görevi açmak için en az bir e-posta adresi yazın.';
+        return '';
+    }
+
+    canSave(task: AgentTaskForm): boolean {
+        return !task.saving && !this.waitError(task) && !this.recipientsError(task);
+    }
+
+    async save(task: AgentTaskForm): Promise<void> {
+        if (!this.canSave(task)) return;
+
+        const definition = task.definition;
+        task.saving = true;
+        try {
+            const response = await this.supportAgentService.saveTask(definition.key, {
+                isEnabled: definition.canDisable ? task.isEnabled : true,
+                waitValue: definition.wait ? task.waitValue : null,
+                runHour: definition.hasSchedule ? task.runHour : null,
+                subject: definition.hasSubject ? task.subject.trim() || null : null,
+                body: task.body.trim() || null,
+                recipients: definition.hasSchedule ? parseAgentRecipients(task.recipients).addresses.join(', ') || null : null,
+            });
+            const saved = response?.data;
+            // Boş bırakılan konu / metin varsayılana döner; ekranda kaydedilen hâli gösterilir
+            if (saved) Object.assign(task, this.toForm(definition, saved));
+            showToast('success', `${definition.title}: kaydedildi.`);
+        } catch (err) {
+            showToast('error', describeHttpError(err) || 'Görev kaydedilemedi.');
+        } finally {
+            task.saving = false;
+        }
+    }
+
+    private toForm(definition: AgentTaskDefinition, task: SupportAgentTaskResponse): AgentTaskForm {
+        return {
+            definition,
+            isEnabled: task.isEnabled,
+            waitValue: task.waitValue,
+            runHour: task.runHour ?? 9,
+            subject: task.subject ?? '',
+            body: task.body ?? '',
+            recipients: task.recipients ?? '',
+            lastRunDate: task.lastRunDate,
+            saving: false,
+        };
+    }
+}

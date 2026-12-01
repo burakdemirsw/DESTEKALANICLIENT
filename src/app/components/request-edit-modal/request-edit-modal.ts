@@ -36,7 +36,7 @@ type RequiredField = 'subject' | 'categoryId' | 'priorityId' | 'statusId';
 
 /**
  * Talebi düzenler (konu, açıklama, uygulama, kategori, öncelik, durum, atanan kişi, aktiflik) ve kaydeder.
- * Yalnız yöneticinin listelerinde (Destek Taleplerim, Tüm Talepler) açılır; yetkiyi API verir.
+ * Yalnız yöneticinin talep listesinde (Destek Taleplerim) açılır; yetkiyi API verir.
  */
 @Component({
     selector: 'app-request-edit-modal',

@@ -57,6 +57,9 @@ export interface UserRequest extends UserRequestActivityInfo, UserRequestContact
     userEmail?: string | null;
     // Talep açanın profil fotoğrafı (talep detayında avatar; eski API'de gelmez)
     userPhotoUrl?: string | null;
+    // Talep sahibinin etiketleri (Kullanıcı Etiketleri: Firma Sahibi, Depocu vb.); yalnız yöneticiye ve yalnız
+    // talep detayında gelir
+    userLabels?: string[] | null;
     assignedUserName?: string | null;
     assignedUserLastName?: string | null;
     categoryName?: string | null;
@@ -120,6 +123,9 @@ export interface CreateUserRequestRequest {
     applicationAreaId?: string | null;
     // Kontrol listesi maddeleri (isteğe bağlı; kuralı utils/request-checklist.ts)
     checklistItems?: string[] | null;
+    // Talebin açılacağı şirket (yalnız yönetici; başka şirket adına talep). Talep sahibi açan yönetici kalır.
+    // Boşsa talep açanın kendi şirketi. Şirket kullanıcısından gelirse API yok sayar.
+    targetCompanyId?: string | null;
 }
 
 // POST UserRequests/with-files yanıtı. failedFiles: denetimden geçip sunucuda kaydedilemeyen dosyaların adları.

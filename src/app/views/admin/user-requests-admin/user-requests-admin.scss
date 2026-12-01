@@ -1,8 +1,0 @@
-// Liste kart görünümü ortak sınıflardan gelir: src/assets/scss/pages/_support.scss (.sa-table-cards)
-
-// Telefonda arama kutusunun yazısı 16px'ten küçük olmaz (iPhone Safari odaklanınca sayfayı yakınlaştırmasın)
-@media (max-width: 575.98px) {
-    .ura-search {
-        font-size: 16px;
-    }
-}

@@ -1,0 +1,138 @@
+<div class="row">
+    <div class="col-12 col-xl-9">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="card-title mb-0"><i class="fa-solid fa-robot me-2"></i>Otomatik Görevler</h4>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small mb-3">
+                    {{ agentName || 'Destek Asistanı' }} hesabının zamana bağlı görevleri. Görevler sunucuda kendiliğinden
+                    çalışır; her görev kendi Kaydet düğmesiyle ayrı kaydedilir. Metinlerde süslü parantezli alanlar
+                    gönderilirken talebin bilgisiyle doldurulur.
+                </p>
+
+                @if (loading) {
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status"></div>
+                        <p class="mt-2 text-muted">Yükleniyor...</p>
+                    </div>
+                } @else if (loadError) {
+                    <div class="alert alert-danger d-flex flex-wrap align-items-center gap-2 mb-0" role="alert">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span class="flex-grow-1">{{ loadError }}</span>
+                        <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Tekrar Dene</button>
+                    </div>
+                } @else {
+                    @if (!agentReady) {
+                        <div class="warning-note mb-3" role="alert">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <span>Destek Asistanı hesabı henüz oluşturulmamış; taleplere mesaj yazan görev hesap oluşturulana kadar çalışmaz.</span>
+                        </div>
+                    }
+
+                    @for (task of tasks; track task.definition.key) {
+                        <form class="at-task" (ngSubmit)="save(task)">
+                            <div class="at-task-head">
+                                <h5 class="at-task-title">
+                                    <i class="{{ task.definition.icon }} me-2 text-muted"></i>{{ task.definition.title }}
+                                </h5>
+                                @if (task.definition.canDisable) {
+                                    <div class="form-check form-switch at-switch mb-0">
+                                        <input class="form-check-input" type="checkbox" role="switch"
+                                               id="atEnabled{{ task.definition.key }}" name="isEnabled" [(ngModel)]="task.isEnabled">
+                                        <label class="form-check-label" for="atEnabled{{ task.definition.key }}">
+                                            {{ task.isEnabled ? 'Açık' : 'Kapalı' }}
+                                        </label>
+                                    </div>
+                                } @else {
+                                    <span class="small text-muted">Her zaman geçerli</span>
+                                }
+                            </div>
+                            <p class="text-muted small mb-3">
+                                {{ task.definition.description }}
+                                @if (task.definition.key === 'ReplyReminderMail') {
+                                    <a routerLink="/admin/request-statuses">Talep Durumları'nı aç</a>
+                                }
+                            </p>
+
+                            <div class="row g-3">
+                                @if (task.definition.wait; as wait) {
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label" for="atWait{{ task.definition.key }}">{{ wait.label }}</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" inputmode="numeric" name="waitValue"
+                                                   id="atWait{{ task.definition.key }}" [min]="wait.min" [max]="wait.max" step="1"
+                                                   [class.is-invalid]="!!waitError(task)" [(ngModel)]="task.waitValue">
+                                            <span class="input-group-text">{{ wait.unit }}</span>
+                                        </div>
+                                        @if (waitError(task)) {
+                                            <div class="invalid-feedback d-block">{{ waitError(task) }}</div>
+                                        }
+                                    </div>
+                                }
+                                @if (task.definition.hasSchedule) {
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label" for="atHour{{ task.definition.key }}">Gönderim saati (her gün)</label>
+                                        <select class="form-select" id="atHour{{ task.definition.key }}" name="runHour" [(ngModel)]="task.runHour">
+                                            @for (hour of hours; track hour) {
+                                                <option [ngValue]="hour">{{ hourLabel(hour) }}</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label" for="atRecipients{{ task.definition.key }}">Alıcı e-posta adresleri</label>
+                                        <input type="text" class="form-control" inputmode="email" autocomplete="off" name="recipients"
+                                               id="atRecipients{{ task.definition.key }}" maxlength="1000"
+                                               placeholder="ornek@sirket.com, diger@sirket.com"
+                                               [class.is-invalid]="!!recipientsError(task)" [(ngModel)]="task.recipients">
+                                        @if (recipientsError(task)) {
+                                            <div class="invalid-feedback d-block">{{ recipientsError(task) }}</div>
+                                        } @else {
+                                            <div class="form-text">Birden çok adresi virgülle ayırın.</div>
+                                        }
+                                    </div>
+                                }
+                                @if (task.definition.hasSubject) {
+                                    <div class="col-12">
+                                        <label class="form-label" for="atSubject{{ task.definition.key }}">E-posta konusu</label>
+                                        <input type="text" class="form-control" autocomplete="off" name="subject"
+                                               id="atSubject{{ task.definition.key }}" [maxlength]="subjectMaxLength" [(ngModel)]="task.subject">
+                                    </div>
+                                }
+                                <div class="col-12">
+                                    <label class="form-label" for="atBody{{ task.definition.key }}">{{ task.definition.bodyLabel }}</label>
+                                    <textarea class="form-control" rows="4" name="body" id="atBody{{ task.definition.key }}"
+                                              [maxlength]="bodyMaxLength" [(ngModel)]="task.body"></textarea>
+                                    <div class="form-text text-break">
+                                        Kullanılabilir alanlar:
+                                        @for (placeholder of task.definition.placeholders; track placeholder.token) {
+                                            <span class="at-token">{{ placeholder.token }}</span> {{ placeholder.description }}{{ $last ? '.' : ',' }}
+                                        }
+                                        Boş bırakılırsa varsayılan metin kullanılır.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+                                <div class="small text-muted">
+                                    @if (task.definition.hasSchedule) {
+                                        Son çalışma: {{ task.lastRunDate ? formatDate(task.lastRunDate) : 'henüz çalışmadı' }}
+                                    }
+                                </div>
+                                <button type="submit" class="btn btn-primary at-save" [disabled]="!canSave(task)">
+                                    @if (task.saving) {
+                                        <span class="spinner-border spinner-border-sm me-1" role="status"></span>Kaydediliyor...
+                                    } @else {
+                                        Kaydet
+                                    }
+                                </button>
+                            </div>
+                        </form>
+                    } @empty {
+                        <p class="text-muted mb-0">Tanımlı otomatik görev bulunamadı.</p>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>

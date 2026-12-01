@@ -863,6 +863,8 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
                     : 'yanıt hatırlatması gönderdi';
             case 'AutoClosed':
                 return 'yanıt gelmediği için talebi otomatik tamamladı';
+            case 'StatusInfoSent':
+                return 'talep sahibine bilgilendirme e-postası gönderdi';
             default:
                 return `${entry.fieldName} alanını değiştirdi`;
         }

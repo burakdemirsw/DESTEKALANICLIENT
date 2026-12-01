@@ -2,7 +2,7 @@
 <div class="container-fluid sa-page" [class.ur-bulk-space]="isAdmin && selectedIds.size">
     <div class="sa-page-head">
         <div>
-            <h1 class="sa-title">Kullanıcı Talepleri</h1>
+            <h1 class="sa-title">Şirket Talepleri</h1>
             <p class="sa-subtitle">Toplam {{ totalCount }} kayıt</p>
         </div>
         <!-- Telefonda Filtreler ve Excel yan yana (sa-head-half), Yeni Talep altta tam genişlikte -->
@@ -341,6 +341,10 @@
             }
             <div class="ur-bulk-actions">
                 <button type="button" class="btn btn-light" (click)="clearSelection()">Seçimi Kaldır</button>
+                <button type="button" class="btn btn-light" (click)="openBulkMail()"
+                        title="Seçili taleplerin sahiplerine talebin güncel durumunu e-postayla bildir">
+                    <i class="fa-regular fa-envelope me-1"></i>Bilgilendirme Maili
+                </button>
                 <button type="button" class="btn btn-primary" (click)="openBulkStatus()">
                     <i class="fa-solid fa-arrows-rotate me-1"></i>Durumu Değiştir
                 </button>
@@ -373,6 +377,21 @@
             <div class="form-text">Devam etmek için yeni durumu seçin.</div>
         } @else if (bulkStatusNotifies) {
             <div class="form-text"><i class="fa-regular fa-envelope me-1"></i>Bu duruma geçen taleplerin sahiplerine e-posta gider.</div>
+        }
+    </app-confirm-modal>
+}
+
+<!-- Toplu bilgilendirme maili (yönetici) -->
+@if (showBulkMail) {
+    <app-confirm-modal
+        title="Bilgilendirme Maili Gönder"
+        [message]="'Seçili ' + selectedIds.size + ' talebin sahibine, talebinin güncel durumunu ve varsa destek ekibinin son yanıtını bildiren e-posta gönderilecek. Taleplerin durumu değişmez.'"
+        confirmText="E-postaları Gönder"
+        [busy]="bulkBusy"
+        (confirmed)="confirmBulkMail()"
+        (cancelled)="cancelBulkMail()">
+        @if (bulkBusy) {
+            <div class="form-text">{{ bulkDone }} / {{ bulkTotal }} talep işlendi...</div>
         }
     </app-confirm-modal>
 }
@@ -429,6 +448,27 @@
                         Yazdıklarınız taslak olarak saklanır, pencereyi kapatsanız da kaybolmaz.
                     </div>
                     <form (ngSubmit)="save()">
+                        <!-- Yönetici başka şirket adına talep açabilir: talep o şirketin olur, sahibi yönetici kalır -->
+                        @if (isAdmin && companies.length) {
+                            <div class="mb-3">
+                                <label class="form-label" for="createCompany">Şirket</label>
+                                <select id="createCompany" class="form-select" name="targetCompanyId" [disabled]="saving"
+                                        [(ngModel)]="createTargetCompanyId" (ngModelChange)="onTargetCompanyChange()">
+                                    <option value="">Kendi şirketim</option>
+                                    @for (company of companies; track company.id) {
+                                        <option [value]="company.id">{{ company.name }}</option>
+                                    }
+                                </select>
+                                <div class="ur-hint mt-1">
+                                    @if (createTargetCompanyId) {
+                                        Talep {{ targetCompanyName }} adına açılır ve şirketin kullanıcıları görür. Talep sahibi
+                                        siz olursunuz; yanıt bildirimleri müşteriye değil size gelir.
+                                    } @else {
+                                        Bir müşteri adına talep açmak için şirketini seçin.
+                                    }
+                                </div>
+                            </div>
+                        }
                         <div class="row">
                             <div class="col-md-6 mb-3">
                                 <label class="form-label" for="createApplication">Uygulama</label>

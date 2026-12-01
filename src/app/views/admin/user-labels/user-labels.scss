@@ -1,0 +1,23 @@
+// Kullanıcı Etiketleri
+
+.ul-backdrop {
+    background: rgba(9, 9, 11, 0.55);
+}
+
+.ul-search {
+    width: 100%;
+    max-width: 360px;
+}
+
+@media (max-width: 575.98px) {
+    .ul-search,
+    .ul-header-action {
+        max-width: none;
+        width: 100%;
+    }
+
+    // iPhone Safari odaklanınca sayfayı yakınlaştırmasın
+    .form-control {
+        font-size: 16px;
+    }
+}

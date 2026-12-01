@@ -220,6 +220,10 @@ export class UserRequestsPage implements OnInit, OnDestroy {
     form: CreateForm = this.emptyForm();
     // Talep açanın seçtiği aciliyet (öncelik); varsayılan öncelikle açılır
     createPriorityId = '';
+    // Yalnız yönetici: talebin açılacağı şirket ('' = kendi şirketi). Talep o şirketin talebi olur (şirketin
+    // kullanıcıları görür), sahibi açan yönetici kalır; yetkiyi API verir.
+    createTargetCompanyId = '';
+    private contactOptionsSeq = 0;
     attachmentFiles: File[] = [];
     attachmentErrors: string[] = [];
     // attachmentFiles'ın açıklamaya yapıştırılanları (açıklamanın üstünde gösterilir) ve onların hata metinleri
@@ -255,6 +259,8 @@ export class UserRequestsPage implements OnInit, OnDestroy {
     bulkBusy = false;
     bulkDone = 0;
     bulkTotal = 0;
+    // Toplu bilgilendirme maili (yalnız yönetici): seçili taleplerin sahiplerine talebin güncel durumu bildirilir
+    showBulkMail = false;
 
     constructor(
         private route: ActivatedRoute,
@@ -338,7 +344,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         }
     }
 
-    // ── Satır işlemleri (Tüm Talepler'deki gibi; yalnız yöneticiye gösterilir, yetkiyi API verir) ──
+    // ── Satır işlemleri (yalnız yöneticiye gösterilir, yetkiyi API verir) ──
     canAssignToMe(request: UserRequest): boolean {
         return !!this.currentUserId && request.assignedUserId !== this.currentUserId && !this.isClosed(request);
     }
@@ -514,6 +520,64 @@ export class UserRequestsPage implements OnInit, OnDestroy {
                 unchangedText,
                 `Değiştirilemeyenler seçili bırakıldı: ${failedNos}.`,
                 this.describeError(error),
+            ].filter(Boolean).join(' '),
+        );
+    }
+
+    // ── Toplu bilgilendirme maili (yalnız yöneticiye gösterilir, yetkiyi API verir) ──
+    // Durum sekmesiyle süzülüp seçilen taleplerin sahiplerine talebin güncel durumu (ve destek ekibinin son yanıtı)
+    // e-postayla yeniden bildirilir; örn. Cevaplandı'da bekleyenlere hatırlatma. Talebin durumu değişmez.
+    openBulkMail(): void {
+        if (this.selectedIds.size) this.showBulkMail = true;
+    }
+
+    cancelBulkMail(): void {
+        if (!this.bulkBusy) this.showBulkMail = false;
+    }
+
+    async confirmBulkMail(): Promise<void> {
+        if (this.bulkBusy || !this.selectedIds.size) return;
+
+        const targets = this.requests.filter(item => this.selectedIds.has(item.id));
+        const failed: UserRequest[] = [];
+        let sent = 0;
+        let noAddress = 0;
+        let firstError: unknown = null;
+
+        this.bulkBusy = true;
+        this.bulkDone = 0;
+        this.bulkTotal = targets.length;
+        try {
+            for (const item of targets) {
+                try {
+                    if (await this.requestService.sendStatusInfo(item.id)) sent++;
+                    else noAddress++;
+                } catch (err) {
+                    failed.push(item);
+                    firstError ??= err;
+                }
+                this.bulkDone++;
+            }
+        } finally {
+            this.bulkBusy = false;
+        }
+
+        this.showBulkMail = false;
+        this.selectedIds = new Set(failed.map(item => item.id));
+
+        const noAddressText = noAddress ? `${noAddress} talebin sahibinin e-posta adresi olmadığı için gönderilemedi.` : '';
+        if (!failed.length) {
+            this.toast(sent ? 'success' : 'warning', sent ? `${sent} talep için bilgilendirme e-postası gönderildi.` : 'E-posta gönderilemedi.', noAddressText);
+            return;
+        }
+        this.toast(
+            sent ? 'warning' : 'error',
+            `${failed.length} talep için e-posta gönderilemedi.`,
+            [
+                sent ? `${sent} talep için gönderildi.` : '',
+                noAddressText,
+                `Gönderilemeyenler seçili bırakıldı: ${failed.map(item => item.requestNo || item.subject || 'Talep').join(', ')}.`,
+                this.describeError(firstError),
             ].filter(Boolean).join(' '),
         );
     }
@@ -902,14 +966,28 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         }
     }
 
-    // Hiçbir tip bir yönteme bağlı değilse ya da hata olursa iletişim alanı gösterilmez; talep yine açılabilir
+    // Hiçbir tip bir yönteme bağlı değilse ya da hata olursa iletişim alanı gösterilmez; talep yine açılabilir.
+    // Yönetici başka şirket seçtiyse o şirketin bilgileri gelir.
     private async loadContactOptions(): Promise<void> {
+        const seq = ++this.contactOptionsSeq;
         try {
-            const options = await this.requestService.getContactOptions();
+            const options = await this.requestService.getContactOptions(this.createTargetCompanyId || undefined);
+            if (seq !== this.contactOptionsSeq) return;
             this.contactOptions = availableContactMethods(options).length ? options : null;
         } catch {
-            this.contactOptions = null;
+            if (seq === this.contactOptionsSeq) this.contactOptions = null;
         }
+    }
+
+    // Şirket değişince iletişim seçimi o şirketin bilgilerinden yeniden yapılır
+    onTargetCompanyChange(): void {
+        this.contactChoice = emptyContactChoice();
+        this.contactOptions = null;
+        void this.loadContactOptions();
+    }
+
+    get targetCompanyName(): string {
+        return this.companies.find(company => company.id === this.createTargetCompanyId)?.name ?? '';
     }
 
     private get companyId(): string {
@@ -963,6 +1041,11 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         this.newChecklistText = '';
 
         this.createPriorityId = this.defaultPriorityId;
+        // Her yeni talep yöneticinin kendi şirketiyle açılır; önceki seçim başka şirketse seçenekler yeniden alınır
+        if (this.createTargetCompanyId) {
+            this.createTargetCompanyId = '';
+            void this.loadContactOptions();
+        }
 
         if (prefill) {
             this.form = {
@@ -1368,6 +1451,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
             description: this.form.description.trim(),
             pageUrl: normalizeRequestPageUrl(this.form.pageUrl) || null,
             contact: toContactChoiceRequest(this.contactChoice),
+            targetCompanyId: this.isAdmin && this.createTargetCompanyId ? this.createTargetCompanyId : null,
             // Yazılıp eklenmemiş madde de kaybolmasın diye listeye katılır
             checklistItems: normalizeChecklistTexts([...this.form.checklistItems, this.newChecklistText])
                 .slice(0, this.maxChecklistItems)

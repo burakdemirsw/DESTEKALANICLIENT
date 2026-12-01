@@ -329,7 +329,7 @@ a.sa-cell-main:hover {
 // Üst satırda anahtar (.sa-card-key, örn. talep no), etiket (.sa-card-tag, örn. durum) ve İşlemler (⋮);
 // altında gövde (.sa-card-body, örn. konu ve alt bilgileri) tam genişlikte. md altında gizlenen kolonlar
 // (d-none d-md-table-cell) kartta da görünmez; gereken bilgi gövdenin alt satırlarında verilir.
-// Hem .sa-table'lı (Destek Taleplerim) hem düz Bootstrap tablolarında (Tüm Talepler) çalışır.
+// Hem .sa-table'lı (Destek Taleplerim) hem düz Bootstrap tablolarında çalışır.
 @media (max-width: 767.98px) {
     .table.sa-table-cards {
         display: block;

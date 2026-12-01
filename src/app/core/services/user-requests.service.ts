@@ -23,6 +23,7 @@ import { UserRequestMentionCandidate } from '../models/user-request/user-request
 import { UserRequestRemindersResponse } from '../models/user-request/user-request-reminder.models';
 import { UserRequestChecklistItemResponse } from '../models/user-request/user-request-checklist.models';
 import { RequestContactOptionsResponse } from '../models/company-contact/company-contact.models';
+import { StatusInfoMailResponse } from '../models/support-agent/support-agent.models';
 import { ApiResponse } from '../models/api-response.model';
 import { AdminPaginationRequest, buildPaginationRequest, buildAdminPaginationRequest, PagedResult } from '../models/pagination.model';
 
@@ -118,8 +119,13 @@ export class UserRequestsService {
     }
 
     // Yeni talep formunun iletişim seçenekleri: giriş yapanın kendi şirketinin, bir yönteme bağlı tiplerdeki bilgileri
-    async getContactOptions(): Promise<RequestContactOptionsResponse | null> {
-        const response = await this.http.get<RequestContactOptionsResponse>({ controller: 'UserRequests', action: 'contact-options' });
+    // targetCompanyId: yönetici başka şirket adına talep açarken o şirketin bilgileri (şirket kullanıcısında API yok sayar)
+    async getContactOptions(targetCompanyId?: string): Promise<RequestContactOptionsResponse | null> {
+        const response = await this.http.get<RequestContactOptionsResponse>({
+            controller: 'UserRequests',
+            action: 'contact-options',
+            queryString: targetCompanyId ? `targetCompanyId=${encodeURIComponent(targetCompanyId)}` : undefined,
+        });
         return response?.data ?? null;
     }
 
@@ -140,6 +146,9 @@ export class UserRequestsService {
         }
 
         const formData = new FormData();
+        if (request.targetCompanyId) {
+            formData.append('targetCompanyId', request.targetCompanyId);
+        }
         if (request.applicationId) {
             formData.append('applicationId', request.applicationId);
         }
@@ -296,6 +305,13 @@ export class UserRequestsService {
     // Talep sahibine giden yanıt hatırlatmaları ve sıradaki planlı işlem (yalnız destek yöneticisi)
     getReminders(requestId: string): Promise<ApiResponse<UserRequestRemindersResponse>> {
         return this.http.get<UserRequestRemindersResponse>({ controller: 'UserRequests', action: `${requestId}/reminders` });
+    }
+
+    // Talep sahibine talebin güncel durumunu yeniden bildirir: bilgilendirme e-postası + zil (yalnız destek yöneticisi;
+    // listedeki toplu "Bilgilendirme Maili Gönder"). Talep sahibinin adresi yoksa mailQueued false döner.
+    async sendStatusInfo(requestId: string): Promise<boolean> {
+        const response = await this.http.post<StatusInfoMailResponse>({ controller: 'UserRequests', action: `${requestId}/notify-status` }, {});
+        return !!response?.data?.mailQueued;
     }
 
     // ── Kontrol listesi (talepteki birden çok iş / sorun) ──

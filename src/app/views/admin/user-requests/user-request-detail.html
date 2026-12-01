@@ -437,7 +437,13 @@
                         </div>
                         <div>
                             <dt>Talep Sahibi</dt>
-                            <dd>{{ ownerName }}</dd>
+                            <dd>
+                                {{ ownerName }}
+                                <!-- Talep sahibinin etiketleri (Kullanıcı Etiketleri; yalnız yöneticiye gelir) -->
+                                @if (request.userLabels?.length) {
+                                    <span class="td-owner-labels">{{ request.userLabels!.join(' · ') }}</span>
+                                }
+                            </dd>
                         </div>
                         @if (hasAdminRole && request.companyDescription) {
                             <div>

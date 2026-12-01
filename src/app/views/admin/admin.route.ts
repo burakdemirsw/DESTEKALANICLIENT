@@ -13,14 +13,15 @@ import { RequestPrioritiesPage } from './request-priorities/request-priorities';
 import { RequestStatusesPage } from './request-statuses/request-statuses';
 import { CannedRepliesPage } from './canned-replies/canned-replies';
 import { UserRequestsPage } from './user-requests/user-requests';
-import { UserRequestsAdminPage } from './user-requests-admin/user-requests-admin';
 import { UserRequestDetailPage } from './user-requests/user-request-detail';
 import { CompaniesPage } from './companies/companies';
 import { CompanyDetailPage } from './companies/company-detail';
 import { CompanyContactsPage } from './company-contacts/company-contacts';
 import { ContactTypesPage } from './contact-types/contact-types';
+import { UserLabelsPage } from './user-labels/user-labels';
 import { CompanyRequestSettingsPage } from './company-request-settings/company-request-settings';
 import { WorkingHoursPage } from './working-hours/working-hours';
+import { AgentTasksPage } from './agent-tasks/agent-tasks';
 import { UserTypesPage } from './user-types/user-types';
 import { RequestResponsiblesPage } from './request-responsibles/request-responsibles';
 import { AppLogsPage } from './app-logs/app-logs';
@@ -40,12 +41,8 @@ export const ADMIN_ROUTES: Routes = [
         data: { title: 'Destek Taleplerim' },
         canActivate: [AuthGuard],
     },
-    {
-        path: 'admin/user-requests/all',
-        component: UserRequestsAdminPage,
-        data: { title: 'Tüm Talepler' },
-        canActivate: [AuthGuard],
-    },
+    // Tüm Talepler sayfası kaldırıldı (01.12.2026); eski bağlantılar ":id" rotasına düşmesin diye listeye yönlenir
+    { path: 'admin/user-requests/all', redirectTo: 'admin/user-requests', pathMatch: 'full' },
     {
         path: 'admin/user-requests/:id',
         component: UserRequestDetailPage,
@@ -156,6 +153,12 @@ export const ADMIN_ROUTES: Routes = [
         data: { title: 'İletişim Tipleri' },
         canActivate: [AuthGuard],
     },
+    {
+        path: 'admin/user-labels',
+        component: UserLabelsPage,
+        data: { title: 'Kullanıcı Etiketleri' },
+        canActivate: [AuthGuard],
+    },
     // Şirketin talep açabileceği uygulamalar ve öncelik seviyesi (yalnız yönetici)
     {
         path: 'admin/company-request-settings',
@@ -168,6 +171,12 @@ export const ADMIN_ROUTES: Routes = [
         path: 'admin/working-hours',
         component: WorkingHoursPage,
         data: { title: 'Mesai Saatleri' },
+        canActivate: [AuthGuard],
+    },
+    {
+        path: 'admin/agent-tasks',
+        component: AgentTasksPage,
+        data: { title: 'Otomatik Görevler' },
         canActivate: [AuthGuard],
     },
 

@@ -547,6 +547,9 @@
                                             <th>Ad</th>
                                             <th>Soyad</th>
                                             <th>E-posta</th>
+                                            @if (isAdmin) {
+                                                <th class="d-none d-md-table-cell">Etiketler</th>
+                                            }
                                             <th>Cinsiyet</th>
                                             <th>Durum</th>
                                         </tr>
@@ -564,6 +567,16 @@
                                                 <td>{{ user.name }}</td>
                                                 <td>{{ user.lastName }}</td>
                                                 <td>{{ user.email }}</td>
+                                                @if (isAdmin) {
+                                                    <td class="d-none d-md-table-cell text-break">
+                                                        @for (label of user.labels ?? []; track label.id) {
+                                                            <span class="cd-label" [class.cd-label-blocked]="label.isBlocked"
+                                                                  [title]="label.isBlocked ? 'Pasif etiket' : ''">{{ label.name }}</span>
+                                                        } @empty {
+                                                            <span class="text-muted">-</span>
+                                                        }
+                                                    </td>
+                                                }
                                                 <td>{{ user.gender }}</td>
                                                 <td>
                                                     <span class="badge" [class]="user.isBlocked ? 'bg-danger-subtle text-danger' : 'bg-success-subtle text-success'">
@@ -572,7 +585,7 @@
                                                 </td>
                                             </tr>
                                         } @empty {
-                                            <tr><td colspan="6" class="text-center text-muted">Kullanıcı bulunamadı.</td></tr>
+                                            <tr><td [attr.colspan]="isAdmin ? 7 : 6" class="text-center text-muted">Kullanıcı bulunamadı.</td></tr>
                                         }
                                     </tbody>
                                 </table>
@@ -649,6 +662,24 @@
                                         <option value="Diğer">Diğer</option>
                                     </select>
                                 </div>
+                                <!-- Kullanıcı etiketleri (yalnız yönetici): birden çok seçilebilir -->
+                                @if (isAdmin && selectableLabels.length) {
+                                    <div class="mb-3">
+                                        <span class="form-label d-block">Etiketler</span>
+                                        <div class="cd-label-options">
+                                            @for (label of selectableLabels; track label.id) {
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" id="userLabel{{ label.id }}"
+                                                           [checked]="isLabelSelected(label.id)" (change)="toggleLabel(label.id)">
+                                                    <label class="form-check-label" for="userLabel{{ label.id }}">
+                                                        {{ label.name }}{{ label.isBlocked ? ' (pasif)' : '' }}
+                                                    </label>
+                                                </div>
+                                            }
+                                        </div>
+                                        <div class="form-text">Etiketleri yalnız destek ekibi görür; tanımlar Kullanıcı Etiketleri ekranındadır.</div>
+                                    </div>
+                                }
                                 @if (userModalMode === 'edit') {
                                     <div class="form-check mb-3">
                                         <input class="form-check-input" type="checkbox" [(ngModel)]="userForm.isBlocked" name="isBlocked">

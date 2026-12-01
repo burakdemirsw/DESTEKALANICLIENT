@@ -517,7 +517,7 @@ export class Dashboard1 implements OnInit, OnDestroy {
             this.workCards = [
                 ...(hasReplyInfo ? [{ label: 'Yanıt bekleyen talep', value: awaitingManager, note: 'Son mesaj müşteriden' }] : []),
                 { label: 'Atanmamış açık talep', value: open.filter(item => !item.assignedUserId).length },
-                { label: 'Bana atanan açık talep', value: this.myAssignedOpenCount, link: ['/admin/user-requests/all'] },
+                { label: 'Bana atanan açık talep', value: this.myAssignedOpenCount },
                 { label: 'Bugün açılan', value: openedToday },
                 { label: 'Bugün kapanan', value: closedToday },
             ];

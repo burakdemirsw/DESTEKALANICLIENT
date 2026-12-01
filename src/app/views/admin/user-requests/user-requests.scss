@@ -82,12 +82,18 @@
         padding: 0.75rem;
     }
 
+    // Üç düğme tek satıra sığmazsa alt satıra geçer
     .ur-bulk-actions {
         width: 100%;
+        flex-wrap: wrap;
 
         > .btn {
-            flex: 1 1 0;
+            flex: 1 1 auto;
         }
+    }
+
+    .ur-bulk-space {
+        padding-bottom: 10rem;
     }
 
     .ur-bulk-select {

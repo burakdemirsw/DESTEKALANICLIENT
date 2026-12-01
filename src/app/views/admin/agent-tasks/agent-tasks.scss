@@ -1,0 +1,68 @@
+// Otomatik Görevler
+
+// Her görev ince gri çerçeveli ayrı bir kutu; renkli zemin yok
+.at-task {
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.25rem;
+    background: #f7f7f9;
+    padding: 1rem;
+
+    & + & {
+        margin-top: 1rem;
+    }
+}
+
+.at-task-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.at-task-title {
+    margin: 0;
+    font-size: 1rem;
+}
+
+// Dokunma alanı en az ~36px
+.at-switch {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 36px;
+    padding-left: 0;
+
+    .form-check-input {
+        float: none;
+        margin: 0;
+        flex-shrink: 0;
+    }
+
+    .form-check-label {
+        cursor: pointer;
+    }
+}
+
+// Şablon yer tutucusu: düz metinden ayrılsın diye eş aralıklı yazı
+.at-token {
+    font-family: var(--bs-font-monospace);
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 575.98px) {
+    .at-task {
+        padding: 0.75rem;
+
+        // iPhone Safari odaklanınca sayfayı yakınlaştırmasın
+        .form-control,
+        .form-select {
+            font-size: 16px;
+        }
+    }
+
+    .at-save {
+        width: 100%;
+    }
+}

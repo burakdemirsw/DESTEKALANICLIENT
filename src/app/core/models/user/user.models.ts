@@ -1,3 +1,5 @@
+import { UserLabelItem } from '../user-label/user-label.models';
+
 export interface CreateUserRequest {
   name: string;
   lastName: string;
@@ -40,6 +42,8 @@ export interface UserResponse {
   updatedDate: string;
   companyId?: string | null;
   companyName?: string | null;
+  // Kullanıcının etiketleri (Kullanıcı Etiketleri); yalnız yöneticiye ve yalnız liste uçlarında döner
+  labels?: UserLabelItem[] | null;
 }
 
 /** @deprecated UserResponse kullanın */

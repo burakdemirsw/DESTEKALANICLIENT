@@ -781,3 +781,11 @@
         margin-left: auto;
     }
 }
+
+// Talep sahibinin etiketleri (yalnız yönetici): adın altında küçük gri metin
+.td-owner-labels {
+    display: block;
+    font-size: 0.8125rem;
+    color: var(--bs-secondary-color);
+    overflow-wrap: anywhere;
+}
