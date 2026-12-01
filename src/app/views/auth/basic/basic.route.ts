@@ -21,7 +21,7 @@ export const BASIC_ROUTES: Routes = [
     {
         path: 'auth/reset-pw',
         component: ResetPw,
-        data: { title: "Reset Password" },
+        data: { title: 'Şifremi Unuttum' },
     },
     {
         path: 'auth/new-pw',

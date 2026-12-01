@@ -19,7 +19,8 @@ değiştirilmez.
     `/admin/user-requests/:id`, `/admin/request-applications`, `/admin/request-application-areas`,
     `/admin/request-categories`,
     `/admin/request-responsibles`, `/admin/company-request-settings`, `/admin/request-statuses`, `/admin/request-priorities`,
-    `/admin/canned-replies`, `/admin/working-hours`, `/admin/agent-tasks`); Raporlar (`/admin/reports/companies`,
+    `/admin/canned-replies`, `/admin/working-hours`, `/admin/agent-tasks`, `/admin/claude-sessions`,
+    `/admin/claude-sessions/:id`); Raporlar (`/admin/reports/companies`,
     `/admin/reports/applications`, `/admin/reports/hours`, `/admin/reports/agents`); Şirket Bilgileri
     (`/admin/company-detail`); Sistem Yönetimi (`/admin/companies`, `/admin/companies/:id`, `/admin/company-contacts`,
     `/admin/contact-types`, `/admin/user-labels`, `/admin/user-types`, `/admin/roles`, `/admin/role-assignments`, `/admin/menus`,
@@ -59,7 +60,8 @@ değiştirilmez.
     `components/request-checklist-panel`, yeni talep formunda "Kontrol Listesi" (taslağa da yazılır). Madde eklemeyi
     talebi gören herkes yapar (şirket kullanıcısı yalnız açık talepte), tamamlandı işaretini yalnız yönetici koyar;
     şirket kullanıcısı yalnız kendi eklediği, tamamlanmamış maddeyi düzenler / siler (API maddede `canEdit` döner).
-    Sınırlar (500 karakter, 50 madde) `utils/request-checklist.ts` ile API'deki `RequestChecklistPolicy`'de birlikte
+    Sınırlar (500 karakter, 5 madde; 02.12.2026'da 50'den indirildi, daha fazla maddesi olan eski talepte maddeler
+    durur, yenisi eklenmez) `utils/request-checklist.ts` ile API'deki `RequestChecklistPolicy`'de birlikte
     değişir. Madde işlemleri şimdilik bildirim (zil / mail) ve geçmiş kaydı üretmez.
   - **Mesaj aralığı** (29.11.2026): her mesaj bildirim (zil + e-posta) ürettiği için şirket kullanıcısı aynı talebe son
     mesajından 10 sn geçmeden yeni mesaj gönderemez (yönetici muaf; yeniden açma açıklaması sınırlanmaz). Sınırı API
@@ -116,6 +118,28 @@ değiştirilmez.
     döner: kullanıcı listesinde `labels`, talep detayında `userLabels` (talep sahibinin adının altında).
   - **Bildirim e-postası yalnız doğrulanmış adrese** (01.12.2026): API, e-postasını doğrulamamış şirket kullanıcısına
     talep bildirim maili göndermez (zil gider); destek yöneticileri muaftır. Kayıt daveti, doğrulama kodu ve e-posta onay maili bu kuraldan etkilenmez.
+  - **Profilde şifre değiştirme** (02.12.2026): profil sayfasındaki "Şifre" sekmesinde
+    (`views/apps/users/profile/components/change-password`) kullanıcı mevcut + yeni şifreyle kendi şifresini değiştirir
+    (`Users/change-password`; kullanıcı token'dan alınır). Mevcut şifre hatalıysa API 400 döner
+    (`USER_012`; 401 değil, çünkü client 401'de oturumu kapatır). Yeni şifre kuralı (8–128 karakter)
+    `utils/password-policy.ts` ile API'deki `PasswordPolicy`'de birlikte değişir; kayıt ve kullanıcı ekleme formlarına
+    uygulanmaz.
+    - **Şifre değişince diğer oturumlar kapanır:** API eski token'ları reddeder (401 → giriş sayfası). Şifreyi
+      değiştiren oturum açık kalır: uç yeni token döner, `UserService.changePassword` onu hemen kaydeder (yanıttaki
+      token kaydedilmezse sonraki istek 401 olur).
+    - **Şifremi Unuttum** (`/auth/reset-pw`, giriş gerekmez): e-posta → 6 haneli kod (`Auth/forgot-password`; adres
+      kayıtlı değilse de başarılı döner, metinler "kayıtlıysa" der) → kod + yeni şifre (`Auth/reset-password`). Sayfa
+      giriş sayfasının stillerini kullanır (`sign-in.scss` + `reset-pw.scss`).
+    - **Yöneticinin şifre sıfırlaması:** Şirketler > şirket detayı > Kullanıcılar satır menüsünde "Şifre Sıfırla"
+      (`components/user-password-reset-modal`, `Users/{id}/reset-password`, yalnız yönetici). Şifre e-postayla gitmez,
+      yönetici iletir; kullanıcının oturumları kapanır. Yönetici kendi satırında bu öğeyi görmez (profilini kullanır).
+  - **Karşılama ekranı / ekran koruyucu** (02.12.2026, kullanıcı isteği): siyah zeminli marka ekranı
+    (`components/brand-showcase`; Boğaziçi Soft adı) girişten sonra Anasayfa'da günde bir kez karşılama olarak
+    (`components/welcome-splash`), ekran 5 dk hareketsiz kalınca her sayfada ekran koruyucu olarak
+    (`components/idle-screensaver`, ana yerleşimde; hareketsizliği `IdleService` izler) açılır. Süreler
+    `utils/brand-showcase.ts`'tedir, stiller `assets/scss/pages/_brand-showcase.scss`. "Ürünlerimiz" alanı kullanıcı
+    isteğiyle kaldırıldı, yeniden eklenmez. Bu ekran bilerek siyah / beyazdır; "Tasarım"daki gri zemin kuralı
+    uygulanmaz.
   - **Talep bağlantısı önizlemesi** (01.12.2026): talep linki (`/admin/user-requests/:id`) WhatsApp, Telegram vb.'de
     paylaşılınca önizlemede talep no, konu, şirket, durum, açıklamanın başı ve talepteki ilk resim görünür. Bu
     uygulamalar JavaScript çalıştırmadığı için bilgiyi Angular değil API verir: `src/app/web.config`'teki
@@ -135,6 +159,30 @@ değiştirilmez.
     Metinler şablondur (`{talepNo}`, `{konu}`, `{adSoyad}` …). Ekran tanımları, sınırlar ve yer tutucular
     `utils/support-agent-task.ts` ile API'deki `SupportAgentTaskPolicy`'de birlikte değişir. Yeni zamanlı görev bu
     yapıya eklenir (API'de tanım + işleyici, client'ta tanım).
+  - **Claude Oturumları** (02.12.2026, kullanıcı isteği; `/admin/claude-sessions`, `ClaudeSessions`, yalnız yönetici):
+    yönetici talebi kendi bilgisayarındaki Claude Code'a (aboneliğiyle) gönderir ve sohbet gibi kullanır: yapılanı
+    canlı izler, mesaj yazar, model / çaba / mod seçer, izin kartlarını yanıtlar, durdurur. Bu, kapsamdaki "yapay
+    zeka yeniden eklenmez" kuralının bilinen istisnasıdır; müşteriye açık bir yapay zeka özelliği değildir.
+    - Claude API'de değil, yöneticinin bilgisayarındaki **köprüde** çalışır: `tools/claude-worker`
+      (`node tools/claude-worker`; `engine.js` Claude Code'u akış modunda çalıştırır, `remote.js` API ile konuşur,
+      `--local` API'siz deneme sayfasıdır). Projeler (hangi repo), modeller ve izinli kullanıcılar
+      (`allowedUsers`: e-posta; boşsa tüm yöneticiler) `config.json`'dadır, Claude'a verilen kurallar
+      `system-prompt.txt`'tedir. Köprü API'ye yayın araçlarının anahtarıyla bağlanır (`ClaudeWorker/sync`).
+      Bilgisayar kapalıyken yazılan mesaj sırada bekler; ekranda "çevrimdışı" görünür.
+    - Talep detayındaki "Claude'a Gönder" (`components/claude-send-modal`) talebin bilgilerini ve yazışmasını metne
+      çevirir (`utils/claude-session.ts` → `composeClaudeRequestText`; ekler henüz gitmez). Oturum Plan modunda
+      (yalnız okur) başlar; "Çöz" düzenleme moduna geçirir, her dosya değişikliği ve komut yine onaya düşer.
+      Oturumu yalnız açan yönetici görür (API). Canlı olaylar SignalR'dadır (`claudeEvent$`), sayfa kaçırdığını
+      `ClaudeSessions/{id}/events?after=`'tan tamamlar. Olay / komut türleri köprü, API (`ClaudeEventKinds`,
+      `ClaudeCommandKinds`) ve sohbet sayfasında birlikte değişir. Claude'un yanıtı `[innerHTML]` ile basılmaz.
+    - **Eşleştirmeler** (kullanıcı isteği): her uygulama ve her şirket Claude'a bağlı değildir. Claude Oturumları >
+      "Eşleştirmeler" (`components/claude-links-modal`, `ClaudeSessions/settings`) uygulamayı bir projeye, şirketi
+      "açık"a bağlar; kaydetme listelerin tamamını yazar (işaretlenmeyen silinir). Talep detayındaki düğme yalnız
+      talebin hem şirketi hem uygulaması bağlıysa görünür (`ClaudeSessions/availability/{talep}`), proje
+      eşleştirmeden gelir ve değiştirilemez; API bağlı olmayan talebi reddeder. Başlangıçta hiçbiri bağlı değildir.
+      Talepsiz "Yeni Oturum" (Claude Oturumları) eşleştirmeye bakmaz, proje elle seçilir.
+    - Henüz yok: talebe özel çalışma klasörü / dal (düzenleme modu köprüdeki projenin çalışma kopyasına yazar),
+      yayın adımı, talep eklerinin (ekran görüntüsü) Claude'a gitmesi.
   - **Raporlar** (30.11.2026; yan menüde ayrı "Raporlar" grubu, yalnız yönetici): Şirket Bazlı
     (`/admin/reports/companies`), Uygulama Bazlı (`/admin/reports/applications`, hata alanı kırılımıyla), Saat ve Gün
     Yoğunluğu (`/admin/reports/hours`) ve Temsilci Performansı (`/admin/reports/agents`). API'de rapor ucu yoktur:
@@ -173,7 +221,7 @@ değiştirilmez.
   seçilir. Talep, uygulamasının ya da kategorisinin sorumlularına düşer (zil + e-posta);
   sorumlusu olmayan talep tüm yöneticilere düşer. Sorumlu yalnız `Destek Alanı Yönetici` rolündeki kullanıcı olabilir.
 - **Yan menü yalnız destek alanını içerir:** Anasayfa, Destek Merkezi (Destek Taleplerim, Talep
-  Uygulamaları, Hata Alanları, Talep Kategorileri, Talep Sorumluları, Şirket Talep Ayarları, Talep Durumları, Talep Öncelikleri, Hazır Yanıtlar, Mesai Saatleri, Otomatik Görevler), Raporlar
+  Uygulamaları, Hata Alanları, Talep Kategorileri, Talep Sorumluları, Şirket Talep Ayarları, Talep Durumları, Talep Öncelikleri, Hazır Yanıtlar, Mesai Saatleri, Otomatik Görevler, Claude Oturumları), Raporlar
   (Şirket Bazlı, Uygulama Bazlı, Saat ve Gün Yoğunluğu, Temsilci Performansı; yalnız yönetici), Şirket
   Bilgileri, Sistem Yönetimi (Şirketler, Şirket İletişim Bilgileri, Kullanıcı Etiketleri, İletişim Tipleri, … Sistem Logları, Sürüm Notları).
   Yeni sayfa bu gruplardan birine eklenir (bkz. "Yeni Sayfa / Menü"); `Destek Alanı` rolüne yalnız Anasayfa, Destek

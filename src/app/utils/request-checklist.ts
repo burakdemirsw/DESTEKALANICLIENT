@@ -1,7 +1,7 @@
 // Talep kontrol listesi maddelerinin metin ve adet sınırı. API'deki karşılığı: Application/Helpers/RequestChecklistPolicy.cs
 // (iki kural birlikte güncellenir).
 export const CHECKLIST_MAX_TEXT_LENGTH = 500;
-export const CHECKLIST_MAX_ITEMS = 50;
+export const CHECKLIST_MAX_ITEMS = 5;
 
 // Yeni talep formundaki maddeler: boş satırlar atılır, kalanlar kırpılır
 export function normalizeChecklistTexts(items: readonly string[]): string[] {

@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Oturumları</title>
+<style>
+  :root {
+    --bg: #f7f7f9; --panel: #fff; --line: #e3e5ea; --text: #2b2f36; --muted: #7a808c;
+    --accent: #3e60d5; --accent-soft: #eef1fc; --danger: #c0392b; --danger-soft: #fdf0ee; --ok: #2e7d4f;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font: 14px/1.5 "Segoe UI", system-ui, sans-serif; color: var(--text); background: var(--bg); display: flex; }
+  button, select, textarea, input { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 7px 12px; min-height: 36px; }
+  button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover:not(:disabled) { color: #fff; filter: brightness(1.08); }
+  button.danger { border-color: var(--danger); color: var(--danger); }
+  select, textarea, input[type=text] { border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; background: var(--panel); min-height: 36px; }
+  textarea { resize: vertical; width: 100%; }
+  label { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
+
+  aside { width: 280px; flex: none; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+  aside header { padding: 14px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+  aside h1 { font-size: 15px; margin: 0; }
+  #sessionList { overflow-y: auto; flex: 1; }
+  .session-item { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 10px 14px; background: none; }
+  .session-item.active { background: var(--accent-soft); }
+  .session-item .title { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .session-item .meta { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #c3c7cf; flex: none; }
+  .dot.running { background: var(--accent); animation: pulse 1.2s infinite; }
+  .dot.waiting { background: var(--danger); }
+  @keyframes pulse { 50% { opacity: .35; } }
+
+  main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .toolbar { background: var(--panel); border-bottom: 1px solid var(--line); padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+  .toolbar .grow { flex: 1; min-width: 160px; }
+  .toolbar h2 { font-size: 15px; margin: 0; overflow-wrap: anywhere; }
+  .toolbar .sub { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+  #menuButton { display: none; }
+
+  #feed { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 900px; width: 100%; margin: 0 auto; }
+  .msg .who { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+  .bubble { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .msg.user .bubble { background: var(--accent-soft); border-color: #d5dcf6; }
+  .bubble pre { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px; overflow-x: auto; margin: 6px 0; white-space: pre; }
+  .bubble code { background: var(--bg); border-radius: 4px; padding: 1px 4px; font: 13px Consolas, monospace; }
+  .bubble pre code { background: none; padding: 0; }
+  .note { max-width: 900px; width: 100%; margin: 0 auto; font-size: 12px; color: var(--muted); text-align: center; }
+  .note.error { color: var(--danger); border: 1px solid var(--danger); border-radius: 6px; padding: 8px; text-align: left; background: var(--danger-soft); }
+
+  details.tool { max-width: 900px; width: 100%; margin: 0 auto; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+  details.tool summary { padding: 6px 10px; cursor: pointer; display: flex; gap: 8px; align-items: baseline; list-style: none; min-height: 34px; }
+  details.tool summary::-webkit-details-marker { display: none; }
+  details.tool .name { color: var(--muted); font-size: 12px; flex: none; width: 74px; }
+  details.tool .target { font: 13px Consolas, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  details.tool .state { font-size: 12px; color: var(--muted); flex: none; }
+  details.tool.error .state { color: var(--danger); }
+  details.tool .body { border-top: 1px solid var(--line); padding: 8px 10px; }
+  .code { font: 12px/1.45 Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; overflow-y: auto; margin: 0; background: var(--bg); border-radius: 4px; padding: 8px; }
+  .code.removed { background: var(--danger-soft); color: #8e2a1f; }
+  .code.added { background: #edf7f0; color: #1e5c38; }
+  .code + .code { margin-top: 6px; }
+  .label { font-size: 11px; color: var(--muted); margin: 6px 0 2px; }
+  .todos { margin: 0; padding: 0; list-style: none; }
+  .todos li { padding: 2px 0; }
+  .todos li.completed { color: var(--muted); text-decoration: line-through; }
+  .todos li.in_progress { font-weight: 600; }
+
+  .permission { max-width: 900px; width: 100%; margin: 0 auto; border: 1px solid var(--danger); border-radius: 8px; background: var(--panel); padding: 10px 12px; }
+  .permission.answered { border-color: var(--line); }
+  .permission h3 { margin: 0 0 6px; font-size: 14px; color: var(--danger); }
+  .permission.answered h3 { color: var(--muted); }
+  .permission .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+  .composer { background: var(--panel); border-top: 1px solid var(--line); padding: 10px 16px; }
+  .composer .inner { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+  .composer .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .composer .stats { margin-left: auto; font-size: 12px; color: var(--muted); }
+  .composer textarea { font-size: 16px; }
+
+  #newForm { max-width: 720px; width: 100%; margin: 24px auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+  #newForm h2 { margin: 0; font-size: 16px; }
+  #newForm .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .hint { font-size: 12px; color: var(--muted); }
+  .form-error { color: var(--danger); font-size: 13px; }
+  .hidden { display: none !important; }
+
+  @media (max-width: 767.98px) {
+    aside { position: fixed; inset: 0 auto 0 0; z-index: 10; transform: translateX(-100%); transition: transform .15s; width: min(300px, 86vw); }
+    aside.open { transform: none; box-shadow: 0 0 0 100vmax rgba(0,0,0,.3); }
+    #menuButton { display: inline-block; }
+    #feed { padding: 10px; }
+    .composer .row button { flex: 1; }
+    .composer .stats { width: 100%; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<aside id="sidebar">
+  <header>
+    <h1>Claude Oturumları</h1>
+    <button class="primary" id="newButton" type="button">Yeni Oturum</button>
+  </header>
+  <div id="sessionList"></div>
+</aside>
+
+<main>
+  <div class="toolbar">
+    <button id="menuButton" type="button">Oturumlar</button>
+    <div class="grow">
+      <h2 id="title">Yeni Oturum</h2>
+      <div class="sub"><span class="dot" id="statusDot"></span><span id="statusText">Talebi yazıp Claude'a gönderin</span></div>
+    </div>
+    <label class="session-only hidden">Model <select id="modelSelect"></select></label>
+    <label class="session-only hidden">Çaba
+      <select id="effortSelect">
+        <option value="">Varsayılan</option><option value="low">Düşük</option><option value="medium">Orta</option>
+        <option value="high">Yüksek</option><option value="xhigh">Çok yüksek</option><option value="max">En yüksek</option>
+      </select>
+    </label>
+    <label class="session-only hidden">Mod
+      <select id="modeSelect">
+        <option value="plan">Plan: yalnız okur</option><option value="manual">Düzenle: her adım onaylı</option>
+      </select>
+    </label>
+    <button class="danger session-only hidden" id="stopButton" type="button" disabled>Durdur</button>
+  </div>
+
+  <div id="feed">
+    <form id="newForm">
+      <h2>Talebi Claude'a Gönder</h2>
+      <div class="grid">
+        <label>Proje <select id="newProject"></select></label>
+        <label>Model <select id="newModel"></select></label>
+        <label>Çaba
+          <select id="newEffort">
+            <option value="">Varsayılan</option><option value="low">Düşük</option><option value="medium">Orta</option>
+            <option value="high">Yüksek</option><option value="xhigh">Çok yüksek</option><option value="max">En yüksek</option>
+          </select>
+        </label>
+      </div>
+      <label>Başlık (isteğe bağlı) <input type="text" id="newTitle" maxlength="120" placeholder="örn. Talep 1234 - Toplama listesi sırası"></label>
+      <label>Talep <textarea id="newText" rows="8" placeholder="Müşterinin yazdığı sorunu ve bildiklerinizi buraya yazın."></textarea></label>
+      <div class="hint">Oturum Plan modunda başlar: Claude kodu inceler, nedeni ve çözüm önerisini yazar, hiçbir dosyayı değiştirmez.</div>
+      <div class="form-error hidden" id="newError"></div>
+      <div><button class="primary" type="submit" id="newSubmit">Claude'a Gönder</button></div>
+    </form>
+  </div>
+
+  <div class="composer session-only hidden">
+    <div class="inner">
+      <textarea id="messageInput" rows="2" placeholder="Mesaj yazın (Enter gönderir, Shift+Enter alt satır)"></textarea>
+      <div class="row">
+        <button class="primary" id="sendButton" type="button">Gönder</button>
+        <button id="solveButton" type="button" title="Düzenle moduna geçer ve öneriyi uygulatır">Çöz</button>
+        <span class="stats" id="stats"></span>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const STATUS_TEXT = { idle: 'Hazır', running: 'Claude çalışıyor…', waiting: 'Onayınızı bekliyor' };
+  const TOOL_LABEL = { Read: 'Okudu', Edit: 'Düzenledi', Write: 'Yazdı', Bash: 'Komut', PowerShell: 'Komut', Grep: 'Aradı', Glob: 'Dosya aradı', Task: 'Alt görev', Agent: 'Alt görev', TodoWrite: 'Yapılacaklar', ExitPlanMode: 'Plan', WebSearch: 'Web araması', Skill: 'Skill' };
+  const SOLVE_TEXT = 'Önerdiğin çözümü uygula. Bitince hangi dosyalarda ne değiştirdiğini kısaca yaz.';
+
+  let config = null;
+  let sessionList = [];
+  let current = null;      // seçili oturumun özeti
+  let stream = null;       // EventSource
+  let lastSeq = 0;
+  let liveBubble = null;   // kelime kelime akan yanıt
+  const toolRows = new Map();
+  const permissionCards = new Map();
+
+  // ---------- Yardımcılar ----------
+  async function api(path, body) {
+    const response = await fetch(`/api/${path}`, body === undefined ? undefined : {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.message || `İstek başarısız (${response.status})`);
+    return data;
+  }
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  const escapeHtml = (text) => text.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+
+  // Önce kaçış, sonra yalnız kod bloğu / satır içi kod / kalın
+  function renderMarkdown(text) {
+    return escapeHtml(text)
+      .replace(/```[^\n]*\n([\s\S]*?)```/g, (_, code) => `<pre><code>${code}</code></pre>`)
+      .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+      .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+  }
+
+  const formatNumber = (value) => new Intl.NumberFormat('tr-TR').format(value);
+  function formatDuration(ms) {
+    const seconds = Math.round(ms / 1000);
+    return seconds < 60 ? `${seconds} sn` : `${Math.floor(seconds / 60)} dk ${seconds % 60} sn`;
+  }
+
+  function nearBottom() {
+    const feed = $('feed');
+    return feed.scrollHeight - feed.scrollTop - feed.clientHeight < 120;
+  }
+  function append(node) {
+    const stick = nearBottom();
+    $('feed').appendChild(node);
+    if (stick) $('feed').scrollTop = $('feed').scrollHeight;
+  }
+  function note(text, isError) { append(el('div', isError ? 'note error' : 'note', text)); }
+
+  // ---------- Oturum listesi ----------
+  async function refreshSessions() {
+    try {
+      sessionList = await api('sessions');
+    } catch {
+      return;
+    }
+    const list = $('sessionList');
+    list.replaceChildren();
+    if (!sessionList.length) list.appendChild(el('div', 'note', 'Henüz oturum yok.'));
+    for (const session of sessionList) {
+      const item = el('button', `session-item${current?.id === session.id ? ' active' : ''}`);
+      item.type = 'button';
+      item.appendChild(el('span', 'title', session.title));
+      const meta = el('span', 'meta');
+      meta.appendChild(el('span', `dot ${session.status}`));
+      meta.appendChild(el('span', '', `${STATUS_TEXT[session.status] ?? ''} · ${new Date(session.updatedAt).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })}`));
+      item.appendChild(meta);
+      item.addEventListener('click', () => openSession(session));
+      list.appendChild(item);
+    }
+  }
+
+  // ---------- Görünüm ----------
+  function showSessionControls(visible) {
+    for (const node of document.querySelectorAll('.session-only')) node.classList.toggle('hidden', !visible);
+  }
+
+  function showNewForm() {
+    stream?.close();
+    stream = null;
+    current = null;
+    history.replaceState(null, '', location.pathname);
+    $('feed').replaceChildren($('newForm'));
+    $('newForm').classList.remove('hidden');
+    showSessionControls(false);
+    $('title').textContent = 'Yeni Oturum';
+    $('statusDot').className = 'dot';
+    $('statusText').textContent = 'Talebi yazıp Claude\'a gönderin';
+    $('sidebar').classList.remove('open');
+    refreshSessions();
+    $('newText').focus();
+  }
+
+  function applySummary(summary) {
+    current = summary;
+    $('title').textContent = summary.title;
+    $('modelSelect').value = summary.model;
+    $('effortSelect').value = summary.effort;
+    $('modeSelect').value = summary.mode;
+    applyStatus(summary.status);
+    showTotals(summary.totals);
+  }
+
+  function applyStatus(status) {
+    if (current) current.status = status;
+    $('statusDot').className = `dot ${status}`;
+    $('statusText').textContent = STATUS_TEXT[status] ?? status;
+    $('stopButton').disabled = status === 'idle';
+    $('effortSelect').disabled = status !== 'idle';
+    $('solveButton').disabled = status !== 'idle';
+  }
+
+  function showTotals(totals) {
+    $('stats').textContent = totals?.turns ? `${formatNumber(totals.tokens)} token · ${formatDuration(totals.durationMs)}` : '';
+  }
+
+  function openSession(summary) {
+    stream?.close();
+    $('newForm').classList.add('hidden');
+    document.body.appendChild($('newForm'));
+    $('feed').replaceChildren();
+    toolRows.clear();
+    permissionCards.clear();
+    liveBubble = null;
+    lastSeq = 0;
+    showSessionControls(true);
+    applySummary(summary);
+    history.replaceState(null, '', `?oturum=${summary.id}`);
+    $('sidebar').classList.remove('open');
+    refreshSessions();
+
+    stream = new EventSource(`/api/sessions/${summary.id}/events?after=0`);
+    stream.onmessage = (message) => handleEvent(JSON.parse(message.data));
+    stream.onerror = () => {
+      $('statusText').textContent = 'Köprüye bağlanılamıyor, yeniden deneniyor…';
+    };
+  }
+
+  // ---------- Olaylar ----------
+  function handleEvent(event) {
+    if (event.seq) {
+      if (event.seq <= lastSeq) return; // yeniden bağlanınca tekrar gelenler
+      lastSeq = event.seq;
+    }
+    switch (event.kind) {
+      case 'ready': applySummary(event.session); $('feed').scrollTop = $('feed').scrollHeight; break;
+      case 'status': applyStatus(event.status); refreshSessions(); break;
+      case 'user': addMessage('user', 'Siz', event.text); break;
+      case 'delta': addDelta(event.text); break;
+      case 'assistant': addAssistant(event); break;
+      case 'tool_result': addToolResult(event); break;
+      case 'permission': addPermission(event); break;
+      case 'permission_answer': markPermission(event.requestId, event.behavior); break;
+      case 'result':
+        clearLive();
+        if (event.isError) note(`Claude hata verdi: ${event.text}`, true);
+        else note(`${formatDuration(event.durationMs)} · ${formatNumber(event.tokens)} token`);
+        showTotals(event.totals);
+        break;
+      case 'rate': showRate(event.info); break;
+      case 'info': note(event.text); break;
+      case 'error': clearLive(); note(event.text, true); break;
+    }
+  }
+
+  function addMessage(kind, who, text) {
+    const message = el('div', `msg ${kind}`);
+    message.appendChild(el('div', 'who', who));
+    const bubble = el('div', 'bubble');
+    if (kind === 'user') bubble.textContent = text;
+    else bubble.innerHTML = renderMarkdown(text);
+    message.appendChild(bubble);
+    append(message);
+    return bubble;
+  }
+
+  function addDelta(text) {
+    if (!liveBubble) {
+      liveBubble = addMessage('assistant', 'Claude', '');
+      liveBubble.dataset.raw = '';
+    }
+    liveBubble.dataset.raw += text;
+    const stick = nearBottom();
+    liveBubble.innerHTML = renderMarkdown(liveBubble.dataset.raw);
+    if (stick) $('feed').scrollTop = $('feed').scrollHeight;
+  }
+
+  function clearLive() {
+    liveBubble?.closest('.msg').remove();
+    liveBubble = null;
+  }
+
+  function addAssistant(event) {
+    clearLive();
+    for (const block of event.blocks) {
+      if (block.type === 'text') {
+        if (block.text.trim()) addMessage('assistant', event.sub ? 'Claude (alt görev)' : 'Claude', block.text);
+      } else {
+        addTool(block);
+      }
+    }
+  }
+
+  function toolTarget(name, input) {
+    if (!input) return '';
+    return input.file_path ?? input.command ?? input.pattern ?? input.description ?? input.query ?? input.skill ?? input.url ?? '';
+  }
+
+  function codeBlock(text, className) {
+    return el('pre', `code${className ? ` ${className}` : ''}`, text);
+  }
+
+  function describeInput(name, input, body) {
+    if (name === 'TodoWrite' && Array.isArray(input.todos)) {
+      const list = el('ul', 'todos');
+      const mark = { completed: '☑', in_progress: '▸', pending: '☐' };
+      for (const todo of input.todos) list.appendChild(el('li', todo.status, `${mark[todo.status] ?? '☐'} ${todo.content}`));
+      body.appendChild(list);
+      return;
+    }
+    if (name === 'Edit' && input.old_string !== undefined) {
+      body.appendChild(el('div', 'label', 'Eski'));
+      body.appendChild(codeBlock(input.old_string, 'removed'));
+      body.appendChild(el('div', 'label', 'Yeni'));
+      body.appendChild(codeBlock(input.new_string ?? '', 'added'));
+      return;
+    }
+    if (name === 'Write' && input.content !== undefined) {
+      body.appendChild(codeBlock(input.content, 'added'));
+      return;
+    }
+    if (name === 'ExitPlanMode' && input.plan) {
+      const plan = el('div', 'bubble');
+      plan.innerHTML = renderMarkdown(input.plan);
+      body.appendChild(plan);
+      return;
+    }
+    if ((name === 'Bash' || name === 'PowerShell') && input.command) {
+      body.appendChild(codeBlock(input.command));
+      return;
+    }
+    body.appendChild(codeBlock(JSON.stringify(input, null, 2)));
+  }
+
+  function addTool(block) {
+    const row = el('details', 'tool');
+    const summary = el('summary');
+    summary.appendChild(el('span', 'name', TOOL_LABEL[block.name] ?? block.name));
+    const target = el('span', 'target', String(toolTarget(block.name, block.input)));
+    target.title = target.textContent;
+    summary.appendChild(target);
+    const state = el('span', 'state', '…');
+    summary.appendChild(state);
+    row.appendChild(summary);
+    const body = el('div', 'body');
+    describeInput(block.name, block.input ?? {}, body);
+    row.appendChild(body);
+    if (block.name === 'TodoWrite') row.open = true;
+    toolRows.set(block.id, { row, body, state });
+    append(row);
+  }
+
+  function addToolResult(event) {
+    const tool = toolRows.get(event.toolUseId);
+    if (!tool) return;
+    tool.state.textContent = event.isError ? 'Hata' : 'Tamam';
+    tool.row.classList.toggle('error', event.isError);
+    if (event.text.trim()) {
+      tool.body.appendChild(el('div', 'label', 'Sonuç'));
+      tool.body.appendChild(codeBlock(event.text));
+    }
+  }
+
+  function addPermission(event) {
+    const card = el('div', 'permission');
+    card.setAttribute('role', 'alert');
+    const isPlan = event.toolName === 'ExitPlanMode';
+    card.appendChild(el('h3', '', isPlan ? 'Claude planı uygulamak için onay istiyor' : `İzin: ${TOOL_LABEL[event.toolName] ?? event.toolName}`));
+    const body = el('div');
+    describeInput(event.toolName, event.input ?? {}, body);
+    card.appendChild(body);
+    const actions = el('div', 'actions');
+    const allow = el('button', 'primary', isPlan ? 'Onayla, uygula' : 'İzin ver');
+    const deny = el('button', 'danger', 'Reddet');
+    allow.type = deny.type = 'button';
+    const answer = async (behavior) => {
+      allow.disabled = deny.disabled = true;
+      try {
+        await api(`sessions/${current.id}/permission`, { requestId: event.requestId, behavior });
+      } catch (error) {
+        note(error.message, true);
+        allow.disabled = deny.disabled = false;
+      }
+    };
+    allow.addEventListener('click', () => answer('allow'));
+    deny.addEventListener('click', () => answer('deny'));
+    actions.append(allow, deny);
+    card.appendChild(actions);
+    permissionCards.set(event.requestId, { card, actions });
+    append(card);
+  }
+
+  function markPermission(requestId, behavior) {
+    const item = permissionCards.get(requestId);
+    if (!item) return;
+    item.card.classList.add('answered');
+    item.card.removeAttribute('role');
+    item.actions.replaceChildren(el('span', 'hint', behavior === 'allow' ? 'İzin verildi' : 'Reddedildi'));
+  }
+
+  function showRate(info) {
+    const window = info?.unifiedWindows?.five_hour;
+    if (!window) return;
+    const reset = new Date(window.resetsAt * 1000).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    $('stats').title = `Abonelik kullanımı (5 saat): %${Math.round(window.utilization * 100)} · ${reset}'de sıfırlanır`;
+    if (info.status !== 'allowed') note(`Abonelik kullanım sınırı doldu; ${reset}'de açılır.`, true);
+  }
+
+  // ---------- İşlemler ----------
+  async function sendMessage(text) {
+    if (!current || !text.trim()) return;
+    $('sendButton').disabled = true;
+    try {
+      await api(`sessions/${current.id}/message`, { text });
+      $('messageInput').value = '';
+    } catch (error) {
+      note(error.message, true);
+    } finally {
+      $('sendButton').disabled = false;
+      $('messageInput').focus();
+    }
+  }
+
+  async function changeSetting(body, select, previous) {
+    try {
+      applySummary(await api(`sessions/${current.id}/settings`, body));
+    } catch (error) {
+      note(error.message, true);
+      select.value = previous;
+    }
+  }
+
+  $('newButton').addEventListener('click', showNewForm);
+  $('menuButton').addEventListener('click', () => $('sidebar').classList.toggle('open'));
+  $('sendButton').addEventListener('click', () => sendMessage($('messageInput').value));
+  $('messageInput').addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      sendMessage($('messageInput').value);
+    }
+  });
+  $('solveButton').addEventListener('click', async () => {
+    if (current.mode !== 'manual') await changeSetting({ mode: 'manual' }, $('modeSelect'), current.mode);
+    if (current.mode === 'manual') sendMessage(SOLVE_TEXT);
+  });
+  $('stopButton').addEventListener('click', () => api(`sessions/${current.id}/interrupt`, {}).catch((error) => note(error.message, true)));
+  $('modelSelect').addEventListener('change', (event) => changeSetting({ model: event.target.value }, event.target, current.model));
+  $('effortSelect').addEventListener('change', (event) => changeSetting({ effort: event.target.value }, event.target, current.effort));
+  $('modeSelect').addEventListener('change', (event) => changeSetting({ mode: event.target.value }, event.target, current.mode));
+
+  $('newForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const error = $('newError');
+    error.classList.add('hidden');
+    $('newSubmit').disabled = true;
+    try {
+      const summary = await api('sessions', {
+        projectId: $('newProject').value, model: $('newModel').value, effort: $('newEffort').value,
+        title: $('newTitle').value, text: $('newText').value, mode: 'plan',
+      });
+      $('newTitle').value = '';
+      $('newText').value = '';
+      openSession(summary);
+    } catch (failure) {
+      error.textContent = failure.message;
+      error.classList.remove('hidden');
+    } finally {
+      $('newSubmit').disabled = false;
+    }
+  });
+
+  // ---------- Başlangıç ----------
+  (async () => {
+    try {
+      config = await api('config');
+    } catch (error) {
+      note(`Köprüye ulaşılamadı: ${error.message}`, true);
+      return;
+    }
+    for (const select of [$('modelSelect'), $('newModel')]) {
+      for (const model of config.models) select.appendChild(new Option(model.name, model.id));
+    }
+    $('newModel').value = config.defaultModel;
+    for (const project of config.projects) $('newProject').appendChild(new Option(project.name, project.id));
+    await refreshSessions();
+    const wanted = new URLSearchParams(location.search).get('oturum');
+    const found = sessionList.find((session) => session.id === wanted);
+    if (found) openSession(found);
+    setInterval(refreshSessions, 5000);
+  })();
+})();
+</script>
+</body>
+</html>

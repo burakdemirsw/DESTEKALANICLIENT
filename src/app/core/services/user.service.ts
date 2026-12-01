@@ -5,7 +5,7 @@ import { ApiResponse } from '../models/api-response.model';
 import { AuthStateService } from './auth-state.service';
 import { UserMenuService } from './user-menu.service';
 import { LoginRequest, RegisterRequest, RegisterWithCompanyRequest, RefreshTokenRequest, AuthResponse } from '../models/auth/auth.models';
-import { UserResponse, UpdateUserRequest } from '../models/user/user.models';
+import { UserResponse, UpdateUserRequest, ChangePasswordRequest, ForgotPasswordRequest, ResetPasswordWithCodeRequest } from '../models/user/user.models';
 
 @Injectable({
   providedIn: 'root',
@@ -75,6 +75,42 @@ export class UserService {
   updateUser(id: string, request: UpdateUserRequest): Promise<ApiResponse<object>> {
     return this.httpClientService.post<object>(
       { controller: 'Users', action: `update/${id}` },
+      request
+    );
+  }
+
+  /**
+   * Giriş yapan kullanıcının kendi şifresini değiştirir (mevcut şifre API'de doğrulanır). Kullanıcının diğer
+   * oturumları kapanır; eski token artık geçmediği için yanıttaki yeni token hemen kaydedilir.
+   */
+  async changePassword(request: ChangePasswordRequest): Promise<ApiResponse<AuthResponse>> {
+    const response = await this.httpClientService.post<AuthResponse>(
+      { controller: 'Users', action: 'change-password' },
+      request
+    );
+    const data = response?.data;
+    if (data?.accessToken) {
+      localStorage.setItem('accessToken', data.accessToken);
+      if (data.refreshToken) {
+        localStorage.setItem('refreshToken', data.refreshToken);
+      }
+      this.authState.setProfile(data);
+    }
+    return response;
+  }
+
+  /** Şifresini unutan kullanıcının e-postasına sıfırlama kodu gönderir (adres kayıtlı değilse de başarılı döner) */
+  forgotPassword(request: ForgotPasswordRequest): Promise<ApiResponse<object>> {
+    return this.httpClientService.post<object>(
+      { controller: 'Auth', action: 'forgot-password' },
+      request
+    );
+  }
+
+  /** E-postaya gelen kodla yeni şifre belirler */
+  resetPasswordWithCode(request: ResetPasswordWithCodeRequest): Promise<ApiResponse<object>> {
+    return this.httpClientService.post<object>(
+      { controller: 'Auth', action: 'reset-password' },
       request
     );
   }

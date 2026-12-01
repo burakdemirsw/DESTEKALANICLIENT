@@ -1,0 +1,229 @@
+@if (loading && !session) {
+    <div class="text-center py-5">
+        <div class="spinner-border text-primary" role="status"></div>
+        <p class="mt-2 text-muted">Yükleniyor...</p>
+    </div>
+} @else if (loadError && !session) {
+    <div class="alert alert-danger d-flex flex-wrap align-items-center gap-2" role="alert">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <span class="flex-grow-1">{{ loadError }}</span>
+        <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Tekrar Dene</button>
+        <a class="btn btn-sm btn-light" routerLink="/admin/claude-sessions">Oturumlara Dön</a>
+    </div>
+} @else if (session) {
+    <div class="claude-chat card">
+        <div class="claude-chat-head">
+            <div class="claude-chat-title">
+                <a class="btn btn-light btn-sm" routerLink="/admin/claude-sessions" title="Claude Oturumları" aria-label="Claude Oturumları">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </a>
+                <div class="claude-chat-title-text">
+                    <h4 class="mb-0 text-break">{{ session.title }}</h4>
+                    <div class="small text-muted d-flex flex-wrap column-gap-3">
+                        @if (session.userRequestId && session.requestNo) {
+                            <a [routerLink]="['/admin/user-requests', session.userRequestId]">Talep {{ session.requestNo }}</a>
+                        }
+                        <span>{{ projectName }}</span>
+                        <span>
+                            <span class="claude-dot" [class.claude-dot-on]="session.status === 'running'"
+                                  [class.claude-dot-wait]="session.status === 'waiting'"></span>
+                            {{ statusText[session.status] }}
+                        </span>
+                        @if (workerOnline !== null) {
+                            <span>
+                                <span class="claude-dot" [class.claude-dot-on]="workerOnline"></span>
+                                Bilgisayar {{ workerOnline ? 'çevrimiçi' : 'çevrimdışı' }}
+                            </span>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="claude-chat-settings">
+                <label>
+                    <span>Model</span>
+                    <select class="form-select form-select-sm" [(ngModel)]="model" (ngModelChange)="changeModel()" [disabled]="settingsSaving">
+                        @for (item of modelOptions; track item.id) {
+                            <option [value]="item.id">{{ item.name }}</option>
+                        }
+                    </select>
+                </label>
+                <label>
+                    <span>Çaba</span>
+                    <select class="form-select form-select-sm" [(ngModel)]="effort" (ngModelChange)="changeEffort()"
+                            [disabled]="settingsSaving || !isIdle" [title]="isIdle ? '' : 'Çaba, Claude beklerken değiştirilir'">
+                        @for (option of effortOptions; track option.value) {
+                            <option [value]="option.value">{{ option.label }}</option>
+                        }
+                    </select>
+                </label>
+                <label>
+                    <span>Mod</span>
+                    <select class="form-select form-select-sm" [(ngModel)]="mode" (ngModelChange)="changeMode()" [disabled]="settingsSaving">
+                        @for (option of modeOptions; track option.value) {
+                            <option [value]="option.value">{{ option.label }}</option>
+                        }
+                    </select>
+                </label>
+                <button type="button" class="btn btn-outline-danger btn-sm" [disabled]="isIdle || stopping" (click)="stop()">
+                    <i class="fa-solid fa-stop me-1"></i>Durdur
+                </button>
+            </div>
+        </div>
+
+        @if (workerOnline === false) {
+            <div class="warning-note claude-chat-banner" role="alert">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span>Claude'un çalıştığı bilgisayar çevrimdışı. Yazdığınız mesajlar bilgisayarda köprü programı açılınca işlenir.</span>
+            </div>
+        }
+
+        <div class="claude-feed" #feed (scroll)="onFeedScroll()">
+            @for (item of items; track $index) {
+                @switch (item.type) {
+                    @case ('user') {
+                        <div class="claude-msg claude-msg-user">
+                            <div class="claude-msg-who">Siz</div>
+                            <div class="claude-bubble">{{ item.text }}</div>
+                        </div>
+                    }
+                    @case ('assistant') {
+                        <div class="claude-msg">
+                            <div class="claude-msg-who">{{ item.sub ? 'Claude (alt görev)' : 'Claude' }}</div>
+                            <div class="claude-bubble">
+                                @for (segment of item.segments; track $index) {
+                                    @if (segment.code) {
+                                        <pre class="claude-code">{{ segment.text }}</pre>
+                                    } @else {
+                                        <div class="claude-text">{{ segment.text }}</div>
+                                    }
+                                }
+                            </div>
+                        </div>
+                    }
+                    @case ('tool') {
+                        <details class="claude-tool" [class.claude-tool-error]="item.state === 'error'" [open]="item.open">
+                            <summary>
+                                <span class="claude-tool-name">{{ item.label }}</span>
+                                <span class="claude-tool-target" [title]="item.target ?? ''">{{ item.target }}</span>
+                                <span class="claude-tool-state">
+                                    @switch (item.state) {
+                                        @case ('done') { Tamam }
+                                        @case ('error') { Hata }
+                                        @default { … }
+                                    }
+                                </span>
+                            </summary>
+                            <div class="claude-tool-body">
+                                @if (item.todos?.length) {
+                                    <ul class="claude-todos">
+                                        @for (todo of item.todos; track $index) {
+                                            <li [class.claude-todo-done]="todo.status === 'completed'" [class.claude-todo-active]="todo.status === 'in_progress'">
+                                                <i class="fa-regular me-2" [class.fa-square-check]="todo.status === 'completed'"
+                                                   [class.fa-square]="todo.status !== 'completed'"></i>{{ todo.content }}
+                                            </li>
+                                        }
+                                    </ul>
+                                }
+                                @for (section of item.sections; track $index) {
+                                    @if (section.label) {
+                                        <div class="claude-label">{{ section.label }}</div>
+                                    }
+                                    <pre class="claude-code" [class.claude-code-removed]="section.tone === 'removed'"
+                                         [class.claude-code-added]="section.tone === 'added'">{{ section.text }}</pre>
+                                }
+                                @if (item.result) {
+                                    <div class="claude-label">Sonuç</div>
+                                    <pre class="claude-code">{{ item.result }}</pre>
+                                }
+                            </div>
+                        </details>
+                    }
+                    @case ('permission') {
+                        <div class="claude-permission" [class.claude-permission-answered]="item.answer" [attr.role]="item.answer ? null : 'alert'">
+                            <h5>
+                                @if (item.isPlan) {
+                                    Claude planı uygulamak için onay istiyor
+                                } @else {
+                                    İzin: {{ item.label }}
+                                }
+                            </h5>
+                            @if (item.target && !item.isPlan) {
+                                <div class="claude-permission-target text-break">{{ item.target }}</div>
+                            }
+                            @for (section of item.sections; track $index) {
+                                @if (section.label) {
+                                    <div class="claude-label">{{ section.label }}</div>
+                                }
+                                @if (section.tone === 'prose') {
+                                    <div class="claude-text claude-plan">{{ section.text }}</div>
+                                } @else {
+                                    <pre class="claude-code" [class.claude-code-removed]="section.tone === 'removed'"
+                                         [class.claude-code-added]="section.tone === 'added'">{{ section.text }}</pre>
+                                }
+                            }
+                            <div class="claude-permission-actions">
+                                @if (item.answer) {
+                                    <span class="small text-muted">{{ item.answer === 'allow' ? 'İzin verildi' : 'Reddedildi' }}</span>
+                                } @else {
+                                    <button type="button" class="btn btn-primary btn-sm" [disabled]="item.busy" (click)="answer(item, 'allow')">
+                                        {{ item.isPlan ? 'Onayla, uygula' : 'İzin Ver' }}
+                                    </button>
+                                    <button type="button" class="btn btn-outline-danger btn-sm" [disabled]="item.busy" (click)="answer(item, 'deny')">
+                                        Reddet
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    }
+                    @case ('note') {
+                        @if (item.error) {
+                            <div class="warning-note claude-note-error" role="alert">
+                                <i class="fa-solid fa-circle-exclamation"></i>
+                                <span>{{ item.text }}</span>
+                            </div>
+                        } @else {
+                            <div class="claude-note">{{ item.text }}</div>
+                        }
+                    }
+                }
+            } @empty {
+                <div class="claude-note">Henüz olay yok.</div>
+            }
+
+            @if (liveSegments.length) {
+                <div class="claude-msg">
+                    <div class="claude-msg-who">Claude</div>
+                    <div class="claude-bubble">
+                        @for (segment of liveSegments; track $index) {
+                            @if (segment.code) {
+                                <pre class="claude-code">{{ segment.text }}</pre>
+                            } @else {
+                                <div class="claude-text">{{ segment.text }}</div>
+                            }
+                        }
+                    </div>
+                </div>
+            } @else if (session.status === 'running') {
+                <div class="claude-note"><span class="spinner-border spinner-border-sm me-2" role="status"></span>Claude çalışıyor…</div>
+            }
+        </div>
+
+        <div class="claude-composer">
+            <textarea class="form-control" rows="2" placeholder="Mesaj yazın (Enter gönderir, Shift+Enter alt satır)"
+                      [(ngModel)]="messageText" (keydown)="onComposerKeydown($event)"></textarea>
+            <div class="claude-composer-row">
+                <button type="button" class="btn btn-primary" [disabled]="sending || !messageText.trim()" (click)="send()">
+                    @if (sending) {
+                        <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                    }
+                    Gönder
+                </button>
+                <button type="button" class="btn btn-light" [disabled]="!isIdle || sending" (click)="solve()"
+                        title="Düzenleme moduna geçer ve öneriyi uygulatır; her adım yine onayınıza düşer">
+                    Çöz
+                </button>
+                <span class="claude-composer-stats" [title]="rateInfo">{{ totals }}</span>
+            </div>
+        </div>
+    </div>
+}

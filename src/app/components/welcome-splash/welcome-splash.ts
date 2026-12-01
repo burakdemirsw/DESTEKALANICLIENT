@@ -1,18 +1,19 @@
 import { Component, OnInit, OnDestroy, Output, EventEmitter, HostListener } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { AuthStateService } from '@core/services/auth-state.service';
+import { BrandShowcase } from '@app/components/brand-showcase/brand-showcase';
+import { BRAND_SCREEN_FADE_MS, WELCOME_SCREEN_MS } from '@/app/utils/brand-showcase';
 
 const SPLASH_SHOWN_KEY = 'welcomeSplashShownDate';
-const AUTO_DISMISS_MS = 2800;
 
 @Component({
   selector: 'app-welcome-splash',
-  imports: [CommonModule],
+  imports: [BrandShowcase],
   templateUrl: './welcome-splash.html',
-  styleUrl: './welcome-splash.scss',
 })
 export class WelcomeSplash implements OnInit, OnDestroy {
   @Output() dismissed = new EventEmitter<void>();
+
+  readonly autoDismissMs = WELCOME_SCREEN_MS;
 
   visible = false;
   fadingOut = false;
@@ -20,6 +21,7 @@ export class WelcomeSplash implements OnInit, OnDestroy {
   lastLoginFormatted = '';
 
   private dismissTimer: ReturnType<typeof setTimeout> | null = null;
+  private hideTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(private authState: AuthStateService) {}
 
@@ -44,7 +46,7 @@ export class WelcomeSplash implements OnInit, OnDestroy {
     this.visible = true;
 
     // Kendiliğinden kapanır; tıklama ya da herhangi bir tuş beklemeden geçer
-    this.dismissTimer = setTimeout(() => this.dismiss(), AUTO_DISMISS_MS);
+    this.dismissTimer = setTimeout(() => this.dismiss(), WELCOME_SCREEN_MS);
   }
 
   @HostListener('document:keydown')
@@ -60,6 +62,9 @@ export class WelcomeSplash implements OnInit, OnDestroy {
     if (this.dismissTimer) {
       clearTimeout(this.dismissTimer);
     }
+    if (this.hideTimer) {
+      clearTimeout(this.hideTimer);
+    }
   }
 
   private dismiss(): void {
@@ -74,10 +79,10 @@ export class WelcomeSplash implements OnInit, OnDestroy {
     this.markShownToday();
 
     // Wait for fade-out animation then hide
-    setTimeout(() => {
+    this.hideTimer = setTimeout(() => {
       this.visible = false;
       this.dismissed.emit();
-    }, 600);
+    }, BRAND_SCREEN_FADE_MS);
   }
 
   private wasShownToday(): boolean {

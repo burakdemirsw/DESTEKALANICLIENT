@@ -562,6 +562,11 @@
                                                         <button type="button" class="dropdown-item" (click)="openEditUser(user)">
                                                             <i class="fa-regular fa-pen-to-square me-2 text-muted"></i>Düzenle
                                                         </button>
+                                                        @if (isAdmin && user.id !== ownUserId) {
+                                                            <button type="button" class="dropdown-item" (click)="passwordResetUser = user">
+                                                                <i class="fa-solid fa-key me-2 text-muted"></i>Şifre Sıfırla
+                                                            </button>
+                                                        }
                                                     </app-row-actions>
                                                 </td>
                                                 <td>{{ user.name }}</td>
@@ -624,6 +629,11 @@
                 </div>
             </div>
         </div>
+
+        <!-- Kullanıcıya yeni şifre verme (yalnız yönetici) -->
+        @if (passwordResetUser) {
+            <app-user-password-reset-modal [user]="passwordResetUser" (closed)="passwordResetUser = null"/>
+        }
 
         <!-- User Edit Modal -->
         @if (showUserModal) {

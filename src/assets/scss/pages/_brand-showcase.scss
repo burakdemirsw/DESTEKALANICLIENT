@@ -1,0 +1,318 @@
+// Karşılama ekranı ve ekran koruyucu (components/brand-showcase): siyah zemin, beyaz / gri yazı, ince çizgiler.
+// Giriş animasyonları `backwards` ile yazılır: bitince öğe kendi stiline döner.
+
+.brand-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.25rem 3.5rem;
+    background: #000;
+    color: #fff;
+    overflow: hidden;
+    cursor: pointer;
+    text-align: center;
+    animation: brandIn 0.6s ease-out backwards;
+
+    &.fade-out {
+        animation: brandOut 0.6s ease-in forwards;
+
+        .brand-stage {
+            animation: brandStageOut 0.6s ease-in forwards;
+        }
+    }
+
+    p,
+    h1,
+    ul {
+        margin: 0;
+    }
+}
+
+// ─── Arka plan: ağır ağır gezen iki soluk ışık ve yükselen ışık noktaları ───
+.brand-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+
+    &::before,
+    &::after {
+        content: '';
+        position: absolute;
+        width: 70vmax;
+        height: 70vmax;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.085), transparent 62%);
+    }
+
+    &::before {
+        top: -25vmax;
+        left: -15vmax;
+        animation: brandGlowA 26s ease-in-out infinite alternate;
+    }
+
+    &::after {
+        bottom: -30vmax;
+        right: -18vmax;
+        animation: brandGlowB 32s ease-in-out infinite alternate;
+    }
+}
+
+.brand-particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.brand-particle {
+    position: absolute;
+    bottom: -6px;
+    width: 2px;
+    height: 2px;
+    border-radius: 50%;
+    background: #fff;
+    opacity: 0;
+    animation: brandParticle 18s linear infinite;
+
+    // Konum, hız ve gecikme sıraya göre dağıtılır (eksi gecikme: ekran açıldığında noktalar yolda olur)
+    @for $i from 1 through 18 {
+        &:nth-child(#{$i}) {
+            left: ($i * 37 % 100) * 1%;
+            animation-duration: (16 + $i * 7 % 14) * 1s;
+            animation-delay: ($i * -2.3s);
+
+            @if $i % 3 == 0 {
+                width: 3px;
+                height: 3px;
+            }
+        }
+    }
+}
+
+// ─── İçerik ───
+.brand-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(2rem, 7vh, 4.5rem);
+    width: 100%;
+    max-width: 900px;
+}
+
+.brand-company {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+    width: 100%;
+}
+
+// Firma adı: harfler açılarak gelir, üzerinden ara ara ışık geçer
+.brand-company-name {
+    font-size: clamp(1.15rem, 3.6vw, 2rem);
+    font-weight: 300;
+    letter-spacing: 0.42em;
+    // Harf aralığı son harften sonra da boşluk bırakır; yazı ortada dursun
+    margin-right: -0.42em;
+    white-space: nowrap;
+    color: #fff;
+    background: linear-gradient(100deg, #cfcfcf 0%, #cfcfcf 40%, #fff 50%, #cfcfcf 60%, #cfcfcf 100%) 0 0 / 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: brandLetters 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s backwards,
+        brandShine 6s ease-in-out 1.8s infinite;
+}
+
+.brand-company-line {
+    flex: 1 1 0;
+    max-width: 140px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5));
+    transform-origin: right center;
+    animation: brandLine 1.1s ease-out 0.9s backwards;
+
+    &:last-child {
+        background: linear-gradient(90deg, rgba(255, 255, 255, 0.5), transparent);
+        transform-origin: left center;
+    }
+}
+
+.brand-center {
+    animation: brandReveal 0.9s ease-out 0.7s backwards;
+}
+
+.brand-greeting {
+    font-size: 0.8125rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: #8a8a8a;
+}
+
+.brand-name {
+    margin-top: 0.75rem !important;
+    font-size: clamp(2rem, 7vw, 3.75rem);
+    font-weight: 600;
+    line-height: 1.15;
+    color: #fff;
+    overflow-wrap: anywhere;
+}
+
+.brand-last-login,
+.brand-date {
+    margin-top: 1rem !important;
+    font-size: 0.9375rem;
+    color: #8a8a8a;
+}
+
+.brand-clock {
+    font-size: clamp(4rem, 18vw, 9rem);
+    font-weight: 200;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+}
+
+.brand-clock-colon {
+    animation: brandBlink 2s ease-in-out infinite;
+}
+
+// ─── Alt bilgi ───
+.brand-progress {
+    position: absolute;
+    left: 50%;
+    bottom: 3.25rem;
+    width: 120px;
+    height: 1px;
+    margin-left: -60px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+}
+
+.brand-progress-bar {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: #fff;
+    transform-origin: left center;
+    animation: brandProgress 4s linear forwards;
+}
+
+.brand-hint {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 1.25rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    color: #5c5c5c;
+    animation: brandIn 0.8s ease-out 1.6s backwards;
+}
+
+// Ekran koruyucu: içerik yavaşça yer değiştirir (ekranda sabit iz kalmasın)
+.brand-screen.is-screensaver {
+    .brand-stage {
+        animation: brandDrift 80s ease-in-out infinite alternate;
+    }
+
+    .brand-hint {
+        animation: brandIn 0.8s ease-out 1.6s backwards, brandBreathe 5s ease-in-out 2.4s infinite;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .brand-company-name {
+        letter-spacing: 0.28em;
+        margin-right: -0.28em;
+    }
+
+    .brand-company-line {
+        max-width: 40px;
+    }
+}
+
+// Hareketi azalt seçeneği açıksa ekran animasyonsuz, olduğu gibi görünür
+@media (prefers-reduced-motion: reduce) {
+    .brand-screen,
+    .brand-screen *,
+    .brand-screen *::before,
+    .brand-screen *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .brand-particles,
+    .brand-progress {
+        display: none;
+    }
+}
+
+@keyframes brandIn {
+    from { opacity: 0; }
+}
+
+@keyframes brandOut {
+    to { opacity: 0; }
+}
+
+@keyframes brandStageOut {
+    to { transform: scale(1.05); filter: blur(6px); }
+}
+
+@keyframes brandReveal {
+    from { opacity: 0; transform: translateY(22px); filter: blur(8px); }
+}
+
+@keyframes brandLetters {
+    from { opacity: 0; letter-spacing: 0.9em; margin-right: -0.9em; filter: blur(10px); }
+}
+
+@keyframes brandShine {
+    0%, 55% { background-position: 100% 0; }
+    100% { background-position: 0 0; }
+}
+
+@keyframes brandLine {
+    from { transform: scaleX(0); opacity: 0; }
+}
+
+@keyframes brandBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.25; }
+}
+
+@keyframes brandBreathe {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+}
+
+@keyframes brandProgress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
+@keyframes brandGlowA {
+    from { transform: translate(0, 0) scale(1); }
+    to { transform: translate(28vw, 22vh) scale(1.2); }
+}
+
+@keyframes brandGlowB {
+    from { transform: translate(0, 0) scale(1.1); }
+    to { transform: translate(-30vw, -20vh) scale(0.9); }
+}
+
+@keyframes brandParticle {
+    0% { transform: translateY(0); opacity: 0; }
+    12% { opacity: 0.55; }
+    80% { opacity: 0.2; }
+    100% { transform: translateY(-105vh); opacity: 0; }
+}
+
+@keyframes brandDrift {
+    0% { transform: translate(-3vw, -4vh); }
+    50% { transform: translate(3vw, 2vh); }
+    100% { transform: translate(-1vw, 4vh); }
+}

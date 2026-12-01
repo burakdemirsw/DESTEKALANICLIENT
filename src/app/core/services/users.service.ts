@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClientService } from './http-client.service';
 import {
+  AdminResetPasswordRequest,
   CreateOwnAccountRequest,
   CreateUserRequest,
   SendOwnAccountCodeRequest,
@@ -69,6 +70,11 @@ export class UsersService {
 
   update(id: string, request: UpdateUserRequest): Promise<ApiResponse<object>> {
     return this.http.post<object>({ controller: 'Users', action: `update/${id}` }, request);
+  }
+
+  /** Kullanıcıya yeni şifre verir; kullanıcının açık oturumları kapanır (yalnız destek yöneticisi). */
+  resetPassword(id: string, request: AdminResetPasswordRequest): Promise<ApiResponse<object>> {
+    return this.http.post<object>({ controller: 'Users', action: `${id}/reset-password` }, request);
   }
 
   delete(id: string): Promise<ApiResponse<object>> {

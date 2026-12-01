@@ -5,6 +5,7 @@ import {HorizontalLayout} from '@layouts/horizontal-layout/horizontal-layout';
 import {LayoutStoreService} from '@core/services/layout-store.service';
 import {RequestActivityNotifierService} from '@core/services/request-activity-notifier.service';
 import {OwnAccountPrompt} from '@app/components/own-account-prompt/own-account-prompt';
+import {IdleScreensaver} from '@app/components/idle-screensaver/idle-screensaver';
 
 @Component({
     selector: 'app-main-layout',
@@ -13,6 +14,7 @@ import {OwnAccountPrompt} from '@app/components/own-account-prompt/own-account-p
         RouterOutlet,
         HorizontalLayout,
         OwnAccountPrompt,
+        IdleScreensaver,
     ],
     templateUrl: './main-layout.html',
 })

@@ -1,0 +1,80 @@
+<div class="modal fade show d-block claude-send-modal" tabindex="-1" role="dialog" aria-modal="true" (click)="close()">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down" (click)="$event.stopPropagation()">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Claude'a Gönder</h5>
+                <button type="button" class="btn-close" aria-label="Kapat" [disabled]="saving" (click)="close()"></button>
+            </div>
+            <div class="modal-body">
+                @if (loading) {
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status"></div>
+                        <p class="mt-2 text-muted mb-0">Yükleniyor...</p>
+                    </div>
+                } @else {
+                    @if (!online) {
+                        <div class="warning-note mb-3" role="alert">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            <span>Claude'un çalıştığı bilgisayar çevrimdışı. Bilgisayarda köprü programı açılınca gönderebilirsiniz.</span>
+                        </div>
+                        <button type="button" class="btn btn-light btn-sm mb-3" (click)="loadWorker()">
+                            <i class="fa-solid fa-rotate me-1"></i>Yeniden Kontrol Et
+                        </button>
+                    }
+                    <div class="row g-3">
+                        <div class="col-12 col-md-5">
+                            <label class="form-label" for="claudeProject">Proje</label>
+                            <select id="claudeProject" class="form-select" [(ngModel)]="projectKey" [disabled]="saving || !!fixedProjectKey">
+                                <option value="">Seçin</option>
+                                @for (project of projects; track project.id) {
+                                    <option [value]="project.id">{{ project.name }}</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-6 col-md-4">
+                            <label class="form-label" for="claudeModel">Model</label>
+                            <select id="claudeModel" class="form-select" [(ngModel)]="model" [disabled]="saving">
+                                @for (item of models; track item.id) {
+                                    <option [value]="item.id">{{ item.name }}</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label class="form-label" for="claudeEffort">Çaba</label>
+                            <select id="claudeEffort" class="form-select" [(ngModel)]="effort" [disabled]="saving">
+                                @for (option of effortOptions; track option.value) {
+                                    <option [value]="option.value">{{ option.label }}</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="claudeTitle">Başlık</label>
+                            <input id="claudeTitle" type="text" class="form-control" [(ngModel)]="title" [maxlength]="titleMaxLength"
+                                   [disabled]="saving" placeholder="Boş bırakılırsa metnin başı kullanılır">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="claudeText">Claude'a gidecek metin</label>
+                            <textarea id="claudeText" class="form-control" rows="12" [(ngModel)]="text" [disabled]="saving"
+                                      placeholder="Sorunu ve bildiklerinizi yazın."></textarea>
+                            <div class="form-text">
+                                Oturum Plan modunda başlar: Claude kodu inceler, nedeni ve çözüm önerisini yazar, hiçbir dosyayı değiştirmez.
+                            </div>
+                        </div>
+                    </div>
+                }
+                @if (error) {
+                    <div class="text-danger small mt-3" role="alert">{{ error }}</div>
+                }
+            </div>
+            <div class="modal-footer flex-wrap">
+                <button type="button" class="btn btn-light" [disabled]="saving" (click)="close()">Vazgeç</button>
+                <button type="button" class="btn btn-primary" [disabled]="!canSubmit" (click)="submit()">
+                    @if (saving) {
+                        <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                    }
+                    Claude'a Gönder
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

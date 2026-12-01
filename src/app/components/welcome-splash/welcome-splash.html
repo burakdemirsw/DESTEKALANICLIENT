@@ -1,45 +1,4 @@
 @if (visible) {
-<div class="splash-overlay" [class.fade-out]="fadingOut" role="dialog" aria-label="Hoş geldiniz" (click)="skip()">
-
-  <!-- Floating brand shapes -->
-  <div class="floating-shapes">
-    <div class="shape shape-1"><i class="fa-solid fa-ticket"></i></div>
-    <div class="shape shape-2"><i class="fa-solid fa-circle-check"></i></div>
-    <div class="shape shape-3"><i class="fa-solid fa-envelope"></i></div>
-    <div class="shape shape-4"><i class="fa-solid fa-life-ring"></i></div>
-    <div class="shape shape-5"><i class="fa-solid fa-comments"></i></div>
-    <div class="shape shape-6"><i class="fa-solid fa-headset"></i></div>
-  </div>
-
-  <div class="splash-content">
-    <!-- Brand icon -->
-    <div class="splash-brand-icon">
-      <i class="fa-solid fa-bolt"></i>
-    </div>
-
-    <!-- Welcome text -->
-    <h1 class="splash-greeting">Hoş Geldiniz</h1>
-
-    <!-- User name -->
-    <h2 class="splash-name">{{ fullName }}</h2>
-
-    <!-- Divider -->
-    <div class="splash-divider"></div>
-
-    <!-- Last login -->
-    @if (lastLoginFormatted) {
-    <p class="splash-last-login">
-      <i class="fa-regular fa-clock"></i>
-      Son giriş: <strong>{{ lastLoginFormatted }}</strong>
-    </p>
-    }
-
-    <!-- Loading bar -->
-    <div class="splash-progress">
-      <div class="splash-progress-bar"></div>
-    </div>
-
-    <p class="splash-skip">Geçmek için tıklayın</p>
-  </div>
-</div>
+<app-brand-showcase mode="welcome" [fullName]="fullName" [lastLogin]="lastLoginFormatted" [fadingOut]="fadingOut"
+  hint="Geçmek için tıklayın" [progressMs]="autoDismissMs" (click)="skip()" />
 }

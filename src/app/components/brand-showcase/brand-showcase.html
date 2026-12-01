@@ -1,0 +1,42 @@
+<div class="brand-screen" [class.is-screensaver]="mode === 'screensaver'" [class.fade-out]="fadingOut" role="dialog"
+  [attr.aria-label]="mode === 'screensaver' ? 'Ekran koruyucu' : 'Hoş geldiniz'">
+  <div class="brand-glow" aria-hidden="true"></div>
+  <div class="brand-particles" aria-hidden="true">
+    @for (particle of particles; track particle) {
+      <span class="brand-particle"></span>
+    }
+  </div>
+
+  <div class="brand-stage">
+    <header class="brand-company">
+      <span class="brand-company-line" aria-hidden="true"></span>
+      <span class="brand-company-name">{{ companyName }}</span>
+      <span class="brand-company-line" aria-hidden="true"></span>
+    </header>
+
+    <div class="brand-center">
+      @if (mode === 'screensaver') {
+        <p class="brand-clock">{{ hours }}<span class="brand-clock-colon">:</span>{{ minutes }}</p>
+        <p class="brand-date">{{ date }}</p>
+      } @else {
+        <p class="brand-greeting">Hoş Geldiniz</p>
+        @if (fullName) {
+          <h1 class="brand-name">{{ fullName }}</h1>
+        }
+        @if (lastLogin) {
+          <p class="brand-last-login">Son giriş: {{ lastLogin }}</p>
+        }
+      }
+    </div>
+  </div>
+
+  @if (progressMs > 0) {
+    <div class="brand-progress" aria-hidden="true">
+      <span class="brand-progress-bar" [style.animation-duration.ms]="progressMs"></span>
+    </div>
+  }
+
+  @if (hint) {
+    <p class="brand-hint">{{ hint }}</p>
+  }
+</div>

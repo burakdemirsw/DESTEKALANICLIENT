@@ -1,0 +1,130 @@
+<app-page-title title="Claude Oturumları" subtitle="Destek Merkezi" />
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <h4 class="card-title mb-0">Claude Oturumları</h4>
+                    @if (workerOnline !== null) {
+                        <div class="small text-muted mt-1">
+                            <span class="claude-dot" [class.claude-dot-on]="workerOnline"></span>
+                            Claude bilgisayarı {{ workerOnline ? 'çevrimiçi' : 'çevrimdışı' }}
+                        </div>
+                    }
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-light btn-sm" (click)="showLinksModal = true">
+                        <i class="fa-solid fa-link me-1"></i>Eşleştirmeler
+                    </button>
+                    <button type="button" class="btn btn-primary btn-sm" (click)="showSendModal = true">+ Yeni Oturum</button>
+                </div>
+            </div>
+
+            <div class="card-body">
+                @if (loading) {
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status"></div>
+                        <p class="mt-2 text-muted">Yükleniyor...</p>
+                    </div>
+                } @else if (loadError) {
+                    <div class="alert alert-danger d-flex flex-wrap align-items-center gap-2 mb-0" role="alert">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span class="flex-grow-1">{{ loadError }}</span>
+                        <button type="button" class="btn btn-sm btn-outline-danger" (click)="load(true)">Tekrar Dene</button>
+                    </div>
+                } @else {
+                    <div class="d-flex mb-3 gap-2">
+                        <input type="text" class="form-control claude-search" placeholder="Oturum ara..."
+                               [(ngModel)]="filterText" (ngModelChange)="onFilterChange()">
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-centered table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="actions-col">İşlemler</th>
+                                    <th>Başlık</th>
+                                    <th>Talep</th>
+                                    <th class="d-none d-md-table-cell">Proje</th>
+                                    <th class="d-none d-lg-table-cell">Model</th>
+                                    <th>Durum</th>
+                                    <th class="d-none d-md-table-cell">Son Hareket</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (item of pagedItems; track item.id) {
+                                    <tr>
+                                        <td class="actions-col">
+                                            <app-row-actions>
+                                                <a class="dropdown-item" [routerLink]="['/admin/claude-sessions', item.id]">
+                                                    <i class="fa-regular fa-comments me-2 text-muted"></i>Oturumu Aç
+                                                </a>
+                                                @if (item.userRequestId) {
+                                                    <a class="dropdown-item" [routerLink]="['/admin/user-requests', item.userRequestId]">
+                                                        <i class="fa-regular fa-file-lines me-2 text-muted"></i>Talebi Aç
+                                                    </a>
+                                                }
+                                            </app-row-actions>
+                                        </td>
+                                        <td>
+                                            <a class="text-break" [routerLink]="['/admin/claude-sessions', item.id]">{{ item.title }}</a>
+                                        </td>
+                                        <td>
+                                            @if (item.userRequestId && item.requestNo) {
+                                                <a [routerLink]="['/admin/user-requests', item.userRequestId]">{{ item.requestNo }}</a>
+                                            } @else {
+                                                -
+                                            }
+                                        </td>
+                                        <td class="d-none d-md-table-cell">{{ projectName(item) }}</td>
+                                        <td class="d-none d-lg-table-cell">{{ modelName(item) }}</td>
+                                        <td>
+                                            <span class="claude-dot" [class.claude-dot-on]="item.status === 'running'"
+                                                  [class.claude-dot-wait]="item.status === 'waiting'"></span>
+                                            {{ statusText[item.status] }}
+                                        </td>
+                                        <td class="d-none d-md-table-cell text-nowrap">{{ formatDate(item.updatedDate) }}</td>
+                                    </tr>
+                                } @empty {
+                                    <tr>
+                                        <td colspan="7" class="text-center text-muted">Kayıt bulunamadı.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
+                        <div class="small text-muted">
+                            Toplam: {{ filteredItems.length }} kayıt | Sayfa {{ currentPage }} / {{ totalPages }}
+                        </div>
+                        <nav>
+                            <ul class="pagination pagination-sm mb-0">
+                                <li class="page-item" [class.disabled]="currentPage === 1">
+                                    <button class="page-link" (click)="setPage(currentPage - 1)" [disabled]="currentPage === 1">&laquo;</button>
+                                </li>
+                                @for (p of totalPagesArray; track p) {
+                                    <li class="page-item" [class.active]="p === currentPage">
+                                        <button class="page-link" (click)="setPage(p)">{{ p }}</button>
+                                    </li>
+                                }
+                                <li class="page-item" [class.disabled]="currentPage === totalPages">
+                                    <button class="page-link" (click)="setPage(currentPage + 1)" [disabled]="currentPage === totalPages">&raquo;</button>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (showLinksModal) {
+    <app-claude-links-modal (closed)="showLinksModal = false" />
+}
+
+@if (showSendModal) {
+    <app-claude-send-modal (created)="onCreated($event)" (closed)="showSendModal = false" />
+}

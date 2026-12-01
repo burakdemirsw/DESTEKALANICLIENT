@@ -45,6 +45,11 @@
                 <button type="button" class="btn btn-light" (click)="copyRequestLink()">
                     <i class="fa-solid fa-link me-2"></i>Bağlantıyı Kopyala
                 </button>
+                @if (claudeProjectKey) {
+                    <button type="button" class="btn btn-light" (click)="openClaudeModal()">
+                        <i class="fa-solid fa-robot me-2"></i>Claude'a Gönder
+                    </button>
+                }
                 @if (canEditRequest()) {
                     <button type="button" class="btn btn-light" (click)="openEditModal()">
                         <i class="fa-solid fa-pen-to-square me-2"></i>Düzenle
@@ -869,4 +874,9 @@
         [busy]="quickSaving === 'statusId'"
         (confirmed)="confirmCannedStatusChange()"
         (cancelled)="cannedStatusPrompt = null" />
+}
+
+@if (showClaudeModal && request) {
+    <app-claude-send-modal [userRequestId]="request.id" [fixedProjectKey]="claudeProjectKey" [title]="claudeTitle" [text]="claudeText"
+                           (created)="onClaudeSessionCreated($event)" (closed)="showClaudeModal = false" />
 }

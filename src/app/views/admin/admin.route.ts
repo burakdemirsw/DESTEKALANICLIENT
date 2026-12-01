@@ -22,6 +22,8 @@ import { UserLabelsPage } from './user-labels/user-labels';
 import { CompanyRequestSettingsPage } from './company-request-settings/company-request-settings';
 import { WorkingHoursPage } from './working-hours/working-hours';
 import { AgentTasksPage } from './agent-tasks/agent-tasks';
+import { ClaudeSessionsPage } from './claude-sessions/claude-sessions';
+import { ClaudeSessionDetailPage } from './claude-sessions/claude-session-detail';
 import { UserTypesPage } from './user-types/user-types';
 import { RequestResponsiblesPage } from './request-responsibles/request-responsibles';
 import { AppLogsPage } from './app-logs/app-logs';
@@ -177,6 +179,18 @@ export const ADMIN_ROUTES: Routes = [
         path: 'admin/agent-tasks',
         component: AgentTasksPage,
         data: { title: 'Otomatik Görevler' },
+        canActivate: [AuthGuard],
+    },
+    {
+        path: 'admin/claude-sessions',
+        component: ClaudeSessionsPage,
+        data: { title: 'Claude Oturumları' },
+        canActivate: [AuthGuard],
+    },
+    {
+        path: 'admin/claude-sessions/:id',
+        component: ClaudeSessionDetailPage,
+        data: { title: 'Claude Oturumu' },
         canActivate: [AuthGuard],
     },
 

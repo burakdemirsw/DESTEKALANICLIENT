@@ -21,6 +21,7 @@ import {
 } from '@/app/core/models/company-setting/company-setting.models';
 import { PAGE_SIZE_OPTIONS, DEFAULT_PAGE_SIZE } from '@/app/constants';
 import { RowActions } from '@app/components/row-actions/row-actions';
+import { UserPasswordResetModal } from '@app/components/user-password-reset-modal/user-password-reset-modal';
 
 interface AddressOption {
     id: string;
@@ -40,7 +41,7 @@ interface UserFormModel {
 
 @Component({
     selector: 'app-company-detail-page',
-    imports: [CommonModule, RouterModule, FormsModule, RowActions],
+    imports: [CommonModule, RouterModule, FormsModule, RowActions, UserPasswordResetModal],
     templateUrl: './company-detail.html',
     styleUrls: ['./company-detail.scss'],
 })
@@ -113,6 +114,13 @@ export class CompanyDetailPage implements OnInit, OnDestroy {
     isAdmin = false;
     labels: UserLabelResponse[] = [];
     userModalError = '';
+    // Şifresi sıfırlanacak kullanıcı (yalnız yönetici); doluysa şifre penceresi açıktır
+    passwordResetUser: UserResponse | null = null;
+
+    // Yönetici kendi şifresini buradan sıfırlamaz (oturumu kapanır); profilindeki Şifre sekmesini kullanır
+    get ownUserId(): string {
+        return this.authStateService.profile?.userId ?? '';
+    }
 
     // ═══ SETTINGS TAB ═══
     setting: CompanySetting | null = null;

@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Settings } from '@/app/views/apps/users/profile/components/settings';
 import { About } from '@/app/views/apps/users/profile/components/about';
+import { ChangePassword } from '@/app/views/apps/users/profile/components/change-password';
 import { NgbNav, NgbNavContent, NgbNavItem, NgbNavLink, NgbNavOutlet } from '@ng-bootstrap/ng-bootstrap';
 import { NgIcon } from '@ng-icons/core';
 import { UserResponse } from '@core/models/user/user.models';
@@ -10,6 +11,7 @@ import { UserResponse } from '@core/models/user/user.models';
     imports: [
         Settings,
         About,
+        ChangePassword,
         NgbNav,
         NgbNavItem,
         NgbNavLink,
@@ -40,6 +42,15 @@ import { UserResponse } from '@core/models/user/user.models';
                       </a>
                       <ng-template ngbNavContent>
                           <app-settings [user]="user" (profileUpdated)="onProfileUpdated()"/>
+                      </ng-template>
+                  </li>
+                  <li ngbNavItem="password">
+                      <a href="javascript:void(0);" ngbNavLink title="Şifre">
+                          <ng-icon name="tablerLock" class="d-md-none d-block"/>
+                          <span class="d-none d-md-block fw-bold">Şifre</span>
+                      </a>
+                      <ng-template ngbNavContent>
+                          <app-change-password/>
                       </ng-template>
                   </li>
               </ul>

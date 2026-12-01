@@ -27,6 +27,29 @@ export interface UpdateUserRequest {
   phoneNumber?: string | null;
 }
 
+/** Giriş yapan kullanıcının kendi şifresini değiştirme isteği (kullanıcı token'dan alınır). */
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+}
+
+/** Şifresini unutan kullanıcının e-postasına sıfırlama kodu gönderme isteği (giriş gerekmez). */
+export interface ForgotPasswordRequest {
+  email: string;
+}
+
+/** E-postaya gelen kodla yeni şifre belirleme isteği (giriş gerekmez). */
+export interface ResetPasswordWithCodeRequest {
+  email: string;
+  code: string;
+  newPassword: string;
+}
+
+/** Destek yöneticisinin bir kullanıcıya yeni şifre vermesi (kullanıcı adreste gider). */
+export interface AdminResetPasswordRequest {
+  newPassword: string;
+}
+
 export interface UserResponse {
   id: string;
   name: string | null;

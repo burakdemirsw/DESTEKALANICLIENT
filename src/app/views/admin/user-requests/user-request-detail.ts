@@ -40,6 +40,10 @@ import { LinkedText } from '@app/components/linked-text/linked-text';
 import { ImageLightbox, LightboxImage } from '@app/components/image-lightbox/image-lightbox';
 import { AttachmentTiles } from '@app/components/attachment-tiles/attachment-tiles';
 import { ImageAnnotator } from '@app/components/image-annotator/image-annotator';
+import { ClaudeSendModal } from '@app/components/claude-send-modal/claude-send-modal';
+import { ClaudeSessionResponse } from '@core/models/claude-session/claude-session.models';
+import { ClaudeSessionsService } from '@core/services/claude-sessions.service';
+import { composeClaudeRequestText } from '@/app/utils/claude-session';
 import { AnnotatedImage, AnnotationShape, isAnnotatableImage } from '@/app/utils/image-annotation';
 import { sanitizeAttachmentFileName } from '@/app/utils/file-security';
 import {
@@ -96,7 +100,7 @@ const MAX_RATING_COMMENT_LENGTH = 1000;
     selector: 'app-user-request-detail-page',
     imports: [
         CommonModule, FormsModule, RouterModule, ConfirmModal, CompanyContactsPanel, RequestRemindersPanel, RequestChecklistPanel,
-        MentionSuggestions, LinkedText, ImageLightbox, AttachmentTiles, ImageAnnotator,
+        MentionSuggestions, LinkedText, ImageLightbox, AttachmentTiles, ImageAnnotator, ClaudeSendModal,
     ],
     templateUrl: './user-request-detail.html',
     styleUrl: './user-request-detail.scss',
@@ -139,6 +143,13 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     users: User[] = [];
     assigneeOptions: User[] = [];
     hasAdminRole = false;
+
+    // Claude'a Gönder (yalnız yönetici): talebin metniyle Claude oturumu açılır, sohbet Claude Oturumları'ndadır
+    showClaudeModal = false;
+    // Talebin şirketi ve uygulaması Claude'a bağlıysa inceleneceği proje; boşsa düğme görünmez
+    claudeProjectKey: string | null = null;
+    claudeTitle = '';
+    claudeText = '';
     isCustomerRole = false;
     // Rol okunmadan role göre değişen paneller (İletişim Bilgileri) çizilmez; yönetici bir an müşteri görünümünü görmez
     rolesLoaded = false;
@@ -257,6 +268,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         private clipboardService: ClipboardService,
         private authStateService: AuthStateService,
         private userRequestSignalRService: UserRequestSignalRService,
+        private claudeSessionsService: ClaudeSessionsService,
         private requestNotificationsService: UserRequestNotificationsService,
         private areasService: RequestApplicationAreasService,
         private workingHoursService: WorkingHoursService,
@@ -584,6 +596,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         try {
             const response = await this.requestService.getById(this.requestId);
             this.request = response?.data ?? null;
+            this.loadClaudeAvailability();
             this.syncQuickForm();
             this.similarRequestQuery = this.buildSimilarRequestQuery();
         } catch {
@@ -691,6 +704,8 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         // Kullanıcı listesi yalnız yöneticinin atama seçimi için gerekir; talep açan kullanıcıya yüklenmez.
         if (this.hasAdminRole) {
             await Promise.all([this.loadCannedReplies(), this.loadAssignees(), this.loadAreas()]);
+            // Roller talepten sonra yüklendiyse "Claude'a Gönder" şimdi belirlenir
+            this.loadClaudeAvailability();
         }
     }
 
@@ -985,6 +1000,31 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         const url = this.pageUrlHref;
         if (!url) return;
         await this.copy(url, 'Sayfa adresi kopyalandı.');
+    }
+
+    // Eşleştirme okunamazsa düğme gizli kalır (talep sayfası etkilenmez)
+    private async loadClaudeAvailability(): Promise<void> {
+        this.claudeProjectKey = null;
+        const requestId = this.request?.id;
+        if (!requestId || !this.hasAdminRole) return;
+        try {
+            const availability = (await this.claudeSessionsService.getAvailability(requestId)).data;
+            if (this.request?.id === requestId) this.claudeProjectKey = availability?.enabled ? availability.projectKey ?? null : null;
+        } catch {
+            this.claudeProjectKey = null;
+        }
+    }
+
+    openClaudeModal(): void {
+        if (!this.request || !this.claudeProjectKey) return;
+        this.claudeTitle = `${this.request.requestNo} - ${this.request.subject}`.slice(0, 150);
+        this.claudeText = composeClaudeRequestText(this.request, this.messages);
+        this.showClaudeModal = true;
+    }
+
+    onClaudeSessionCreated(session: ClaudeSessionResponse): void {
+        this.showClaudeModal = false;
+        this.router.navigate(['/admin/claude-sessions', session.id]);
     }
 
     async copyRequestLink(): Promise<void> {

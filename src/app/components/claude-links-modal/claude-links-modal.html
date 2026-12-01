@@ -1,0 +1,74 @@
+<div class="modal fade show d-block claude-send-modal" tabindex="-1" role="dialog" aria-modal="true" (click)="close()">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down" (click)="$event.stopPropagation()">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Claude Eşleştirmeleri</h5>
+                <button type="button" class="btn-close" aria-label="Kapat" [disabled]="saving" (click)="close()"></button>
+            </div>
+            <div class="modal-body">
+                @if (loading) {
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status"></div>
+                        <p class="mt-2 text-muted mb-0">Yükleniyor...</p>
+                    </div>
+                } @else {
+                    <p class="text-muted small">
+                        Bir talep, ancak hem uygulaması hem şirketi burada eşleştirilmişse Claude'a gönderilebilir.
+                    </p>
+
+                    <h6 class="claude-links-title">Uygulamalar</h6>
+                    <p class="text-muted small mb-2">Uygulamanın talepleri hangi projede incelensin? "Bağlı değil" seçilen uygulamanın talebi gönderilemez.</p>
+                    @if (!projects.length) {
+                        <div class="warning-note mb-2" role="alert">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            <span>Claude'un çalıştığı bilgisayar çevrimdışı olduğu için proje listesi alınamadı; yeni proje seçilemez.</span>
+                        </div>
+                    }
+                    <div class="claude-links-list mb-4">
+                        @for (application of applications; track application.applicationId) {
+                            <div class="claude-links-row">
+                                <span class="text-break">{{ application.name }}</span>
+                                <select class="form-select form-select-sm" [(ngModel)]="application.projectKey" [disabled]="saving"
+                                        [attr.aria-label]="application.name + ' projesi'">
+                                    <option value="">Bağlı değil</option>
+                                    @for (project of projectOptions(application); track project.id) {
+                                        <option [value]="project.id">{{ project.name }}</option>
+                                    }
+                                </select>
+                            </div>
+                        } @empty {
+                            <div class="text-muted small">Kayıt bulunamadı.</div>
+                        }
+                    </div>
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <h6 class="claude-links-title mb-0">Şirketler <span class="text-muted fw-normal">({{ enabledCompanyCount }} seçili)</span></h6>
+                        <input type="text" class="form-control form-control-sm claude-search" placeholder="Şirket ara..." [(ngModel)]="companyFilter">
+                    </div>
+                    <div class="claude-links-list claude-links-companies">
+                        @for (company of filteredCompanies; track company.companyId) {
+                            <label class="claude-links-check">
+                                <input type="checkbox" class="form-check-input" [(ngModel)]="company.enabled" [disabled]="saving">
+                                <span class="text-break">{{ company.name }}</span>
+                            </label>
+                        } @empty {
+                            <div class="text-muted small">Kayıt bulunamadı.</div>
+                        }
+                    </div>
+                }
+                @if (error) {
+                    <div class="text-danger small mt-3" role="alert">{{ error }}</div>
+                }
+            </div>
+            <div class="modal-footer flex-wrap">
+                <button type="button" class="btn btn-light" [disabled]="saving" (click)="close()">Vazgeç</button>
+                <button type="button" class="btn btn-primary" [disabled]="saving || loading" (click)="save()">
+                    @if (saving) {
+                        <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                    }
+                    Kaydet
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,30 @@
+Sürüm 2.0.0.19 - 02.12.2026 01:38
+
+Destek Taleplerim
+- Bir talebin bağlantısı WhatsApp, Telegram gibi uygulamalarda paylaşılınca önizlemede talep numarası, konusu, şirketi,
+  durumu, açıklamasının başı ve talepteki ilk resim görünür.
+- Bir talebin Kontrol Listesine en çok 5 madde eklenebilir.
+
+Karşılama Ekranı
+- Girişten sonraki karşılama ekranı yenilendi: siyah zeminde Boğaziçi Soft adıyla açılır.
+- Ekran 5 dakika hareketsiz kalırsa aynı ekran saatle birlikte ekran koruyucu olarak açılır; fareyi oynatınca, bir tuşa
+  basınca ya da ekrana dokununca kaldığınız sayfaya dönersiniz.
+
+Profil
+- Profil sayfasına "Şifre" sekmesi eklendi: mevcut şifrenizi girerek şifrenizi kendiniz değiştirebilirsiniz.
+  Yeni şifre en az 8 karakter olmalıdır.
+- Şifrenizi değiştirdiğinizde diğer cihazlardaki oturumlarınız kapatılır; o cihazlarda yeniden giriş yapılır.
+- "Onay Maili Gönder" düğmesi hata veriyordu, düzeltildi. Onay ve hoş geldiniz e-postalarında artık "Destek Alanı"
+  yazar.
+
+Giriş
+- "Şifremi Unuttum" artık çalışıyor: e-posta adresinize gelen 6 haneli kodla yeni şifrenizi belirleyebilirsiniz.
+
+Şirketler
+- Yöneticiler şirketin Kullanıcılar listesinden bir kullanıcıya yeni şifre verebilir ("Şifre Sıfırla").
+
+Claude Oturumları
+- Yöneticiler için yeni ekran: bir destek talebi Claude'a gönderilip sohbet eder gibi çalışılabilir. Claude'un
+  incelediği dosyalar ve yazdıkları anlık görünür; model, çaba ve çalışma modu seçilebilir.
+- Talep detayına "Claude'a Gönder" düğmesi eklendi: talebin bilgileri ve yazışması hazır gelir.
+- Claude önce yalnız inceler ve çözüm önerir; değişiklik yapması için her adımda onayınız istenir.

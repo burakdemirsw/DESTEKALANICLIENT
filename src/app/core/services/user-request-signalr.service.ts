@@ -8,6 +8,7 @@ import {
     UserRequestMessageResponse,
 } from '@/app/core/models/user-request/user-request.models';
 import { UserRequestActivityEvent } from '@/app/core/models/user-request/user-request-activity.models';
+import { ClaudeSessionEventResponse } from '@/app/core/models/claude-session/claude-session.models';
 
 const HUB_URL = environment.apiBaseUrl.replace('/api', '') + '/hubs/user-request';
 const SEEN_EVENT_LIMIT = 200;
@@ -26,6 +27,7 @@ export class UserRequestSignalRService implements OnDestroy {
     private startPromise: Promise<void> | null = null;
     private consumers = 0;
     private currentRequestId: string | null = null;
+    private currentClaudeSessionId: string | null = null;
     private seenEventIds: string[] = [];
     private restartTimer: ReturnType<typeof setTimeout> | null = null;
     private restartAttempts = 0;
@@ -38,6 +40,7 @@ export class UserRequestSignalRService implements OnDestroy {
     private messageUpdatedSubject = new Subject<UserRequestMessageResponse>();
     private messagesReadSubject = new Subject<RequestMessagesReadEvent>();
     private typingSubject = new Subject<RequestTypingEvent>();
+    private claudeEventSubject = new Subject<ClaudeSessionEventResponse>();
     private connectionStateSubject = new BehaviorSubject<'connected' | 'disconnected' | 'reconnecting'>('disconnected');
 
     newMessage$: Observable<UserRequestMessageResponse> = this.newMessageSubject.asObservable();
@@ -53,6 +56,8 @@ export class UserRequestSignalRService implements OnDestroy {
     messagesRead$: Observable<RequestMessagesReadEvent> = this.messagesReadSubject.asObservable();
     // Talebi açık tutan başka biri yanıt yazıyor / yazmayı bıraktı
     typing$: Observable<RequestTypingEvent> = this.typingSubject.asObservable();
+    // Katılınan Claude oturumunun olayları (yazı parçaları, araç adımları, izin istekleri, durum)
+    claudeEvent$: Observable<ClaudeSessionEventResponse> = this.claudeEventSubject.asObservable();
     connectionState$: Observable<'connected' | 'disconnected' | 'reconnecting'> = this.connectionStateSubject.asObservable();
 
     async start(): Promise<void> {
@@ -116,6 +121,9 @@ export class UserRequestSignalRService implements OnDestroy {
     // Yeni bağlantı sunucuda gruplara yeniden eklenir; açık talep odasına doğrudan katılınır (joinRequestRoom
     // başlatma sözünü beklediği için burada kullanılmaz)
     private async rejoinCurrentRoom(connection: signalR.HubConnection): Promise<void> {
+        if (this.currentClaudeSessionId) {
+            await connection.invoke('JoinClaudeSession', this.currentClaudeSessionId).catch(() => {});
+        }
         if (!this.currentRequestId) return;
         try {
             await connection.invoke('JoinRequestRoom', this.currentRequestId);
@@ -190,6 +198,21 @@ export class UserRequestSignalRService implements OnDestroy {
         }
     }
 
+    // Claude oturumunun canlı olaylarına katılır (yalnız oturumu açan yönetici; API sessizce reddeder). Bağlantı
+    // koparsa yeniden kurulunca kendiliğinden yeniden katılınır; kaçan olayları sayfa resync$ ile API'den okur.
+    async joinClaudeSession(sessionId: string): Promise<void> {
+        this.currentClaudeSessionId = sessionId;
+        if (this.startPromise) await this.startPromise;
+        if (!this.connection || this.connection.state !== signalR.HubConnectionState.Connected) return;
+        await this.connection.invoke('JoinClaudeSession', sessionId).catch(() => {});
+    }
+
+    async leaveClaudeSession(sessionId: string): Promise<void> {
+        if (this.currentClaudeSessionId === sessionId) this.currentClaudeSessionId = null;
+        if (!this.connection || this.connection.state !== signalR.HubConnectionState.Connected) return;
+        await this.connection.invoke('LeaveClaudeSession', sessionId).catch(() => {});
+    }
+
     // "Yazıyor" bilgisi: yalnız katılınmış talep odasına gider. Bağlantı yoksa ya da gönderilemezse sessizce geçilir
     // (gösterge karşı tarafta kendiliğinden kalkar).
     sendTyping(requestId: string, isTyping: boolean): void {
@@ -215,6 +238,10 @@ export class UserRequestSignalRService implements OnDestroy {
         });
 
         connection.on('NotificationsChanged', () => this.inboxChangedSubject.next());
+
+        connection.on('ClaudeEvent', (payload: ClaudeSessionEventResponse) => {
+            if (payload?.sessionId && payload.kind) this.claudeEventSubject.next(payload);
+        });
 
         connection.on('RequestMessageUpdated', (payload: unknown) => {
             const message = this.normalizeIncomingMessage(payload);
@@ -318,6 +345,7 @@ export class UserRequestSignalRService implements OnDestroy {
 
         connection.onreconnected(async () => {
             this.connectionStateSubject.next('connected');
+            if (this.currentClaudeSessionId) await this.joinClaudeSession(this.currentClaudeSessionId);
             if (this.currentRequestId) {
                 const requestId = this.currentRequestId;
                 this.currentRequestId = null;
