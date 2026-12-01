@@ -116,6 +116,13 @@ değiştirilmez.
     döner: kullanıcı listesinde `labels`, talep detayında `userLabels` (talep sahibinin adının altında).
   - **Bildirim e-postası yalnız doğrulanmış adrese** (01.12.2026): API, e-postasını doğrulamamış şirket kullanıcısına
     talep bildirim maili göndermez (zil gider); destek yöneticileri muaftır. Kayıt daveti, doğrulama kodu ve e-posta onay maili bu kuraldan etkilenmez.
+  - **Talep bağlantısı önizlemesi** (01.12.2026): talep linki (`/admin/user-requests/:id`) WhatsApp, Telegram vb.'de
+    paylaşılınca önizlemede talep no, konu, şirket, durum, açıklamanın başı ve talepteki ilk resim görünür. Bu
+    uygulamalar JavaScript çalıştırmadığı için bilgiyi Angular değil API verir: `src/app/web.config`'teki
+    "Talep Link Onizleme" kuralı yalnız bu uygulamaların isteğini (User-Agent) aynı adreste API'nin
+    `LinkPreview/user-requests/{id}` ucuna iletir (oturumsuz; linki bilen herkes önizlemeyi görür, kullanıcı kararı).
+    İletme IIS ARR'nin proxy'siyle yapılır (Rewrite); Redirect kullanılmaz, çünkü sunucudaki ARR yönlendirme adresinin
+    alan adını destek.raftakip.com'a çeviriyor (giden-yanıt kuralı da düzeltmiyor). Client'ta bu iş için kod yoktur.
   - **Tüm Talepler sayfası kaldırıldı** (01.12.2026, kullanıcı isteği): `/admin/user-requests/all` Destek
     Taleplerim'e yönlenir; "Bana Düşenler" listesi de kalktı (sorumlulara zil + e-posta gitmeye devam eder). Sayfa ve
     liste yeniden eklenmez; gerekiyorsa önce kullanıcıya sorulur.
@@ -226,6 +233,10 @@ değiştirilmez.
   (`client.js`: `dist/ubold-ng`, `api.js`: API'nin publish klasörü). İstekler API'nin `Deploy` uçlarına
   (`X-Deploy-Key` ile) gider; client'ı da API, sunucudaki client klasörüne açar. Komutlar build almaz; build kuralları
   ("Build ve Yerel Sunucu") aynen geçerlidir.
+  - `client.js` web.config'i göndermez (API de paketteki web.config'i yazmaz). `src/app/web.config` değişince
+    `web-config.js` ile ayrıca gönderilir (01.12.2026): önce sunucudakiyle farkı gösterir (`--dry-run` yalnız bunu
+    yapar), API XML'i denetleyip eskisini API klasöründe `_deploy/client-web-config-backup` altına yedekler; yazdıktan
+    sonra site açılmazsa eski dosya hemen geri yazılır.
   - Anahtar yalnız bu bilgisayarda (`~/.destekalani/deploy-key.json`) ve sunucudaki API'nin `appsettings.json`'unda
     (`Deploy:Key`) durur; repoya, yanıta, commit'e yazılmaz. Sunucudaki ilk kurulum adımları skill'dedir.
 
