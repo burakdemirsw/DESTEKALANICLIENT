@@ -118,7 +118,7 @@ export class ApplicationReportPage extends RequestReportPage {
     private toRow(group: ComparedGroup): ApplicationRow {
         const hasAreas = group.items.some(item => item.applicationAreaId);
         const areas = hasAreas
-            ? groupRequests(group.items, item => item.applicationAreaId, item => item.applicationAreaName, 'Hata alanı seçilmemiş').map(area => ({
+            ? groupRequests(group.items, item => item.applicationAreaId, item => item.applicationAreaName, 'Hata alanı seçilmemiş', this.workingDays).map(area => ({
                 key: area.key,
                 areaId: area.key || null,
                 label: area.label,
@@ -141,7 +141,7 @@ export class ApplicationReportPage extends RequestReportPage {
 
     // Satırlar uygulamalar, kolonlar en sık kategoriler (gerisi "Diğer")
     private buildCategoryMatrix(groups: ReportGroup[]): void {
-        const categories = groupRequests(this.items, item => item.categoryId, item => item.categoryName, 'Kategorisi belirtilmemiş');
+        const categories = groupRequests(this.items, item => item.categoryId, item => item.categoryName, 'Kategorisi belirtilmemiş', this.workingDays);
         const topCategories = categories.slice(0, MATRIX_TOP_CATEGORIES);
         const hasOther = categories.length > MATRIX_TOP_CATEGORIES;
         const columnOf = new Map(topCategories.map((category, index) => [category.key, index]));

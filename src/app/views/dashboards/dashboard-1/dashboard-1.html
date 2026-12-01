@@ -170,12 +170,16 @@
           <div class="db-perf-item">
             <div class="db-perf-label">İlk yanıt süresi</div>
             <div class="db-perf-value">{{ formatMinutes(report.averageFirstResponseMinutes) }}</div>
-            <div class="db-kpi-note">Ortalama · ortanca {{ formatMinutes(report.medianFirstResponseMinutes) }}</div>
+            <div class="db-kpi-note">
+              Ortalama · ortanca {{ formatMinutes(report.medianFirstResponseMinutes) }}{{ report.workingHoursBased ? ' · mesai saatine göre' : '' }}
+            </div>
           </div>
           <div class="db-perf-item">
             <div class="db-perf-label">Çözüm süresi</div>
             <div class="db-perf-value">{{ formatMinutes(report.averageResolutionMinutes) }}</div>
-            <div class="db-kpi-note">Ortalama · {{ report.closedCount }} kapanan talep</div>
+            <div class="db-kpi-note">
+              Ortalama · {{ report.closedCount }} kapanan talep{{ report.workingHoursBased ? ' · mesai saatine göre' : '' }}
+            </div>
           </div>
           <div class="db-perf-item">
             <div class="db-perf-label">Hedef sürede kapanan</div>
@@ -310,7 +314,8 @@
                     <th>Temsilci</th>
                     <th class="text-end">Açık</th>
                     <th class="text-end">Kapanan</th>
-                    <th class="text-end d-none d-md-table-cell">Ort. Çözüm</th>
+                    <th class="text-end d-none d-md-table-cell"
+                        [title]="performance!.workingHoursBased ? 'Mesai saatine göre ortalama çözüm süresi' : 'Ortalama çözüm süresi'">Ort. Çözüm</th>
                     <th class="text-end d-none d-md-table-cell">Memnuniyet</th>
                   </tr>
                 </thead>

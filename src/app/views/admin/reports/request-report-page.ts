@@ -1,6 +1,8 @@
 import { Directive, inject } from '@angular/core';
 import { Params } from '@angular/router';
 import { SupportReportsService } from '@core/services/support-reports.service';
+import { WorkingHoursService } from '@core/services/working-hours.service';
+import { WorkingHourDay } from '@core/models/working-hour/working-hour.models';
 import { RequestReportData } from '@core/models/support-report/support-report.models';
 import { UserRequestResponse } from '@core/models/user-request/user-request.models';
 import { ReportFilterValue } from '@app/components/report-filters/report-filters';
@@ -31,6 +33,12 @@ import {
 @Directive()
 export abstract class RequestReportPage {
     protected readonly supportReportsService = inject(SupportReportsService);
+    private readonly workingHoursService = inject(WorkingHoursService);
+
+    // Mesai Saatleri tanımlıysa günleri; tanımlı değilse ya da alınamazsa null. Çözüm süreleri buna göre mesai içi
+    // süre olur (Anasayfa ile aynı); null ise takvim süresi. Bir kez alınır.
+    protected workingDays: WorkingHourDay[] | null = null;
+    private workingDaysLoad: Promise<void> | null = null;
 
     readonly listUrl = ['/admin/user-requests'];
     readonly formatDuration = formatDuration;
@@ -68,7 +76,7 @@ export abstract class RequestReportPage {
         this.loadError = false;
         try {
             const [data, previous] = await Promise.all([
-                this.supportReportsService.getRequestsForReport(filter),
+                this.loadWorkingDays().then(() => this.supportReportsService.getRequestsForReport(filter)),
                 previousRange
                     ? this.supportReportsService.getRequestsForReport({ ...filter, ...previousRange }).catch(() => null)
                     : Promise.resolve<RequestReportData<UserRequestResponse> | null>(null),
@@ -89,12 +97,24 @@ export abstract class RequestReportPage {
             this.filtersExpanded = true;
         } finally {
             if (seq === this.loadSeq) {
-                this.metrics = computeMetrics(this.items);
-                this.previousMetrics = this.previousItems ? computeMetrics(this.previousItems) : null;
+                this.metrics = computeMetrics(this.items, this.workingDays);
+                this.previousMetrics = this.previousItems ? computeMetrics(this.previousItems, this.workingDays) : null;
                 this.recompute();
                 this.loading = false;
             }
         }
+    }
+
+    // Alınamazsa (yetki, ağ) süreler takvim süresiyle hesaplanır; rapor yine açılır
+    private loadWorkingDays(): Promise<void> {
+        this.workingDaysLoad ??= this.workingHoursService.get()
+            .then(response => {
+                this.workingDays = response?.data?.isDefined ? response.data.days : null;
+            })
+            .catch(() => {
+                this.workingDays = null;
+            });
+        return this.workingDaysLoad;
     }
 
     private setPrevious(range: ReportDateRange | null, data: RequestReportData<UserRequestResponse> | null): void {
@@ -131,8 +151,8 @@ export abstract class RequestReportPage {
         labelOf: (item: UserRequestResponse) => string | null | undefined,
         emptyLabel?: string,
     ): ComparedGroup[] {
-        const previous = this.previousItems ? groupRequests(this.previousItems, keyOf, labelOf, emptyLabel) : null;
-        return withPreviousGroups(groupRequests(this.items, keyOf, labelOf, emptyLabel), previous);
+        const previous = this.previousItems ? groupRequests(this.previousItems, keyOf, labelOf, emptyLabel, this.workingDays) : null;
+        return withPreviousGroups(groupRequests(this.items, keyOf, labelOf, emptyLabel, this.workingDays), previous);
     }
 
     // Tablo satırının açılan talep değişimi ve ipucu

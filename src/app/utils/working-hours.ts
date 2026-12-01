@@ -1,5 +1,6 @@
 // Mesai saatleri: gün adları ve müşteriye gösterilen mesai dışı metni tek yerdedir. Kural (mesai içi mi, ilk çalışma
-// saati) API'deki WorkingHoursPolicy'dedir; e-postadaki cümle de oradadır.
+// saati) API'deki WorkingHoursPolicy'dedir; e-postadaki cümle de oradadır. Raporların mesai süresi hesabı
+// (workingMinutesBetween) API'dekinin aynısıdır.
 import { WorkingHourDay, WorkingHoursStatusResponse } from '@core/models/working-hour/working-hour.models';
 
 // .NET DayOfWeek sırasıyla (0 = Pazar)
@@ -42,6 +43,57 @@ export function isWithinWorkingDays(date: Date, days: readonly WorkingHourDay[])
     if (!day?.isOpen) return false;
     const minutes = date.getHours() * 60 + date.getMinutes();
     return minutes >= toMinutes(day.startTime) && minutes < toMinutes(day.endTime);
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// İki an arasında mesai içinde geçen süre (dakika): her günün açık aralığıyla kesişimlerin toplamı; gece, kapalı gün
+// ve mesai dışı saatler sayılmaz. API'deki WorkingHoursPolicy.WorkingMinutesBetween ile aynı kuraldır, birlikte
+// değişir. Bitiş başlangıçtan önceyse ya da açık gün yoksa 0. Resmî tatiller tanımlı değildir.
+export function workingMinutesBetween(start: Date, end: Date, days: readonly WorkingHourDay[]): number {
+    if (end.getTime() <= start.getTime()) return 0;
+
+    const slots: ({ start: number; end: number } | null)[] = Array(7).fill(null);
+    for (const day of days) {
+        const from = toMinutes(day.startTime);
+        const to = toMinutes(day.endTime);
+        if (day.isOpen && from < to && day.dayOfWeek >= 0 && day.dayOfWeek <= 6) slots[day.dayOfWeek] = { start: from, end: to };
+    }
+    const weekly = slots.reduce((sum, slot) => sum + (slot ? slot.end - slot.start : 0), 0);
+    if (weekly <= 0) return 0;
+
+    const firstDay = startOfDay(start);
+    const lastDay = startOfDay(end);
+    let total = 0;
+    for (let date = firstDay; date.getTime() <= lastDay.getTime();) {
+        // Başlangıç ve bitiş gününün arasındaki tam haftalar tek seferde eklenir (uzun süren talepte döngü kısalır)
+        const remainingDays = Math.round((lastDay.getTime() - date.getTime()) / DAY_MS);
+        if (date.getTime() > firstDay.getTime() && remainingDays >= 7) {
+            const weeks = Math.floor(remainingDays / 7);
+            total += weeks * weekly;
+            date = addDays(date, weeks * 7);
+            continue;
+        }
+
+        const slot = slots[date.getDay()];
+        if (slot) {
+            const slotStart = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, slot.start).getTime();
+            const slotEnd = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, slot.end).getTime();
+            const from = Math.max(start.getTime(), slotStart);
+            const to = Math.min(end.getTime(), slotEnd);
+            if (to > from) total += (to - from) / 60000;
+        }
+        date = addDays(date, 1);
+    }
+    return total;
+}
+
+function startOfDay(date: Date): Date {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+function addDays(date: Date, days: number): Date {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 }
 
 function toMinutes(time: string): number {

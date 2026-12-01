@@ -110,11 +110,11 @@ export class AgentReportPage extends RequestReportPage {
                 resolutionChange:
                     group.previousOpened === null
                         ? null
-                        : compareDuration(group.metrics.avgResolutionMinutes, computeMetrics(group.previousItems).avgResolutionMinutes),
+                        : compareDuration(group.metrics.avgResolutionMinutes, computeMetrics(group.previousItems, this.workingDays).avgResolutionMinutes),
             })),
         );
 
-        this.priorityRows = groupRequests(this.items, item => item.priorityId, item => item.priorityName).map(group => ({
+        this.priorityRows = groupRequests(this.items, item => item.priorityId, item => item.priorityName, undefined, this.workingDays).map(group => ({
             key: group.key,
             label: group.label,
             targetHours: group.items.find(item => item.priorityTargetHours)?.priorityTargetHours ?? null,

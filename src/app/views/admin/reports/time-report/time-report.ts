@@ -1,9 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ReportFilters } from '@app/components/report-filters/report-filters';
 import { MatrixAxisItem, ReportDeltaLabel, ReportMatrix, ReportStatus } from '@app/components/report-parts/report-parts';
-import { WorkingHoursService } from '@core/services/working-hours.service';
-import { WorkingHourDay } from '@core/models/working-hour/working-hour.models';
 import { UserRequestResponse } from '@core/models/user-request/user-request.models';
 import { downloadCsv } from '@/app/utils/csv-export';
 import { isWithinWorkingDays } from '@/app/utils/working-hours';
@@ -81,7 +79,7 @@ const pad = (value: number) => String(value).padStart(2, '0');
     imports: [NgTemplateOutlet, ReportFilters, ReportStatus, ReportMatrix, ReportDeltaLabel],
     templateUrl: './time-report.html',
 })
-export class TimeReportPage extends RequestReportPage implements OnInit {
+export class TimeReportPage extends RequestReportPage {
     readonly heatColumns: MatrixAxisItem[] = HOURS.map(hour => ({ key: String(hour), label: pad(hour), title: hourRangeLabel(hour) }));
     readonly heatRows: MatrixAxisItem[] = REPORT_WEEKDAYS.map(day => ({ key: String(day.day), label: day.label }));
 
@@ -95,22 +93,8 @@ export class TimeReportPage extends RequestReportPage implements OnInit {
     trendNote = '';
     hourRows: HourRow[] = [];
 
-    // Mesai Saatleri tanımlıysa günleri; tanımlı değilse ya da alınamazsa null (mesai dışı kartı gösterilmez)
-    private workingDays: WorkingHourDay[] | null = null;
-
-    constructor(private readonly workingHoursService: WorkingHoursService) {
-        super();
-    }
-
-    async ngOnInit(): Promise<void> {
-        try {
-            const response = await this.workingHoursService.get();
-            this.workingDays = response?.data?.isDefined ? response.data.days : null;
-        } catch {
-            this.workingDays = null;
-        }
-        if (this.loaded) this.buildKpis();
-    }
+    // Mesai Saatleri (workingDays) sayfa tabanında alınır: tanımlı değilse mesai dışı kartı gösterilmez, çözüm süreleri
+    // takvim süresi olur
 
     protected recompute(): void {
         const matrix = weekdayHourMatrix(this.items);
@@ -130,7 +114,7 @@ export class TimeReportPage extends RequestReportPage implements OnInit {
             hour,
             label: hourRangeLabel(hour),
             share: percentOf(byHour[hour].length, this.items.length) ?? 0,
-            metrics: computeMetrics(byHour[hour]),
+            metrics: computeMetrics(byHour[hour], this.workingDays),
         }));
         this.hourBars = this.hourRows.map(row => {
             const previous = previousByHour?.[row.hour];

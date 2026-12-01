@@ -41,7 +41,9 @@
     @if (deltas) {
       <div class="rp-kpi-delta"><app-report-delta [delta]="deltas.resolution.delta" [title]="deltas.resolution.title" /></div>
     }
-    <div class="rp-kpi-note">Ortanca {{ formatDuration(metrics.medianResolutionMinutes) }}</div>
+    <div class="rp-kpi-note">
+      Ortanca {{ formatDuration(metrics.medianResolutionMinutes) }}{{ metrics.workingHoursBased ? ' · mesai saatine göre' : '' }}
+    </div>
   </div>
   <div class="sa-kpi">
     <div class="sa-kpi-label">Hedef Sürede Kapanan</div>

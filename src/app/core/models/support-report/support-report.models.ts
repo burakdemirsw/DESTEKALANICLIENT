@@ -31,6 +31,9 @@ export interface SupportPerformanceReportResponse {
     averageSatisfaction?: number | null;
     ratedCount: number;
     byManager: SupportPerformanceGroupItem[];
+    // true: ilk yanıt ve çözüm süreleri yalnız mesai içinde geçen süredir (Mesai Saatleri tanımlı); hedef süre
+    // hesapları takvim saatidir. Eski API'de gelmez.
+    workingHoursBased?: boolean;
 }
 
 // Rapor ekranlarının süzgeci (Şirket / Uygulama / Saat ve Gün / Temsilci raporları). Tarihler yyyy-MM-dd, iki uç dahil;

@@ -8,11 +8,17 @@ import {
     toTime,
 } from './support-request.utils';
 import { ReportDateRange, reportRangeDays } from './report-period';
+import { workingMinutesBetween } from './working-hours';
+import { WorkingHourDay } from '@core/models/working-hour/working-hour.models';
 
 // Rapor ekranlarının (Şirket, Uygulama, Saat ve Gün, Temsilci) hesapları. Ekrandan bağımsız, saf fonksiyonlardır.
 // Kapsam: seçilen dönemde AÇILAN talepler (API açılış tarihine göre süzer). Tamamlanan = durumu Tamamlandı (anasayfa ile
 // aynı, bkz. isRequestCompleted); iptal = durumu İptal; açık = geri kalanlar. Çözüm süresi açılıştan tamamlanmaya kadar
-// geçen süredir (bkz. requestCompletedDate).
+// geçen süredir (bkz. requestCompletedDate); Mesai Saatleri tanımlıysa yalnız mesai içinde geçen süre sayılır
+// (Anasayfa'daki API hesabıyla aynı). Hedef süre uyumu takvim saatiyle ölçülür (API'deki isOverdue ile aynı).
+
+// Mesai Saatleri'nin günleri; tanımlı değilse ya da alınamadıysa null (süreler takvim süresi olur)
+export type WorkingSchedule = readonly WorkingHourDay[] | null;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -25,6 +31,8 @@ export interface RequestMetrics {
     overdueOpen: number;
     avgResolutionMinutes: number | null;
     medianResolutionMinutes: number | null;
+    // Çözüm süreleri yalnız mesai içinde geçen süre mi (Mesai Saatleri tanımlı)
+    workingHoursBased: boolean;
     // Önceliğinde hedef süre tanımlı olan tamamlanan talepler ve bunların hedef süre içinde kapananları
     withTargetCount: number;
     withinTargetCount: number;
@@ -32,7 +40,7 @@ export interface RequestMetrics {
     ratedCount: number;
 }
 
-export function computeMetrics(items: readonly UserRequestResponse[]): RequestMetrics {
+export function computeMetrics(items: readonly UserRequestResponse[], schedule: WorkingSchedule = null): RequestMetrics {
     let completed = 0;
     let cancelled = 0;
     let overdueOpen = 0;
@@ -51,7 +59,7 @@ export function computeMetrics(items: readonly UserRequestResponse[]): RequestMe
             completed++;
             const minutes = resolutionMinutes(item);
             if (minutes === null) continue;
-            durations.push(minutes);
+            durations.push(schedule ? resolutionMinutes(item, schedule) ?? minutes : minutes);
             const targetHours = item.priorityTargetHours;
             if (targetHours && targetHours > 0) {
                 withTargetCount++;
@@ -74,6 +82,7 @@ export function computeMetrics(items: readonly UserRequestResponse[]): RequestMe
         overdueOpen,
         avgResolutionMinutes: durations.length ? durations.reduce((sum, value) => sum + value, 0) / durations.length : null,
         medianResolutionMinutes: median(durations),
+        workingHoursBased: !!schedule,
         withTargetCount,
         withinTargetCount,
         avgSatisfaction: ratedCount ? ratingSum / ratedCount : null,
@@ -81,12 +90,13 @@ export function computeMetrics(items: readonly UserRequestResponse[]): RequestMe
     };
 }
 
-// Açılıştan tamamlanmaya geçen süre (dakika); tamamlanmamış ya da tarihi bozuk talepte null
-export function resolutionMinutes(item: UserRequestResponse): number | null {
+// Açılıştan tamamlanmaya geçen süre (dakika); schedule verilirse yalnız mesai içinde geçen süre. Tamamlanmamış ya da
+// tarihi bozuk talepte null.
+export function resolutionMinutes(item: UserRequestResponse, schedule: WorkingSchedule = null): number | null {
     const start = toTime(item.createdDate);
     const end = toTime(requestCompletedDate(item));
     if (!start || !end || end < start) return null;
-    return (end - start) / 60000;
+    return schedule ? workingMinutesBetween(new Date(start), new Date(end), schedule) : (end - start) / 60000;
 }
 
 function median(values: number[]): number | null {
@@ -125,6 +135,7 @@ export function groupRequests(
     keyOf: (item: UserRequestResponse) => string | null | undefined,
     labelOf: (item: UserRequestResponse) => string | null | undefined,
     emptyLabel = 'Belirtilmemiş',
+    schedule: WorkingSchedule = null,
 ): ReportGroup[] {
     const groups = new Map<string, { label: string; items: UserRequestResponse[] }>();
     for (const item of items) {
@@ -143,7 +154,7 @@ export function groupRequests(
             key,
             label: group.label,
             items: group.items,
-            metrics: computeMetrics(group.items),
+            metrics: computeMetrics(group.items, schedule),
             share: percentOf(group.items.length, total) ?? 0,
         }))
         .sort((left, right) => right.items.length - left.items.length || left.label.localeCompare(right.label, 'tr'));

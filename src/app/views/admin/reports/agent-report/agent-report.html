@@ -26,7 +26,9 @@
             @if (firstResponseChange) {
               <div class="rp-kpi-delta"><app-report-delta [delta]="firstResponseChange" [title]="firstResponseTitle" /></div>
             }
-            <div class="rp-kpi-note">Ortalama · ortanca {{ formatDuration(report.medianFirstResponseMinutes) }}</div>
+            <div class="rp-kpi-note">
+              Ortalama · ortanca {{ formatDuration(report.medianFirstResponseMinutes) }}{{ report.workingHoursBased ? ' · mesai saatine göre' : '' }}
+            </div>
           </div>
         }
       </app-report-summary>

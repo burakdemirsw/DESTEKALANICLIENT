@@ -1,0 +1,9 @@
+Sürüm 2.0.0.18 - 01.12.2026 17:39
+
+Anasayfa
+- Destek Performansı'ndaki ilk yanıt süresi, çözüm süresi ve temsilcilerin ortalama çözüm süresi artık yalnız mesai
+  saatleri içinde geçen süreyle hesaplanır; gece, hafta sonu ve mesai dışı saatler sayılmaz.
+
+Raporlar
+- Ortalama ve ortanca çözüm süresi ile ilk yanıt süresi tüm raporlarda mesai saatlerine göre hesaplanır. Hedef sürede
+  kapanma oranı önceki gibi takvim saatiyle ölçülür.

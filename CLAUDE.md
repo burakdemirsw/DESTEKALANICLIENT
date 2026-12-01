@@ -136,6 +136,13 @@ değiştirilmez.
     dönemler `utils/report-period.ts`, en çok 3 yıl). Tamamlanan = durumu Tamamlandı (Anasayfa ile aynı), iptal = durumu
     İptal, açık = geri kalanlar; çözüm süresi açılıştan tamamlanmaya. Yalnız ilk yanıt süresi API'nin
     `SupportReports/performance` ucundan gelir (o uç şirket / uygulama süzgeci almaz, süzgeçli raporda gösterilmez).
+    - **Süreler mesai saatine göre** (01.12.2026, kullanıcı isteği): Mesai Saatleri tanımlıysa ortalama / ortanca çözüm
+      süresi ve ilk yanıt süresi (Anasayfa ve raporlar) yalnız mesai içinde geçen süredir; gece, kapalı gün sayılmaz.
+      Raporlar mesaiyi sayfa tabanında bir kez alır (`RequestReportPage.workingDays`) ve `computeMetrics` /
+      `groupRequests`'e verir; hesap `utils/working-hours.ts` → `workingMinutesBetween`, API'deki
+      `WorkingHoursPolicy.WorkingMinutesBetween` ile aynıdır, birlikte değişir. Anasayfa'daki değerleri API hesaplar
+      (`workingHoursBased`). Mesai tanımlı değilse ya da alınamazsa takvim süresi. Hedef süreler (hedef sürede kapanan,
+      hedefi aşan açık talep, talepteki "Hedef süre aşıldı") takvim saatiyle kalır (kullanıcı kararı). Resmî tatiller yok.
     Ortak parçalar: süzgeç `components/report-filters` (adreste `donem`, `baslangic`, `bitis`, `sirket`, `uygulama`),
     özet / ısı tablosu / sayfalama `components/report-parts`, sayfa tabanı `views/admin/reports/request-report-page.ts`,
     stiller `assets/scss/pages/_reports.scss`. Yeni rapor bu parçalarla yazılır, menüsü Raporlar grubuna eklenir.
