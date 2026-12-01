@@ -1,3 +1,6 @@
 Sürüm 2.0.0.20 - 02.12.2026 02:02
 
-- Bu sürüm için değişiklik notu yazılmadı.
+Claude Oturumları
+- Claude'un yaptığı iş yarıda kesilirse (ör. Claude'un çalıştığı bilgisayardaki program yeniden başlatılırsa)
+  bekleyen adımlar "Kesildi", yanıtlanmamış onay istekleri "Geçersiz" olarak görünür; devam etmek için mesaj
+  yazmanız yeterlidir.
