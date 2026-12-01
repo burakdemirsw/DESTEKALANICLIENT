@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Köprüsü</title>
+<style>
+  :root {
+    --bg: #f7f7f9; --panel: #fff; --line: #e3e5ea; --text: #2b2f36; --muted: #7a808c;
+    --accent: #3e60d5; --danger: #c0392b; --danger-soft: #fdf0ee;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 "Segoe UI", system-ui, sans-serif; color: var(--text); background: var(--bg); }
+  main { max-width: 980px; margin: 0 auto; padding: 20px 16px 48px; display: flex; flex-direction: column; gap: 16px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+  h1 { font-size: 18px; margin: 0; }
+  h2 { font-size: 15px; margin: 0 0 10px; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 7px 12px; min-height: 36px; }
+  button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover:not(:disabled) { color: #fff; filter: brightness(1.08); }
+  button.danger { border-color: var(--danger); color: var(--danger); }
+  button.small { min-height: 30px; padding: 3px 9px; font-size: 12px; }
+  input[type=text], input[type=number], select { width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; min-height: 36px; background: var(--panel); }
+  label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+  .fact .label { font-size: 12px; color: var(--muted); }
+  .fact .value { overflow-wrap: anywhere; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #c3c7cf; margin-right: 6px; }
+  .dot.on { background: var(--accent); }
+  .dot.off { background: var(--danger); }
+  .muted { color: var(--muted); font-size: 12px; }
+  .warning { color: var(--danger); border: 1px solid var(--danger); background: var(--danger-soft); border-radius: 6px; padding: 8px 10px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .table-wrap { overflow-x: auto; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .item { border: 1px solid var(--line); border-radius: 6px; padding: 10px; margin-bottom: 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; align-items: end; }
+  .item .wide { grid-column: 1 / -1; }
+  .group-head { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 8px; }
+  .group-head h3 { font-size: 13px; margin: 0; }
+  pre { margin: 0; max-height: 320px; overflow: auto; background: var(--bg); border-radius: 6px; padding: 10px; font: 12px/1.45 Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .hidden { display: none !important; }
+  .modal { position: fixed; inset: 0; background: rgba(9, 9, 11, .55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
+  .modal .box { background: var(--panel); border-radius: 8px; padding: 18px; max-width: 440px; width: 100%; }
+  .modal h2 { margin-bottom: 6px; }
+  .modal .actions { justify-content: flex-end; margin-top: 16px; }
+  @media (max-width: 575.98px) {
+    input[type=text], input[type=number], select { font-size: 16px; }
+    header .actions button { flex: 1; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Claude Köprüsü</h1>
+    <div class="actions">
+      <button type="button" id="restartButton">Yeniden Başlat</button>
+      <button type="button" class="danger" id="stopButton">Durdur</button>
+    </div>
+  </header>
+
+  <div class="warning hidden" id="offline" role="alert">
+    Köprüye ulaşılamıyor: kapalı ya da yeniden başlıyor. Kapalıysa Görev Zamanlayıcısı'nda
+    "Destek Alani Claude Koprusu" görevini çalıştırın ya da bilgisayarda oturumu kapatıp açın.
+  </div>
+
+  <section>
+    <h2>Durum</h2>
+    <div class="facts">
+      <div class="fact"><div class="label">Destek Alanı bağlantısı</div><div class="value" id="apiState">…</div></div>
+      <div class="fact"><div class="label">API adresi</div><div class="value" id="apiUrl">…</div></div>
+      <div class="fact"><div class="label">Çalışma süresi</div><div class="value" id="uptime">…</div></div>
+      <div class="fact"><div class="label">Çalışan Claude süreci</div><div class="value" id="running">…</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Açık Oturumlar</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Proje</th><th>Model</th><th>Mod</th><th>Durum</th></tr></thead>
+        <tbody id="sessions"></tbody>
+      </table>
+    </div>
+    <p class="muted">Yalnız köprü açıldıktan sonra mesaj alan oturumlar görünür. Tüm oturumlar Destek Alanı'nda Claude Oturumları ekranındadır.</p>
+  </section>
+
+  <section>
+    <h2>Ayarlar</h2>
+    <form id="configForm">
+      <div class="grid">
+        <label>Aynı anda çalışan oturum (1–5)<input type="number" id="maxProcesses" min="1" max="5" required></label>
+        <label>Boşta bekleme süresi (dakika)<input type="number" id="idleMinutes" min="1" max="240" required></label>
+        <label>Varsayılan model<select id="defaultModel"></select></label>
+      </div>
+      <label>İzinli kullanıcılar (giriş e-postaları, virgülle; boşsa tüm yöneticiler)
+        <input type="text" id="allowedUsers" placeholder="ornek@firma.com">
+      </label>
+
+      <div class="group-head"><h3>Projeler</h3><button type="button" class="small" id="addProject">+ Proje</button></div>
+      <div id="projects"></div>
+      <p class="muted">Anahtar, Destek Alanı'ndaki Eşleştirmeler'de kullanılır: bir projenin anahtarını değiştirirseniz o projeye bağlı uygulamaları yeniden eşleştirmeniz gerekir. Ek klasörler virgülle ayrılır.</p>
+
+      <div class="group-head"><h3>Modeller</h3><button type="button" class="small" id="addModel">+ Model</button></div>
+      <div id="models"></div>
+      <p class="muted">Anahtar, Claude Code'un model adıdır (örn. opus, sonnet, haiku, fable).</p>
+
+      <div class="warning hidden" id="configError" role="alert"></div>
+      <div class="actions" style="margin-top: 12px;">
+        <button type="submit" class="primary" id="saveButton">Kaydet ve Yeniden Başlat</button>
+      </div>
+      <p class="muted">Ayarlar köprü açılırken okunur; kaydedince köprü yeniden başlar ve çalışan Claude işleri kesilir (oturumlar kaybolmaz, sonraki mesajla sürer).</p>
+    </form>
+  </section>
+
+  <section>
+    <h2>Kayıt</h2>
+    <pre id="log">…</pre>
+  </section>
+</main>
+
+<div class="modal hidden" id="confirmModal" role="dialog" aria-modal="true">
+  <div class="box">
+    <h2 id="confirmTitle"></h2>
+    <div id="confirmText"></div>
+    <div class="actions">
+      <button type="button" id="confirmCancel">Vazgeç</button>
+      <button type="button" id="confirmOk"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const STATUS_TEXT = { idle: 'Hazır', running: 'Çalışıyor', waiting: 'Onay bekliyor' };
+  const MODE_TEXT = { plan: 'Plan', manual: 'Düzenle' };
+  let config = null;
+  let confirmAction = null;
+
+  async function api(path, body) {
+    const response = await fetch(`/api/${path}`, body === undefined ? undefined : {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.message || `İstek başarısız (${response.status})`);
+    return data;
+  }
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function field(labelText, value, className) {
+    const label = el('label', className, labelText);
+    const input = el('input');
+    input.type = 'text';
+    input.value = value ?? '';
+    label.appendChild(input);
+    return { label, input };
+  }
+
+  function formatUptime(seconds) {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    return hours ? `${hours} sa ${minutes} dk` : `${minutes} dk`;
+  }
+
+  // ---------- Durum ----------
+  async function refreshStatus() {
+    let status;
+    try {
+      status = await api('status');
+    } catch {
+      $('offline').classList.remove('hidden');
+      return;
+    }
+    $('offline').classList.add('hidden');
+    $('apiState').replaceChildren(
+      el('span', `dot ${status.connected ? 'on' : 'off'}`),
+      document.createTextNode(status.connected ? 'Bağlı' : `Bağlanamıyor${status.lastError ? `: ${status.lastError}` : ''}`),
+    );
+    $('apiUrl').textContent = status.apiBaseUrl;
+    $('uptime').textContent = formatUptime(status.uptimeSeconds);
+    $('running').textContent = `${status.sessions.filter((session) => session.running).length} / ${status.maxProcesses}`;
+
+    const rows = status.sessions.map((session) => {
+      const row = el('tr');
+      row.append(
+        el('td', '', session.projectName),
+        el('td', '', session.model),
+        el('td', '', MODE_TEXT[session.mode] ?? session.mode),
+        el('td', '', `${STATUS_TEXT[session.status] ?? session.status}${session.running ? '' : ' (süreç kapalı)'}`),
+      );
+      return row;
+    });
+    if (!rows.length) {
+      const row = el('tr');
+      const cell = el('td', 'muted', 'Açık oturum yok.');
+      cell.colSpan = 4;
+      row.appendChild(cell);
+      rows.push(row);
+    }
+    $('sessions').replaceChildren(...rows);
+  }
+
+  async function refreshLog() {
+    try {
+      const log = $('log');
+      const stick = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+      log.textContent = (await api('log')).text || 'Kayıt yok.';
+      if (stick) log.scrollTop = log.scrollHeight;
+    } catch {
+      // Köprü kapalıyken son kayıt ekranda kalır
+    }
+  }
+
+  // ---------- Ayarlar ----------
+  function addProjectRow(project = { id: '', name: '', dir: '', addDirs: [] }) {
+    const item = el('div', 'item');
+    const name = field('Ad', project.name);
+    const id = field('Anahtar', project.id);
+    const dir = field('Klasör', project.dir, 'wide');
+    const addDirs = field('Ek klasörler', (project.addDirs ?? []).join(', '), 'wide');
+    const remove = el('button', 'small danger', 'Sil');
+    remove.type = 'button';
+    remove.addEventListener('click', () => item.remove());
+    item.append(name.label, id.label, dir.label, addDirs.label, remove);
+    item.read = () => ({
+      id: id.input.value.trim(),
+      name: name.input.value.trim(),
+      dir: dir.input.value.trim(),
+      addDirs: addDirs.input.value.split(',').map((value) => value.trim()).filter(Boolean),
+    });
+    $('projects').appendChild(item);
+  }
+
+  function addModelRow(model = { id: '', name: '' }) {
+    const item = el('div', 'item');
+    const name = field('Ad', model.name);
+    const id = field('Anahtar', model.id);
+    const remove = el('button', 'small danger', 'Sil');
+    remove.type = 'button';
+    remove.addEventListener('click', () => {
+      item.remove();
+      syncDefaultModel();
+    });
+    id.input.addEventListener('change', syncDefaultModel);
+    name.input.addEventListener('change', syncDefaultModel);
+    item.append(name.label, id.label, remove);
+    item.read = () => ({ id: id.input.value.trim(), name: name.input.value.trim() });
+    $('models').appendChild(item);
+  }
+
+  const readRows = (containerId) => [...$(containerId).children].map((item) => item.read());
+
+  // Varsayılan model seçimi model listesiyle aynı kalır
+  function syncDefaultModel() {
+    const select = $('defaultModel');
+    const current = select.value || config?.defaultModel;
+    select.replaceChildren(...readRows('models').filter((model) => model.id).map((model) => new Option(model.name || model.id, model.id)));
+    if ([...select.options].some((option) => option.value === current)) select.value = current;
+  }
+
+  async function loadConfig() {
+    config = await api('config');
+    $('maxProcesses').value = config.maxProcesses;
+    $('idleMinutes').value = config.idleMinutes;
+    $('allowedUsers').value = (config.allowedUsers ?? []).join(', ');
+    $('projects').replaceChildren();
+    $('models').replaceChildren();
+    config.projects.forEach(addProjectRow);
+    config.models.forEach(addModelRow);
+    syncDefaultModel();
+    $('defaultModel').value = config.defaultModel;
+  }
+
+  async function saveConfig() {
+    const error = $('configError');
+    error.classList.add('hidden');
+    $('saveButton').disabled = true;
+    try {
+      await api('config', {
+        maxProcesses: Number($('maxProcesses').value),
+        idleMinutes: Number($('idleMinutes').value),
+        defaultModel: $('defaultModel').value,
+        allowedUsers: $('allowedUsers').value.split(',').map((value) => value.trim()).filter(Boolean),
+        projects: readRows('projects'),
+        models: readRows('models'),
+      });
+      waitForRestart();
+    } catch (failure) {
+      error.textContent = failure.message;
+      error.classList.remove('hidden');
+      $('saveButton').disabled = false;
+    }
+  }
+
+  // Köprü yeniden açılınca ayarlar yeniden okunur
+  function waitForRestart() {
+    $('offline').classList.remove('hidden');
+    const timer = setInterval(async () => {
+      try {
+        await api('status');
+      } catch {
+        return;
+      }
+      clearInterval(timer);
+      $('saveButton').disabled = false;
+      await loadConfig().catch(() => {});
+      refreshStatus();
+    }, 1500);
+  }
+
+  // ---------- Onay ----------
+  function openConfirm(title, text, okText, danger, action) {
+    $('confirmTitle').textContent = title;
+    $('confirmText').textContent = text;
+    $('confirmOk').textContent = okText;
+    $('confirmOk').className = danger ? 'danger' : 'primary';
+    confirmAction = action;
+    $('confirmModal').classList.remove('hidden');
+    $('confirmOk').focus();
+  }
+  function closeConfirm() {
+    $('confirmModal').classList.add('hidden');
+    confirmAction = null;
+  }
+  $('confirmCancel').addEventListener('click', closeConfirm);
+  $('confirmModal').addEventListener('click', (event) => {
+    if (event.target === $('confirmModal')) closeConfirm();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeConfirm();
+  });
+  $('confirmOk').addEventListener('click', async () => {
+    const action = confirmAction;
+    closeConfirm();
+    if (action) await action().catch(() => {});
+  });
+
+  $('restartButton').addEventListener('click', () => openConfirm(
+    'Köprüyü Yeniden Başlat',
+    'Çalışan Claude işleri kesilir; oturumlar kaybolmaz, sonraki mesajla kaldığı yerden sürer.',
+    'Yeniden Başlat', false,
+    async () => { await api('restart', {}); waitForRestart(); },
+  ));
+  $('stopButton').addEventListener('click', () => openConfirm(
+    'Köprüyü Durdur',
+    'Köprü kapanır ve bu sayfa da kapanır. Destek Alanı\'nda Claude "çevrimdışı" görünür; yeniden açmak için Görev Zamanlayıcısı\'ndaki görevi çalıştırmanız ya da oturumu kapatıp açmanız gerekir.',
+    'Durdur', true,
+    async () => { await api('stop', {}); $('offline').classList.remove('hidden'); },
+  ));
+  $('addProject').addEventListener('click', () => addProjectRow());
+  $('addModel').addEventListener('click', () => addModelRow());
+  $('configForm').addEventListener('submit', (event) => {
+    event.preventDefault();
+    openConfirm(
+      'Ayarları Kaydet',
+      'Ayarlar kaydedilir ve köprü yeniden başlar; çalışan Claude işleri kesilir.',
+      'Kaydet ve Yeniden Başlat', false, saveConfig,
+    );
+  });
+
+  loadConfig().catch(() => $('offline').classList.remove('hidden'));
+  refreshStatus();
+  refreshLog();
+  setInterval(refreshStatus, 3000);
+  setInterval(refreshLog, 5000);
+})();
+</script>
+</body>
+</html>

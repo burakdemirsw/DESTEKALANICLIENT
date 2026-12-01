@@ -53,11 +53,11 @@ interface FeedItem {
     sections?: ClaudeToolSection[];
     todos?: ClaudeTodo[];
     result?: string;
-    state?: 'pending' | 'done' | 'error';
+    state?: 'pending' | 'done' | 'error' | 'interrupted';
     open?: boolean;
     requestId?: string;
     isPlan?: boolean;
-    answer?: ClaudePermissionBehavior | null;
+    answer?: ClaudePermissionBehavior | 'expired' | null;
     busy?: boolean;
 }
 
@@ -280,6 +280,7 @@ export class ClaudeSessionDetailPage implements OnInit, OnDestroy {
             }
             case 'result':
                 this.setLive('');
+                this.closeDangling();
                 this.items.push(payload.isError
                     ? { type: 'note', key, text: `Claude hata verdi: ${payload.text ?? ''}`, error: true }
                     : { type: 'note', key, text: `${formatClaudeDuration(payload.durationMs ?? 0)} · ${formatClaudeTokens(payload.tokens ?? 0)} token` });
@@ -289,6 +290,7 @@ export class ClaudeSessionDetailPage implements OnInit, OnDestroy {
                 break;
             case 'error':
                 this.setLive('');
+                this.closeDangling();
                 this.items.push({ type: 'note', key, text: payload.text ?? 'Bilinmeyen hata.', error: true });
                 break;
             case 'status':
@@ -348,6 +350,18 @@ export class ClaudeSessionDetailPage implements OnInit, OnDestroy {
         this.permissionItems.set(item.requestId!, item);
         this.items.push(item);
         this.stickToBottom = true;
+    }
+
+    // Tur bitti ya da Claude kapandı: sonucu gelmemiş araç adımı ve yanıtlanmamış izin isteği artık geçersizdir
+    // (ör. köprü yeniden başladı). Kartlar yanıtlanabilir görünmesin.
+    private closeDangling(): void {
+        for (const item of this.toolItems.values()) {
+            if (item.state === 'pending') item.state = 'interrupted';
+        }
+        for (const item of this.permissionItems.values()) {
+            if (!item.answer) item.answer = 'expired';
+            item.busy = false;
+        }
     }
 
     private applyStatus(payload: ClaudeEventPayload): void {

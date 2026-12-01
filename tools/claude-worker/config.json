@@ -6,23 +6,27 @@
     "defaultModel": "opus",
     "allowedUsers": [],
     "models": [
-        { "id": "opus", "name": "Opus 5.5" },
-        { "id": "sonnet", "name": "Sonnet 5.5" },
-        { "id": "haiku", "name": "Haiku 5.5" },
-        { "id": "fable", "name": "Fable 5.2" }
+        {
+            "id": "opus",
+            "name": "Opus 5.5"
+        }
     ],
     "projects": [
         {
             "id": "raf-takip",
             "name": "Raf Takip (panel + API)",
             "dir": "C:/Users/ASUS/source/repos/rts-admin-panel-live/admin-panel",
-            "addDirs": ["C:/Users/ASUS/source/repos/MisigoWebSiteBackend"]
+            "addDirs": [
+                "C:/Users/ASUS/source/repos/MisigoWebSiteBackend"
+            ]
         },
         {
             "id": "destek-alani",
             "name": "Destek Alanı (client + API)",
             "dir": "../..",
-            "addDirs": ["../../../../DESTEKALANIAPI"]
+            "addDirs": [
+                "../../../../DESTEKALANIAPI"
+            ]
         }
     ]
 }

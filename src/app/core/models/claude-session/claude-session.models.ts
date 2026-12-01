@@ -114,7 +114,8 @@ export interface ClaudeEventPayload {
     requestId?: string;
     toolName?: string;
     input?: Record<string, unknown> | null;
-    behavior?: ClaudePermissionBehavior;
+    // expired: Claude süreci kapandığı / köprü yeniden başladığı için istek geçersiz oldu
+    behavior?: ClaudePermissionBehavior | 'expired';
     durationMs?: number;
     tokens?: number;
     status?: ClaudeSessionStatus;

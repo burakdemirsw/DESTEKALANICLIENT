@@ -227,6 +227,10 @@ function createEngine({ emit, onStatus = () => {}, onChange = () => {} }) {
     proc.on('exit', (code) => {
       session.proc = null;
       running.delete(session);
+      // Süreç kapanınca yanıtlanmamış izin istekleri geçersizdir: sayfadaki kartlar kapansın
+      for (const requestId of session.pending.keys()) {
+        emit(session, { kind: 'permission_answer', requestId, behavior: 'expired' }, true);
+      }
       session.pending.clear();
       clearTimeout(session.idleTimer);
       if (code && session.status !== 'idle') {

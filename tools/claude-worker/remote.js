@@ -9,6 +9,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { CONFIG, attachRuntime, createEngine } = require('./engine');
+const { startAdmin } = require('./admin');
 const { CONFIG: PUBLISH_CONFIG, getApiBaseUrl } = require('../publish/common');
 
 const DATA_DIR = path.join(__dirname, 'data');
@@ -31,6 +32,8 @@ let ackSeq = 0;
 let apiBaseUrl = '';
 let deployKey = '';
 let lastError = '';
+let connected = false;
+const startedAt = Date.now();
 
 function readDeployKey() {
   const file = PUBLISH_CONFIG.deployKeyFile.replace(/^~(?=$|[\\/])/, os.homedir());
@@ -115,6 +118,14 @@ function runCommand(command) {
     if (!handler) throw new Error(`Bilinmeyen komut: ${command.kind}`);
     handler(session, command.payload ?? {});
   } catch (error) {
+    if (command.kind === 'permission' && command.payload?.requestId) {
+      outEvents.push({
+        sessionId: session.id,
+        kind: 'permission_answer',
+        payload: { requestId: command.payload.requestId, behavior: 'expired' },
+      });
+      return;
+    }
     outEvents.push({ sessionId: session.id, kind: 'error', payload: { text: error.message } });
     // Mesaj işlenemediyse oturum "çalışıyor" görünmesin
     if (!session.proc || session.status === 'idle') markDirty(session);
@@ -196,14 +207,34 @@ async function loop() {
     await sync();
     if (lastError) console.log('API bağlantısı yeniden kuruldu.');
     lastError = '';
+    connected = true;
     delay = isActive() ? ACTIVE_INTERVAL_MS : IDLE_INTERVAL_MS;
   } catch (error) {
     const message = error.cause?.code ?? error.message;
     if (message !== lastError) console.error(`API'ye ulaşılamıyor (${apiBaseUrl}): ${message}`);
     lastError = message;
+    connected = false;
     delay = ERROR_INTERVAL_MS;
   }
   setTimeout(loop, delay);
+}
+
+// Yönetim sayfasının gösterdiği durum
+function getStatus() {
+  return {
+    apiBaseUrl,
+    connected,
+    lastError,
+    uptimeSeconds: Math.round((Date.now() - startedAt) / 1000),
+    maxProcesses: CONFIG.maxProcesses,
+    sessions: [...sessions.values()].map((session) => ({
+      projectName: CONFIG.projects.find((project) => project.id === session.projectId)?.name ?? session.projectId,
+      model: session.model,
+      mode: session.mode,
+      status: session.status,
+      running: !!session.proc,
+    })),
+  };
 }
 
 function start(apiOverride) {
@@ -213,12 +244,13 @@ function start(apiOverride) {
   deployKey = readDeployKey();
   loadState();
 
-  const shutdown = () => {
+  const exit = (exitCode) => {
     engine.shutdown();
-    process.exit(0);
+    process.exit(exitCode);
   };
-  process.on('SIGINT', shutdown);
-  process.on('SIGTERM', shutdown);
+  process.on('SIGINT', () => exit(0));
+  process.on('SIGTERM', () => exit(0));
+  startAdmin({ getStatus, exit });
 
   console.log(`Claude köprüsü çalışıyor, API: ${apiBaseUrl}  (kapatmak için Ctrl+C)`);
   loop();

@@ -109,6 +109,7 @@
                                     @switch (item.state) {
                                         @case ('done') { Tamam }
                                         @case ('error') { Hata }
+                                        @case ('interrupted') { Kesildi }
                                         @default { … }
                                     }
                                 </span>
@@ -163,7 +164,13 @@
                             }
                             <div class="claude-permission-actions">
                                 @if (item.answer) {
-                                    <span class="small text-muted">{{ item.answer === 'allow' ? 'İzin verildi' : 'Reddedildi' }}</span>
+                                    <span class="small text-muted">
+                                        @switch (item.answer) {
+                                            @case ('allow') { İzin verildi }
+                                            @case ('expired') { Geçersiz: Claude bu isteği beklemiyor (iş kesildi). Devam etmesi için mesaj yazın. }
+                                            @default { Reddedildi }
+                                        }
+                                    </span>
                                 } @else {
                                     <button type="button" class="btn btn-primary btn-sm" [disabled]="item.busy" (click)="answer(item, 'allow')">
                                         {{ item.isPlan ? 'Onayla, uygula' : 'İzin Ver' }}
