@@ -27,6 +27,8 @@ export const CLAUDE_EFFORT_OPTIONS: { value: string; label: string }[] = [
 export const CLAUDE_MODE_OPTIONS: { value: ClaudeSessionMode; label: string }[] = [
     { value: 'plan', label: 'Plan: yalnız okur' },
     { value: 'manual', label: 'Düzenle: her adım onaylı' },
+    // Claude Code'un otomatik modu: araçları onay sormadan çalıştırır, riskli gördüğünü kendisi engeller
+    { value: 'auto', label: 'Otomatik: onay sormaz' },
 ];
 
 // "Çöz" düğmesinin Claude'a gönderdiği mesaj

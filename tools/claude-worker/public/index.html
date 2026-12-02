@@ -126,7 +126,7 @@
     </label>
     <label class="session-only hidden">Mod
       <select id="modeSelect">
-        <option value="plan">Plan: yalnız okur</option><option value="manual">Düzenle: her adım onaylı</option>
+        <option value="plan">Plan: yalnız okur</option><option value="manual">Düzenle: her adım onaylı</option><option value="auto">Otomatik: onay sormaz</option>
       </select>
     </label>
     <button class="danger session-only hidden" id="stopButton" type="button" disabled>Durdur</button>
@@ -529,8 +529,9 @@
     }
   });
   $('solveButton').addEventListener('click', async () => {
-    if (current.mode !== 'manual') await changeSetting({ mode: 'manual' }, $('modeSelect'), current.mode);
-    if (current.mode === 'manual') sendMessage(SOLVE_TEXT);
+    // Plan modundaysa onaylı düzenlemeye geçer; otomatik moddaysa öyle kalır
+    if (current.mode === 'plan') await changeSetting({ mode: 'manual' }, $('modeSelect'), current.mode);
+    if (current.mode !== 'plan') sendMessage(SOLVE_TEXT);
   });
   $('stopButton').addEventListener('click', () => api(`sessions/${current.id}/interrupt`, {}).catch((error) => note(error.message, true)));
   $('modelSelect').addEventListener('change', (event) => changeSetting({ model: event.target.value }, event.target, current.model));

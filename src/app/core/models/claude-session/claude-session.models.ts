@@ -15,7 +15,7 @@ export interface ClaudeWorkerInfoResponse {
 }
 
 export type ClaudeSessionStatus = 'idle' | 'running' | 'waiting';
-export type ClaudeSessionMode = 'plan' | 'manual';
+export type ClaudeSessionMode = 'plan' | 'manual' | 'auto';
 
 export interface ClaudeSessionResponse {
     id: string;

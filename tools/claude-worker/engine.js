@@ -12,8 +12,10 @@ const CONFIG = JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), '
 const SYSTEM_PROMPT = fs.readFileSync(path.join(__dirname, 'system-prompt.txt'), 'utf8').trim();
 
 const EFFORTS = ['', 'low', 'medium', 'high', 'xhigh', 'max'];
-// plan: yalnız okur; manual: her değişiklik / komut onay ister (API'deki ClaudeSessionModes ile aynı)
-const MODES = ['plan', 'manual'];
+// plan: yalnız okur; manual: her değişiklik / komut onay ister; auto: Claude Code'un otomatik modu, onay sormaz
+// (riskli işlemi kendisi engeller). API'deki ClaudeSessionModes ve client'taki CLAUDE_MODE_OPTIONS ile aynı.
+const MODES = ['plan', 'manual', 'auto'];
+const MODE_TEXT = { plan: 'Mod: Plan (yalnız okur)', manual: 'Mod: Onaylı düzenleme', auto: 'Mod: Otomatik (onay sormaz)' };
 const MAX_RESULT_CHARS = 6000;
 
 const expandHome = (value) => value.replace(/^~(?=$|[\\/])/, os.homedir());
@@ -292,7 +294,7 @@ function createEngine({ emit, onStatus = () => {}, onChange = () => {} }) {
     if (body.mode !== undefined && body.mode !== session.mode) {
       session.mode = requireOption(body.mode, MODES, 'mod');
       sendControl(session, { subtype: 'set_permission_mode', mode: session.mode });
-      emit(session, { kind: 'info', text: session.mode === 'plan' ? 'Mod: Plan (yalnız okur)' : 'Mod: Onaylı düzenleme' }, true);
+      emit(session, { kind: 'info', text: MODE_TEXT[session.mode] }, true);
     }
     if (body.effort !== undefined && body.effort !== (session.effort ?? '')) {
       if (session.status !== 'idle') throw new Error('Çaba, Claude çalışırken değiştirilemez.');

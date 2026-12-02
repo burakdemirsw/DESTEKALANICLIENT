@@ -437,10 +437,11 @@ export class ClaudeSessionDetailPage implements OnInit, OnDestroy {
         }
     }
 
-    // Düzenleme moduna geçer ve öneriyi uygulatır; her dosya değişikliği ve komut yine onaya düşer
+    // Öneriyi uygulatır. Plan modundaysa onaylı düzenlemeye geçer (her dosya değişikliği ve komut onaya düşer);
+    // otomatik moddaysa öyle kalır
     async solve(): Promise<void> {
         if (!this.session || !this.isIdle || this.sending) return;
-        if (this.session.mode !== 'manual' && !(await this.saveSettings({ mode: 'manual' }))) return;
+        if (this.session.mode === 'plan' && !(await this.saveSettings({ mode: 'manual' }))) return;
         await this.send(CLAUDE_SOLVE_TEXT);
     }
 

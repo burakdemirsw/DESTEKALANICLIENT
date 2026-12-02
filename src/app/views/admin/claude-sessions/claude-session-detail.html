@@ -77,6 +77,13 @@
             </div>
         }
 
+        @if (session.mode === 'auto') {
+            <div class="warning-note claude-chat-banner" role="alert">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>{{ 'Otomatik mod: Claude dosyaları değiştirir ve komut çalıştırır, onay sormaz. Riskli gördüğü işlemi kendisi durdurur.' | t }}</span>
+            </div>
+        }
+
         <div class="claude-feed" #feed (scroll)="onFeedScroll()">
             @for (item of items; track $index) {
                 @switch (item.type) {

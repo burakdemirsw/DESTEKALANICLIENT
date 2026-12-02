@@ -1,0 +1,5 @@
+Sürüm 2.0.0.24 - 02.12.2026 16:43
+
+Claude Oturumları
+- Mod seçimine "Otomatik: onay sormaz" eklendi: Claude dosya değişikliklerini ve komutları onay sormadan yapar,
+  riskli gördüğü işlemi kendisi durdurur. Bu mod seçiliyken sohbet sayfasında uyarı görünür.

@@ -26,6 +26,9 @@ export const EN_SYSTEM: Record<string, string> = {
   'En yüksek': 'Maximum',
   'Plan: yalnız okur': 'Plan: read only',
   'Düzenle: her adım onaylı': 'Edit: each step approved',
+  'Otomatik: onay sormaz': 'Auto: no approval prompts',
+  'Otomatik mod: Claude dosyaları değiştirir ve komut çalıştırır, onay sormaz. Riskli gördüğü işlemi kendisi durdurur.':
+    'Auto mode: Claude edits files and runs commands without asking. It stops actions it considers risky on its own.',
   'Okudu': 'Read',
   'Düzenledi': 'Edited',
   'Yazdı': 'Wrote',
