@@ -1,0 +1,4 @@
+Sürüm 2.0.0.28 - 02.12.2026 22:35
+
+Genel
+- iPhone / iPad'de "Ana Ekrana Ekle" ile eklenen uygulama artık Destek Alanı logosuyla görünür.
