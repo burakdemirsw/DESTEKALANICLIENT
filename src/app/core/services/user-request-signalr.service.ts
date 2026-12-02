@@ -1,7 +1,8 @@
-import { Injectable, OnDestroy } from '@angular/core';
+import { Injectable, OnDestroy, inject } from '@angular/core';
 import * as signalR from '@microsoft/signalr';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { environment } from '@/environments/environment';
+import { AuthSessionService } from '@/app/core/services/auth-session.service';
 import {
     RequestMessagesReadEvent,
     RequestTypingEvent,
@@ -20,9 +21,10 @@ const MIN_RESTART_DELAY_MS = 2000;
 
 // Talep hub'ı bağlantısı. Bağlantı ortaktır: uygulama geneli bildirim (RequestActivityNotifierService) ve talep
 // detayı aynı bağlantıyı kullanır; start / stop sayaçlıdır, son kullanıcı bırakınca kapanır. Token her bağlantı
-// ve yeniden bağlanma denemesinde localStorage'dan okunur (süresi dolan token ile bağlantı kopmasın).
+// ve yeniden bağlanma denemesinde AuthSessionService'ten alınır (süresi dolduysa önce yenilenir).
 @Injectable({ providedIn: 'root' })
 export class UserRequestSignalRService implements OnDestroy {
+    private readonly authSession = inject(AuthSessionService);
     private connection: signalR.HubConnection | null = null;
     private startPromise: Promise<void> | null = null;
     private consumers = 0;
@@ -134,7 +136,8 @@ export class UserRequestSignalRService implements OnDestroy {
 
     private buildConnection(): signalR.HubConnection {
         const connection = new signalR.HubConnectionBuilder()
-            .withUrl(HUB_URL, { accessTokenFactory: () => localStorage.getItem('accessToken') || '' })
+            // Erişim token'ı kısa ömürlü: süresi dolduysa bağlanmadan önce yenilenir
+            .withUrl(HUB_URL, { accessTokenFactory: async () => (await this.authSession.getValidAccessToken()) ?? '' })
             .withAutomaticReconnect({
                 nextRetryDelayInMilliseconds: context => RETRY_DELAYS_MS[context.previousRetryCount] ?? MAX_RETRY_DELAY_MS,
             })

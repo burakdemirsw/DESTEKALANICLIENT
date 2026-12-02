@@ -6,6 +6,7 @@ import { SeoService } from '@core/services/seo.service';
 import { SiteCta } from '../../components/site-cta/site-cta';
 import { SiteFaq } from '../../components/site-faq/site-faq';
 import { SiteMock } from '../../components/site-mock/site-mock';
+import { SiteReferences } from '../../components/site-references/site-references';
 import { HOME_FAQ, faqJsonLd } from '../../content/faq.content';
 import { HOME_FEATURES, TOUR_STEPS } from '../../content/features.content';
 import { SITE_PLANS } from '../../content/plans.content';
@@ -23,11 +24,12 @@ interface BeforeAfter {
 
 /**
  * Tanıtım sitesinin anasayfası (/home): ürünün ne olduğu, talebin yolculuğu, öne çıkan özellikler, kimler için
- * olduğu ve sık sorulanlar. Müşteri sayısı, logo ya da yorum gibi doğrulanamayan bilgi yazılmaz.
+ * olduğu ve sık sorulanlar. Müşteri sayısı, logo ya da yorum gibi doğrulanamayan bilgi yazılmaz; logolar yalnız
+ * Müşterilerim'de işaretlenen gerçek şirketlerden gelir (`SiteReferences`).
  */
 @Component({
   selector: 'app-site-home',
-  imports: [RouterLink, SiteMock, SiteFaq, SiteCta],
+  imports: [RouterLink, SiteMock, SiteFaq, SiteCta, SiteReferences],
   templateUrl: './home.html',
 })
 export class HomePage {

@@ -18,7 +18,6 @@ import {
     apiErrorMessage,
     loginStepFromError,
 } from '@/app/utils/login-steps';
-import { SITE_PRIMARY_CTA } from '@/app/views/site/content/site-nav.content';
 
 // Giriş üç adımlıdır (bkz. utils/login-steps.ts): e-posta + şifre; e-postası doğrulanmamışsa e-postaya gelen kod;
 // şifresi kurala uymuyorsa yeni şifre. Her adımda aynı giriş isteği eksik alan eklenerek tekrarlanır.
@@ -32,8 +31,6 @@ export class SignIn implements OnDestroy {
     currentYear = currentYear;
     credits = credits;
 
-    // Firma kaydı açılana kadar firma için kullanmak isteyen tanıtım sitesinin demo formuna gider
-    readonly firmCta = SITE_PRIMARY_CTA;
     readonly maxLength = PASSWORD_MAX_LENGTH;
 
     step: LoginStep = 'credentials';

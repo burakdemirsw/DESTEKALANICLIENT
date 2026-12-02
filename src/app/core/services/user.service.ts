@@ -4,6 +4,7 @@ import { HttpClientService } from './http-client.service';
 import { ApiResponse } from '../models/api-response.model';
 import { AuthStateService } from './auth-state.service';
 import { UserMenuService } from './user-menu.service';
+import { AuthSessionService } from './auth-session.service';
 import { LoginRequest, RegisterRequest, RegisterResponse, RegisterWithCompanyRequest, RefreshTokenRequest, AuthResponse } from '../models/auth/auth.models';
 import { UserResponse, UpdateUserRequest, ChangePasswordRequest, ForgotPasswordRequest, ResetPasswordWithCodeRequest } from '../models/user/user.models';
 
@@ -19,6 +20,8 @@ export class UserService {
   ) {}
 
   logout(): void {
+    // Bu cihazın oturumu API'de de kapanır (yenileme token'ı bir daha geçmez)
+    this.injector.get(AuthSessionService).endSession();
     localStorage.clear();
     sessionStorage.clear();
     this.authState.clearProfile();

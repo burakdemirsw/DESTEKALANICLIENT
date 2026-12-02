@@ -1,0 +1,19 @@
+// Firma kaydı: görünüm müşteri kaydıyla ortaktır (../sign-up/sign-up.scss); burada yalnız farklar.
+
+.optional-label {
+    font-weight: 400;
+    color: #94a3b8;
+}
+
+// Tuzak alan ekrandan ve sekme sırasından çıkarılır (display: none bazı botlarca atlanır; konum dışı tutulur)
+.firm-trap {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+.firm-form-error {
+    margin-bottom: 0.75rem;
+}

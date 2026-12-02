@@ -3,7 +3,7 @@
 //
 
 $theme-flat-colors: (
-    "primary":   #4f46e5, // Deep indigo
+    "primary":   $primary,  // ana renk: _variables.scss
     "secondary": #06b6d4, // Fresh cyan
     "success":   #22c55e, // Vibrant green
     "info":      #0ea5e9, // Bright blue
@@ -56,14 +56,14 @@ $theme-flat-colors: (
         --#{$prefix}sidenav-sub-item-padding-y:              7px;
 
         // Chart Colors
-        --#{$prefix}chart-primary:                           #4f46e5;
-        --#{$prefix}chart-primary-rgb:                       #{to-rgb(#4f46e5)};
-        --#{$prefix}chart-secondary:                         #818cf8;
-        --#{$prefix}chart-secondary-rgb:                     #{to-rgb(#818cf8)};
-        --#{$prefix}chart-gray:                              #c7d2fe;
-        --#{$prefix}chart-gray-rgb:                          #{to-rgb(#c7d2fe)};
-        --#{$prefix}chart-dark:                              #4338ca;
-        --#{$prefix}chart-dark-rgb:                          #{to-rgb(#4338ca)};
+        --#{$prefix}chart-primary:                           #2563eb;
+        --#{$prefix}chart-primary-rgb:                       #{to-rgb(#2563eb)};
+        --#{$prefix}chart-secondary:                         #60a5fa;
+        --#{$prefix}chart-secondary-rgb:                     #{to-rgb(#60a5fa)};
+        --#{$prefix}chart-gray:                              #bfdbfe;
+        --#{$prefix}chart-gray-rgb:                          #{to-rgb(#bfdbfe)};
+        --#{$prefix}chart-dark:                              #1d4ed8;
+        --#{$prefix}chart-dark-rgb:                          #{to-rgb(#1d4ed8)};
         --#{$prefix}chart-border-color:                      #ecf4fc;
         --#{$prefix}chart-title-color:                      #bbcae1;
 

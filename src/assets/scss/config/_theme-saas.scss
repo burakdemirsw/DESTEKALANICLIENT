@@ -3,7 +3,7 @@
 //
 
 $theme-saas-colors: (
-    "primary":   #6366f1, // Soft indigo — calm but bold
+    "primary":   $primary,  // ana renk: _variables.scss
     "secondary": #0ea5e9, // Vibrant cyan accent
     "success":   #10b981, // Emerald green for positive actions
     "info":      #3b82f6, // Clear sky blue for info
@@ -75,9 +75,9 @@ $theme-saas-colors: (
             --#{$prefix}sidenav-bg:                       #{$white};
             --#{$prefix}sidenav-border-color:             #{$white};
             --#{$prefix}sidenav-item-color:               #{$gray-700};
-            --#{$prefix}sidenav-item-hover-color:         #6366f1;
+            --#{$prefix}sidenav-item-hover-color:         #3b82f6;
             --#{$prefix}sidenav-item-hover-bg:          #f4f0ff;
-            --#{$prefix}sidenav-item-active-color:        #6366f1;
+            --#{$prefix}sidenav-item-active-color:        #3b82f6;
             --#{$prefix}sidenav-item-active-bg:         #f4f0ff;
         }
 
@@ -86,7 +86,7 @@ $theme-saas-colors: (
             --#{$prefix}sidenav-bg:                       #f1f2f7;
             --#{$prefix}sidenav-border-color:             #e7e9eb;
             --#{$prefix}sidenav-item-color:               #{$gray-700};
-            --#{$prefix}sidenav-item-hover-color:         #6366f1;
+            --#{$prefix}sidenav-item-hover-color:         #3b82f6;
             --#{$prefix}sidenav-item-hover-bg:          #f4f0ff;
             --#{$prefix}sidenav-item-active-color:        #212b29;
             --#{$prefix}sidenav-item-active-bg:         #e8e8ed;
@@ -141,7 +141,7 @@ $theme-saas-colors: (
         &[data-topbar-color="light"] {
             --#{$prefix}topbar-bg:                      #ffffff;
             --#{$prefix}topbar-item-color:                #{$gray-700};
-            --#{$prefix}topbar-item-hover-color:          #6366f1;
+            --#{$prefix}topbar-item-hover-color:          #3b82f6;
             --#{$prefix}topbar-search-bg:                 transparent;
             --#{$prefix}topbar-search-border:           #e7e9eb;
         }
@@ -150,7 +150,7 @@ $theme-saas-colors: (
         &[data-topbar-color="gray"] {
             --#{$prefix}topbar-bg:                      #f1f2f7;
             --#{$prefix}topbar-item-color:                #{$gray-700};
-            --#{$prefix}topbar-item-hover-color:          #6366f1;
+            --#{$prefix}topbar-item-hover-color:          #3b82f6;
             --#{$prefix}topbar-search-bg:               #e8e9ef;
             --#{$prefix}topbar-search-border:           #e8e9ef;
         }

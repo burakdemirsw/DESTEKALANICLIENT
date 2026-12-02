@@ -21,6 +21,26 @@ export interface RegisterResponse {
   mailVerificationRequired: boolean;
 }
 
+/**
+ * Firma kaydı (oturumsuz `FirmSignup`): yeni abone firma, firmanın şirketi ve firma yöneticisi. `website` tuzak alandır:
+ * formda görünmez, hep boş gider (dolu gelen istek bot sayılır).
+ */
+export interface FirmSignupRequest {
+  firmName: string;
+  name: string;
+  lastName: string;
+  email: string;
+  password: string;
+  phoneNumber?: string | null;
+  website?: string | null;
+}
+
+/** Firma kaydı token vermez: kullanıcı girişte e-postasını kodla doğrular. */
+export interface FirmSignupResponse {
+  email: string;
+  mailVerificationRequired: boolean;
+}
+
 export interface RegisterWithCompanyRequest {
   name: string;
   lastName: string;

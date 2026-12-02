@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { SignIn } from './sign-in/sign-in';
 import { SignUp } from './sign-up/sign-up';
+import { FirmSignUp } from './firm-sign-up/firm-sign-up';
 import { ResetPw } from './reset-pw/reset-pw';
 import { NewPw } from './new-pw/new-pw';
 import { SuccessMail } from './success-mail/success-mail';
@@ -17,6 +18,12 @@ export const BASIC_ROUTES: Routes = [
         path: 'auth/sign-up',
         component: SignUp,
         data: { title: "Create New Account" },
+    },
+    {
+        // Firma kaydı (müşteri kaydından ayrı): yeni abone firma ve firma yöneticisi
+        path: 'auth/firm-sign-up',
+        component: FirmSignUp,
+        data: { title: 'Firma Hesabı Oluştur' },
     },
     {
         path: 'auth/reset-pw',

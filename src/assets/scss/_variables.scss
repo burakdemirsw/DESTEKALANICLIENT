@@ -309,7 +309,11 @@ $cyans: (
 // fusv-enable
 
 // scss-docs-start theme-color-variables
-$primary:       $purple;
+// Uygulamanın ana (vurgu) rengi: tek yer burasıdır. 02.12.2026'da mordan maviye çevrildi (kullanıcı isteği); mor /
+// çivit tonu ana renk olarak kullanılmaz. Panel teması (config/_theme-minimal.scss) ve tanıtım sitesi
+// (pages/_site.scss) koyu / açık tonlarını bu değerden türetir. Giriş sayfaları tema yüklenmeden açıldığı için aynı
+// değeri sabit taşır (views/auth/basic/sign-in/sign-in.scss); renk değişirse orası, logo ve paylaşım görseli de değişir.
+$primary:       #2563eb;
 $secondary:     $blue;
 $success:       $teal;
 $info:          $cyan;

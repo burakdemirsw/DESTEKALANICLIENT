@@ -6,8 +6,11 @@ $muted: #6b6b6b;
 $line: #dfdfe3;
 $line-soft: #e8e8ec;
 $ground: #fafafa;
-$accent: #4f46e5;
-$accent-hover: #4338ca;
+// Uygulamanın ana rengiyle aynı tutulur (assets/scss/_variables.scss → $primary); mor / çivit tonu kullanılmaz
+$accent: #2563eb;
+$accent-hover: #1d4ed8;
+$accent-light: #3b82f6;
+$accent-soft: #eff6ff;
 $panel: #09090b;
 $panel-line: #2a2a32;
 $panel-text: #a1a1aa;
@@ -53,7 +56,7 @@ $panel-text: #a1a1aa;
     align-items: center;
     justify-content: center;
     border-radius: 10px;
-    background: #6366f1;
+    background: $accent-light;
     color: #fff;
 }
 
@@ -115,7 +118,7 @@ $panel-text: #a1a1aa;
     flex-shrink: 0;
     width: 20px;
     margin-top: 0.125rem;
-    color: #a5b4fc;
+    color: #93c5fd;
     font-size: 0.875rem;
     text-align: center;
 }
@@ -250,8 +253,8 @@ $panel-text: #a1a1aa;
         transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
         &:focus {
-            border-color: #6366f1;
-            box-shadow: 0 0 0 3px #eef2ff;
+            border-color: $accent-light;
+            box-shadow: 0 0 0 3px $accent-soft;
         }
 
         &::placeholder {

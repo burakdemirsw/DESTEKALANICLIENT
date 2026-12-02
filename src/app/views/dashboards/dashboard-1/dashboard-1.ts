@@ -17,6 +17,8 @@ import { RequestActivityNotifierService } from '@core/services/request-activity-
 import { SupportPerformanceReportResponse } from '@core/models/support-report/support-report.models';
 import { CompanyRequestSettingsService } from '@core/services/company-request-settings.service';
 import { DailyRequestQuotaResponse } from '@core/models/company-request-setting/company-request-setting.models';
+import { CustomerSummaryService } from '@core/services/customer-summary.service';
+import { CustomerSummaryResponse } from '@core/models/customer-summary/customer-summary.models';
 import { Subscription } from 'rxjs';
 import { UserRequestResponse } from '@core/models/user-request/user-request.models';
 import { RequestStatusResponse } from '@core/models/request-status/request-status.models';
@@ -83,6 +85,7 @@ const AUTO_REFRESH_MS = 2 * 60 * 1000;
 // API'nin durum özeti en çok 62 günü kapsar
 const SUMMARY_API_MAX_DAYS = 62;
 const LIST_URL = ['/admin/user-requests'];
+const CUSTOMERS_URL = ['/admin/companies'];
 
 @Component({
     selector: 'app-dashboard-1',
@@ -129,6 +132,8 @@ export class Dashboard1 implements OnInit, OnDestroy {
     myAssignedOpenCount: number | null = null;
     // Şirketin bugünkü talep hakkı (talep açan kullanıcı; sınır tanımlı değilse limit null)
     dailyQuota: DailyRequestQuotaResponse | null = null;
+    // Firmanın müşteri sayısı (yalnız firma yöneticisi; şirket kullanıcısı ve temsilci görmez)
+    customerSummary: CustomerSummaryResponse | null = null;
     loading = false;
     itemsLoaded = false;
     itemsError = false;
@@ -171,6 +176,7 @@ export class Dashboard1 implements OnInit, OnDestroy {
         private readonly supportReportsService: SupportReportsService,
         private readonly activityNotifier: RequestActivityNotifierService,
         private readonly companyRequestSettingsService: CompanyRequestSettingsService,
+        private readonly customerSummaryService: CustomerSummaryService,
     ) {}
 
     async ngOnInit(): Promise<void> {
@@ -287,7 +293,7 @@ export class Dashboard1 implements OnInit, OnDestroy {
 
     // ── Veri yükleme ──
     async refreshDashboard(silent = false): Promise<void> {
-        await Promise.all([this.loadItems(silent), this.loadMyAssigned(), this.loadPerformance(silent), this.loadDailyQuota()]);
+        await Promise.all([this.loadItems(silent), this.loadMyAssigned(), this.loadPerformance(silent), this.loadDailyQuota(), this.loadCustomerSummary()]);
         this.lastUpdated = new Date();
     }
 
@@ -298,6 +304,17 @@ export class Dashboard1 implements OnInit, OnDestroy {
             this.dailyQuota = await this.companyRequestSettingsService.getMyDailyQuota();
         } catch {
             this.dailyQuota = null;
+        }
+        this.buildWorkCards();
+    }
+
+    // Yalnız firma yöneticisi (uç da yalnız ona açık); gelmezse kart gösterilmez
+    private async loadCustomerSummary(): Promise<void> {
+        if (!this.isFirmAdmin) return;
+        try {
+            this.customerSummary = await this.customerSummaryService.get();
+        } catch {
+            this.customerSummary = null;
         }
         this.buildWorkCards();
     }
@@ -529,6 +546,7 @@ export class Dashboard1 implements OnInit, OnDestroy {
                 { label: 'Bana atanan açık talep', value: this.myAssignedOpenCount },
                 { label: 'Bugün açılan', value: openedToday },
                 { label: 'Bugün kapanan', value: closedToday },
+                ...this.customerCards(),
             ];
             return;
         }
@@ -552,6 +570,19 @@ export class Dashboard1 implements OnInit, OnDestroy {
             value: quota.remaining,
             note: exhausted ? 'Hak doldu; yeni talep yarın açılabilir' : `Günlük sınır ${quota.limit} talep`,
             danger: exhausted,
+        }];
+    }
+
+    // Aktif müşteri şirketi sayısı; tıklanınca Müşterilerim açılır
+    private customerCards(): WorkCard[] {
+        const summary = this.customerSummary;
+        if (!summary) return [];
+        const passive = summary.customerCount - summary.activeCustomerCount;
+        return [{
+            label: 'Müşteri sayısı',
+            value: summary.activeCustomerCount,
+            note: `${summary.customerUserCount} kullanıcı` + (passive > 0 ? ` · ${passive} pasif şirket` : ''),
+            link: CUSTOMERS_URL,
         }];
     }
 

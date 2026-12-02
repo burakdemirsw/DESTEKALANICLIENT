@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
-import { JwtHelperService } from '@auth0/angular-jwt';
+import { AuthSessionService } from '@/app/core/services/auth-session.service';
 import { MenusService } from '@/app/core/services/menus.service';
 import { UserMenuService } from '@/app/core/services/user-menu.service';
 
@@ -10,7 +10,7 @@ import { UserMenuService } from '@/app/core/services/user-menu.service';
 export class AuthGuard {
   constructor(
     private router: Router,
-    private jwtHelper: JwtHelperService,
+    private authSession: AuthSessionService,
     private menusService: MenusService,
     private userMenuService: UserMenuService
   ) {}
@@ -19,23 +19,14 @@ export class AuthGuard {
     next: ActivatedRouteSnapshot,
     state: RouterStateSnapshot
   ): Promise<boolean> {
-    const token: string | null = localStorage.getItem('accessToken');
-
+    // Erişim token'ı kısa ömürlüdür: süresi dolduysa oturumla yenilenir; oturum yoksa ya da bittiyse giriş sayfası
+    const token = await this.authSession.getValidAccessToken();
     if (!token) {
+      if (localStorage.getItem('accessToken')) {
+        localStorage.clear();
+      }
       this.router.navigate(['/auth/sign-in'], { queryParams: { returnUrl: state.url } });
       return false;
-    }
-
-    try {
-      const isExpired = this.jwtHelper.isTokenExpired(token);
-      if (isExpired) {
-        localStorage.clear();
-        this.router.navigate(['/auth/sign-in'], { queryParams: { returnUrl: state.url } });
-        return false;
-      }
-    } catch (e) {
-      // Token JWT formatında değilse (ör: dev-token), sadece varlığını kontrol et
-      return true;
     }
 
     // Menü yetki kontrolü

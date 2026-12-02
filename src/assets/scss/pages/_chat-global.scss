@@ -629,8 +629,8 @@ html[data-bs-theme="dark"] app-chat-page {
     }
 
     .shortcut-item-code code {
-        background: rgba(99, 102, 241, 0.15);
-        color: #a5b4fc;
+        background: rgba($primary, 0.15);
+        color: tint-color($primary, 55%);
     }
 
     .shortcut-item-name {

@@ -21,6 +21,7 @@ import { ContactTypesPage } from './contact-types/contact-types';
 import { UserLabelsPage } from './user-labels/user-labels';
 import { CompanyRequestSettingsPage } from './company-request-settings/company-request-settings';
 import { WorkingHoursPage } from './working-hours/working-hours';
+import { FirmSettingsPage } from './firm-settings/firm-settings';
 import { AgentTasksPage } from './agent-tasks/agent-tasks';
 import { ClaudeSessionsPage } from './claude-sessions/claude-sessions';
 import { ClaudeSessionDetailPage } from './claude-sessions/claude-session-detail';
@@ -132,10 +133,10 @@ export const ADMIN_ROUTES: Routes = [
     {
         path: 'admin/companies',
         component: CompaniesPage,
-        data: { title: 'Şirketler' },
+        data: { title: 'Müşterilerim' },
         canActivate: [AuthGuard],
     },
-    // Yöneticinin seçtiği şirketi yönettiği detay; guard :id'yi atar, yetki "Şirketler" menüsünden gelir
+    // Yöneticinin seçtiği şirketi yönettiği detay; guard :id'yi atar, yetki "Müşterilerim" (eski adıyla Şirketler) menüsünden gelir
     {
         path: 'admin/companies/:id',
         component: CompanyDetailPage,
@@ -173,6 +174,13 @@ export const ADMIN_ROUTES: Routes = [
         path: 'admin/working-hours',
         component: WorkingHoursPage,
         data: { title: 'Mesai Saatleri' },
+        canActivate: [AuthGuard],
+    },
+    {
+        // Firmanın kendi ayarları (talep formu); yalnız firma yöneticisi
+        path: 'admin/firm-settings',
+        component: FirmSettingsPage,
+        data: { title: 'Firma Ayarları' },
         canActivate: [AuthGuard],
     },
     {

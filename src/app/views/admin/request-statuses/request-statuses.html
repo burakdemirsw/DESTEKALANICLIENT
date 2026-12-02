@@ -45,13 +45,20 @@
                                                 <button type="button" class="dropdown-item" (click)="openEdit(item)">
                                                     <i class="fa-regular fa-pen-to-square me-2 text-muted"></i>Düzenle
                                                 </button>
-                                                <div class="dropdown-divider"></div>
-                                                <button type="button" class="dropdown-item text-danger" (click)="deleteStatus(item)">
-                                                    <i class="fa-regular fa-trash-can me-2"></i>Sil
-                                                </button>
+                                                @if (!item.systemKey) {
+                                                    <div class="dropdown-divider"></div>
+                                                    <button type="button" class="dropdown-item text-danger" (click)="deleteStatus(item)">
+                                                        <i class="fa-regular fa-trash-can me-2"></i>Sil
+                                                    </button>
+                                                }
                                             </app-row-actions>
                                         </td>
-                                        <td>{{ item.name }}</td>
+                                        <td>
+                                            {{ item.name }}
+                                            @if (item.systemKey) {
+                                                <i class="fa-solid fa-lock ms-1 text-muted small" title="Sistem durumu: talep akışında kullanılır, silinemez ve pasif yapılamaz"></i>
+                                            }
+                                        </td>
                                         <td>
                                             <span class="text-truncate d-inline-block" style="max-width: 300px;" title="{{ item.description }}">
                                                 {{ item.description }}
@@ -217,7 +224,12 @@
                                 }
                             }
                         </div>
-                        @if (editMode) {
+                        @if (editMode && selectedStatus?.systemKey) {
+                            <div class="form-text mb-3">
+                                <i class="fa-solid fa-lock me-1"></i>Bu durum talep akışında kullanılır; silinemez ve pasif
+                                yapılamaz. Adını, rengini ve sırasını değiştirebilirsiniz.
+                            </div>
+                        } @else if (editMode) {
                             <div class="mb-3">
                                 <div class="form-check form-switch">
                                     <input class="form-check-input" type="checkbox" [(ngModel)]="form.isBlocked" name="isBlocked" id="isBlockedSwitch">

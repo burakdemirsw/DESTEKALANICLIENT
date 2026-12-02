@@ -28,12 +28,12 @@
     padding: 0;
     border: 0;
     background: transparent;
-    color: #4f46e5;
+    color: #2563eb; // giriş sayfasındaki $accent ile aynı (ana renk)
     font-size: 0.8125rem;
     font-weight: 500;
 
     &:hover:not(:disabled) {
-        color: #4338ca;
+        color: #1d4ed8;
         text-decoration: underline;
     }
 

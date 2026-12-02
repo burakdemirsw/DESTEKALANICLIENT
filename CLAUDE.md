@@ -48,6 +48,9 @@ değiştirilmez.
     `UserRequests/contact-options`'tan gelir: şirket kullanıcısına da açıktır, yalnız kendi şirketinin bilgilerini
     döner; yeni yazılan bilgi istenirse şirkete eklenir. Seçilen bilgi talebe kopyalanır, talep detayında Talep
     Bilgileri'nde görünür.
+  - **Sistem durumları** (02.12.2026): talep akışının durumları (İşleme Alındı, Yanıt Bekliyor, Cevaplandı,
+    Tamamlandı, İptal) her firmada `systemKey` taşır; Talep Durumları'nda kilit simgesiyle gösterilir, Sil ve Pasif
+    seçeneği çıkmaz (API de reddeder: `REQUEST_STATUS_012`). Client'ta durum Id'si sabit yazılmaz.
   - **Yanıt hatırlatması / otomatik tamamlama** (28.11.2026): süreler durum bazında Talep Durumları'nda verilir
     ("Müşteriden yanıt gelmezse hatırlat", "… otomatik tamamla"; örn. Cevaplandı). Hatırlatmayı ve tamamlamayı API'nin
     arka plan işi yapar; client yalnız ayarı yazar ve gösterir. Talep detayında yöneticiye Hatırlatmalar paneli
@@ -199,7 +202,8 @@ değiştirilmez.
   - **Claude Oturumları** (02.12.2026, kullanıcı isteği; `/admin/claude-sessions`, `ClaudeSessions`, yalnız yönetici):
     yönetici talebi kendi bilgisayarındaki Claude Code'a (aboneliğiyle) gönderir ve sohbet gibi kullanır: yapılanı
     canlı izler, mesaj yazar, model / çaba / mod seçer, izin kartlarını yanıtlar, durdurur. Bu, kapsamdaki "yapay
-    zeka yeniden eklenmez" kuralının bilinen istisnasıdır; müşteriye açık bir yapay zeka özelliği değildir.
+    zeka yeniden eklenmez" kuralının bilinen istisnasıdır; müşteriye açık bir yapay zeka özelliği değildir. Yalnız ürün
+    sahibinin firmasında açıktır (API: `[OwnerTenantOnly]`, başka firmada 403 `CLAUDE_005`; menü de gizlenir).
     - Claude API'de değil, yöneticinin bilgisayarındaki **köprüde** çalışır: `tools/claude-worker`
       (`node tools/claude-worker`; `engine.js` Claude Code'u akış modunda çalıştırır, `remote.js` API ile konuşur,
       `--local` API'siz deneme sayfasıdır). Projeler (hangi repo), modeller ve izinli kullanıcılar

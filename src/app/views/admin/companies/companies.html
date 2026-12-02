@@ -2,17 +2,22 @@
     <div class="col-12">
         <div class="card">
             <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <h4 class="card-title mb-0"><i class="fa-solid fa-building me-2"></i>Şirketler</h4>
+                <h4 class="card-title mb-0"><i class="fa-solid fa-building me-2"></i>Müşterilerim</h4>
                 <button class="btn btn-primary btn-sm header-action" (click)="openCreate()">
                     <i class="fa-solid fa-plus me-1"></i>Yeni Şirket
                 </button>
             </div>
             <div class="card-body">
-                <div class="d-flex mb-3">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
                     <input type="search" class="form-control form-control-sm company-search"
                            placeholder="Şirket adı, vergi no, telefon veya e-posta ara..."
                            aria-label="Şirket ara"
                            [(ngModel)]="filterText" (ngModelChange)="onFilterChange()">
+                    @if (customerSummary; as summary) {
+                        <div class="small text-muted ms-md-auto">
+                            {{ summary.activeCustomerCount }} aktif müşteri şirketi · {{ summary.customerUserCount }} kullanıcı
+                        </div>
+                    }
                 </div>
 
                 @if (loadError) {
@@ -36,22 +41,29 @@
                                     <th class="actions-col">İşlemler</th>
                                     <th class="d-none d-md-table-cell">#</th>
                                     <th>Şirket Adı</th>
+                                    <th class="text-center d-none d-md-table-cell">Kullanıcı</th>
+                                    <th class="text-center">Açık Talep</th>
+                                    <th class="d-none d-lg-table-cell">Son Talep</th>
                                     <th class="d-none d-md-table-cell">Vergi No</th>
-                                    <th class="d-none d-xl-table-cell">Vergi Dairesi</th>
-                                    <th class="d-none d-lg-table-cell">Telefon</th>
-                                    <th class="d-none d-lg-table-cell">E-posta</th>
-                                    <th class="d-none d-xl-table-cell">Şehir</th>
+                                    <th class="d-none d-xxl-table-cell">Vergi Dairesi</th>
+                                    <th class="d-none d-xl-table-cell">Telefon</th>
+                                    <th class="d-none d-xl-table-cell">E-posta</th>
+                                    <th class="d-none d-xxl-table-cell">Şehir</th>
                                     <th class="text-center d-none d-sm-table-cell">Durum</th>
-                                    <th class="d-none d-xl-table-cell">Oluşturulma</th>
+                                    <th class="d-none d-xxl-table-cell">Oluşturulma</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @for (item of pagedItems; track item.id; let idx = $index) {
+                                    @let stats = statsOf(item);
                                     <tr>
                                         <td class="actions-col">
                                             <app-row-actions>
                                                 <a class="dropdown-item" [routerLink]="['/admin/companies', item.id]">
                                                     <i class="fa-regular fa-eye me-2 text-muted"></i>Detay
+                                                </a>
+                                                <a class="dropdown-item" [routerLink]="['/admin/user-requests']" [queryParams]="{ sirket: item.id, durum: allStatuses }">
+                                                    <i class="fa-regular fa-rectangle-list me-2 text-muted"></i>Talepleri
                                                 </a>
                                                 <button type="button" class="dropdown-item" (click)="openCopy(item)">
                                                     <i class="fa-regular fa-copy me-2 text-muted"></i>Kopyala
@@ -68,17 +80,21 @@
                                         <td class="d-none d-md-table-cell text-muted">{{ (currentPage - 1) * pageSize + idx + 1 }}</td>
                                         <td class="company-name-cell">
                                             <a class="fw-semibold text-break" [routerLink]="['/admin/companies', item.id]">{{ item.name || '-' }}</a>
+                                            @if (stats?.isOwnFirm) { <div class="small text-muted">Kendi firmanız</div> }
                                             <!-- Telefonda gizlenen kolonların özeti -->
                                             <div class="small text-muted d-md-none text-break">
                                                 @if (item.taxNumber) { <span>VN {{ item.taxNumber }}</span> }
                                                 @if (item.isBlocked) { <span class="d-sm-none text-danger ms-1">· Pasif</span> }
                                             </div>
                                         </td>
+                                        <td class="text-center d-none d-md-table-cell">{{ stats ? stats.userCount : '-' }}</td>
+                                        <td class="text-center">{{ stats ? stats.openRequestCount : '-' }}</td>
+                                        <td class="d-none d-lg-table-cell small text-muted">{{ stats?.lastRequestDate ? (stats?.lastRequestDate | date:'dd.MM.yyyy HH:mm') : '-' }}</td>
                                         <td class="d-none d-md-table-cell">{{ item.taxNumber || '-' }}</td>
-                                        <td class="d-none d-xl-table-cell">{{ item.taxOffice || '-' }}</td>
-                                        <td class="d-none d-lg-table-cell">{{ item.phone || '-' }}</td>
-                                        <td class="d-none d-lg-table-cell text-break">{{ item.email || '-' }}</td>
-                                        <td class="d-none d-xl-table-cell">{{ getCityName(item) }}</td>
+                                        <td class="d-none d-xxl-table-cell">{{ item.taxOffice || '-' }}</td>
+                                        <td class="d-none d-xl-table-cell">{{ item.phone || '-' }}</td>
+                                        <td class="d-none d-xl-table-cell text-break">{{ item.email || '-' }}</td>
+                                        <td class="d-none d-xxl-table-cell">{{ getCityName(item) }}</td>
                                         <td class="text-center d-none d-sm-table-cell">
                                             @if (item.isBlocked) {
                                                 <span class="badge bg-danger-subtle text-danger">Pasif</span>
@@ -86,10 +102,10 @@
                                                 <span class="badge bg-success-subtle text-success">Aktif</span>
                                             }
                                         </td>
-                                        <td class="d-none d-xl-table-cell small text-muted">{{ item.createdDate | date:'dd.MM.yyyy HH:mm' }}</td>
+                                        <td class="d-none d-xxl-table-cell small text-muted">{{ item.createdDate | date:'dd.MM.yyyy HH:mm' }}</td>
                                     </tr>
                                 } @empty {
-                                    <tr><td colspan="10" class="text-center text-muted py-4">Şirket bulunamadı.</td></tr>
+                                    <tr><td colspan="13" class="text-center text-muted py-4">Şirket bulunamadı.</td></tr>
                                 }
                             </tbody>
                         </table>
@@ -233,6 +249,14 @@
                             <div class="col-12 col-md-8 mb-3">
                                 <label class="form-label" for="companyLogoUrl">Logo URL</label>
                                 <input id="companyLogoUrl" type="text" class="form-control" [(ngModel)]="form.logoUrl" name="logoUrl" placeholder="https://... logo adresi">
+                            </div>
+                        </div>
+                        <div class="form-check">
+                            <input id="companyShowOnWebsite" type="checkbox" class="form-check-input" [(ngModel)]="form.showOnWebsite" name="showOnWebsite">
+                            <label class="form-check-label" for="companyShowOnWebsite">Tanıtım sitesinde göster</label>
+                            <div class="form-text">
+                                Şirketin adı ve logosu tanıtım sitesindeki "Bizi kullanan firmalar" alanında görünür
+                                (değişiklik en geç 10 dakikada yansır). Şirketten izin aldıysanız işaretleyin.
                             </div>
                         </div>
                     </form>

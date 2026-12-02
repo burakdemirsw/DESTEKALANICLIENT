@@ -1,0 +1,30 @@
+@if (references().length) {
+  <section class="s-refs" aria-labelledby="s-refs-title">
+    <div class="s-wrap">
+      <h2 id="s-refs-title" class="s-refs-title">Destek taleplerini bizimle yöneten firmalar</h2>
+      <ul class="s-refs-list">
+        @for (item of references(); track item.name) {
+          <li>
+            @if (item.website) {
+              <a class="s-ref" [href]="item.website" target="_blank" rel="noopener nofollow" [title]="item.name">
+                @if (showLogo(item)) {
+                  <img class="s-ref-logo" [src]="item.logoUrl" [alt]="item.name" loading="lazy" referrerpolicy="no-referrer" (error)="onLogoError(item)" />
+                } @else {
+                  <span class="s-ref-name">{{ item.name }}</span>
+                }
+              </a>
+            } @else {
+              <span class="s-ref" [title]="item.name">
+                @if (showLogo(item)) {
+                  <img class="s-ref-logo" [src]="item.logoUrl" [alt]="item.name" loading="lazy" referrerpolicy="no-referrer" (error)="onLogoError(item)" />
+                } @else {
+                  <span class="s-ref-name">{{ item.name }}</span>
+                }
+              </span>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+}

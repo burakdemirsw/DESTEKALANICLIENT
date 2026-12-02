@@ -1,0 +1,68 @@
+<div class="row">
+    <div class="col-12 col-xl-9">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="card-title mb-0"><i class="fa-solid fa-sliders me-2"></i>Firma Ayarları</h4>
+            </div>
+            <div class="card-body">
+                @if (loading) {
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status"></div>
+                        <p class="mt-2 text-muted">Yükleniyor...</p>
+                    </div>
+                } @else if (loadError) {
+                    <div class="alert alert-danger d-flex flex-wrap align-items-center gap-2 mb-0" role="alert">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span class="flex-grow-1">{{ loadError }}</span>
+                        <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Tekrar Dene</button>
+                    </div>
+                } @else {
+                    <form (ngSubmit)="save()">
+                        <section class="fs-section">
+                            <h5 class="fs-section-title">Talep Formu</h5>
+                            <p class="text-muted small mb-3">
+                                Yeni talep formunda müşteriye "Sizinle nasıl iletişim kuralım?" diye sorulur. Kullanmadığınız
+                                yöntemi kapatın; ikisini de kapatırsanız soru sorulmaz.
+                            </p>
+
+                            @for (method of contactMethods; track method.key) {
+                                <div class="fs-row">
+                                    <div class="form-check form-switch mb-0">
+                                        <input class="form-check-input" type="checkbox" role="switch"
+                                               [id]="'fs-' + method.key" [name]="method.key"
+                                               [(ngModel)]="form[method.key]">
+                                        <label class="form-check-label" [for]="'fs-' + method.key">
+                                            <i class="{{ method.info.icon }} me-2 text-muted"></i>{{ method.info.choiceLabel }}
+                                        </label>
+                                    </div>
+                                    <span class="small text-muted">{{ form[method.key] ? 'Soruluyor' : 'Sorulmuyor' }}</span>
+                                </div>
+                            }
+
+                            @if (contactQuestionOff) {
+                                <div class="small text-muted mt-2">
+                                    <i class="fa-solid fa-circle-info me-1"></i>Yeni talep formunda iletişim sorusu gösterilmeyecek.
+                                </div>
+                            }
+                            <div class="small text-muted mt-2">
+                                Bir yöntemin formda listelenmesi için <a routerLink="/admin/contact-types">İletişim Tipleri</a>
+                                ekranında en az bir tipin "Talepteki İletişim Yöntemi" o yöntem olmalıdır (örn. AnyDesk No →
+                                Uzaktan bağlantı).
+                            </div>
+                        </section>
+
+                        <div class="d-flex justify-content-end mt-3">
+                            <button type="submit" class="btn btn-primary fs-save" [disabled]="saving || !isDirty">
+                                @if (saving) {
+                                    <span class="spinner-border spinner-border-sm me-1" role="status"></span>Kaydediliyor...
+                                } @else {
+                                    Kaydet
+                                }
+                            </button>
+                        </div>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

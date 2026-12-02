@@ -3,7 +3,7 @@
 //
 
 $theme-modern-colors: (
-    "primary":   #4f46e5, // Indigo — modern brand tone
+    "primary":   $primary,  // ana renk: _variables.scss
     "secondary": #06b6d4, // Cyan — fresh accent
     "success":   #16a34a, // Vibrant green
     "info":      #0ea5e9, // Bright blue
@@ -59,8 +59,8 @@ $theme-modern-colors: (
         --#{$prefix}sidenav-sub-item-padding-x:              10px;
         --#{$prefix}sidenav-sub-item-padding-y:              7px;
 
-        --#{$prefix}chart-primary:                           #4f46e5;
-        --#{$prefix}chart-primary-rgb:                       #{to-rgb(#4f46e5)};
+        --#{$prefix}chart-primary:                           #2563eb;
+        --#{$prefix}chart-primary-rgb:                       #{to-rgb(#2563eb)};
         --#{$prefix}chart-secondary:                         #06b6d4;
         --#{$prefix}chart-secondary-rgb:                     #{to-rgb(#06b6d4)};
         --#{$prefix}chart-gray:                              #edeff3;
@@ -75,9 +75,9 @@ $theme-modern-colors: (
             --#{$prefix}sidenav-bg:                       #{$white};
             --#{$prefix}sidenav-border-color:             #{$white};
             --#{$prefix}sidenav-item-color:               #{$gray-700};
-            --#{$prefix}sidenav-item-hover-color:         #4f46e5;
+            --#{$prefix}sidenav-item-hover-color:         #2563eb;
             --#{$prefix}sidenav-item-hover-bg:          #eaf2ff;
-            --#{$prefix}sidenav-item-active-color:        #4f46e5;
+            --#{$prefix}sidenav-item-active-color:        #2563eb;
             --#{$prefix}sidenav-item-active-bg:         #eaf2ff;
         }
 
@@ -86,7 +86,7 @@ $theme-modern-colors: (
             --#{$prefix}sidenav-bg:                       #e9ebef;
             --#{$prefix}sidenav-border-color:             #e7e9eb;
             --#{$prefix}sidenav-item-color:               #{$gray-700};
-            --#{$prefix}sidenav-item-hover-color:         #4f46e5;
+            --#{$prefix}sidenav-item-hover-color:         #2563eb;
             --#{$prefix}sidenav-item-hover-bg:          #e8f7f4;
             --#{$prefix}sidenav-item-active-color:        #212b29;
             --#{$prefix}sidenav-item-active-bg:         #e8e8ed;
@@ -142,7 +142,7 @@ $theme-modern-colors: (
         &[data-topbar-color="light"] {
             --#{$prefix}topbar-bg:                      #ffffff;
             --#{$prefix}topbar-item-color:                #{$gray-700};
-            --#{$prefix}topbar-item-hover-color:          #4f46e5;
+            --#{$prefix}topbar-item-hover-color:          #2563eb;
             --#{$prefix}topbar-search-bg:                 transparent;
             --#{$prefix}topbar-search-border:           #e7e9eb;
         }
@@ -151,7 +151,7 @@ $theme-modern-colors: (
         &[data-topbar-color="gray"] {
             --#{$prefix}topbar-bg:                      #e9ebef;
             --#{$prefix}topbar-item-color:                #{$gray-700};
-            --#{$prefix}topbar-item-hover-color:          #4f46e5;
+            --#{$prefix}topbar-item-hover-color:          #2563eb;
             --#{$prefix}topbar-search-bg:               #e8e9ef;
             --#{$prefix}topbar-search-border:           #e8e9ef;
         }

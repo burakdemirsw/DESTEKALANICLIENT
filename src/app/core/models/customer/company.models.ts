@@ -22,6 +22,8 @@ export interface Company {
   isBlocked: boolean;
   createdDate: string;
   updatedDate: string;
+  // Tanıtım sitesindeki "Bizi kullanan firmalar" alanında gösterilir (yalnız firma yöneticisi değiştirir)
+  showOnWebsite?: boolean;
 }
 
 export interface CreateCompanyRequest {
@@ -40,6 +42,7 @@ export interface CreateCompanyRequest {
   neighbourhoodId?: string | null;
   address?: string | null;
   postalCode?: string | null;
+  showOnWebsite?: boolean;
 }
 
 export interface UpdateCompanyRequest {
@@ -59,4 +62,6 @@ export interface UpdateCompanyRequest {
   address?: string | null;
   postalCode?: string | null;
   isBlocked: boolean;
+  // Gönderilmezse değişmez
+  showOnWebsite?: boolean | null;
 }

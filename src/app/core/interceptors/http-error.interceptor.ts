@@ -1,11 +1,7 @@
 import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
-import { inject } from '@angular/core';
-import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 
 export const httpErrorInterceptor: HttpInterceptorFn = (req, next) => {
-  const router = inject(Router);
-
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
       let errorMessage = '';
@@ -20,10 +16,8 @@ export const httpErrorInterceptor: HttpInterceptorFn = (req, next) => {
             errorMessage = 'Geçersiz istek. Lütfen gönderilen verileri kontrol edin.';
             break;
           case 401:
+            // Token yenileme ve oturumu kapatma authInterceptor'dadır (bu interceptor ondan önce çalışır)
             errorMessage = 'Oturum süresi doldu. Lütfen tekrar giriş yapın.';
-            localStorage.clear();
-            sessionStorage.clear();
-            router.navigate(['/auth/sign-in']);
             break;
           case 403:
             errorMessage = 'Bu işlem için yetkiniz bulunmamaktadır.';

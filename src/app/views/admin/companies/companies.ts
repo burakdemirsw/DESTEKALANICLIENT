@@ -11,6 +11,9 @@ import { PagedResult } from '@/app/core/models/pagination.model';
 import { AuthStateService } from '@core/services/auth-state.service';
 import { UrlQueryStateService } from '@core/services/url-query-state.service';
 import { RowActions } from '@app/components/row-actions/row-actions';
+import { CustomerSummaryService } from '@core/services/customer-summary.service';
+import { CustomerCompanyStats, CustomerSummaryResponse } from '@core/models/customer-summary/customer-summary.models';
+import { REQUEST_LIST_ALL_STATUSES } from '@/app/utils/support-request.utils';
 
 type CompanyModalMode = 'create' | 'edit' | 'copy';
 
@@ -31,6 +34,7 @@ interface CompanyFormModel {
     neighbourhoodId: string;
     address: string;
     postalCode: string;
+    showOnWebsite: boolean;
 }
 
 const SEARCH_DEBOUNCE_MS = 400;
@@ -59,6 +63,7 @@ function emptyForm(): CompanyFormModel {
         name: '', taxNumber: '', taxOffice: '', tradeRegisterNo: '', mersisNo: '',
         phone: '', email: '', website: '', logoUrl: '',
         countryId: '', cityId: '', districtId: '', neighbourhoodId: '', address: '', postalCode: '',
+        showOnWebsite: false,
     };
 }
 
@@ -79,11 +84,14 @@ function formFromCompany(item: Company): CompanyFormModel {
         neighbourhoodId: item.neighbourhoodId || '',
         address: item.address || '',
         postalCode: item.postalCode || '',
+        showOnWebsite: item.showOnWebsite === true,
     };
 }
 
-// Destek yöneticisinin şirket listesi: ekleme, düzenleme, kopyalama, silme; şirketin bilgi / kullanıcı / ayar
-// işlemleri detayında (/admin/companies/:id) yapılır.
+// Müşterilerim (firma yöneticisinin müşteri şirketleri listesi; adres eski adıyla /admin/companies): ekleme, düzenleme,
+// kopyalama, silme; şirketin bilgi / kullanıcı / ayar işlemleri detayında (/admin/companies/:id) yapılır. Kullanıcı,
+// açık talep ve son talep kolonları müşteri özetinden (`CustomerSummary`) gelir; firmanın kendi şirketi
+// "Kendi firmanız" diye işaretlenir.
 @Component({
     selector: 'app-companies-page',
     imports: [CommonModule, FormsModule, RouterModule, RowActions],
@@ -122,17 +130,24 @@ export class CompaniesPage implements OnInit, OnDestroy {
     deleteTarget: Company | null = null;
     deleting = false;
 
+    // Müşteri özeti (şirket başına kullanıcı / açık talep / son talep); gelmezse kolonlar "-" kalır
+    customerSummary: CustomerSummaryResponse | null = null;
+    private statsByCompany = new Map<string, CustomerCompanyStats>();
+    // Talepleri bağlantısı tüm durumları açar
+    readonly allStatuses = REQUEST_LIST_ALL_STATUSES;
+
     constructor(
         private service: CompaniesService,
         private addressesService: AddressesService,
         private authStateService: AuthStateService,
         private urlState: UrlQueryStateService,
         private route: ActivatedRoute,
+        private customerSummaryService: CustomerSummaryService,
     ) {}
 
     async ngOnInit(): Promise<void> {
         this.readStateFromUrl();
-        await this.loadLookups();
+        await Promise.all([this.loadLookups(), this.loadCustomerSummary()]);
         await this.applyFilterAndPaging();
     }
 
@@ -168,6 +183,19 @@ export class CompaniesPage implements OnInit, OnDestroy {
             this.cities = [];
             this.districts = [];
         }
+    }
+
+    async loadCustomerSummary(): Promise<void> {
+        try {
+            this.customerSummary = await this.customerSummaryService.get();
+        } catch {
+            this.customerSummary = null;
+        }
+        this.statsByCompany = new Map((this.customerSummary?.companies ?? []).map(stats => [stats.companyId, stats]));
+    }
+
+    statsOf(item: Company): CustomerCompanyStats | null {
+        return this.statsByCompany.get(item.id) ?? null;
     }
 
     /** Sunucudan geçerli arama ve sayfayı ister. */
@@ -240,6 +268,8 @@ export class CompaniesPage implements OnInit, OnDestroy {
     openCopy(item: Company): void {
         const form = formFromCompany(item);
         form.name = `${form.name}${COPY_NAME_SUFFIX}`;
+        // Kopya şirket sitede kendiliğinden görünmesin
+        form.showOnWebsite = false;
         this.openModal('copy', item, form);
     }
 
@@ -270,7 +300,7 @@ export class CompaniesPage implements OnInit, OnDestroy {
             }
             this.showModal = false;
             this.showToast('success', SUCCESS_MESSAGES[mode]);
-            await this.applyFilterAndPaging();
+            await Promise.all([this.applyFilterAndPaging(), this.loadCustomerSummary()]);
         } catch (err) {
             this.modalError = this.describeError(err) || 'İşlem sırasında bir hata oluştu.';
         } finally {
@@ -298,6 +328,7 @@ export class CompaniesPage implements OnInit, OnDestroy {
             neighbourhoodId: f.neighbourhoodId || null,
             address: value(f.address),
             postalCode: value(f.postalCode),
+            showOnWebsite: f.showOnWebsite,
         };
     }
 
@@ -324,6 +355,7 @@ export class CompaniesPage implements OnInit, OnDestroy {
             neighbourhoodId: '',
             address: 'Atatürk Mah. Teknoloji Cad. No:42 Kat:3',
             postalCode: '34700',
+            showOnWebsite: false,
         };
         this.filteredCities = citiesForCountry;
         this.filteredDistricts = districtsForCity;
@@ -350,7 +382,7 @@ export class CompaniesPage implements OnInit, OnDestroy {
             await this.service.delete(this.deleteTarget.id);
             this.deleteTarget = null;
             this.showToast('success', 'Şirket silindi.');
-            await this.applyFilterAndPaging();
+            await Promise.all([this.applyFilterAndPaging(), this.loadCustomerSummary()]);
         } catch (err) {
             this.showToast('error', this.describeError(err) || 'Şirket silinemedi.');
         } finally {

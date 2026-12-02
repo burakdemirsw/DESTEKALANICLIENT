@@ -203,3 +203,13 @@ export interface SiteContactRequest {
   /** Tuzak alan: insanlar görmez ve boş bırakır, dolu gelen istek kaydedilmez */
   website: string;
 }
+
+/**
+ * "Bizi kullanan firmalar" alanının bir şirketi (oturumsuz `SiteReferences`). Müşterilerim'de "Tanıtım sitesinde göster"
+ * işaretli gerçek şirketlerdir; adresler API'de yalnız http(s) ise döner.
+ */
+export interface SiteReference {
+  name: string;
+  logoUrl: string | null;
+  website: string | null;
+}

@@ -16,6 +16,10 @@ Roller
 - Menüler, roller, sistem logları, mail ve dosya depolama ayarları gibi tüm sistemi etkileyen ekranlar yalnız platform
   yöneticisine açık.
 
+Talep Durumları
+- Talep akışında kullanılan durumlar (İşleme Alındı, Yanıt Bekliyor, Cevaplandı, Tamamlandı, İptal) kilit simgesiyle
+  gösterilir; silinemez ve pasif yapılamaz. Adı, rengi, sırası ve hatırlatma ayarları değiştirilebilir.
+
 Anasayfa
 - "Talep Nasıl Açılır?" düğmesi eklendi: ekran kararır, talep formundaki alanlar sırayla gösterilip ne yazılacağı
   anlatılır. İleri / Geri ile adımlar arasında gezilir, istenen anda kapatılabilir.

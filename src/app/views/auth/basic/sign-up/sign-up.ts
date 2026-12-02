@@ -7,9 +7,8 @@ import { UserService } from '@/app/core/services/user.service';
 import { RegisterRequest } from '@/app/core/models/auth/auth.models';
 import { describeNewPasswordError } from '@/app/utils/password-policy';
 import { SignInNavigationState, apiErrorMessage } from '@/app/utils/login-steps';
-import { SITE_PRIMARY_CTA } from '@/app/views/site/content/site-nav.content';
 
-// Müşteri kaydı (açık kayıt; kullanıcının şirketi açılır). Kayıt token vermez: kullanıcı giriş sayfasına geçer,
+// Müşteri kaydı (açık kayıt; kullanıcının şirketi açılır). Firma kaydı ayrıdır (/auth/firm-sign-up). Kayıt token vermez: kullanıcı giriş sayfasına geçer,
 // ilk girişte e-postasına gelen kodla adresini doğrular (bkz. utils/login-steps.ts).
 @Component({
     selector: 'app-sign-up',
@@ -20,9 +19,6 @@ import { SITE_PRIMARY_CTA } from '@/app/views/site/content/site-nav.content';
 export class SignUp {
     currentYear = currentYear;
     credits = credits;
-
-    // Firma kaydı açılana kadar firma için kullanmak isteyen tanıtım sitesinin demo formuna gider
-    readonly firmCta = SITE_PRIMARY_CTA;
 
     name = '';
     lastName = '';

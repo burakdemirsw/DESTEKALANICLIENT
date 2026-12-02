@@ -1,0 +1,37 @@
+// Firma Ayarları
+
+.fs-section {
+    padding: 1rem;
+    background: #f7f7f9;
+    border: 1px solid #e9ecef;
+    border-radius: 0.375rem;
+}
+
+.fs-section-title {
+    margin-bottom: 0.25rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #6c757d;
+}
+
+.fs-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    min-height: 44px;
+    padding-block: 0.25rem;
+
+    & + & {
+        border-top: 1px solid #e9ecef;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .fs-save {
+        width: 100%;
+    }
+}

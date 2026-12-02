@@ -13,6 +13,9 @@ export interface RequestStatusResponse {
     reminderAfterDays?: number | null;
     // Hatırlatmadan bu kadar gün sonra da yanıt gelmezse talep otomatik tamamlanır; boşsa tamamlanmaz
     autoCloseAfterDays?: number | null;
+    // Talep akışının sistem durumuysa anahtarı (InProgress, AwaitingReply, Answered, Completed, Cancelled); firmanın
+    // eklediği durumda boş. Sistem durumu silinemez, pasif yapılamaz (API 400: REQUEST_STATUS_012)
+    systemKey?: string | null;
 }
 
 // Hatırlatma süreleri (gün): 0 ya da boş kapalı, 1-60 geçerli (API aynı aralığı denetler)

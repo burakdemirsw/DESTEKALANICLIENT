@@ -23,8 +23,9 @@ app-site-layout {
   --s-muted: #6b7280;
   --s-line: #dfe2e8;
   --s-accent: #{$primary};
-  --s-accent-strong: #4f42c9; // açık zeminde küçük yazı için tema renginin koyu tonu
-  --s-accent-soft: #ecebfa;
+  // Koyu ve açık ton ana renkten türetilir; ana renk değişince (_variables.scss → $primary) site de değişir
+  --s-accent-strong: #{shade-color($primary, 15%)}; // açık zeminde küçük yazı için koyu ton
+  --s-accent-soft: #{tint-color($primary, 90%)};
   --s-dark: #12141b;
   --s-dark-line: rgba(255, 255, 255, 0.12);
   --s-dark-muted: #a3a8b4;
@@ -501,6 +502,65 @@ app-site-layout {
       line-height: 1.55;
       color: var(--s-muted);
     }
+  }
+
+  /* ───────────── Bizi kullanan firmalar (site-references) ───────────── */
+
+  .s-refs {
+    padding-block: clamp(28px, 4vw, 44px);
+    border-bottom: 1px solid var(--s-line);
+  }
+
+  .s-refs-title {
+    margin-bottom: 18px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-align: center;
+    color: var(--s-muted);
+  }
+
+  .s-refs-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px 36px;
+  }
+
+  .s-ref {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    max-width: 180px;
+    color: var(--s-text);
+    text-decoration: none;
+  }
+
+  // Logolar gri durur, üzerine gelince kendi rengine döner (tek vurgu rengi kuralı)
+  .s-ref-logo {
+    display: block;
+    max-width: 100%;
+    max-height: 40px;
+    object-fit: contain;
+    filter: grayscale(1);
+    opacity: 0.75;
+    transition: filter 0.2s ease, opacity 0.2s ease;
+  }
+
+  a.s-ref:hover .s-ref-logo,
+  a.s-ref:focus-visible .s-ref-logo {
+    filter: none;
+    opacity: 1;
+  }
+
+  .s-ref-name {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+    text-align: center;
   }
 
   /* ───────────── Izgara ve kartlar ───────────── */
