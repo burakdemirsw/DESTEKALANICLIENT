@@ -1,0 +1,51 @@
+@if (user) {
+    <div class="card">
+        <div class="card-body text-center p-4">
+            <div class="pc-avatar mx-auto mb-3">
+                @if (user.photoUrl) {
+                    <img [src]="user.photoUrl" alt="Profil fotoğrafı">
+                } @else {
+                    {{ initials }}
+                }
+            </div>
+            <h5 class="fw-bold mb-1 text-break">{{ fullName || '—' }}</h5>
+            @if (user.email) {
+                <p class="text-muted mb-3 text-break">{{ user.email }}</p>
+            }
+            @if (user.isBlocked) {
+                <span class="badge bg-danger-subtle text-danger">Pasif</span>
+            } @else {
+                <span class="badge bg-success-subtle text-success">Aktif</span>
+            }
+        </div>
+
+        <div class="card-body border-top">
+            <dl class="pc-facts mb-0">
+                <div class="pc-fact">
+                    <dt><i class="fa-solid fa-envelope-circle-check"></i>E-posta Onayı</dt>
+                    <dd>{{ user.isMailConfirmed ? 'Onaylı' : 'Onaylanmadı' }}</dd>
+                </div>
+                <div class="pc-fact">
+                    <dt><i class="fa-solid fa-phone"></i>Telefon</dt>
+                    <dd>{{ user.phoneNumber || '—' }}</dd>
+                </div>
+                <div class="pc-fact">
+                    <dt><i class="fa-solid fa-user"></i>Cinsiyet</dt>
+                    <dd>{{ user.gender || '—' }}</dd>
+                </div>
+                <div class="pc-fact">
+                    <dt><i class="fa-solid fa-right-to-bracket"></i>Son Giriş</dt>
+                    <dd>{{ (user.lastLoginDate | date:'dd.MM.yyyy HH:mm') || '—' }}</dd>
+                </div>
+                <div class="pc-fact">
+                    <dt><i class="fa-regular fa-calendar"></i>Kayıt Tarihi</dt>
+                    <dd>{{ (user.createdDate | date:'dd.MM.yyyy') || '—' }}</dd>
+                </div>
+                <div class="pc-fact">
+                    <dt><i class="fa-solid fa-clock-rotate-left"></i>Son Güncelleme</dt>
+                    <dd>{{ (user.updatedDate | date:'dd.MM.yyyy HH:mm') || '—' }}</dd>
+                </div>
+            </dl>
+        </div>
+    </div>
+}

@@ -1,0 +1,58 @@
+@if (user) {
+    <form class="profile-settings-form" (ngSubmit)="onSubmit()">
+        <p class="text-muted mb-3">Adınız, iletişim bilgileriniz ve profil fotoğrafınız. E-posta adresi değiştirilemez.</p>
+
+        <div class="row g-3">
+            <div class="col-12 col-md-6">
+                <label for="psName" class="form-label">Ad</label>
+                <input type="text" class="form-control" id="psName" name="name" autocomplete="given-name"
+                       [(ngModel)]="formModel.name" placeholder="Adınız">
+            </div>
+            <div class="col-12 col-md-6">
+                <label for="psLastName" class="form-label">Soyad</label>
+                <input type="text" class="form-control" id="psLastName" name="lastName" autocomplete="family-name"
+                       [(ngModel)]="formModel.lastName" placeholder="Soyadınız">
+            </div>
+            <div class="col-12 col-md-6">
+                <label for="psPhone" class="form-label">Telefon</label>
+                <input type="tel" class="form-control" id="psPhone" name="phoneNumber" autocomplete="tel"
+                       [(ngModel)]="formModel.phoneNumber" placeholder="+90 5XX XXX XXXX">
+            </div>
+            <div class="col-12 col-md-6">
+                <label for="psGender" class="form-label">Cinsiyet</label>
+                <select class="form-select" id="psGender" name="gender" [(ngModel)]="formModel.gender">
+                    <option value="">Seçiniz</option>
+                    <option value="Erkek">Erkek</option>
+                    <option value="Kadın">Kadın</option>
+                    <option value="Diğer">Diğer</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-6">
+                <label for="psEmail" class="form-label">E-posta Adresi</label>
+                <input type="email" class="form-control" id="psEmail" [value]="user.email || ''" disabled>
+            </div>
+            <div class="col-12 col-md-6">
+                <label for="psPhoto" class="form-label">Profil Fotoğrafı Adresi</label>
+                <input type="url" class="form-control" id="psPhoto" name="photoUrl"
+                       [(ngModel)]="formModel.photoUrl" placeholder="https://...">
+            </div>
+        </div>
+
+        @if (errorMessage) {
+            <div class="warning-note mt-3" role="alert">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>{{ errorMessage }}</span>
+            </div>
+        }
+
+        <div class="text-end mt-4">
+            <button type="submit" class="btn btn-primary profile-settings-submit" [disabled]="saving">
+                @if (saving) {
+                    <span class="spinner-border spinner-border-sm me-1" role="status"></span>Kaydediliyor...
+                } @else {
+                    <i class="fa-solid fa-floppy-disk me-1"></i>Kaydet
+                }
+            </button>
+        </div>
+    </form>
+}

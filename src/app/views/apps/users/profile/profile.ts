@@ -4,6 +4,7 @@ import { Account } from '@/app/views/apps/users/profile/components/account';
 import { UserService } from '@core/services/user.service';
 import { AuthStateService } from '@core/services/auth-state.service';
 import { UserResponse } from '@core/models/user/user.models';
+import { describeHttpError, showToast } from '@/app/utils/feedback';
 
 @Component({
   selector: 'app-profile',
@@ -28,38 +29,33 @@ export class Profile implements OnInit {
     await this.loadProfile();
   }
 
+  // Yükleniyor durumu yalnız ilk açılışta gösterilir; kayıttan sonraki yenileme açık sekmeyi kapatmaz
   async loadProfile(): Promise<void> {
+    const firstLoad = !this.user;
+    if (firstLoad) this.loading = true;
     try {
-      this.loading = true;
       const userId = this.authState.profile?.userId;
       if (!userId) return;
       const response = await this.userService.getUserById(userId);
       if (response.isSuccess && response.data) {
         this.user = response.data;
       }
-    } catch (error) {
-      console.error('Profil yüklenirken hata:', error);
+    } catch (err) {
+      if (!firstLoad) showToast('error', describeHttpError(err) || 'Profil bilgileri yenilenemedi.');
     } finally {
       this.loading = false;
     }
   }
 
-  getInitials(): string {
-    const n = this.user?.name?.charAt(0) ?? '';
-    const l = this.user?.lastName?.charAt(0) ?? '';
-    return (n + l).toUpperCase();
-  }
-
   async sendConfirmMail(): Promise<void> {
-    if (!this.user) return;
+    if (!this.user || this.sendingMail) return;
     this.sendingMail = true;
     try {
       await this.userService.sendConfirmMail(this.user.id);
-      alert('Onay maili başarıyla gönderildi.');
+      showToast('success', 'Onay maili gönderildi.');
       await this.loadProfile();
     } catch (err) {
-      console.error('Send confirm mail error:', err);
-      alert('Onay maili gönderilirken hata oluştu.');
+      showToast('error', describeHttpError(err) || 'Onay maili gönderilemedi.');
     } finally {
       this.sendingMail = false;
     }

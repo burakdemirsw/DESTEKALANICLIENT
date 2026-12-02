@@ -1,0 +1,11 @@
+// iPhone Safari odaklanınca 16px'ten küçük alanlarda sayfayı yakınlaştırır
+@media (max-width: 575.98px) {
+    .form-control,
+    .form-select {
+        font-size: 16px;
+    }
+
+    .profile-settings-submit {
+        width: 100%;
+    }
+}

@@ -1,0 +1,6 @@
+Sürüm 2.0.0.21 - 02.12.2026 12:34
+
+Profilim
+- Sayfanın tasarımı diğer ekranlarla uyumlu, sade bir görünüme kavuştu.
+- Hesap bilgileriniz (telefon, son giriş, kayıt tarihi vb.) soldaki kartta tek yerde toplandı; sağda "Profil Bilgileri" ve "Şifre" sekmeleri kaldı.
+- E-posta adresiniz onaylanmadıysa uyarı ve "Onay Maili Gönder" düğmesi sayfanın üstünde görünür.

@@ -1,78 +1,45 @@
-<div class="container-fluid mt-3">
+<!-- Başlık -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div class="min-w-0">
+        <h4 class="mb-0 fw-bold">Profilim</h4>
+        <small class="text-muted">Hesap bilgileriniz ve şifreniz</small>
+    </div>
+</div>
 
-    @if (loading) {
-        <div class="d-flex align-items-center justify-content-center gap-2 p-5">
-            <div class="spinner-border text-primary" role="status"></div>
-            <span>Yükleniyor...</span>
-        </div>
-    } @else if (user) {
+@if (loading) {
+    <div class="text-center py-5">
+        <div class="spinner-border text-primary" role="status"></div>
+        <p class="mt-2 text-muted">Yükleniyor...</p>
+    </div>
+} @else if (user) {
 
-        <!-- Animated Profile Header -->
-        <div class="row mb-3">
-            <div class="col-12">
-                <div class="profile-header">
-                    <div class="profile-header-shapes">
-                        <div class="ph-shape s1"><i class="fa-solid fa-user-shield"></i></div>
-                        <div class="ph-shape s2"><i class="fa-solid fa-envelope"></i></div>
-                        <div class="ph-shape s3"><i class="fa-solid fa-bolt"></i></div>
-                        <div class="ph-shape s4"><i class="fa-solid fa-gear"></i></div>
-                        <div class="ph-shape s5"><i class="fa-solid fa-star"></i></div>
-                    </div>
-
-                    <div class="profile-header-content">
-                        <div class="profile-header-avatar">
-                            @if (user.photoUrl) {
-                                <img [src]="user.photoUrl" alt="avatar">
-                            } @else {
-                                {{ getInitials() }}
-                            }
-                        </div>
-                        <div class="profile-header-info">
-                            <h3>{{ user.name }} {{ user.lastName }}</h3>
-                            <p>{{ user.email }}</p>
-                            <div class="d-flex align-items-center gap-2 flex-wrap">
-                                @if (user.isBlocked) {
-                                    <span class="badge bg-danger">Engelli</span>
-                                } @else {
-                                    <span class="badge bg-success">Aktif</span>
-                                }
-                                @if (user.isMailConfirmed) {
-                                    <span class="badge bg-success"><i class="fa-solid fa-check me-1"></i>E-posta Onaylı</span>
-                                } @else {
-                                    <span class="badge bg-warning text-dark"><i class="fa-solid fa-exclamation-triangle me-1"></i>E-posta Onaylanmadı</span>
-                                }
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- E-posta Onayı Uyarı Şeridi -->
-        @if (!user.isMailConfirmed) {
-            <div class="row mb-3">
-                <div class="col-12">
-                    <div class="mail-confirm-strip">
-                        <i class="fa-solid fa-triangle-exclamation mail-confirm-icon"></i>
-                        <span class="mail-confirm-text">E-posta adresiniz henüz onaylanmadı. Lütfen gelen kutunuzu kontrol edin veya yeni bir onay maili gönderin.</span>
-                        <button class="btn btn-sm btn-warning" (click)="sendConfirmMail()" [disabled]="sendingMail">
-                            <i class="fa-solid fa-envelope me-1"></i>
-                            {{ sendingMail ? 'Gönderiliyor...' : 'Onay Maili Gönder' }}
-                        </button>
-                    </div>
-                </div>
-            </div>
-        }
-
-        <div class="row">
-            <div class="col-xl-4">
-                <app-profile-card [user]="user"/>
-            </div>
-
-            <div class="col-xl-8">
-                <app-account [user]="user" (profileUpdated)="onProfileUpdated()"/>
-            </div>
+    <!-- E-posta onayı -->
+    @if (!user.isMailConfirmed) {
+        <div class="warning-note profile-mail-note mb-3" role="alert">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span>E-posta adresiniz henüz onaylanmadı. Gelen kutunuzu kontrol edin ya da yeni bir onay maili isteyin.</span>
+            <button type="button" class="btn btn-sm btn-outline-danger" (click)="sendConfirmMail()" [disabled]="sendingMail">
+                @if (sendingMail) {
+                    <span class="spinner-border spinner-border-sm me-1" role="status"></span>Gönderiliyor...
+                } @else {
+                    <i class="fa-solid fa-envelope me-1"></i>Onay Maili Gönder
+                }
+            </button>
         </div>
     }
 
-</div>
+    <div class="row g-3">
+        <div class="col-12 col-xl-4">
+            <app-profile-card [user]="user"/>
+        </div>
+        <div class="col-12 col-xl-8">
+            <app-account [user]="user" (profileUpdated)="onProfileUpdated()"/>
+        </div>
+    </div>
+} @else {
+    <div class="alert alert-danger d-flex flex-wrap align-items-center gap-2" role="alert">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <span class="flex-grow-1">Profil bilgileri alınamadı.</span>
+        <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadProfile()">Tekrar Dene</button>
+    </div>
+}

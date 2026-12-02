@@ -1,196 +1,26 @@
-// ─── Profile Animated Header ────────────────────────────────────────────────
+// Profilim
 
-.profile-header {
-  position: relative;
-  border-radius: 0.75rem;
-  overflow: hidden;
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 40%, #0f172a 100%);
-  min-height: 180px;
-  display: flex;
-  align-items: center;
-  padding: 2rem 2.5rem;
+.min-w-0 {
+    min-width: 0;
 }
 
-// ─── Floating particles ─────────────────────────────────────────────────────
-.profile-header-shapes {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 40%;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
+// E-posta onay uyarısı: düğme metnin yanında, dar ekranda alt satıra geçer
+.profile-mail-note {
+    flex-wrap: wrap;
+    align-items: center;
+
+    > span {
+        flex: 1 1 14rem;
+    }
+
+    .btn {
+        min-height: 36px;
+        flex-shrink: 0;
+    }
 }
 
-.ph-shape {
-  position: absolute;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  animation: phFloat 6s ease-in-out infinite, phFadeIn 0.6s ease-out forwards;
-  opacity: 0;
-
-  i {
-    color: rgba(255, 255, 255, 0.85);
-  }
-
-  &.s1 {
-    width: 44px; height: 44px;
-    top: 10%; right: 65%;
-    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-    box-shadow: 0 6px 24px rgba(59, 130, 246, 0.3);
-    animation-delay: 0s, 0s;
-    i { font-size: 1rem; }
-  }
-  &.s2 {
-    width: 38px; height: 38px;
-    top: 55%; right: 70%;
-    background: linear-gradient(135deg, #06b6d4, #3b82f6);
-    box-shadow: 0 6px 24px rgba(6, 182, 212, 0.3);
-    animation-delay: 0.3s, 0.3s;
-    animation-duration: 7s, 0.6s;
-    i { font-size: 0.9rem; }
-  }
-  &.s3 {
-    width: 36px; height: 36px;
-    bottom: 15%; right: 15%;
-    background: linear-gradient(135deg, #f59e0b, #ef4444);
-    box-shadow: 0 6px 24px rgba(245, 158, 11, 0.3);
-    animation-delay: 0.5s, 0.5s;
-    animation-duration: 8s, 0.6s;
-    i { font-size: 0.85rem; }
-  }
-  &.s4 {
-    width: 42px; height: 42px;
-    top: 18%; right: 25%;
-    background: linear-gradient(135deg, #e1306c, #f77737);
-    box-shadow: 0 6px 24px rgba(225, 48, 108, 0.3);
-    animation-delay: 0.2s, 0.2s;
-    animation-duration: 6.5s, 0.6s;
-    i { font-size: 0.95rem; }
-  }
-  &.s5 {
-    width: 32px; height: 32px;
-    top: 48%; right: 45%;
-    background: linear-gradient(135deg, #25d366, #128c7e);
-    box-shadow: 0 6px 24px rgba(37, 211, 102, 0.3);
-    animation-delay: 0.7s, 0.7s;
-    animation-duration: 7.5s, 0.6s;
-    i { font-size: 0.8rem; }
-  }
-}
-
-@keyframes phFloat {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  25% { transform: translateY(-10px) rotate(5deg); }
-  50% { transform: translateY(5px) rotate(-3deg); }
-  75% { transform: translateY(-6px) rotate(2deg); }
-}
-
-@keyframes phFadeIn {
-  from { opacity: 0; transform: scale(0.5); }
-  to { opacity: 1; transform: scale(1); }
-}
-
-// ─── Gradient shimmer behind content ────────────────────────────────────────
-.profile-header::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 30% 50%, rgba(59, 130, 246, 0.15) 0%, transparent 70%),
-              radial-gradient(ellipse at 70% 50%, rgba(139, 92, 246, 0.1) 0%, transparent 70%);
-  animation: shimmer 8s ease-in-out infinite alternate;
-}
-
-@keyframes shimmer {
-  0% { opacity: 0.6; }
-  100% { opacity: 1; }
-}
-
-// ─── Header content ─────────────────────────────────────────────────────────
-.profile-header-content {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  width: 100%;
-}
-
-.profile-header-avatar {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  border: 3px solid rgba(255, 255, 255, 0.25);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: #fff;
-  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-  flex-shrink: 0;
-  box-shadow: 0 4px 20px rgba(59, 130, 246, 0.35);
-
-  img {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    object-fit: cover;
-  }
-}
-
-.profile-header-info {
-  flex: 1;
-  min-width: 0;
-
-  h3 {
-    color: #fff;
-    font-weight: 700;
-    margin-bottom: 0.25rem;
-    font-size: 1.35rem;
-  }
-
-  p {
-    color: rgba(255, 255, 255, 0.7);
-    margin-bottom: 0.5rem;
-    font-size: 0.9rem;
-  }
-}
-
-.profile-header-actions {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-// ─── Mail confirm alert strip ───────────────────────────────────────────────
-.mail-confirm-strip {
-  background: linear-gradient(90deg, #fef3c7, #fde68a);
-  border: 1px solid #f59e0b;
-  border-radius: 0.5rem;
-  padding: 0.65rem 1.25rem;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-
-  .mail-confirm-icon {
-    color: #d97706;
-    font-size: 1.15rem;
-    flex-shrink: 0;
-  }
-
-  .mail-confirm-text {
-    flex: 1;
-    font-size: 0.875rem;
-    color: #92400e;
-    font-weight: 500;
-  }
-
-  .btn {
-    flex-shrink: 0;
-  }
+@media (max-width: 575.98px) {
+    .profile-mail-note .btn {
+        width: 100%;
+    }
 }
