@@ -396,6 +396,19 @@
     }
 }
 
+// Firma için kullanma bağlantısı müşteri kaydından ince çizgiyle ayrılır
+.signin-text--firm {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #e2e8f0;
+}
+
+.field-error {
+    margin-top: 0.375rem;
+    color: #b91c1c;
+    font-size: 0.8125rem;
+}
+
 /* Copyright */
 .copyright {
     text-align: center;
@@ -425,4 +438,6 @@
     .register-form-inner { padding: 1.5rem; border-radius: 16px; }
     .form-row { grid-template-columns: 1fr; }
     .register-header h2 { font-size: 1.25rem; }
+    // iPhone Safari odaklanınca sayfayı yakınlaştırmasın
+    .input-wrapper input { font-size: 16px; }
 }

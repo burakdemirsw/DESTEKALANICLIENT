@@ -12,10 +12,15 @@
       </p>
     </div>
 
+    <!-- Telefonda Destek Taleplerim ile Talep Nasıl Açılır? yan yana (sa-head-half), Yeni Talep Oluştur altta tam genişlikte -->
     <div class="sa-head-actions">
-      <a class="btn btn-light" [routerLink]="listUrl">
+      <a class="btn btn-light sa-head-half" [routerLink]="listUrl">
         <i class="fa-regular fa-rectangle-list me-2"></i>Destek Taleplerim
       </a>
+      <!-- Yardım turu: Destek Taleplerim'e gidip ekranı karartır, talep formunun alanlarını sırayla gösterir -->
+      <button type="button" class="btn btn-light sa-head-half" appGuidedTourStart="new-request">
+        <i class="fa-regular fa-circle-question me-2"></i>Talep Nasıl Açılır?
+      </button>
       <a class="btn btn-primary" [routerLink]="listUrl" [queryParams]="{ yeni: 1 }">
         <i class="fa-solid fa-plus me-2"></i>Yeni Talep Oluştur
       </a>

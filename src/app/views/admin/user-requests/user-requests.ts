@@ -62,6 +62,7 @@ import { remainingQuotaNotice } from '@/app/utils/daily-request-limit';
 import { REQUEST_SUBJECT_MAX_LENGTH, requestSubjectHasLink } from '@/app/utils/request-subject';
 import { csvDateStamp, downloadCsv } from '@/app/utils/csv-export';
 import { centerInHorizontalStrip, isPhoneViewport } from '@/app/utils/viewport';
+import { requestShareUrl } from '@/app/utils/request-short-link';
 import { RowActions } from '@app/components/row-actions/row-actions';
 import { ConfirmModal } from '@app/components/confirm-modal';
 import { RequestEditModal } from '@app/components/request-edit-modal/request-edit-modal';
@@ -69,6 +70,7 @@ import { RequestContactPicker } from '@app/components/request-contact-picker/req
 import { AttachmentTiles } from '@app/components/attachment-tiles/attachment-tiles';
 import { ImageAnnotator } from '@app/components/image-annotator/image-annotator';
 import { RequestAreaQuickAdd } from '@app/components/request-area-quick-add/request-area-quick-add';
+import { GuidedTourStart } from '@app/components/guided-tour/guided-tour-start';
 import { RequestContactOptionsResponse } from '@/app/core/models/company-contact/company-contact.models';
 import {
     availableContactMethods,
@@ -148,7 +150,7 @@ interface CreatePrefill {
     selector: 'app-user-requests-page',
     imports: [
         CommonModule, FormsModule, RouterModule, RowActions, ConfirmModal, RequestEditModal, RequestContactPicker, AttachmentTiles,
-        ImageAnnotator, RequestAreaQuickAdd,
+        ImageAnnotator, RequestAreaQuickAdd, GuidedTourStart,
     ],
     templateUrl: './user-requests.html',
     styleUrl: './user-requests.scss',
@@ -337,9 +339,10 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         if (this.showModal && !this.saving && !this.annotating) this.closeModal();
     }
 
-    // Talep detayının tam adresi panoya kopyalanır (detay sayfasındaki "Bağlantıyı Kopyala" ile aynı adres); herkese açık
+    // Talebin kısa bağlantısı (/t/{kod}; kodu yoksa detay adresi) panoya kopyalanır (detay sayfasındaki "Bağlantıyı
+    // Kopyala" ile aynı adres); herkese açık
     async copyRequestLink(request: UserRequest): Promise<void> {
-        const url = window.location.origin + this.router.serializeUrl(this.router.createUrlTree(['/admin/user-requests', request.id]));
+        const url = requestShareUrl(window.location.origin, request.id, request.shortCode);
         try {
             await this.clipboardService.copyText(url);
             this.toast('success', 'Talep bağlantısı kopyalandı.');

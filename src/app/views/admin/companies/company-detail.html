@@ -661,7 +661,8 @@
                                     </div>
                                     <div class="mb-3">
                                         <label class="form-label">Şifre</label>
-                                        <input type="password" class="form-control" [(ngModel)]="userForm.password" name="password" required>
+                                        <input type="password" class="form-control" [(ngModel)]="userForm.password" name="password" required autocomplete="new-password">
+                                        <app-password-strength-bar [password]="userForm.password" />
                                     </div>
                                 }
                                 <div class="mb-3">

@@ -5,7 +5,7 @@
             <h1 class="sa-title">Şirket Talepleri</h1>
             <p class="sa-subtitle">Toplam {{ totalCount }} kayıt</p>
         </div>
-        <!-- Telefonda Filtreler ve Excel yan yana (sa-head-half), Yeni Talep altta tam genişlikte -->
+        <!-- Telefonda Filtreler ve Excel yan yana (sa-head-half), Yeni Talep altta tam genişlikte (yanında yalnız simgesiyle "Nasıl açılır?") -->
         <div class="sa-head-actions">
             <button type="button" class="btn btn-light sa-head-half" (click)="toggleFilters()">
                 <i class="fa-solid me-2" [class.fa-filter]="!showFilters" [class.fa-filter-circle-xmark]="showFilters"></i>
@@ -24,9 +24,16 @@
                 }
                 Excel'e Aktar
             </button>
-            <button type="button" class="btn btn-primary" (click)="openCreate()">
-                <i class="fa-solid fa-plus me-2"></i>Yeni Talep
-            </button>
+            <!-- "Nasıl açılır?" yardım turunu başlatır (ekran kararır, formun alanları sırayla gösterilir) -->
+            <div class="gt-start-group">
+                <button type="button" class="btn btn-light gt-start-btn" appGuidedTourStart="new-request"
+                        title="Talep nasıl açılır? Adım adım gösterir" aria-label="Talep nasıl açılır? Adım adım göster">
+                    <i class="fa-regular fa-circle-question"></i><span class="d-none d-sm-inline ms-2">Nasıl açılır?</span>
+                </button>
+                <button type="button" class="btn btn-primary" data-tour="new-request-button" (click)="openCreate()">
+                    <i class="fa-solid fa-plus me-2"></i>Yeni Talep
+                </button>
+            </div>
         </div>
     </div>
 
@@ -452,7 +459,7 @@
                     <form (ngSubmit)="save()">
                         <!-- Yönetici başka şirket adına talep açabilir: talep o şirketin olur, sahibi yönetici kalır -->
                         @if (isAdmin && companies.length) {
-                            <div class="mb-3">
+                            <div class="mb-3" data-tour="request-company">
                                 <label class="form-label" for="createCompany">Şirket</label>
                                 <select id="createCompany" class="form-select" name="targetCompanyId" [disabled]="saving"
                                         [(ngModel)]="createTargetCompanyId" (ngModelChange)="onTargetCompanyChange()">
@@ -472,7 +479,7 @@
                             </div>
                         }
                         <div class="row">
-                            <div class="col-md-6 mb-3">
+                            <div class="col-md-6 mb-3" data-tour="request-application">
                                 <label class="form-label" for="createApplication">Uygulama</label>
                                 <select id="createApplication" class="form-select" [class.is-invalid]="shouldShowErrorFor('applicationId')"
                                         [(ngModel)]="form.applicationId" (ngModelChange)="onApplicationChange()" name="applicationId" required>
@@ -491,7 +498,7 @@
                                     </div>
                                 }
                             </div>
-                            <div class="col-md-6 mb-3">
+                            <div class="col-md-6 mb-3" data-tour="request-area">
                                 <label class="form-label" for="createArea">
                                     Hata Alanı <span class="sa-muted fw-normal">(isteğe bağlı)</span>
                                 </label>
@@ -515,7 +522,7 @@
                                                                 (created)="onAreaCreated($event)" />
                                 }
                             </div>
-                            <div class="col-md-6 mb-3">
+                            <div class="col-md-6 mb-3" data-tour="request-category">
                                 <label class="form-label" for="createCategory">Kategori</label>
                                 <select id="createCategory" class="form-select" [class.is-invalid]="shouldShowErrorFor('categoryId')"
                                         [disabled]="!canSelectCategory()" [(ngModel)]="form.categoryId" (ngModelChange)="onFormChange()" name="categoryId" required>
@@ -529,7 +536,7 @@
                                 }
                             </div>
                             @if (activePriorities.length > 1) {
-                                <div class="col-md-6 mb-3">
+                                <div class="col-md-6 mb-3" data-tour="request-priority">
                                     <label class="form-label" for="createPriority">Aciliyet</label>
                                     <select id="createPriority" class="form-select" [(ngModel)]="createPriorityId" name="priorityId">
                                         @for (priority of activePriorities; track priority.id) {
@@ -540,7 +547,7 @@
                                 </div>
                             }
                         </div>
-                        <div class="mb-3">
+                        <div class="mb-3" data-tour="request-subject">
                             <label class="form-label" for="createSubject">Konu</label>
                             <input id="createSubject" type="text" class="form-control" [maxlength]="subjectMaxLength" [class.is-invalid]="!!subjectError"
                                    [disabled]="!canEnterSubject()" [(ngModel)]="form.subject" (ngModelChange)="onSubjectChange()"
@@ -572,7 +579,7 @@
                             </div>
                         }
 
-                        <div class="mb-3">
+                        <div class="mb-3" data-tour="request-description">
                             <label class="form-label" for="createDescription">Açıklama</label>
                             @if (selectedCategoryHint) {
                                 <div class="ur-hint mb-2"><i class="fa-regular fa-circle-question me-1"></i>{{ selectedCategoryHint }}</div>
@@ -603,7 +610,7 @@
                         </div>
 
                         <!-- Talepte birden çok iş varsa maddeler; talep açılınca detaydaki Kontrol Listesi'ne geçer -->
-                        <div class="mb-3">
+                        <div class="mb-3" data-tour="request-checklist">
                             <label class="form-label" for="createChecklistInput">
                                 Kontrol Listesi <span class="sa-muted fw-normal">(isteğe bağlı)</span>
                             </label>
@@ -638,7 +645,7 @@
                             }
                         </div>
 
-                        <div class="mb-3">
+                        <div class="mb-3" data-tour="request-page-url">
                             <label class="form-label" for="createPageUrl">
                                 Sorunun Yaşandığı Sayfa <span class="sa-muted fw-normal">(isteğe bağlı)</span>
                             </label>
@@ -654,13 +661,13 @@
                         </div>
 
                         @if (contactOptions) {
-                            <div class="mb-3">
+                            <div class="mb-3" data-tour="request-contact">
                                 <app-request-contact-picker [options]="contactOptions" [(choice)]="contactChoice"
                                                             [showErrors]="saveAttempted" [disabled]="saving" />
                             </div>
                         }
 
-                        <div class="mb-1">
+                        <div class="mb-1" data-tour="request-attachments">
                             <label class="form-label" for="createAttachment">
                                 Dosya Ekleri <span class="sa-muted fw-normal">(isteğe bağlı, en çok {{ maxAttachments }})</span>
                             </label>
@@ -704,7 +711,7 @@
                 </div>
                 <div class="modal-footer flex-wrap">
                     <button type="button" class="btn btn-light" [disabled]="saving" (click)="closeModal()">Vazgeç</button>
-                    <button type="button" class="btn btn-primary" [disabled]="saving" (click)="save()">
+                    <button type="button" class="btn btn-primary" data-tour="request-submit" [disabled]="saving" (click)="save()">
                         @if (saving) {
                             <span class="spinner-border spinner-border-sm me-1" role="status"></span>Gönderiliyor...
                         } @else {

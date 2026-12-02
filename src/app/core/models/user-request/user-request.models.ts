@@ -74,6 +74,13 @@ export interface UserRequest extends UserRequestActivityInfo, UserRequestContact
     priorityColorCode?: string | null;
     // Talep açanın verdiği, sorunun yaşandığı sayfanın adresi (isteğe bağlı)
     pageUrl?: string | null;
+    // Kısa bağlantı kodu (/t/{kod}); eski API'de ya da kodu henüz verilmemiş talepte gelmez (bkz. utils/request-short-link.ts)
+    shortCode?: string | null;
+}
+
+/** Kısa bağlantının (UserRequestLinks/{kod}) çözüldüğü talep. */
+export interface UserRequestShortLinkResponse {
+    requestId: string;
 }
 
 export interface UserRequestResponse extends UserRequestActivityInfo, UserRequestContactInfo, UserRequestAreaInfo, UserRequestCompanyPriorityInfo {

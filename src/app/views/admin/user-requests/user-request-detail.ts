@@ -67,6 +67,7 @@ import { contactLink, findContactMethod, RequestContactMethodInfo } from '@/app/
 import { filterMentionCandidates, findMentionQuery, insertMention } from '@/app/utils/request-mention.utils';
 import { TypingEmitter, TypingIndicator } from '@/app/utils/request-typing';
 import { outsideHoursDetailNotice } from '@/app/utils/working-hours';
+import { requestShareUrl } from '@/app/utils/request-short-link';
 import { WorkingHoursService } from '@core/services/working-hours.service';
 
 // Mesaj ve iç not "ReceiveRequestMessage" ile ayrıca gelir; anlık olaylardan bunlar dışındakiler (durum değişikliği,
@@ -1031,8 +1032,9 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         this.router.navigate(['/admin/claude-sessions', session.id]);
     }
 
+    // Kısa bağlantı (/t/{kod}); talebin kodu yoksa detayın adresi
     async copyRequestLink(): Promise<void> {
-        const url = window.location.origin + this.router.serializeUrl(this.router.createUrlTree(['/admin/user-requests', this.requestId]));
+        const url = requestShareUrl(window.location.origin, this.requestId, this.request?.shortCode);
         await this.copy(url, 'Talep bağlantısı kopyalandı.');
     }
 

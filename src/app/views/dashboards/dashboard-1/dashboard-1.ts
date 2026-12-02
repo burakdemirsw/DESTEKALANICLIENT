@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import { WelcomeSplash } from '@app/components/welcome-splash/welcome-splash';
+import { GuidedTourStart } from '@app/components/guided-tour/guided-tour-start';
 import { UserRequestsService } from '@core/services/user-requests.service';
 import { UserMenuService } from '@core/services/user-menu.service';
 import { AuthStateService } from '@core/services/auth-state.service';
@@ -85,7 +86,7 @@ const LIST_URL = ['/admin/user-requests'];
 
 @Component({
     selector: 'app-dashboard-1',
-    imports: [CommonModule, FormsModule, RouterLink, WelcomeSplash],
+    imports: [CommonModule, FormsModule, RouterLink, WelcomeSplash, GuidedTourStart],
     templateUrl: './dashboard-1.html',
     styleUrl: './dashboard-1.scss',
 })

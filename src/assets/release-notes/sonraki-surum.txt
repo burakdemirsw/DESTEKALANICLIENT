@@ -15,3 +15,11 @@ Roller
 - Temsilciler de talep sorumlusu olarak seçilebilir ve taleplere atanabilir.
 - Menüler, roller, sistem logları, mail ve dosya depolama ayarları gibi tüm sistemi etkileyen ekranlar yalnız platform
   yöneticisine açık.
+
+Anasayfa
+- "Talep Nasıl Açılır?" düğmesi eklendi: ekran kararır, talep formundaki alanlar sırayla gösterilip ne yazılacağı
+  anlatılır. İleri / Geri ile adımlar arasında gezilir, istenen anda kapatılabilir.
+
+Destek Taleplerim
+- "Yeni Talep" düğmesinin yanına "Nasıl açılır?" düğmesi eklendi: talep formu adım adım tanıtılır; gösterilen alan
+  tur sürerken doldurulabilir.

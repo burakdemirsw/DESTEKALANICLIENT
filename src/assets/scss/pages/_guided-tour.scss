@@ -1,0 +1,153 @@
+//
+// _guided-tour.scss
+// Yardım turları ("Talep Nasıl Açılır?", components/guided-tour): ekran kararır, sıradaki alan tema rengiyle
+// çerçevelenir, yanında açıklama kartı durur. Tek vurgu rengi (tema rengi) + gri tonlar; gradyan yok.
+//
+
+// Bootstrap modalının (1055) ve bildirimlerin (1060) üstünde, ekran koruyucunun (_brand-showcase) altında
+$gt-z-index: 1095;
+
+.gt-overlay {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: $gt-z-index;
+    // Yalnız karartma (.gt-dim) tıklamayı yakalar; delikten alttaki alana tıklanır
+    pointer-events: none;
+}
+
+.gt-dim {
+    fill: rgba(9, 9, 11, 0.6);
+    pointer-events: auto;
+}
+
+.gt-ring {
+    fill: none;
+    stroke: var(--#{$prefix}primary);
+    stroke-width: 2;
+    pointer-events: none;
+}
+
+.gt-popover {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: $gt-z-index + 1;
+    width: min(340px, calc(100vw - 24px));
+    padding: 0.75rem 1rem 1rem;
+    background: var(--#{$prefix}secondary-bg);
+    color: var(--#{$prefix}body-color);
+    border: 1px solid var(--#{$prefix}border-color);
+    border-radius: 10px;
+
+    // İlk konum ölçülene kadar sol üstte görünmesin
+    &:not(.is-placed) {
+        visibility: hidden;
+    }
+}
+
+.gt-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+}
+
+.gt-counter {
+    color: var(--#{$prefix}secondary-color);
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+// Dokunma alanı en az 36px
+.gt-close {
+    flex: 0 0 auto;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-right: -0.5rem;
+    padding: 0;
+}
+
+.gt-title {
+    margin: 0 0 0.375rem;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.gt-text {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.gt-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.875rem;
+
+    .btn {
+        min-height: 2.25rem;
+    }
+}
+
+.gt-waiting {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: $gt-z-index + 1;
+    display: flex;
+    padding: 0.75rem;
+    background: var(--#{$prefix}secondary-bg);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+}
+
+// Başlıkta ana düğmeyle birlikte duran tur düğmesi (Destek Taleplerim: "Nasıl açılır?" + "Yeni Talep");
+// telefonda ikisi aynı satırda kalır, ana düğme kalan genişliği alır.
+.gt-start-group {
+    display: flex;
+    gap: 0.5rem;
+}
+
+@media (max-width: 575.98px) {
+    // Telefonda alttan açılan panel; alan ekranın altındaysa üste alınır (.gt-popover-top)
+    .gt-popover {
+        top: auto;
+        right: 0;
+        bottom: 0;
+        width: auto;
+        padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+        border-width: 1px 0 0;
+        border-radius: 12px 12px 0 0;
+
+        &.gt-popover-top {
+            top: 0;
+            bottom: auto;
+            padding-top: calc(0.75rem + env(safe-area-inset-top));
+            padding-bottom: 1rem;
+            border-width: 0 0 1px;
+            border-radius: 0 0 12px 12px;
+        }
+    }
+
+    .gt-actions .btn {
+        flex: 1 1 0;
+    }
+
+    .sa-head-actions > .gt-start-group {
+        width: 100%;
+    }
+
+    .gt-start-group > .btn-primary {
+        flex: 1 1 auto;
+    }
+
+    .gt-start-group > .gt-start-btn {
+        flex: 0 0 auto;
+        min-width: 2.5rem;
+    }
+}

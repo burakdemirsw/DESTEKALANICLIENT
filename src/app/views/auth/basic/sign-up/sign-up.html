@@ -57,8 +57,8 @@
                 </div>
 
                 <div class="register-header">
-                    <h2>Hesap Oluştur ✨</h2>
-                    <p>Bilgilerinizi girerek hemen başlayın</p>
+                    <h2>Müşteri Hesabı Oluştur</h2>
+                    <p>Destek talebi açmak için bilgilerinizi girin</p>
                 </div>
 
                 @if (errorMessage) {
@@ -122,6 +122,9 @@
                             </button>
                         </div>
                         <app-password-strength-bar [password]="password"></app-password-strength-bar>
+                        @if (submitted && passwordError) {
+                            <div class="field-error">{{ passwordError }}</div>
+                        }
                     </div>
 
                     <label class="custom-checkbox">
@@ -150,6 +153,10 @@
                 <p class="signin-text">
                     Zaten hesabınız var mı?
                     <a routerLink="/auth/sign-in">Giriş Yap</a>
+                </p>
+                <p class="signin-text signin-text--firm">
+                    Firmanız için kullanmak mı istiyorsunuz?
+                    <a [routerLink]="firmCta.path" [queryParams]="firmCta.query">{{ firmCta.label }}</a>
                 </p>
             </div>
 

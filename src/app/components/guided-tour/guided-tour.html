@@ -1,0 +1,44 @@
+@if (tour.running()) {
+    <!-- Karartma: delikteki (sıradaki) alan tıklanabilir kalır, karartılan yer tıklamayı yutar -->
+    <svg class="gt-overlay" aria-hidden="true" focusable="false">
+        <path #dimPath class="gt-dim" fill-rule="evenodd" d="M-10 -10H100000V100000H-10Z" />
+        <rect #ring class="gt-ring" visibility="hidden" />
+    </svg>
+
+    @if (tour.view(); as view) {
+        <div #popover class="gt-popover" role="dialog" aria-modal="false" aria-labelledby="gtTitle" aria-describedby="gtText">
+            <div class="gt-head">
+                <span class="gt-counter">
+                    {{ view.tourTitle }} ·
+                    @if (view.total) {
+                        {{ view.number }} / {{ view.total }}
+                    } @else {
+                        {{ view.number }}. adım
+                    }
+                </span>
+                <button type="button" class="btn-close gt-close" aria-label="Turu kapat" title="Turu kapat (Esc)" (click)="tour.end()"></button>
+            </div>
+            <h2 id="gtTitle" class="gt-title">{{ view.step.title }}</h2>
+            <p id="gtText" class="gt-text">{{ view.step.text }}</p>
+            <div class="gt-actions">
+                <button type="button" class="btn btn-light" [disabled]="!view.canPrev" (click)="tour.prev()">
+                    <i class="fa-solid fa-arrow-left me-1"></i>Geri
+                </button>
+                <button #nextButton type="button" class="btn btn-primary" (click)="tour.next()">
+                    @if (view.isLast) {
+                        Bitir
+                    } @else {
+                        İleri<i class="fa-solid fa-arrow-right ms-1"></i>
+                    }
+                </button>
+            </div>
+        </div>
+    } @else {
+        <div class="gt-waiting" role="status">
+            <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+            <span class="visually-hidden">Sonraki adım hazırlanıyor</span>
+        </div>
+    }
+}
+
+<div class="visually-hidden" aria-live="polite">{{ announcement() }}</div>

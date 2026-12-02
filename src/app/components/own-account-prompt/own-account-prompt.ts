@@ -4,6 +4,7 @@ import { OwnAccountPromptService, normalizeEmail } from '@core/services/own-acco
 import { UsersService } from '@core/services/users.service';
 import { CreateOwnAccountRequest } from '@core/models/user/user.models';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
+import { describeNewPasswordError } from '@/app/utils/password-policy';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CODE_PATTERN = /^\d{6}$/;
@@ -84,7 +85,7 @@ export class OwnAccountPrompt implements OnInit, OnDestroy {
     }
 
     get passwordError(): string {
-        return this.form.password ? '' : 'Şifre zorunludur.';
+        return describeNewPasswordError(this.form.password);
     }
 
     get isFormValid(): boolean {

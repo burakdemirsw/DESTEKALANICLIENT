@@ -22,6 +22,8 @@ import {
 import { PAGE_SIZE_OPTIONS, DEFAULT_PAGE_SIZE } from '@/app/constants';
 import { RowActions } from '@app/components/row-actions/row-actions';
 import { UserPasswordResetModal } from '@app/components/user-password-reset-modal/user-password-reset-modal';
+import { PasswordStrengthBar } from '@app/components/password-strength-bar';
+import { describeNewPasswordError } from '@/app/utils/password-policy';
 
 interface AddressOption {
     id: string;
@@ -41,7 +43,7 @@ interface UserFormModel {
 
 @Component({
     selector: 'app-company-detail-page',
-    imports: [CommonModule, RouterModule, FormsModule, RowActions, UserPasswordResetModal],
+    imports: [CommonModule, RouterModule, FormsModule, RowActions, UserPasswordResetModal, PasswordStrengthBar],
     templateUrl: './company-detail.html',
     styleUrls: ['./company-detail.scss'],
 })
@@ -583,6 +585,12 @@ export class CompanyDetailPage implements OnInit, OnDestroy {
 
         if (this.userModalMode === 'create' && (!this.userForm.email.trim() || !this.userForm.password.trim())) {
             this.errorMessage = 'E-posta ve şifre zorunludur.';
+            return;
+        }
+
+        const passwordError = this.userModalMode === 'create' ? describeNewPasswordError(this.userForm.password) : '';
+        if (passwordError) {
+            this.errorMessage = passwordError;
             return;
         }
 

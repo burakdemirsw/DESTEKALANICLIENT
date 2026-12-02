@@ -32,7 +32,7 @@ export function isPasswordValid(password: string): boolean {
  * girişte şifre yenileme) yeni şifrenin ondan farklı olması da istenir.
  */
 export function describeNewPasswordError(newPassword: string, currentPassword = ''): string {
-    if (!newPassword.trim()) return 'Yeni şifre zorunludur.';
+    if (!newPassword.trim()) return 'Şifre zorunludur.';
     if (newPassword.length > PASSWORD_MAX_LENGTH) return `Şifre en çok ${PASSWORD_MAX_LENGTH} karakter olabilir.`;
     const missing = checkPasswordRules(newPassword).filter(rule => !rule.ok).map(rule => rule.label.toLocaleLowerCase('tr-TR'));
     if (missing.length) return `Şifrede eksik: ${missing.join(', ')}.`;

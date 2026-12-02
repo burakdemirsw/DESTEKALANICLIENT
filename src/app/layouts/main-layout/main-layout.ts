@@ -6,6 +6,7 @@ import {LayoutStoreService} from '@core/services/layout-store.service';
 import {RequestActivityNotifierService} from '@core/services/request-activity-notifier.service';
 import {OwnAccountPrompt} from '@app/components/own-account-prompt/own-account-prompt';
 import {IdleScreensaver} from '@app/components/idle-screensaver/idle-screensaver';
+import {GuidedTourOverlay} from '@app/components/guided-tour/guided-tour';
 
 @Component({
     selector: 'app-main-layout',
@@ -15,6 +16,7 @@ import {IdleScreensaver} from '@app/components/idle-screensaver/idle-screensaver
         HorizontalLayout,
         OwnAccountPrompt,
         IdleScreensaver,
+        GuidedTourOverlay,
     ],
     templateUrl: './main-layout.html',
 })
