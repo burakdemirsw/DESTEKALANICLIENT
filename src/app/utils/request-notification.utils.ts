@@ -1,4 +1,6 @@
 import { UserRequestNotification } from '@/app/core/models/user-request/user-request-notification.models';
+import { appLocale } from '@core/i18n/language';
+import { t } from '@core/i18n/translate';
 import { formatDateTime, getRelativeTimeLabel, toDateKey, toTime } from './support-request.utils';
 
 // Talep bildirimlerinin (zil paneli ve köşede çıkan anlık bildirim) ortak görünüm yardımcıları.
@@ -40,14 +42,15 @@ export interface NotificationGroup {
 
 const GROUP_LABELS = ['Bugün', 'Dün', 'Daha Önce'] as const;
 
-// Bildirimleri Bugün / Dün / Daha Önce başlıkları altında toplar; grup içinde API'nin sırası korunur, boş grup dönmez
+// Bildirimleri Bugün / Dün / Daha Önce başlıkları altında toplar; grup içinde API'nin sırası korunur, boş grup dönmez.
+// Grubun label'ı seçili dildedir; zaman etiketi Türkçe sabitle (GROUP_LABELS) karşılaştırılır.
 export function groupNotificationsByDay(items: UserRequestNotification[], now = new Date()): NotificationGroup[] {
     const todayKey = toDateKey(now);
     const yesterday = new Date(now);
     yesterday.setDate(now.getDate() - 1);
     const yesterdayKey = toDateKey(yesterday);
 
-    const groups: NotificationGroup[] = GROUP_LABELS.map(label => ({ label, rows: [] }));
+    const groups: NotificationGroup[] = GROUP_LABELS.map(label => ({ label: t(label), rows: [] }));
     for (const notification of items) {
         const time = toTime(notification.createdDate);
         const dayKey = time ? toDateKey(new Date(time)) : '';
@@ -67,7 +70,7 @@ export function groupNotificationsByDay(items: UserRequestNotification[], now = 
 function getTimeLabel(value: string, groupLabel: string): string {
     if (groupLabel === 'Bugün') return getRelativeTimeLabel(value);
     if (groupLabel === 'Dün') {
-        return new Date(toTime(value)).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        return new Date(toTime(value)).toLocaleTimeString(appLocale(), { hour: '2-digit', minute: '2-digit' });
     }
     return formatDateTime(value);
 }

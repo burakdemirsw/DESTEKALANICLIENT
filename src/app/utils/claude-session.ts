@@ -6,6 +6,8 @@ import {
     ClaudeSessionStatus,
 } from '@core/models/claude-session/claude-session.models';
 import { UserRequest, UserRequestMessageResponse } from '@core/models/user-request/user-request.models';
+import { t } from '@core/i18n/translate';
+import { appLocale } from '@core/i18n/language';
 
 export const CLAUDE_STATUS_TEXT: Record<ClaudeSessionStatus, string> = {
     idle: 'Hazır',
@@ -47,7 +49,8 @@ const TOOL_LABELS: Record<string, string> = {
 };
 
 export function claudeToolLabel(name: string): string {
-    return TOOL_LABELS[name] ?? name;
+    const label = TOOL_LABELS[name];
+    return label ? t(label) : name;
 }
 
 type ToolInput = Record<string, unknown> | null | undefined;
@@ -87,12 +90,12 @@ export function claudeToolSections(name: string, input: ToolInput): ClaudeToolSe
     if (!input || name === 'TodoWrite') return [];
     if (name === 'Edit' && input['old_string'] !== undefined) {
         return [
-            { label: 'Eski', text: text(input['old_string']), tone: 'removed' },
-            { label: 'Yeni', text: text(input['new_string']), tone: 'added' },
+            { label: t('Eski'), text: text(input['old_string']), tone: 'removed' },
+            { label: t('Yeni'), text: text(input['new_string']), tone: 'added' },
         ];
     }
     if (name === 'Write' && input['content'] !== undefined) {
-        return [{ label: 'İçerik', text: text(input['content']), tone: 'added' }];
+        return [{ label: t('İçerik'), text: text(input['content']), tone: 'added' }];
     }
     if (name === 'ExitPlanMode' && text(input['plan'])) {
         return [{ label: '', text: text(input['plan']), tone: 'prose' }];
@@ -122,11 +125,13 @@ export function splitClaudeText(value: string): ClaudeTextSegment[] {
 
 export function formatClaudeDuration(ms: number): string {
     const seconds = Math.round(ms / 1000);
-    return seconds < 60 ? `${seconds} sn` : `${Math.floor(seconds / 60)} dk ${seconds % 60} sn`;
+    return seconds < 60
+        ? t('{seconds} sn', { seconds })
+        : t('{minutes} dk {seconds} sn', { minutes: Math.floor(seconds / 60), seconds: seconds % 60 });
 }
 
 export function formatClaudeTokens(tokens: number): string {
-    return new Intl.NumberFormat('tr-TR').format(tokens);
+    return new Intl.NumberFormat(appLocale()).format(tokens);
 }
 
 const line = (label: string, value: string | null | undefined): string => (value?.trim() ? `${label}: ${value.trim()}\n` : '');

@@ -1,3 +1,5 @@
+import { t } from '@core/i18n/translate';
+
 // Talep detayında "yazıyor" bilgisi. Kayda geçmez: yazan kişi yazdıkça sunucuya "yazıyor" gönderilir, sunucu talebi o an
 // açık tutan diğer kişilere iletir. Süreler burada tek yerdedir.
 
@@ -64,7 +66,7 @@ export class TypingIndicator {
             return;
         }
 
-        this.names.set(key, userName.trim() || 'Karşı taraf');
+        this.names.set(key, userName.trim() || t('Karşı taraf'));
         this.clearTimer(key);
         this.timers.set(key, setTimeout(() => this.clear(key), TYPING_EXPIRE_MS));
         this.refreshLabel();
@@ -94,8 +96,8 @@ export class TypingIndicator {
     private refreshLabel(): void {
         const names = [...this.names.values()];
         if (names.length === 0) this.label = '';
-        else if (names.length === 1) this.label = `${names[0]} yazıyor`;
-        else if (names.length === 2) this.label = `${names[0]} ve ${names[1]} yazıyor`;
-        else this.label = 'Birkaç kişi yazıyor';
+        else if (names.length === 1) this.label = t('{name} yazıyor', { name: names[0] });
+        else if (names.length === 2) this.label = t('{first} ve {second} yazıyor', { first: names[0], second: names[1] });
+        else this.label = t('Birkaç kişi yazıyor');
     }
 }

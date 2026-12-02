@@ -2,10 +2,39 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MailSettingsService } from '@/app/core/services/mail-settings.service';
-import { MailSetting, CreateMailSettingRequest, UpdateMailSettingRequest } from '@/app/core/models/mail/mail.models';
+import {
+    MailSetting,
+    CreateMailSettingRequest,
+    UpdateMailSettingRequest,
+    MailInboundSettings,
+} from '@/app/core/models/mail/mail.models';
 import { RowActions } from '@app/components/row-actions/row-actions';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
 import { ConfirmModal } from '@app/components/confirm-modal';
+import { DEFAULT_IMAP_PORT, deriveImapAddress, describeImapError } from '@/app/utils/mail-inbound';
+
+interface MailSettingForm extends MailInboundSettings {
+    userName: string;
+    password: string;
+    applicationPassword: string;
+    smtpAddress: string;
+    smtpPort: number;
+    isFirst: boolean;
+    isBlocked: boolean;
+}
+
+const emptyForm = (): MailSettingForm => ({
+    userName: '',
+    password: '',
+    applicationPassword: '',
+    smtpAddress: '',
+    smtpPort: 587,
+    isFirst: false,
+    isBlocked: false,
+    inboundEnabled: false,
+    imapAddress: null,
+    imapPort: null,
+});
 
 @Component({
     selector: 'app-mail-settings-page',
@@ -13,23 +42,39 @@ import { ConfirmModal } from '@app/components/confirm-modal';
     templateUrl: './mail-settings.html',
 })
 export class MailSettingsPage implements OnInit {
+    readonly defaultImapPort = DEFAULT_IMAP_PORT;
+
     settings: MailSetting[] = [];
     loading = false;
     showModal = false;
     editMode = false;
+    saving = false;
     selectedSetting: MailSetting | null = null;
 
-    form: any = {
-        userName: '',
-        password: '',
-        applicationPassword: '',
-        smtpAddress: '',
-        smtpPort: 587,
-        isFirst: false,
-        isBlocked: false,
-    };
+    form: MailSettingForm = emptyForm();
 
     constructor(private mailService: MailSettingsService) {}
+
+    // Gelen yanıtlar: IMAP sunucusu boş bırakılırsa SMTP adresinden tahmin edilen
+    get imapPlaceholder(): string {
+        return deriveImapAddress(this.form.smtpAddress) ?? 'imap.ornek.com';
+    }
+
+    get imapError(): string | null {
+        if (!this.form.inboundEnabled) return null;
+        if (!this.form.imapAddress?.trim() && !deriveImapAddress(this.form.smtpAddress)) {
+            return 'SMTP adresinden tahmin edilemiyor; IMAP sunucusunu yazın.';
+        }
+        return describeImapError(this.form.imapAddress, this.form.imapPort);
+    }
+
+    private inboundFields(): MailInboundSettings {
+        return {
+            inboundEnabled: this.form.inboundEnabled,
+            imapAddress: this.form.imapAddress?.trim() || null,
+            imapPort: this.form.imapPort ?? null,
+        };
+    }
 
     // Bildirim e-postaları varsayılan (ilk sıradaki) ve aktif ayarla gönderilir; yoksa hiç mail gitmez
     get hasActiveDefault(): boolean {
@@ -65,7 +110,7 @@ export class MailSettingsPage implements OnInit {
     openCreate(): void {
         this.editMode = false;
         this.selectedSetting = null;
-        this.form = { userName: '', password: '', applicationPassword: '', smtpAddress: '', smtpPort: 587, isFirst: false, isBlocked: false };
+        this.form = emptyForm();
         this.showModal = true;
     }
 
@@ -80,11 +125,16 @@ export class MailSettingsPage implements OnInit {
             smtpPort: setting.smtpPort,
             isFirst: setting.isFirst,
             isBlocked: setting.isBlocked,
+            inboundEnabled: setting.inboundEnabled ?? false,
+            imapAddress: setting.imapAddress ?? null,
+            imapPort: setting.imapPort ?? null,
         };
         this.showModal = true;
     }
 
     async save(): Promise<void> {
+        if (this.saving || this.imapError) return;
+        this.saving = true;
         try {
             if (this.editMode && this.selectedSetting) {
                 const req: UpdateMailSettingRequest = {
@@ -95,6 +145,7 @@ export class MailSettingsPage implements OnInit {
                     smtpPort: this.form.smtpPort,
                     isFirst: this.form.isFirst,
                     isBlocked: this.form.isBlocked,
+                    ...this.inboundFields(),
                 };
                 await this.mailService.update(this.selectedSetting.id, req);
             } else {
@@ -105,13 +156,17 @@ export class MailSettingsPage implements OnInit {
                     smtpAddress: this.form.smtpAddress,
                     smtpPort: this.form.smtpPort,
                     isFirst: this.form.isFirst,
+                    ...this.inboundFields(),
                 };
                 await this.mailService.create(req);
             }
             this.showModal = false;
+            showToast('success', 'Mail ayarı kaydedildi.');
             await this.loadSettings();
         } catch (err) {
-            console.error('Save error:', err);
+            showToast('error', describeHttpError(err) || 'Mail ayarı kaydedilemedi.');
+        } finally {
+            this.saving = false;
         }
     }
 

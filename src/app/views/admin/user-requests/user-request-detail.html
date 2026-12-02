@@ -237,9 +237,14 @@
                                             }
                                         }
 
-                                        <!-- Düzenleme bilgisi herkese; görüldü işareti yalnız mesajı gönderen tarafa gösterilir -->
-                                        @if (msg.isEdited || isOwnSideMessage(msg)) {
+                                        <!-- E-posta yanıtı ve düzenleme bilgisi herkese; görüldü işareti yalnız mesajı gönderen tarafa gösterilir -->
+                                        @if (msg.isFromEmail || msg.isEdited || isOwnSideMessage(msg)) {
                                             <div class="td-msg-foot">
+                                                @if (msg.isFromEmail) {
+                                                    <span class="td-msg-edited" title="Müşterinin bildirim e-postasına verdiği yanıttan eklendi">
+                                                        <i class="fa-regular fa-envelope me-1" aria-hidden="true"></i>E-posta ile
+                                                    </span>
+                                                }
                                                 @if (msg.isEdited) {
                                                     <span class="td-msg-edited">
                                                         <i class="fa-solid fa-pen me-1" aria-hidden="true"></i>Düzenlendi@if (msg.editedDate) {<span> · {{ formatDate(msg.editedDate) }}</span>}@if (hasAdminRole && msg.editedByUserName) {<span> · {{ msg.editedByUserName }}</span>}

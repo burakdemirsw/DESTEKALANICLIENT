@@ -35,6 +35,7 @@
                                     <th>SMTP Port</th>
                                     <th>Varsayılan</th>
                                     <th>Durum</th>
+                                    <th>Gelen Yanıtlar</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -64,9 +65,29 @@
                                                 {{ setting.isBlocked ? 'Engelli' : 'Aktif' }}
                                             </span>
                                         </td>
+                                        <td>
+                                            <!-- Müşterinin e-posta yanıtları talebe ekleniyor mu; yalnız varsayılan ve aktif ayarda çalışır -->
+                                            @if (setting.inboundEnabled) {
+                                                <div>Açık</div>
+                                                @if (setting.inboundLastError) {
+                                                    <small class="text-danger d-block text-break">
+                                                        <i class="fa-solid fa-triangle-exclamation me-1"></i>{{ setting.inboundLastError }}
+                                                    </small>
+                                                } @else if (setting.inboundLastCheckDate) {
+                                                    <small class="text-muted">Son kontrol: {{ setting.inboundLastCheckDate | date: 'dd.MM.yyyy HH:mm' }}</small>
+                                                } @else if (setting.isFirst && !setting.isBlocked) {
+                                                    <small class="text-muted">Bir dakika içinde okunmaya başlar.</small>
+                                                }
+                                                @if (!setting.isFirst || setting.isBlocked) {
+                                                    <small class="text-muted d-block">Yalnız varsayılan ve aktif ayarda çalışır.</small>
+                                                }
+                                            } @else {
+                                                <span class="text-muted">Kapalı</span>
+                                            }
+                                        </td>
                                     </tr>
                                 } @empty {
-                                    <tr><td colspan="6" class="text-center text-muted">Mail ayarı bulunamadı.</td></tr>
+                                    <tr><td colspan="7" class="text-center text-muted">Mail ayarı bulunamadı.</td></tr>
                                 }
                             </tbody>
                         </table>
@@ -79,7 +100,7 @@
 
 @if (showModal) {
     <div class="modal fade show d-block" tabindex="-1" style="background: rgba(0,0,0,0.5)">
-        <div class="modal-dialog">
+        <div class="modal-dialog modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">{{ editMode ? 'Mail Ayarı Düzenle' : 'Yeni Mail Ayarı' }}</h5>
@@ -117,11 +138,49 @@
                                 <label class="form-check-label" for="mailBlocked">Engelli</label>
                             </div>
                         }
+
+                        <!-- Gelen yanıtlar: müşterinin bildirim e-postasına verdiği yanıt talebe eklenir (IMAP) -->
+                        <div class="border-top pt-3">
+                            <div class="form-check form-switch mb-1">
+                                <input class="form-check-input" type="checkbox" role="switch" [(ngModel)]="form.inboundEnabled"
+                                       name="inboundEnabled" id="mailInbound">
+                                <label class="form-check-label" for="mailInbound">Müşterinin e-postayla verdiği yanıtları talebe ekle</label>
+                            </div>
+                            <p class="text-muted small mb-3">
+                                Talep sahibine giden maillerin konusuna talep kodu (ör. [#Ab3dEf7h]) eklenir. Müşteri maili
+                                yanıtlayınca yanıtı dakikada bir bu hesabın gelen kutusundan okunur ve talebe mesaj olarak
+                                eklenir; kutudaki mailler silinmez, taşınmaz. Yalnız varsayılan ve aktif ayarda çalışır.
+                                Gmail'de uygulama şifresi gerekir.
+                            </p>
+                            @if (form.inboundEnabled) {
+                                <div class="row g-3">
+                                    <div class="col-12 col-sm-8">
+                                        <label class="form-label" for="mailImapAddress">IMAP Sunucusu</label>
+                                        <input type="text" class="form-control" id="mailImapAddress" name="imapAddress"
+                                               [(ngModel)]="form.imapAddress" [placeholder]="imapPlaceholder" maxlength="200">
+                                    </div>
+                                    <div class="col-12 col-sm-4">
+                                        <label class="form-label" for="mailImapPort">IMAP Port</label>
+                                        <input type="number" class="form-control" id="mailImapPort" name="imapPort"
+                                               [(ngModel)]="form.imapPort" [placeholder]="defaultImapPort" min="1" max="65535">
+                                    </div>
+                                </div>
+                                <small class="text-muted d-block mt-1">Boş bırakılırsa sunucu SMTP adresinden tahmin edilir, port {{ defaultImapPort }} olur.</small>
+                                @if (imapError) {
+                                    <small class="text-danger d-block mt-1">{{ imapError }}</small>
+                                }
+                            }
+                        </div>
                     </form>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-light" (click)="closeModal()">İptal</button>
-                    <button type="button" class="btn btn-primary" (click)="save()">{{ editMode ? 'Güncelle' : 'Kaydet' }}</button>
+                    <button type="button" class="btn btn-light" (click)="closeModal()">Vazgeç</button>
+                    <button type="button" class="btn btn-primary" [disabled]="saving || !!imapError" (click)="save()">
+                        @if (saving) {
+                            <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                        }
+                        {{ editMode ? 'Güncelle' : 'Kaydet' }}
+                    </button>
                 </div>
             </div>
         </div>

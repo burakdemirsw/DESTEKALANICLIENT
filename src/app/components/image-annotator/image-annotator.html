@@ -3,35 +3,35 @@
         <div class="modal-content">
             <div class="modal-header">
                 <div class="ia-heading">
-                    <h5 class="modal-title" id="iaTitle">Resmin Üzerine Çiz</h5>
+                    <h5 class="modal-title" id="iaTitle">{{ 'Resmin Üzerine Çiz' | t }}</h5>
                     <div class="ia-file" [title]="source.name">{{ source.name }}</div>
                 </div>
-                <button type="button" class="btn-close" aria-label="Kapat" [disabled]="busy" (click)="cancel()"></button>
+                <button type="button" class="btn-close" [attr.aria-label]="'Kapat' | t" [disabled]="busy" (click)="cancel()"></button>
             </div>
             <div class="modal-body">
-                <div class="ia-toolbar" role="toolbar" aria-label="Çizim araçları">
-                    <div class="btn-group" role="group" aria-label="Araç">
+                <div class="ia-toolbar" role="toolbar" [attr.aria-label]="'Çizim araçları' | t">
+                    <div class="btn-group" role="group" [attr.aria-label]="'Araç' | t">
                         @for (item of tools; track item.tool) {
                             <button type="button" class="btn ia-btn" [class.btn-soft-primary]="tool === item.tool" [class.btn-light]="tool !== item.tool"
-                                    [attr.aria-pressed]="tool === item.tool" [title]="item.label" [attr.aria-label]="item.label"
+                                    [attr.aria-pressed]="tool === item.tool" [title]="item.label | t" [attr.aria-label]="item.label | t"
                                     [disabled]="busy || !loaded" (click)="selectTool(item.tool)">
-                                <i [class]="item.icon"></i><span class="d-none d-xl-inline ms-1">{{ item.label }}</span>
+                                <i [class]="item.icon"></i><span class="d-none d-xl-inline ms-1">{{ item.label | t }}</span>
                             </button>
                         }
                     </div>
 
                     @if (tool !== 'eraser') {
-                        <div class="ia-colors" role="radiogroup" aria-label="Renk">
+                        <div class="ia-colors" role="radiogroup" [attr.aria-label]="'Renk' | t">
                             @for (color of colors; track color.value) {
                                 <button type="button" class="ia-color" role="radio" [class.is-active]="currentColor === color.value"
-                                        [attr.aria-checked]="currentColor === color.value" [title]="color.label" [attr.aria-label]="color.label"
+                                        [attr.aria-checked]="currentColor === color.value" [title]="color.label | t" [attr.aria-label]="color.label | t"
                                         [style.background-color]="color.value" [disabled]="busy || !loaded" (click)="selectColor(color.value)"></button>
                             }
                         </div>
-                        <div class="btn-group" role="group" aria-label="Kalınlık">
+                        <div class="btn-group" role="group" [attr.aria-label]="'Kalınlık' | t">
                             @for (size of sizes; track size.label) {
                                 <button type="button" class="btn ia-btn" [class.btn-soft-primary]="sizeIndex === $index" [class.btn-light]="sizeIndex !== $index"
-                                        [attr.aria-pressed]="sizeIndex === $index" [title]="size.label" [attr.aria-label]="size.label + ' çizgi'"
+                                        [attr.aria-pressed]="sizeIndex === $index" [title]="size.label | t" [attr.aria-label]="'{size} çizgi' | t: { size: (size.label | t) }"
                                         [disabled]="busy || !loaded" (click)="sizeIndex = $index">
                                     <span [class]="'ia-size-dot ia-size-' + $index"></span>
                                 </button>
@@ -39,48 +39,48 @@
                         </div>
                     }
 
-                    <div class="btn-group ms-sm-auto" role="group" aria-label="Geçmiş">
-                        <button type="button" class="btn btn-light ia-btn" title="Geri Al" aria-label="Geri Al" [disabled]="busy || !canUndo" (click)="undo()">
+                    <div class="btn-group ms-sm-auto" role="group" [attr.aria-label]="'Geçmiş' | t">
+                        <button type="button" class="btn btn-light ia-btn" [title]="'Geri Al' | t" [attr.aria-label]="'Geri Al' | t" [disabled]="busy || !canUndo" (click)="undo()">
                             <i class="fa-solid fa-rotate-left"></i>
                         </button>
-                        <button type="button" class="btn btn-light ia-btn" title="Yinele" aria-label="Yinele" [disabled]="busy || !canRedo" (click)="redo()">
+                        <button type="button" class="btn btn-light ia-btn" [title]="'Yinele' | t" [attr.aria-label]="'Yinele' | t" [disabled]="busy || !canRedo" (click)="redo()">
                             <i class="fa-solid fa-rotate-right"></i>
                         </button>
-                        <button type="button" class="btn btn-light ia-btn" title="Çizimlerin tümünü sil" aria-label="Çizimlerin tümünü sil"
+                        <button type="button" class="btn btn-light ia-btn" [title]="'Çizimlerin tümünü sil' | t" [attr.aria-label]="'Çizimlerin tümünü sil' | t"
                                 [disabled]="busy || !hasShapes" (click)="clearShapes()">
-                            <i class="fa-regular fa-trash-can"></i><span class="d-none d-xl-inline ms-1">Temizle</span>
+                            <i class="fa-regular fa-trash-can"></i><span class="d-none d-xl-inline ms-1">{{ 'Temizle' | t }}</span>
                         </button>
                     </div>
                 </div>
 
                 <div class="ia-stage">
                     @if (loadError) {
-                        <div class="ia-message"><i class="fa-regular fa-image me-1"></i>Resim açılamadı; bu resmin üzerine çizilemiyor.</div>
+                        <div class="ia-message"><i class="fa-regular fa-image me-1"></i>{{ 'Resim açılamadı; bu resmin üzerine çizilemiyor.' | t }}</div>
                     } @else if (!loaded) {
-                        <div class="ia-message"><span class="spinner-border spinner-border-sm me-2" role="status"></span>Resim yükleniyor...</div>
+                        <div class="ia-message"><span class="spinner-border spinner-border-sm me-2" role="status"></span>{{ 'Resim yükleniyor...' | t }}</div>
                     }
                     <div class="ia-canvas-wrap" [hidden]="!loaded || loadError">
                         <img #image class="ia-image" [src]="imageUrl" alt="" draggable="false" (load)="onImageLoad()" (error)="onImageError()">
-                        <canvas #canvas class="ia-canvas" [class.is-eraser]="tool === 'eraser'" aria-label="Çizim alanı"
+                        <canvas #canvas class="ia-canvas" [class.is-eraser]="tool === 'eraser'" [attr.aria-label]="'Çizim alanı' | t"
                                 (pointerdown)="onPointerDown($event)" (pointerup)="onPointerEnd($event)"
                                 (pointercancel)="onPointerEnd($event)" (lostpointercapture)="onPointerEnd($event)"></canvas>
                     </div>
                 </div>
 
                 <div class="ia-hint mt-2">
-                    Sorunu kalemle ya da okla işaretleyin. Silgi dokunduğu çizimi siler; yaptığınızı Geri Al ile geri alabilirsiniz.
+                    {{ 'Sorunu kalemle ya da okla işaretleyin. Silgi dokunduğu çizimi siler; yaptığınızı Geri Al ile geri alabilirsiniz.' | t }}
                 </div>
                 @if (displayError) {
                     <div class="text-danger small mt-1">{{ displayError }}</div>
                 }
             </div>
             <div class="modal-footer flex-wrap">
-                <button type="button" class="btn btn-light" [disabled]="busy" (click)="cancel()">Vazgeç</button>
+                <button type="button" class="btn btn-light" [disabled]="busy" (click)="cancel()">{{ 'Vazgeç' | t }}</button>
                 <button type="button" class="btn btn-primary" [disabled]="busy || !loaded" (click)="save()">
                     @if (busy) {
-                        <span class="spinner-border spinner-border-sm me-1" role="status"></span>Kaydediliyor...
+                        <span class="spinner-border spinner-border-sm me-1" role="status"></span>{{ 'Kaydediliyor...' | t }}
                     } @else {
-                        <i class="fa-solid fa-check me-1"></i>Kaydet
+                        <i class="fa-solid fa-check me-1"></i>{{ 'Kaydet' | t }}
                     }
                 </button>
             </div>

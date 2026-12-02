@@ -5,7 +5,8 @@ import {
 } from '@core/models/company-contact/company-contact.models';
 
 // Talepteki iletişim yöntemleri: değerler API'deki RequestContactMethod ile aynıdır. Yeni yöntem eklenince yalnız bu
-// tabloya satır eklenir (İletişim Tipleri seçimi, yeni talep formu ve talep detayı buradan okur).
+// tabloya satır eklenir (İletişim Tipleri seçimi, yeni talep formu ve talep detayı buradan okur). Adlar Türkçe
+// tutulur, gösterildiği yerde çevrilir (`{{ method.choiceLabel | t }}`).
 export interface RequestContactMethodInfo {
     value: RequestContactMethod;
     // İletişim Tipleri ekranındaki adı

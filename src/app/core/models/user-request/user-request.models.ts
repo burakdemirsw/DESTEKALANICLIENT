@@ -194,6 +194,8 @@ export interface UserRequestMessageResponse {
     editedByUserName?: string | null;
     // Gönderenin profil fotoğrafı (avatar; yoksa baş harf gösterilir, eski API'de gelmez)
     senderPhotoUrl?: string | null;
+    // Mesaj müşterinin bildirim e-postasına verdiği yanıttan geldi ("E-posta ile"; eski API'de gelmez)
+    isFromEmail?: boolean;
 }
 
 // Mesaj metnini düzenleme (yalnız destek yöneticisi)

@@ -1,3 +1,4 @@
+import { t } from '@core/i18n/translate';
 import { isAllowedAttachment, isMediaAttachmentName, sanitizeAttachmentFileName } from './file-security';
 
 // Talep açarken ve yanıt yazarken eklenen dosyanın ortak kuralları: dosya seçme, Ctrl+V ile yapıştırma ve
@@ -17,6 +18,7 @@ export const ATTACHMENT_ACCEPT = [
     '.jpg,.jpeg,.png,.gif,.webp,.bmp,.pdf,.docx,.xlsx,.pptx,.txt,.csv,.log,.zip',
     '.mp4,.mov,.webm,.mp3,.m4a,.wav,.ogg,.opus,.aac',
 ].join(',');
+// Ekranda gösterilirken çevrilir (`| t` ya da t(ATTACHMENT_RULES_TEXT)); modül yüklenirken dil belli değildir.
 export const ATTACHMENT_RULES_TEXT =
     'Resim (JPG, PNG, WEBP, GIF, BMP), PDF, Word / Excel / PowerPoint (DOCX, XLSX, PPTX), metin (TXT, CSV, LOG), ZIP, video (MP4, MOV, WEBM) ya da ses kaydı (MP3, M4A, WAV, OGG, OPUS, AAC); en çok 5 dosya. Dosya başına en çok 5 MB, video ve ses kaydı için 50 MB; toplam en çok 100 MB. EXE gibi çalıştırılabilir dosyalar eklenemez.';
 
@@ -29,17 +31,17 @@ export function prepareAttachment(file: File): AttachmentCheck {
     const sanitizedName = sanitizeAttachmentFileName(fileName);
 
     if (!isAllowedAttachment(file.type || '', sanitizedName)) {
-        return { file: null, error: `${sanitizedName}: bu dosya türü eklenemez. ${ATTACHMENT_RULES_TEXT}` };
+        return { file: null, error: t('{name}: bu dosya türü eklenemez. {rules}', { name: sanitizedName, rules: t(ATTACHMENT_RULES_TEXT) }) };
     }
     if (file.size === 0) {
-        return { file: null, error: `${sanitizedName}: dosya boş.` };
+        return { file: null, error: t('{name}: dosya boş.', { name: sanitizedName }) };
     }
     if (isMediaAttachmentName(sanitizedName)) {
         if (file.size > MAX_MEDIA_ATTACHMENT_SIZE_BYTES) {
-            return { file: null, error: `${sanitizedName}: video / ses dosyası 50 MB'ı geçemez.` };
+            return { file: null, error: t('{name}: video / ses dosyası 50 MB'ı geçemez.', { name: sanitizedName }) };
         }
     } else if (file.size > MAX_ATTACHMENT_SIZE_BYTES) {
-        return { file: null, error: `${sanitizedName}: dosya boyutu 5 MB'ı geçemez.` };
+        return { file: null, error: t('{name}: dosya boyutu 5 MB'ı geçemez.', { name: sanitizedName }) };
     }
 
     return {
@@ -60,7 +62,7 @@ export function mergeAttachments(current: File[], incoming: File[]): { files: Fi
 
     for (const file of incoming) {
         if (files.length >= MAX_REQUEST_ATTACHMENTS) {
-            errors.push(`En çok ${MAX_REQUEST_ATTACHMENTS} dosya eklenebilir.`);
+            errors.push(t('En çok {count} dosya eklenebilir.', { count: MAX_REQUEST_ATTACHMENTS }));
             break;
         }
         const result = prepareAttachment(file);
@@ -73,7 +75,7 @@ export function mergeAttachments(current: File[], incoming: File[]): { files: Fi
 
         const totalSize = files.reduce((sum, f) => sum + f.size, 0);
         if (totalSize + prepared.size > MAX_TOTAL_ATTACHMENT_BYTES) {
-            errors.push(`${prepared.name}: birlikte gönderilen dosyaların toplamı 100 MB'ı geçemez.`);
+            errors.push(t('{name}: birlikte gönderilen dosyaların toplamı 100 MB'ı geçemez.', { name: prepared.name }));
             continue;
         }
 
@@ -93,7 +95,7 @@ export function replaceAttachment(current: File[], index: number, file: File): {
     const others = current.filter((_, i) => i !== index);
     const totalSize = others.reduce((sum, f) => sum + f.size, 0);
     if (totalSize + result.file.size > MAX_TOTAL_ATTACHMENT_BYTES) {
-        return { files: current, error: `${result.file.name}: birlikte gönderilen dosyaların toplamı 100 MB'ı geçemez.` };
+        return { files: current, error: t('{name}: birlikte gönderilen dosyaların toplamı 100 MB'ı geçemez.', { name: result.file.name }) };
     }
 
     const prepared = result.file;
@@ -144,7 +146,7 @@ export function saveAttachmentBlob(blob: Blob, fileName: string): void {
 // Ek indirme hatasının kullanıcıya gösterilecek metni. Yanıt Blob beklendiği için sunucunun hata mesajı Blob içinde gelir.
 export async function describeAttachmentDownloadError(err: unknown): Promise<string> {
     const httpError = err as { status?: number; error?: unknown } | null;
-    if (httpError?.status === 0) return 'Sunucuya bağlanılamadı.';
+    if (httpError?.status === 0) return t('Sunucuya bağlanılamadı.');
 
     if (httpError?.error instanceof Blob) {
         try {
@@ -155,9 +157,9 @@ export async function describeAttachmentDownloadError(err: unknown): Promise<str
         }
     }
 
-    if (httpError?.status === 404) return 'Dosya bulunamadı.';
-    if (httpError?.status === 403) return 'Bu dosyayı açma yetkiniz yok.';
-    return 'Dosya indirilemedi.';
+    if (httpError?.status === 404) return t('Dosya bulunamadı.');
+    if (httpError?.status === 403) return t('Bu dosyayı açma yetkiniz yok.');
+    return t('Dosya indirilemedi.');
 }
 
 export function getDroppedFiles(event: DragEvent): File[] {

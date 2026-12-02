@@ -58,6 +58,7 @@ const usedRes = [
 
 const missing = new Map();
 const untranslated = [];
+const pipeMissing = [];
 const letter = /[A-Za-zÇĞİÖŞÜçğıöşü]/;
 const turkishHint = /[ÇĞİÖŞÜçğıöşü]|\b(ve|ile|bir|için|yok|var|Kaydet|Sil|Ekle|Ara|Tamam|Kapat|Yeni|Adı|Not)\b/;
 
@@ -76,6 +77,19 @@ for (const folder of folders) {
           const line = text.slice(0, m.index).split('\n').length;
           missing.set(key, `${rel}:${line}`);
         }
+      }
+    }
+
+    // `| t` kullanan şablonun bileşeni TranslatePipe'ı import etmeli (yoksa derleme hatası)
+    if (file.endsWith('.html') && /\|\s*t\b/.test(text)) {
+      const dir = path.dirname(file);
+      const base = path.basename(file);
+      const owner = fs.readdirSync(dir)
+        .filter(f => f.endsWith('.ts') && !f.endsWith('.spec.ts'))
+        .map(f => path.join(dir, f))
+        .find(f => fs.readFileSync(f, 'utf8').includes(`'./${base}'`));
+      if (owner && !/\bTranslatePipe\b/.test(fs.readFileSync(owner, 'utf8'))) {
+        pipeMissing.push(path.relative(root, owner).replace(/\\/g, '/'));
       }
     }
 
@@ -104,7 +118,7 @@ for (const folder of folders) {
 }
 
 if (asJson) {
-  console.log(JSON.stringify({ missing: [...missing].map(([key, at]) => ({ key, at })), duplicates, untranslated }, null, 2));
+  console.log(JSON.stringify({ missing: [...missing].map(([key, at]) => ({ key, at })), duplicates, pipeMissing, untranslated }, null, 2));
 } else {
   console.log(`Sözlükte ${dictionary.size} metin.`);
   if (missing.size) {
@@ -119,6 +133,6 @@ if (asJson) {
     console.log(`\nÇevrilmemiş görünen ${untranslated.length} şablon metni:`);
     for (const u of untranslated) console.log(`  ${u}`);
   }
-  if (!missing.size && !duplicates.length) console.log('Eksik çeviri yok.');
+  if (!missing.size && !duplicates.length && !pipeMissing.length) console.log('Eksik çeviri yok.');
 }
-process.exit(missing.size || duplicates.length ? 1 : 0);
+process.exit(missing.size || duplicates.length || pipeMissing.length ? 1 : 0);

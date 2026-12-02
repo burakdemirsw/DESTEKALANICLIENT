@@ -1,3 +1,4 @@
+import { t } from '@core/i18n/translate';
 import { getAttachmentExtension } from './file-security';
 
 // Ekli resmin üzerine çizim: kalem, fosforlu kalem, dikdörtgen, ok ve silgi. Çizimler resmin piksel koordinatlarında
@@ -184,14 +185,14 @@ export async function renderAnnotatedImage(
     canvas.width = size.width;
     canvas.height = size.height;
     const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('Tarayıcı resmi kaydedemedi.');
+    if (!ctx) throw new Error(t('Tarayıcı resmi kaydedemedi.'));
 
     ctx.drawImage(image, 0, 0, size.width, size.height);
     drawAnnotationShapes(ctx, shapes);
 
     const requestedType = ANNOTATABLE_TYPES[getAttachmentExtension(source.name)] ?? 'image/png';
     const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, requestedType, OUTPUT_QUALITY));
-    if (!blob) throw new Error('Tarayıcı resmi kaydedemedi.');
+    if (!blob) throw new Error(t('Tarayıcı resmi kaydedemedi.'));
 
     const extension = OUTPUT_EXTENSIONS[blob.type] ?? '.png';
     const dot = source.name.lastIndexOf('.');

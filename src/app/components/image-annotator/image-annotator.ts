@@ -22,6 +22,8 @@ import {
     findAnnotationShapeAt,
     renderAnnotatedImage,
 } from '@/app/utils/image-annotation';
+import { t } from '@core/i18n/translate';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 const TOOLS: { tool: AnnotationTool; label: string; icon: string }[] = [
     { tool: 'pen', label: 'Kalem', icon: 'fa-solid fa-pen' },
@@ -58,6 +60,7 @@ const ERASER_TOLERANCE = 6;
 // yazdırır, pencere açık kalır. X / Esc / Vazgeç kapatır.
 @Component({
     selector: 'app-image-annotator',
+    imports: [TranslatePipe],
     templateUrl: './image-annotator.html',
     styleUrl: './image-annotator.scss',
 })
@@ -261,7 +264,7 @@ export class ImageAnnotator implements OnInit, AfterViewInit, OnDestroy {
             const file = await renderAnnotatedImage(this.imageRef.nativeElement, canvas, this.shapes, this.source);
             this.saved.emit({ file, shapes: this.shapes });
         } catch {
-            this.saveError = 'Çizimli resim kaydedilemedi; tekrar deneyin.';
+            this.saveError = t('Çizimli resim kaydedilemedi; tekrar deneyin.');
         } finally {
             this.busy = false;
         }

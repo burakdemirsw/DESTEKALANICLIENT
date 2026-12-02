@@ -130,6 +130,13 @@ değiştirilmez.
     döner: kullanıcı listesinde `labels`, talep detayında `userLabels` (talep sahibinin adının altında).
   - **Bildirim e-postası yalnız doğrulanmış adrese** (01.12.2026): API, e-postasını doğrulamamış şirket kullanıcısına
     talep bildirim maili göndermez (zil gider); destek yöneticileri muaftır. Kayıt daveti, doğrulama kodu ve e-posta onay maili bu kuraldan etkilenmez.
+  - **E-postayla gelen yanıt** (02.12.2026, kullanıcı isteği): müşteri talep bildirim mailini "Yanıtla" ile cevaplayınca
+    yanıt talebe mesaj olarak düşer. İşi API yapar (API `CLAUDE.md` → "E-postayla gelen müşteri yanıtı"): talep
+    sahibine giden mailin konusunda "[#kod]" yazar, arka plan işi varsayılan mail hesabının gelen kutusunu (IMAP)
+    dakikada bir okur. Client'ta yalnız iki yer vardır: Mail Ayarları'ndaki "Gelen Yanıtlar" (aç / kapa, IMAP sunucusu /
+    portu, son kontrol ve son hata; tahmin `utils/mail-inbound.ts`, API'deki `DeriveImapAddress` ile birlikte değişir)
+    ve talep detayında mesajın altında "E-posta ile" (`isFromEmail`). Yalnız talep şirketinin kullanıcısının yanıtı
+    eklenir; tamamlanmış talep yeniden açılır, iptal edilmişe eklenmez.
   - **Profilde şifre değiştirme** (02.12.2026): profil sayfasındaki "Şifre" sekmesinde
     (`views/apps/users/profile/components/change-password`) kullanıcı mevcut + yeni şifreyle kendi şifresini değiştirir
     (`Users/change-password`; kullanıcı token'dan alınır). Mevcut şifre hatalıysa API 400 döner
@@ -188,6 +195,30 @@ değiştirilmez.
     - Hatalı şifrede 5 denemeden sonra hesap 15 dk kilitlenir (429 `AUTH_007`), giriş uçlarında IP başına dakikada 20
       istek sınırı vardır (429 `RATE_LIMIT_001`); sayfalar API'nin mesajını gösterir. Kurallar API'dedir (API
       `CLAUDE.md` → "Giriş güvenliği").
+  - **İki dil (TR / EN)** (02.12.2026, A7): arayüz Türkçe ve İngilizcedir. Dil sayfa açılırken bir kez belirlenir
+    (`core/i18n/language.ts`: cihazda seçilen dil `da_lang`, yoksa tarayıcının dili; Türkçe değilse İngilizce) ve
+    sayfa açıkken değişmez: dil seçici (`components/language-switcher`; üst çubuk, giriş sayfaları, tanıtım sitesi)
+    seçimi cihaza ve hesaba (`Users/language`) yazıp sayfayı yeniden yükler. Girişte cihazda seçim yoksa hesabın dili
+    (`AuthResponse.language`, boşsa firmanın varsayılanı) benimsenir. İngilizce sözlük ayrı JS parçasıdır (`main.ts`
+    yükler); Türkçe kullanan indirmez.
+    - **Ekranda görünen her metin çevrilir:** şablonda `{{ 'Kaydet' | t }}`, öznitelikte `[placeholder]="'Ara...' | t"`,
+      değişkenle `{{ 'Talep {no} açıldı' | t: { no: item.requestNo } }}`; TS'te `t('Kaydet')` (`@core/i18n/translate`;
+      toast, onay metni, Excel başlığı dahil). Bileşen `TranslatePipe`'ı (`@core/i18n/translate.pipe`) import eder.
+      Anahtar Türkçe metnin kendisidir, İngilizcesi `src/app/i18n/en/<alan>.ts`'tedir (ortak düğme / durum
+      `common.ts`, menü adları `menu.ts`; yeni dosya `index.ts`'e eklenir, aynı anahtar iki dosyada olmaz). Sözlükte
+      olmayan metin Türkçe görünür.
+    - Cümle parçalara bölünüp birleştirilmez (İngilizcede sıra değişir): değişkenli tek metin yazılır. Modül yüklenirken
+      çalışan sabitlere (`const X = [{ label: 'Aç' }]`) `t()` yazılmaz, dil o an belli değildir: metin kullanıldığı yerde
+      çevrilir (`{{ x.label | t }}` ya da fonksiyonun içinde `t(x.label)`).
+    - Firmanın girdiği veri (durum, uygulama, kategori, öncelik adı, hazır yanıt, şirket adı) çevrilmez. Menü adları
+      API'den Türkçe gelir, `app-menu` sözlükten çevirir: yeni menünün adı `i18n/en/menu.ts`'e de yazılır.
+    - Tarih / sayı biçimi dile uyar: `DatePipe` / `DecimalPipe` `LOCALE_ID`'den ('tr' / 'en-GB'), kodda
+      `toLocaleString(appLocale())`; sabit `'tr-TR'` yazılmaz.
+    - API hata mesajlarını seçili dilde verir (`languageInterceptor` → `Accept-Language`); client yeniden çevirmez.
+      E-postalar alıcının dilindedir (API).
+    - Denetim: `node tools/i18n/check.js` İngilizcesi eksik ve iki dosyada birden olan metinleri listeler (eksik varsa
+      çıkış kodu 1); `node tools/i18n/check.js <klasör> --untranslated` `| t` ile sarılmamış görünen Türkçe şablon
+      metinlerini yaklaşık listeler.
   - **Karşılama ekranı / ekran koruyucu** (02.12.2026, kullanıcı isteği): siyah zeminli marka ekranı
     (`components/brand-showcase`; Boğaziçi Soft adı) girişten sonra Anasayfa'da günde bir kez karşılama olarak
     (`components/welcome-splash`), ekran 5 dk hareketsiz kalınca her sayfada ekran koruyucu olarak

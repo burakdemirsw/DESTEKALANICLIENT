@@ -43,6 +43,7 @@ export const EN_COMMON: Record<string, string> = {
   'Aktif': 'Active',
   'Pasif': 'Inactive',
   'Yükleniyor...': 'Loading...',
+  'Lütfen bekleyin...': 'Please wait...',
   'Kayıt bulunamadı.': 'No records found.',
   'Kayıt bulunamadı': 'No records found',
   'Toplam {count} kayıt': '{count} records in total',

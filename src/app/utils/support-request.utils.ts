@@ -1,3 +1,6 @@
+import { appLocale } from '@core/i18n/language';
+import { t } from '@core/i18n/translate';
+
 // Destek talebi ekranlarının (Anasayfa, Talepler, Talep Detayı) ortak yardımcıları.
 
 // API'deki RequestClosedPolicy ile birlikte değişir (tamamlanan talepte mesaj düzenleme API'de de reddedilir)
@@ -61,7 +64,7 @@ export function toTime(value?: string | null): number {
 export function formatDateTime(value?: string | null): string {
     const time = toTime(value);
     if (!time) return '-';
-    return new Date(time).toLocaleString('tr-TR', {
+    return new Date(time).toLocaleString(appLocale(), {
         day: '2-digit',
         month: '2-digit',
         year: 'numeric',
@@ -74,10 +77,10 @@ export function formatDateTime(value?: string | null): string {
 export function getRelativeTimeLabel(value?: string | null): string {
     const duration = getDurationLabel(value);
     if (!duration) return '';
-    return duration === 'az' ? 'az önce' : `${duration} önce`;
+    return duration === 'az' ? t('az önce') : t('{duration} önce', { duration });
 }
 
-// Geçen süre: "12 dk", "5 saat", "3 gün"; bir dakikadan azsa "az" döner.
+// Geçen süre: "12 dk", "5 saat", "3 gün" (seçili dilde); bir dakikadan azsa "az" döner (çağıran karşılaştırır).
 export function getDurationLabel(value?: string | null): string {
     const time = toTime(value);
     if (!time) return '';
@@ -88,9 +91,9 @@ export function getDurationLabel(value?: string | null): string {
 
     const hourMs = 60 * minuteMs;
     const dayMs = 24 * hourMs;
-    if (diffMs >= dayMs) return `${Math.floor(diffMs / dayMs)} gün`;
-    if (diffMs >= hourMs) return `${Math.floor(diffMs / hourMs)} saat`;
-    return `${Math.floor(diffMs / minuteMs)} dk`;
+    if (diffMs >= dayMs) return t('{count} gün', { count: Math.floor(diffMs / dayMs) });
+    if (diffMs >= hourMs) return t('{count} saat', { count: Math.floor(diffMs / hourMs) });
+    return t('{count} dk', { count: Math.floor(diffMs / minuteMs) });
 }
 
 export function toDateKey(date: Date): string {

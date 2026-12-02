@@ -65,6 +65,7 @@ Destek Taleplerim
 - Yeni talep formu artık küçük bir pencerede değil, sağdan kayarak açılan tam ekran bir panelde açılır: solda talep
   bilgileri (uygulama, hata alanı, kategori, aciliyet), sağda konu, açıklama ve ekler yer alır; açıklama alanı daha
   geniştir. "Talebi Gönder" düğmesi ekranın altında hep görünür.
+- Talep detayında e-postayla gelen yanıtların altında "E-posta ile" yazar.
 
 Müşterilerim
 - Şirketler ekranının adı "Müşterilerim" oldu ve Destek Merkezi menüsüne taşındı.
@@ -90,3 +91,16 @@ E-posta Bildirimleri
   ilk satırı okunur.
 - Durumda otomatik tamamlama süresi tanımlıysa yanıt e-postasında kaç gün içinde yanıt verilmesi gerektiği yazar.
 - Doğrulama kodu, şifre sıfırlama kodu, davet, hoş geldiniz ve e-posta onayı e-postaları da aynı görünüme geçti.
+- Müşteri talep e-postasını "Yanıtla" ile cevapladığında yanıtı talebe mesaj olarak eklenir; e-postadaki dosyalar da
+  talebe eklenir. Bunun için talep sahibine giden e-postaların konusunun sonunda talep kodu (örneğin [#Ab3dEf7h]) yazar.
+  Tamamlanmış talebe gelen yanıt talebi yeniden açar. Yalnız talebin şirketindeki kullanıcıların yanıtları eklenir.
+
+Mail Ayarları
+- "Gelen Yanıtlar" eklendi: açılınca müşterilerin e-posta yanıtları dakikada bir posta kutusundan okunup taleplere
+  eklenir. Listede son kontrol zamanı ve bağlantı hatası görünür.
+
+Hata Sayfaları
+- "Sayfa Bulunamadı", "Erişim Engellendi" gibi hata sayfaları Türkçe oldu (İngilizce seçildiğinde İngilizce görünür).
+  İşe yaramayan düğmeler kaldırıldı; "Anasayfa" oturum açıksa panele, değilse tanıtım sayfasına götürür.
+- Yanlış yazılmış ya da artık olmayan bir adres açıldığında boş sayfa yerine "Sayfa Bulunamadı" sayfası gösterilir.
+- Telefonda hata, şifre yenileme ve e-posta onay sayfalarında yazılar artık sıkışmıyor.

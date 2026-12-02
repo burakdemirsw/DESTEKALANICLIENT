@@ -1,5 +1,7 @@
 import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, Input, Output, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 import { UsersService } from '@core/services/users.service';
 import { UserResponse } from '@core/models/user/user.models';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
@@ -9,7 +11,7 @@ import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, describeNewPasswordError } fr
 // e-postayla gitmez; yönetici kendisi iletir. Kullanıcının açık oturumları kapanır. Yetkiyi API verir (yalnız yönetici).
 @Component({
     selector: 'app-user-password-reset-modal',
-    imports: [FormsModule],
+    imports: [FormsModule, TranslatePipe],
     templateUrl: './user-password-reset-modal.html',
     styleUrl: './user-password-reset-modal.scss',
 })
@@ -43,8 +45,8 @@ export class UserPasswordResetModal implements AfterViewInit {
     }
 
     get confirmPasswordError(): string {
-        if (!this.confirmPassword) return 'Yeni şifreyi tekrar girin.';
-        return this.confirmPassword === this.newPassword ? '' : 'Şifreler birbiriyle aynı değil.';
+        if (!this.confirmPassword) return t('Yeni şifreyi tekrar girin.');
+        return this.confirmPassword === this.newPassword ? '' : t('Şifreler birbiriyle aynı değil.');
     }
 
     get isValid(): boolean {
@@ -62,10 +64,10 @@ export class UserPasswordResetModal implements AfterViewInit {
         this.errorMessage = '';
         try {
             await this.usersService.resetPassword(this.user.id, { newPassword: this.newPassword });
-            showToast('success', `${this.userName} için yeni şifre kaydedildi.`);
+            showToast('success', t('{name} için yeni şifre kaydedildi.', { name: this.userName }));
             this.closed.emit();
         } catch (err) {
-            this.errorMessage = describeHttpError(err) || 'Şifre değiştirilemedi. Lütfen tekrar deneyin.';
+            this.errorMessage = describeHttpError(err) || t('Şifre değiştirilemedi. Lütfen tekrar deneyin.');
         } finally {
             this.saving = false;
         }

@@ -1,5 +1,5 @@
 @if (files.length) {
-    <ul class="att-tiles" aria-label="Eklenen dosyalar">
+    <ul class="att-tiles" [attr.aria-label]="'Eklenen dosyalar' | t">
         @for (file of files; track file) {
             <li class="att-tile" [title]="file.name">
                 @if (previewUrl(file); as url) {
@@ -15,7 +15,7 @@
                     </button>
                 }
                 <button type="button" class="att-tile-btn att-tile-remove" [disabled]="disabled"
-                        [attr.aria-label]="file.name + ' dosyasını kaldır'" (click)="removeFile.emit(file)">
+                        [attr.aria-label]="'{name} dosyasını kaldır' | t: { name: file.name }" (click)="removeFile.emit(file)">
                     <span class="att-tile-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></span>
                 </button>
             </li>

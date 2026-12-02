@@ -1,4 +1,6 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output } from '@angular/core';
+import { t } from '@core/i18n/translate';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { getAttachmentExtension, isImageAttachmentName } from '@/app/utils/file-security';
 import { isAnnotatableImage } from '@/app/utils/image-annotation';
 
@@ -37,6 +39,7 @@ const FILE_ICONS: Record<string, string> = {
  */
 @Component({
     selector: 'app-attachment-tiles',
+    imports: [TranslatePipe],
     templateUrl: './attachment-tiles.html',
     styleUrl: './attachment-tiles.scss',
 })
@@ -79,7 +82,7 @@ export class AttachmentTiles implements OnChanges, OnDestroy {
     }
 
     annotateLabel(file: File): string {
-        return (this.annotatedFiles?.has(file) ? 'Çizimi düzenle: ' : 'Üzerine çiz: ') + file.name;
+        return this.annotatedFiles?.has(file) ? t('Çizimi düzenle: {name}', { name: file.name }) : t('Üzerine çiz: {name}', { name: file.name });
     }
 
     iconOf(file: File): string {

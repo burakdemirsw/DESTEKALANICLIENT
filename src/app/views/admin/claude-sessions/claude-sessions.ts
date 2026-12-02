@@ -10,6 +10,8 @@ import { ClaudeOption, ClaudeSessionResponse } from '@core/models/claude-session
 import { CLAUDE_STATUS_TEXT } from '@/app/utils/claude-session';
 import { formatDateTime } from '@/app/utils/support-request.utils';
 import { describeHttpError } from '@/app/utils/feedback';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 
 // Listedeki durumlar ve köprünün durumu bu aralıkla yenilenir
 const REFRESH_INTERVAL_MS = 10000;
@@ -18,7 +20,7 @@ const REFRESH_INTERVAL_MS = 10000;
 // yöneticinin bilgisayarındaki köprü programında çalışır (köprü kapalıysa "çevrimdışı" görünür).
 @Component({
     selector: 'app-claude-sessions-page',
-    imports: [FormsModule, RouterModule, PageTitle, RowActions, ClaudeSendModal, ClaudeLinksModal],
+    imports: [FormsModule, RouterModule, PageTitle, RowActions, ClaudeSendModal, ClaudeLinksModal, TranslatePipe],
     templateUrl: './claude-sessions.html',
 })
 export class ClaudeSessionsPage implements OnInit, OnDestroy {
@@ -69,7 +71,7 @@ export class ClaudeSessionsPage implements OnInit, OnDestroy {
             this.applyFilterAndPaging();
         } catch (err) {
             // Arka plandaki yenileme hatası listeyi silmez
-            if (showSpinner) this.loadError = describeHttpError(err) || 'Oturumlar yüklenemedi.';
+            if (showSpinner) this.loadError = describeHttpError(err) || t('Oturumlar yüklenemedi.');
         } finally {
             this.loading = false;
         }

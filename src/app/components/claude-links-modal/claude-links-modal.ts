@@ -1,5 +1,7 @@
 import { Component, EventEmitter, HostListener, OnInit, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 import { ClaudeSessionsService } from '@core/services/claude-sessions.service';
 import {
     ClaudeApplicationSetting,
@@ -13,7 +15,7 @@ import { describeHttpError, showToast } from '@/app/utils/feedback';
 // Kaydetme listelerin tamamını yazar: işaretlenmeyen eşleştirme silinir.
 @Component({
     selector: 'app-claude-links-modal',
-    imports: [FormsModule],
+    imports: [FormsModule, TranslatePipe],
     templateUrl: './claude-links-modal.html',
 })
 export class ClaudeLinksModal implements OnInit {
@@ -61,7 +63,7 @@ export class ClaudeLinksModal implements OnInit {
             this.companies = settings.data?.companies ?? [];
             this.projects = worker.data?.projects ?? [];
         } catch (err) {
-            this.error = describeHttpError(err) || 'Eşleştirmeler yüklenemedi.';
+            this.error = describeHttpError(err) || t('Eşleştirmeler yüklenemedi.');
         } finally {
             this.loading = false;
         }
@@ -78,10 +80,10 @@ export class ClaudeLinksModal implements OnInit {
                     .map(item => ({ applicationId: item.applicationId, projectKey: item.projectKey! })),
                 companyIds: this.companies.filter(company => company.enabled).map(company => company.companyId),
             });
-            showToast('success', 'Eşleştirmeler kaydedildi.');
+            showToast('success', t('Eşleştirmeler kaydedildi.'));
             this.closed.emit();
         } catch (err) {
-            this.error = describeHttpError(err) || 'Eşleştirmeler kaydedilemedi.';
+            this.error = describeHttpError(err) || t('Eşleştirmeler kaydedilemedi.');
         } finally {
             this.saving = false;
         }
