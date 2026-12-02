@@ -2,25 +2,25 @@
     <div class="col-12">
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <h4 class="card-title mb-0">Rol Listesi</h4>
+                <h4 class="card-title mb-0">{{ 'Rol Listesi' | t }}</h4>
                 <button class="btn btn-primary btn-sm" (click)="openCreate()">
-                    + Yeni Rol
+                    + {{ 'Yeni Rol' | t }}
                 </button>
             </div>
             <div class="card-body">
                 @if (loading) {
                     <div class="text-center py-4">
                         <div class="spinner-border text-primary" role="status"></div>
-                        <p class="mt-2 text-muted">Yükleniyor...</p>
+                        <p class="mt-2 text-muted">{{ 'Yükleniyor...' | t }}</p>
                     </div>
                 } @else {
                     <div class="table-responsive">
                         <table class="table table-centered table-hover mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th class="actions-col">İşlemler</th>
-                                    <th>Rol Açıklaması</th>
-                                    <th>Oluşturma Tarihi</th>
+                                    <th class="actions-col">{{ 'İşlemler' | t }}</th>
+                                    <th>{{ 'Rol Açıklaması' | t }}</th>
+                                    <th>{{ 'Oluşturma Tarihi' | t }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -29,11 +29,11 @@
                                         <td class="actions-col">
                                             <app-row-actions>
                                                 <button type="button" class="dropdown-item" (click)="openEdit(role)">
-                                                    <i class="fa-regular fa-pen-to-square me-2 text-muted"></i>Düzenle
+                                                    <i class="fa-regular fa-pen-to-square me-2 text-muted"></i>{{ 'Düzenle' | t }}
                                                 </button>
                                                 <div class="dropdown-divider"></div>
                                                 <button type="button" class="dropdown-item text-danger" (click)="deleteRole(role)">
-                                                    <i class="fa-regular fa-trash-can me-2"></i>Sil
+                                                    <i class="fa-regular fa-trash-can me-2"></i>{{ 'Sil' | t }}
                                                 </button>
                                             </app-row-actions>
                                         </td>
@@ -41,7 +41,7 @@
                                         <td>{{ role.createdDate }}</td>
                                     </tr>
                                 } @empty {
-                                    <tr><td colspan="3" class="text-center text-muted">Rol bulunamadı.</td></tr>
+                                    <tr><td colspan="3" class="text-center text-muted">{{ 'Rol bulunamadı.' | t }}</td></tr>
                                 }
                             </tbody>
                         </table>
@@ -57,20 +57,20 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">{{ editMode ? 'Rol Düzenle' : 'Yeni Rol' }}</h5>
-                    <button type="button" class="btn-close" (click)="closeModal()"></button>
+                    <h5 class="modal-title">{{ editMode ? ('Rol Düzenle' | t) : ('Yeni Rol' | t) }}</h5>
+                    <button type="button" class="btn-close" [attr.aria-label]="'Kapat' | t" (click)="closeModal()"></button>
                 </div>
                 <div class="modal-body">
                     <form>
                         <div class="mb-3">
-                            <label class="form-label">Rol Açıklaması</label>
+                            <label class="form-label">{{ 'Rol Açıklaması' | t }}</label>
                             <input type="text" class="form-control" [(ngModel)]="form.roleDescription" name="roleDescription" required>
                         </div>
                     </form>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-light" (click)="closeModal()">İptal</button>
-                    <button type="button" class="btn btn-primary" (click)="save()">{{ editMode ? 'Güncelle' : 'Kaydet' }}</button>
+                    <button type="button" class="btn btn-light" (click)="closeModal()">{{ 'İptal' | t }}</button>
+                    <button type="button" class="btn btn-primary" (click)="save()">{{ editMode ? ('Güncelle' | t) : ('Kaydet' | t) }}</button>
                 </div>
             </div>
         </div>
@@ -79,9 +79,9 @@
 
 @if (pendingDelete) {
     <app-confirm-modal
-        title="Rolü Sil"
-        [message]="'“' + pendingDelete.roleDescription + '” rolü silinecek. Bu işlem geri alınamaz.'"
-        confirmText="Rolü Sil"
+        [title]="'Rolü Sil' | t"
+        [message]="'“{name}” rolü silinecek. Bu işlem geri alınamaz.' | t: { name: pendingDelete.roleDescription }"
+        [confirmText]="'Rolü Sil' | t"
         [danger]="true"
         [busy]="deleting"
         (confirmed)="confirmDelete()"

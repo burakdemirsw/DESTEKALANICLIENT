@@ -26,6 +26,8 @@ import {
     withinTargetPercent,
 } from '@/app/utils/request-reports';
 import { RequestReportPage } from '../request-report-page';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 
 interface AgentRow {
     key: string;
@@ -58,7 +60,7 @@ interface RatingRow {
 // süzgeçsiz dönemde gösterilir.
 @Component({
     selector: 'app-agent-report',
-    imports: [FormsModule, ReportFilters, ReportSummary, ReportStatus, ReportPager, ReportSortHeader, ReportDeltaLabel],
+    imports: [FormsModule, ReportFilters, ReportSummary, ReportStatus, ReportPager, ReportSortHeader, ReportDeltaLabel, TranslatePipe],
     templateUrl: './agent-report.html',
 })
 export class AgentReportPage extends RequestReportPage {
@@ -96,7 +98,7 @@ export class AgentReportPage extends RequestReportPage {
         const agents = this.groupWithPrevious(
             item => item.assignedUserId,
             item => fullName(item.assignedUserName, item.assignedUserLastName),
-            'Atanmamış',
+            t('Atanmamış'),
         );
         this.table.setRows(
             agents.map(group => ({
@@ -148,7 +150,7 @@ export class AgentReportPage extends RequestReportPage {
             const before = previous?.data;
             if (this.performance && before) {
                 this.firstResponseChange = compareDuration(this.performance.averageFirstResponseMinutes, before.averageFirstResponseMinutes);
-                this.firstResponseTitle = `Önceki dönem: ${this.formatDuration(before.averageFirstResponseMinutes)}`;
+                this.firstResponseTitle = t('Önceki dönem: {value}', { value: this.formatDuration(before.averageFirstResponseMinutes) });
             }
         } catch {
             if (seq === this.performanceSeq) this.performance = null;
@@ -164,7 +166,7 @@ export class AgentReportPage extends RequestReportPage {
     }
 
     formatTarget(hours: number | null): string {
-        return hours ? this.formatDuration(hours * 60) : 'Tanımsız';
+        return hours ? this.formatDuration(hours * 60) : t('Tanımsız');
     }
 
     exportCsv(): void {
@@ -172,7 +174,7 @@ export class AgentReportPage extends RequestReportPage {
         if (!rows.length) return;
         downloadCsv(
             this.exportFileName('temsilci-performansi'),
-            ['Temsilci', ...METRICS_CSV_HEADERS, ...this.changeCsvHeaders],
+            [t('Temsilci'), ...METRICS_CSV_HEADERS.map(header => t(header)), ...this.changeCsvHeaders],
             rows.map(row => [row.label, ...metricsCsvCells(row.metrics, row.share), ...this.changeCsvCells(row.previousOpened, row.change)]),
         );
     }

@@ -1,0 +1,30 @@
+// Tanıtım Sitesi > Planlar ve Fiyatlar (liste)
+
+.sp-search {
+    width: 100%;
+    max-width: 360px;
+}
+
+// Başlıktaki küçük açıklama (KDV hariç)
+.sp-head-note {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--bs-secondary-color);
+}
+
+// "Önerilen" işareti: düz metin, tek vurgu rengi
+.sp-featured {
+    margin-left: 0.5rem;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    color: var(--ins-primary, var(--bs-primary));
+}
+
+@media (max-width: 575.98px) {
+    .sp-search {
+        max-width: none;
+        // iPhone Safari odaklanınca sayfayı yakınlaştırmasın
+        font-size: 16px;
+    }
+}

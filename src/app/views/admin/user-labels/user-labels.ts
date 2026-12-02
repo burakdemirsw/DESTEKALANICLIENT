@@ -8,6 +8,8 @@ import { UserLabelsService } from '@core/services/user-labels.service';
 import { UrlQueryStateService } from '@core/services/url-query-state.service';
 import { UserLabelResponse } from '@core/models/user-label/user-label.models';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 
 interface UserLabelForm {
     name: string;
@@ -24,7 +26,7 @@ const MAX_NAME_LENGTH = 100;
  */
 @Component({
     selector: 'app-user-labels-page',
-    imports: [CommonModule, FormsModule, RowActions, ConfirmModal],
+    imports: [CommonModule, FormsModule, RowActions, ConfirmModal, TranslatePipe],
     templateUrl: './user-labels.html',
     styleUrl: './user-labels.scss',
 })
@@ -76,7 +78,7 @@ export class UserLabelsPage implements OnInit {
             this.items = Array.isArray(response?.data) ? response.data : [];
         } catch (err) {
             this.items = [];
-            this.loadError = describeHttpError(err) || 'Kullanıcı etiketleri yüklenemedi.';
+            this.loadError = describeHttpError(err) || t('Kullanıcı etiketleri yüklenemedi.');
         } finally {
             this.loading = false;
             this.applyFilterAndPaging();
@@ -117,8 +119,8 @@ export class UserLabelsPage implements OnInit {
 
     get nameError(): string {
         const length = this.form.name.trim().length;
-        if (!length) return 'Etiket adı zorunludur.';
-        if (length > MAX_NAME_LENGTH) return `En çok ${MAX_NAME_LENGTH} karakter olabilir.`;
+        if (!length) return t('Etiket adı zorunludur.');
+        if (length > MAX_NAME_LENGTH) return t('En çok {max} karakter olabilir.', { max: MAX_NAME_LENGTH });
         return '';
     }
 
@@ -156,10 +158,10 @@ export class UserLabelsPage implements OnInit {
                 await this.service.create({ ...request, isBlocked: false });
             }
             this.showModal = false;
-            showToast('success', this.isEdit ? 'Etiket güncellendi.' : 'Etiket eklendi.');
+            showToast('success', this.isEdit ? t('Etiket güncellendi.') : t('Etiket eklendi.'));
             await this.load();
         } catch (err) {
-            this.modalError = describeHttpError(err) || 'Etiket kaydedilemedi.';
+            this.modalError = describeHttpError(err) || t('Etiket kaydedilemedi.');
         } finally {
             this.saving = false;
         }
@@ -176,8 +178,12 @@ export class UserLabelsPage implements OnInit {
     get deleteMessage(): string {
         const target = this.deleteTarget;
         if (!target) return '';
-        const users = target.userCount ? ` ${target.userCount} kullanıcıdaki bu etiket de kaldırılacak.` : '';
-        return `“${target.name}” etiketi silinecek.${users} Bu işlem geri alınamaz.`;
+        return target.userCount
+            ? t('“{name}” etiketi silinecek. {count} kullanıcıdaki bu etiket de kaldırılacak. Bu işlem geri alınamaz.', {
+                  name: target.name,
+                  count: target.userCount,
+              })
+            : t('“{name}” etiketi silinecek. Bu işlem geri alınamaz.', { name: target.name });
     }
 
     async confirmDelete(): Promise<void> {
@@ -187,10 +193,10 @@ export class UserLabelsPage implements OnInit {
         try {
             await this.service.delete(target.id);
             this.deleteTarget = null;
-            showToast('success', 'Etiket silindi.');
+            showToast('success', t('Etiket silindi.'));
             await this.load();
         } catch (err) {
-            showToast('error', describeHttpError(err) || 'Etiket silinemedi.');
+            showToast('error', describeHttpError(err) || t('Etiket silinemedi.'));
         } finally {
             this.deleting = false;
         }

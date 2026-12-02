@@ -1,8 +1,9 @@
 import { Component, OnDestroy, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { appName } from '@/app/constants';
 import { breadcrumbJsonLd } from '@/app/utils/site-seo';
+import { t } from '@core/i18n/translate';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { SolutionPage as SolutionContent } from '@core/models/site/site.models';
 import { SeoService } from '@core/services/seo.service';
 import { SiteCta } from '../../components/site-cta/site-cta';
@@ -11,15 +12,16 @@ import { SiteMock } from '../../components/site-mock/site-mock';
 import { SitePageHead } from '../../components/site-page-head/site-page-head';
 import { faqJsonLd } from '../../content/faq.content';
 import { findSolution } from '../../content/solutions.content';
+import { SITE_TEXT_PARAMS } from '../../content/site-text';
 
 /** Çözüm sayfası (/cozumler/:slug). İçerik solutions.content.ts'tedir; bilinmeyen adres 404 sayfasına düşer. */
 @Component({
   selector: 'app-site-solution',
-  imports: [RouterLink, SitePageHead, SiteMock, SiteFaq, SiteCta],
+  imports: [RouterLink, SitePageHead, SiteMock, SiteFaq, SiteCta, TranslatePipe],
   templateUrl: './solution.html',
 })
 export class SolutionPage implements OnDestroy {
-  readonly appName = appName;
+  readonly textParams = SITE_TEXT_PARAMS;
   solution: SolutionContent | null = null;
 
   private readonly router = inject(Router);
@@ -43,14 +45,14 @@ export class SolutionPage implements OnDestroy {
 
     this.solution = solution;
     this.seo.apply({
-      title: solution.title,
-      description: solution.description,
+      title: t(solution.title),
+      description: t(solution.description),
       jsonLd: [
         breadcrumbJsonLd(
           [
-            { label: 'Anasayfa', path: '/home' },
-            { label: 'Çözümler', path: '/cozumler' },
-            { label: solution.name, path: `/cozumler/${solution.slug}` },
+            { label: t('Anasayfa'), path: '/home' },
+            { label: t('Çözümler'), path: '/cozumler' },
+            { label: t(solution.name), path: `/cozumler/${solution.slug}` },
           ],
           path => this.seo.absoluteUrl(path),
         ),

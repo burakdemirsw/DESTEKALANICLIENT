@@ -2,18 +2,18 @@
     <div class="col-12">
         <div class="card">
             <div class="card-header">
-                <h4 class="card-title mb-0"><i class="fa-solid fa-building me-2"></i>Şirket Talep Ayarları</h4>
+                <h4 class="card-title mb-0"><i class="fa-solid fa-building me-2"></i>{{ 'Şirket Talep Ayarları' | t }}</h4>
             </div>
             <div class="card-body">
                 <ul class="nav nav-tabs mb-3">
                     <li class="nav-item">
                         <button type="button" class="nav-link" [class.active]="activeTab === 'companies'" (click)="setTab('companies')">
-                            Şirketler
+                            {{ 'Şirketler' | t }}
                         </button>
                     </li>
                     <li class="nav-item">
                         <button type="button" class="nav-link" [class.active]="activeTab === 'levels'" (click)="setTab('levels')">
-                            Öncelik Seviyeleri
+                            {{ 'Öncelik Seviyeleri' | t }}
                         </button>
                     </li>
                 </ul>
@@ -22,14 +22,12 @@
                     <app-company-priority-levels (changed)="onLevelsChanged()" />
                 } @else {
                     <p class="text-muted small mb-3">
-                        Her şirketin yeni talepte seçebileceği uygulamalar, günde açabileceği en çok talep ve şirketin
-                        öncelik seviyesi. Uygulama atanmamış şirket yeni talepte uygulama seçemez. Öncelikli şirketlerin
-                        açık talepleri talep listesinde üstte gelir.
+                        {{ 'Her şirketin yeni talepte seçebileceği uygulamalar, günde açabileceği en çok talep ve şirketin öncelik seviyesi. Uygulama atanmamış şirket yeni talepte uygulama seçemez. Öncelikli şirketlerin açık talepleri talep listesinde üstte gelir.' | t }}
                     </p>
                     <div class="row g-2 mb-3">
                         <div class="col-12 col-md-6 col-xl-4">
                             <input type="search" class="form-control form-control-sm"
-                                   placeholder="Şirket, öncelik seviyesi veya uygulama ara..." aria-label="Şirket ara"
+                                   [placeholder]="'Şirket, öncelik seviyesi veya uygulama ara...' | t" [attr.aria-label]="'Şirket ara' | t"
                                    [(ngModel)]="filterText" (ngModelChange)="onFilterChange()">
                         </div>
                     </div>
@@ -38,26 +36,26 @@
                         <div class="alert alert-danger d-flex flex-wrap align-items-center gap-2 mb-3" role="alert">
                             <i class="fa-solid fa-circle-exclamation"></i>
                             <span class="flex-grow-1">{{ loadError }}</span>
-                            <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadAll()">Tekrar Dene</button>
+                            <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadAll()">{{ 'Tekrar Dene' | t }}</button>
                         </div>
                     }
 
                     @if (loading) {
                         <div class="text-center py-4">
                             <div class="spinner-border text-primary" role="status"></div>
-                            <p class="mt-2 text-muted">Yükleniyor...</p>
+                            <p class="mt-2 text-muted">{{ 'Yükleniyor...' | t }}</p>
                         </div>
                     } @else {
                         <div class="table-responsive">
                             <table class="table table-centered table-hover mb-0">
                                 <thead class="table-light">
                                     <tr>
-                                        <th class="actions-col">İşlemler</th>
-                                        <th>Şirket</th>
-                                        <th class="d-none d-md-table-cell">Öncelik</th>
-                                        <th class="d-none d-md-table-cell text-nowrap">Günlük Sınır</th>
-                                        <th class="d-none d-md-table-cell">Uygulamalar</th>
-                                        <th class="text-center">Durum</th>
+                                        <th class="actions-col">{{ 'İşlemler' | t }}</th>
+                                        <th>{{ 'Şirket' | t }}</th>
+                                        <th class="d-none d-md-table-cell">{{ 'Öncelik' | t }}</th>
+                                        <th class="d-none d-md-table-cell text-nowrap">{{ 'Günlük Sınır' | t }}</th>
+                                        <th class="d-none d-md-table-cell">{{ 'Uygulamalar' | t }}</th>
+                                        <th class="text-center">{{ 'Durum' | t }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -66,7 +64,7 @@
                                             <td class="actions-col">
                                                 <app-row-actions>
                                                     <button type="button" class="dropdown-item" (click)="openEdit(item)">
-                                                        <i class="fa-regular fa-pen-to-square me-2 text-muted"></i>Düzenle
+                                                        <i class="fa-regular fa-pen-to-square me-2 text-muted"></i>{{ 'Düzenle' | t }}
                                                     </button>
                                                 </app-row-actions>
                                             </td>
@@ -78,44 +76,44 @@
                                                 }
                                                 <!-- Telefonda gizlenen kolonların özeti -->
                                                 <div class="small text-muted d-md-none text-break">
-                                                    Öncelik: {{ item.priorityLevelName || '-' }}
+                                                    {{ 'Öncelik: {value}' | t: { value: item.priorityLevelName || '-' } }}
                                                 </div>
                                                 <div class="small text-muted d-md-none">
-                                                    Günlük sınır: {{ item.dailyRequestLimit ?? 'Sınırsız' }}
+                                                    {{ 'Günlük sınır: {value}' | t: { value: item.dailyRequestLimit ?? ('Sınırsız' | t) } }}
                                                 </div>
                                                 <div class="small text-muted d-md-none text-break">
-                                                    {{ applicationNames(item) || 'Uygulama atanmadı' }}
+                                                    {{ applicationNames(item) || ('Uygulama atanmadı' | t) }}
                                                 </div>
                                             </td>
                                             <td class="d-none d-md-table-cell text-break">{{ item.priorityLevelName || '-' }}</td>
                                             <td class="d-none d-md-table-cell">
                                                 @if (item.dailyRequestLimit) {
-                                                    {{ item.dailyRequestLimit }} talep
+                                                    {{ '{count} talep' | t: { count: item.dailyRequestLimit } }}
                                                 } @else {
-                                                    <span class="text-muted">Sınırsız</span>
+                                                    <span class="text-muted">{{ 'Sınırsız' | t }}</span>
                                                 }
                                             </td>
                                             <td class="d-none d-md-table-cell crs-applications-cell">
                                                 @if (applicationNames(item)) {
                                                     <span class="text-break">{{ applicationNames(item) }}</span>
                                                 } @else {
-                                                    <span class="text-muted crs-none">Uygulama atanmadı</span>
+                                                    <span class="text-muted crs-none">{{ 'Uygulama atanmadı' | t }}</span>
                                                 }
                                             </td>
                                             <td class="text-center">
                                                 @if (item.isBlocked) {
-                                                    <span class="badge bg-danger-subtle text-danger">Pasif</span>
+                                                    <span class="badge bg-danger-subtle text-danger">{{ 'Pasif' | t }}</span>
                                                 } @else {
-                                                    <span class="badge bg-success-subtle text-success">Aktif</span>
+                                                    <span class="badge bg-success-subtle text-success">{{ 'Aktif' | t }}</span>
                                                 }
                                             </td>
                                         </tr>
                                     } @empty {
                                         <tr>
                                             <td colspan="6" class="text-center text-muted py-4">
-                                                Kayıt bulunamadı.
+                                                {{ 'Kayıt bulunamadı.' | t }}
                                                 @if (filterText.trim()) {
-                                                    <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline" (click)="clearFilter()">Aramayı temizle</button>
+                                                    <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline" (click)="clearFilter()">{{ 'Aramayı temizle' | t }}</button>
                                                 }
                                             </td>
                                         </tr>
@@ -124,12 +122,12 @@
                             </table>
                         </div>
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
-                            <div class="small text-muted">Toplam: {{ filteredItems.length }} kayıt | Sayfa {{ currentPage }} / {{ totalPages }}</div>
+                            <div class="small text-muted">{{ 'Toplam: {count} kayıt | Sayfa {page} / {pages}' | t: { count: filteredItems.length, page: currentPage, pages: totalPages } }}</div>
                             @if (totalPages > 1) {
-                                <nav aria-label="Sayfalama">
+                                <nav [attr.aria-label]="'Sayfalama' | t">
                                     <ul class="pagination pagination-sm mb-0 flex-wrap">
                                         <li class="page-item" [class.disabled]="currentPage === 1">
-                                            <button class="page-link" (click)="setPage(currentPage - 1)" aria-label="Önceki sayfa">&laquo;</button>
+                                            <button class="page-link" (click)="setPage(currentPage - 1)" [attr.aria-label]="'Önceki sayfa' | t">&laquo;</button>
                                         </li>
                                         @for (page of totalPagesArray; track page) {
                                             <li class="page-item" [class.active]="page === currentPage">
@@ -137,7 +135,7 @@
                                             </li>
                                         }
                                         <li class="page-item" [class.disabled]="currentPage === totalPages">
-                                            <button class="page-link" (click)="setPage(currentPage + 1)" aria-label="Sonraki sayfa">&raquo;</button>
+                                            <button class="page-link" (click)="setPage(currentPage + 1)" [attr.aria-label]="'Sonraki sayfa' | t">&raquo;</button>
                                         </li>
                                     </ul>
                                 </nav>
@@ -157,46 +155,45 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title text-break">{{ selectedItem.companyName }}</h5>
-                    <button type="button" class="btn-close" aria-label="Kapat" [disabled]="saving" (click)="closeModal()"></button>
+                    <button type="button" class="btn-close" [attr.aria-label]="'Kapat' | t" [disabled]="saving" (click)="closeModal()"></button>
                 </div>
                 <div class="modal-body">
                     <form id="companyRequestSettingForm" (ngSubmit)="save()">
                         <div class="mb-3">
-                            <label class="form-label" for="crsLevel">Öncelik Seviyesi</label>
+                            <label class="form-label" for="crsLevel">{{ 'Öncelik Seviyesi' | t }}</label>
                             <select id="crsLevel" class="form-select" name="priorityLevelId" [(ngModel)]="formPriorityLevelId">
-                                <option value="">Önceliksiz</option>
+                                <option value="">{{ 'Önceliksiz' | t }}</option>
                                 @for (level of modalLevels; track level.id) {
-                                    <option [value]="level.id">{{ level.name }}{{ level.isBlocked ? ' (pasif)' : '' }}</option>
+                                    <option [value]="level.id">{{ level.name }}{{ level.isBlocked ? ' ' + ('(pasif)' | t) : '' }}</option>
                                 }
                             </select>
-                            <div class="form-text">Öncelikli şirketin açık talepleri talep listesinde üstte gelir.</div>
+                            <div class="form-text">{{ 'Öncelikli şirketin açık talepleri talep listesinde üstte gelir.' | t }}</div>
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label" for="crsDailyLimit">Günlük Talep Sınırı</label>
+                            <label class="form-label" for="crsDailyLimit">{{ 'Günlük Talep Sınırı' | t }}</label>
                             <input id="crsDailyLimit" type="number" class="form-control crs-limit-input" name="dailyRequestLimit"
                                    inputmode="numeric" [min]="dailyLimitMin" [max]="dailyLimitMax" step="1"
-                                   placeholder="Sınırsız" [class.is-invalid]="!dailyLimitValid"
+                                   [placeholder]="'Sınırsız' | t" [class.is-invalid]="!dailyLimitValid"
                                    [(ngModel)]="formDailyLimit">
                             @if (!dailyLimitValid) {
                                 <div class="invalid-feedback d-block">
-                                    {{ dailyLimitMin }} ile {{ dailyLimitMax }} arasında bir tam sayı girin; sınırsız için boş bırakın.
+                                    {{ '{min} ile {max} arasında bir tam sayı girin; sınırsız için boş bırakın.' | t: { min: dailyLimitMin, max: dailyLimitMax } }}
                                 </div>
                             } @else {
                                 <div class="form-text">
-                                    Şirket kullanıcıları bir günde en çok bu kadar talep açabilir (gece 00:00'da sıfırlanır,
-                                    iptal edilenler de sayılır). Boş bırakılırsa sınır yoktur.
+                                    {{ 'Şirket kullanıcıları bir günde en çok bu kadar talep açabilir (gece 00:00\'da sıfırlanır, iptal edilenler de sayılır). Boş bırakılırsa sınır yoktur.' | t }}
                                 </div>
                             }
                         </div>
 
                         <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-1">
-                            <span class="form-label mb-0" id="crsApplicationsLabel">Talep Açabileceği Uygulamalar</span>
+                            <span class="form-label mb-0" id="crsApplicationsLabel">{{ 'Talep Açabileceği Uygulamalar' | t }}</span>
                             @if (modalApplications.length) {
                                 <span class="small">
-                                    <button type="button" class="btn btn-link btn-sm crs-link" (click)="selectAllApplications()">Tümünü seç</button>
+                                    <button type="button" class="btn btn-link btn-sm crs-link" (click)="selectAllApplications()">{{ 'Tümünü seç' | t }}</button>
                                     <span class="text-muted mx-1">|</span>
-                                    <button type="button" class="btn btn-link btn-sm crs-link" (click)="clearApplications()">Temizle</button>
+                                    <button type="button" class="btn btn-link btn-sm crs-link" (click)="clearApplications()">{{ 'Temizle' | t }}</button>
                                 </span>
                             }
                         </div>
@@ -209,30 +206,30 @@
                                     <label class="form-check-label text-break" for="crsApplication{{ i }}">
                                         {{ application.applicationName }}
                                         @if (application.isBlocked) {
-                                            <span class="text-muted small">(pasif)</span>
+                                            <span class="text-muted small">{{ '(pasif)' | t }}</span>
                                         }
                                     </label>
                                 </div>
                             } @empty {
-                                <div class="text-muted small py-2">Tanımlı aktif talep uygulaması yok.</div>
+                                <div class="text-muted small py-2">{{ 'Tanımlı aktif talep uygulaması yok.' | t }}</div>
                             }
                         </div>
                         <div class="form-text">
                             @if (selectedApplicationCount) {
-                                {{ selectedApplicationCount }} uygulama seçili.
+                                {{ '{count} uygulama seçili.' | t: { count: selectedApplicationCount } }}
                             } @else {
-                                Uygulama seçilmezse bu şirket yeni talepte uygulama seçemez.
+                                {{ 'Uygulama seçilmezse bu şirket yeni talepte uygulama seçemez.' | t }}
                             }
                         </div>
                     </form>
                 </div>
                 <div class="modal-footer flex-wrap">
-                    <button type="button" class="btn btn-light" [disabled]="saving" (click)="closeModal()">Vazgeç</button>
+                    <button type="button" class="btn btn-light" [disabled]="saving" (click)="closeModal()">{{ 'Vazgeç' | t }}</button>
                     <button type="submit" form="companyRequestSettingForm" class="btn btn-primary" [disabled]="saving || !dailyLimitValid">
                         @if (saving) {
-                            <span class="spinner-border spinner-border-sm me-1" role="status"></span>Kaydediliyor...
+                            <span class="spinner-border spinner-border-sm me-1" role="status"></span>{{ 'Kaydediliyor...' | t }}
                         } @else {
-                            Kaydet
+                            {{ 'Kaydet' | t }}
                         }
                     </button>
                 </div>

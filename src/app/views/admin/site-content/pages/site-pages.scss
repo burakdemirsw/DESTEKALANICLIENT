@@ -1,0 +1,14 @@
+// Tanıtım Sitesi > Sayfa Metinleri (liste)
+
+.sps-search {
+    width: 100%;
+    max-width: 360px;
+}
+
+@media (max-width: 575.98px) {
+    .sps-search {
+        max-width: none;
+        // iPhone Safari odaklanınca sayfayı yakınlaştırmasın
+        font-size: 16px;
+    }
+}

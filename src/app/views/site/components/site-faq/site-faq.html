@@ -2,10 +2,10 @@
   @for (item of items; track item.question) {
     <details class="s-faq-item">
       <summary>
-        <span>{{ item.question }}</span>
+        <span>{{ item.question | t: textParams }}</span>
         <i class="fa-solid fa-plus" aria-hidden="true"></i>
       </summary>
-      <p>{{ item.answer }}</p>
+      <p>{{ item.answer | t: textParams }}</p>
     </details>
   }
 </div>

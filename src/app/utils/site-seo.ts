@@ -1,21 +1,25 @@
 // Tanıtım sitesinin arama motoruna verdiği yapısal veri (schema.org) ve tarih biçimi.
 // Yalnız doğru olan bilgi yazılır: puan, yorum sayısı, fiyat gibi olmayan değerler eklenmez.
+// Metinleri (başlık, açıklama, sayfa yolu adları) çağıran çevirip verir; dil (inLanguage) sayfanın dilidir.
 import { appName, credits } from '@/app/constants';
+import { appLocale, currentLanguage } from '@core/i18n/language';
 import { SiteLink } from '@core/models/site/site.models';
 
-const DATE_FORMAT = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
-
-/** "2026-12-02" → "2 Aralık 2026"; geçersiz tarihte metnin kendisi döner */
+/** "2026-12-02" → "2 Aralık 2026" (İngilizcede "2 December 2026"); geçersiz tarihte metnin kendisi döner */
 export function formatSiteDate(isoDate: string): string {
   const date = new Date(`${isoDate}T00:00:00`);
-  return Number.isNaN(date.getTime()) ? isoDate : DATE_FORMAT.format(date);
+  if (Number.isNaN(date.getTime())) {
+    return isoDate;
+  }
+  return new Intl.DateTimeFormat(appLocale(), { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
 }
 
 /** Ürün ve geliştiren firma (anasayfa) */
 export function productJsonLd(siteUrl: string, description: string): object[] {
   const publisher = { '@type': 'Organization', name: credits.name, url: credits.website };
+  const inLanguage = currentLanguage();
   return [
-    { '@context': 'https://schema.org', '@type': 'WebSite', name: appName, url: siteUrl, inLanguage: 'tr' },
+    { '@context': 'https://schema.org', '@type': 'WebSite', name: appName, url: siteUrl, inLanguage },
     {
       '@context': 'https://schema.org',
       '@type': 'SoftwareApplication',
@@ -24,7 +28,7 @@ export function productJsonLd(siteUrl: string, description: string): object[] {
       description,
       applicationCategory: 'BusinessApplication',
       operatingSystem: 'Web',
-      inLanguage: 'tr',
+      inLanguage,
       publisher,
     },
   ];
@@ -51,7 +55,7 @@ export function articleJsonLd(title: string, description: string, published: str
     headline: title,
     description,
     datePublished: published,
-    inLanguage: 'tr',
+    inLanguage: currentLanguage(),
     mainEntityOfPage: url,
     author: { '@type': 'Organization', name: credits.name, url: credits.website },
     publisher: { '@type': 'Organization', name: credits.name, url: credits.website },

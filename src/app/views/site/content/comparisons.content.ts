@@ -1,10 +1,10 @@
-import { appName } from '@/app/constants';
 import { ComparisonPage } from '@core/models/site/site.models';
 
 // RAKİP ÜRÜN / MARKA ADI YAZILMAZ. Ticari Reklam ve Haksız Ticari Uygulamalar Yönetmeliği md. 8/1-a (28.12.2018
 // değişikliği) karşılaştırmalı reklamda rakibin ürün adına, markasına, logosuna, ticaret unvanına yer verilmesini
 // yasaklar. Karşılaştırma yöntemle ya da ürün türüyle yapılır; iddialar doğrulanabilir ve abartısız olur, karşı
-// yöntemin daha uygun olduğu durumlar da yazılır.
+// yöntemin daha uygun olduğu durumlar da yazılır. Metinler Türkçe anahtardır, gösterildiği yerde çevrilir; ürün adı
+// `{app}` yazılır (bkz. site-text.ts). İngilizcesinde de rakip adı yazılmaz.
 
 export const COMPARISONS: ComparisonPage[] = [
   {
@@ -194,7 +194,7 @@ export const COMPARISONS: ComparisonPage[] = [
     title: 'Çok kanallı destek platformu mu, sade talep sistemi mi?',
     description:
       'WhatsApp, canlı destek, çağrı merkezi ve chatbot içeren çok kanallı platformlar ile yalnız destek talebi yönetimine odaklanan sade sistemin karşılaştırması.',
-    lead: `Çok kanallı platformlar WhatsApp, canlı destek, çağrı merkezi ve chatbot'u bir araya getirir. ${appName} bunların hiçbirini yapmaz: yalnız destek talebini yönetir. Hangisinin size uygun olduğu müşterinizin kim olduğuna bağlıdır.`,
+    lead: 'Çok kanallı platformlar WhatsApp, canlı destek, çağrı merkezi ve chatbot\'u bir araya getirir. {app} bunların hiçbirini yapmaz: yalnız destek talebini yönetir. Hangisinin size uygun olduğu müşterinizin kim olduğuna bağlıdır.',
     otherLabel: 'Çok kanallı platformlarla',
     rows: [
       {

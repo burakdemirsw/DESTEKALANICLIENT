@@ -1,16 +1,20 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { appName } from '@/app/constants';
 import { productJsonLd } from '@/app/utils/site-seo';
+import { t } from '@core/i18n/translate';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { SitePlan } from '@core/models/site-content/site-content.models';
 import { SeoService } from '@core/services/seo.service';
+import { SiteContentService } from '@core/services/site-content.service';
+import { pickLanguage } from '@/app/utils/site-content';
 import { SiteCta } from '../../components/site-cta/site-cta';
 import { SiteFaq } from '../../components/site-faq/site-faq';
 import { SiteMock } from '../../components/site-mock/site-mock';
 import { SiteReferences } from '../../components/site-references/site-references';
 import { HOME_FAQ, faqJsonLd } from '../../content/faq.content';
 import { HOME_FEATURES, TOUR_STEPS } from '../../content/features.content';
-import { SITE_PLANS } from '../../content/plans.content';
 import { SITE_PRIMARY_CTA } from '../../content/site-nav.content';
+import { SITE_TEXT_PARAMS } from '../../content/site-text';
 import { SOLUTIONS } from '../../content/solutions.content';
 
 const DESCRIPTION =
@@ -29,16 +33,19 @@ interface BeforeAfter {
  */
 @Component({
   selector: 'app-site-home',
-  imports: [RouterLink, SiteMock, SiteFaq, SiteCta, SiteReferences],
+  imports: [RouterLink, SiteMock, SiteFaq, SiteCta, SiteReferences, TranslatePipe],
   templateUrl: './home.html',
 })
-export class HomePage {
-  readonly appName = appName;
+export class HomePage implements OnInit {
+  private readonly siteContent = inject(SiteContentService);
+
+  readonly textParams = SITE_TEXT_PARAMS;
   readonly cta = SITE_PRIMARY_CTA;
   readonly tour = TOUR_STEPS;
   readonly features = HOME_FEATURES;
   readonly solutions = SOLUTIONS;
-  readonly plans = SITE_PLANS;
+  /** Plan özeti: Fiyatlandırma sayfasıyla aynı kaynak (API `SiteContent/plans`) */
+  plans: SitePlan[] = [];
   readonly faq = HOME_FAQ;
 
   /** Turda seçili adım */
@@ -91,11 +98,24 @@ export class HomePage {
 
   constructor() {
     const seo = inject(SeoService);
+    const description = t(DESCRIPTION);
     seo.apply({
-      title: 'Destek talebi (ticket) yönetim sistemi',
-      description: DESCRIPTION,
-      jsonLd: [...productJsonLd(seo.absoluteUrl('/home'), DESCRIPTION), faqJsonLd(HOME_FAQ)],
+      title: t('Destek talebi (ticket) yönetim sistemi'),
+      description,
+      jsonLd: [...productJsonLd(seo.absoluteUrl('/home'), description), faqJsonLd(HOME_FAQ)],
     });
+  }
+
+  async ngOnInit(): Promise<void> {
+    this.plans = await this.siteContent.getPlans();
+  }
+
+  planName(plan: SitePlan): string {
+    return pickLanguage(plan.name, plan.nameEn);
+  }
+
+  planTagline(plan: SitePlan): string {
+    return pickLanguage(plan.tagline, plan.taglineEn);
   }
 
   selectStep(key: string): void {

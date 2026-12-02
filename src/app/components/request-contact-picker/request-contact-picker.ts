@@ -14,13 +14,15 @@ import {
     RequestContactChoiceForm,
     RequestContactMethodInfo,
 } from '@/app/utils/request-contact-method';
+import { t } from '@core/i18n/translate';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 // Yeni talep formundaki "Sizinle nasıl iletişim kuralım?" alanı: yöntem seçilince şirketin o yönteme bağlı tiplerdeki
 // bilgileri (Telefon No, AnyDesk No vb.) listelenir; biri seçilir ya da yenisi yazılır. Seçim [(choice)] ile taşınır,
 // geçerliliğe çağıran isContactChoiceComplete ile bakar. Yöntemi olan tip yoksa hiçbir şey gösterilmez.
 @Component({
     selector: 'app-request-contact-picker',
-    imports: [FormsModule],
+    imports: [FormsModule, TranslatePipe],
     templateUrl: './request-contact-picker.html',
     styleUrl: './request-contact-picker.scss',
 })
@@ -57,10 +59,12 @@ export class RequestContactPicker {
     get valueError(): string {
         if (this.choice.method === null || this.choice.companyContactId) return '';
         if (this.choice.value.trim().length > REQUEST_CONTACT_VALUE_MAX_LENGTH) {
-            return `En çok ${REQUEST_CONTACT_VALUE_MAX_LENGTH} karakter olabilir.`;
+            return t('En çok {count} karakter olabilir.', { count: REQUEST_CONTACT_VALUE_MAX_LENGTH });
         }
         return this.showErrors && !this.choice.value.trim()
-            ? `Size ulaşacağımız ${this.selectedTypeName || 'bilgiyi'} yazın ya da "Fark etmez"i seçin.`
+            ? this.selectedTypeName
+                ? t('Size ulaşacağımız {type} yazın ya da "Fark etmez"i seçin.', { type: this.selectedTypeName })
+                : t('Size ulaşacağımız bilgiyi yazın ya da "Fark etmez"i seçin.')
             : '';
     }
 

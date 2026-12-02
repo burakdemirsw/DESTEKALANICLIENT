@@ -1,7 +1,9 @@
 import { SupportAgentTaskKey } from '@core/models/support-agent/support-agent.models';
 
 // Otomatik Görevler'in (Agent) ekran tanımları: görevin adı, açıklaması, kullandığı alanlar, sınırlar ve şablon yer
-// tutucuları. Sınırlar ve yer tutucular API'deki SupportAgentTaskPolicy ile birlikte değişir.
+// tutucuları. Sınırlar ve yer tutucular API'deki SupportAgentTaskPolicy ile birlikte değişir. Metinler Türkçe kalır,
+// ekranda gösterilirken çevrilir (`| t`; modül yüklenirken dil belli değildir). Yer tutucu adları ({talepNo} …) API'nin
+// anahtarıdır, çevrilmez.
 export const AGENT_SUBJECT_MAX_LENGTH = 200;
 export const AGENT_BODY_MAX_LENGTH = 2000;
 export const AGENT_MAX_RECIPIENTS = 10;

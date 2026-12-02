@@ -13,6 +13,8 @@ import { AuthStateService } from '@core/services/auth-state.service';
 import { RowActions } from '@app/components/row-actions/row-actions';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
 import { ConfirmModal } from '@app/components/confirm-modal';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 
 // Ekle / düzenle penceresinin alanları. Hatırlatma ve otomatik tamamlama anahtarla açılır; kapalıysa API'ye 0 gider.
 interface RequestStatusForm {
@@ -49,7 +51,7 @@ function emptyForm(): RequestStatusForm {
 
 @Component({
     selector: 'app-request-statuses-page',
-    imports: [CommonModule, FormsModule, PageTitle, RowActions, ConfirmModal],
+    imports: [CommonModule, FormsModule, PageTitle, RowActions, ConfirmModal, TranslatePipe],
     templateUrl: './request-statuses.html',
     styleUrl: './request-statuses.scss',
 })
@@ -145,8 +147,9 @@ export class RequestStatusesPage implements OnInit {
     // Tablodaki "Hatırlatma" kolonu: "2 gün · 3 gün sonra tamamlanır"
     reminderLabel(status: RequestStatusResponse): string {
         if (!status.reminderAfterDays) return '';
-        const closeText = status.autoCloseAfterDays ? ` · ${status.autoCloseAfterDays} gün sonra tamamlanır` : '';
-        return `${status.reminderAfterDays} gün${closeText}`;
+        return status.autoCloseAfterDays
+            ? t('{days} gün · {closeDays} gün sonra tamamlanır', { days: status.reminderAfterDays, closeDays: status.autoCloseAfterDays })
+            : t('{days} gün', { days: status.reminderAfterDays });
     }
 
     get reminderDaysError(): string {
@@ -164,7 +167,7 @@ export class RequestStatusesPage implements OnInit {
     private daysError(value: number | null): string {
         const days = Number(value);
         if (value === null || !Number.isInteger(days) || days < 1 || days > this.reminderMaxDays) {
-            return `1 ile ${this.reminderMaxDays} arasında tam gün girin.`;
+            return t('1 ile {max} arasında tam gün girin.', { max: this.reminderMaxDays });
         }
         return '';
     }
@@ -212,7 +215,7 @@ export class RequestStatusesPage implements OnInit {
                 await this.loadStatuses();
                 return;
             }
-            showToast('error', describeHttpError(err) || 'Kaydedilemedi.');
+            showToast('error', describeHttpError(err) || t('Kaydedilemedi.'));
         } finally {
             this.saving = false;
         }
@@ -238,11 +241,11 @@ export class RequestStatusesPage implements OnInit {
         try {
             await this.statusService.delete(status.id);
             this.pendingDelete = null;
-            showToast('success', 'Durum silindi.');
+            showToast('success', t('Durum silindi.'));
             await this.loadStatuses();
         } catch (err) {
             console.error('Delete error:', err);
-            showToast('error', describeHttpError(err) || 'Durum silinemedi.');
+            showToast('error', describeHttpError(err) || t('Durum silinemedi.'));
         } finally {
             this.deleting = false;
         }

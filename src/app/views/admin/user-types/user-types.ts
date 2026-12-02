@@ -7,10 +7,12 @@ import { AuthStateService } from '@core/services/auth-state.service';
 import { RowActions } from '@app/components/row-actions/row-actions';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
 import { ConfirmModal } from '@app/components/confirm-modal';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 
 @Component({
     selector: 'app-user-types-page',
-    imports: [CommonModule, FormsModule, RowActions, ConfirmModal],
+    imports: [CommonModule, FormsModule, RowActions, ConfirmModal, TranslatePipe],
     templateUrl: './user-types.html',
 })
 export class UserTypesPage implements OnInit {
@@ -108,11 +110,11 @@ export class UserTypesPage implements OnInit {
         try {
             await this.service.delete(item.id);
             this.pendingDelete = null;
-            showToast('success', 'Kullanıcı tipi silindi.');
+            showToast('success', t('Kullanıcı tipi silindi.'));
             await this.loadItems();
         } catch (err) {
             console.error('Delete error:', err);
-            showToast('error', describeHttpError(err) || 'Kullanıcı tipi silinemedi.');
+            showToast('error', describeHttpError(err) || t('Kullanıcı tipi silinemedi.'));
         } finally {
             this.deleting = false;
         }

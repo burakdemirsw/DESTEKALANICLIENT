@@ -72,27 +72,6 @@ export interface SetupStep {
   points: string[];
 }
 
-export interface PlanLimit {
-  label: string;
-  /** null: henüz açıklanmadı */
-  value: string | null;
-}
-
-export interface SitePlan {
-  key: string;
-  name: string;
-  tagline: string;
-  /** Aylık fiyat (TL, KDV hariç); null: henüz açıklanmadı */
-  monthlyPrice: number | null;
-  /** Yıllık ödemede aylık karşılığı (TL, KDV hariç); null: henüz açıklanmadı */
-  yearlyMonthlyPrice: number | null;
-  /** true: ücretsiz plan (fiyat yerine "Ücretsiz" yazar) */
-  isFree?: boolean;
-  featured?: boolean;
-  highlights: string[];
-  limits: PlanLimit[];
-}
-
 export interface ComparisonRow {
   topic: string;
   other: string;
@@ -155,17 +134,6 @@ export interface GuideArticle {
   readMinutes: number;
   sections: ArticleSection[];
   related: SiteLink[];
-}
-
-export interface LegalDocument {
-  slug: string;
-  title: string;
-  description: string;
-  /** false: metin henüz girilmedi; sayfa dizine girmez, alt bilgide bağlantısı gösterilmez */
-  published: boolean;
-  /** yyyy-MM-dd */
-  updated?: string;
-  sections: ArticleSection[];
 }
 
 export interface SiteUpdate {

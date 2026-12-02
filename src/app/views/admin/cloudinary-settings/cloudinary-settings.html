@@ -2,32 +2,32 @@
     <div class="col-12">
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <h4 class="card-title mb-0">Cloudinary Ayarları</h4>
+                <h4 class="card-title mb-0">{{ 'Cloudinary Ayarları' | t }}</h4>
                 <button class="btn btn-primary btn-sm" (click)="openCreate()">
-                    <i class="fa-solid fa-plus me-1"></i> Yeni Cloudinary Ayarı
+                    <i class="fa-solid fa-plus me-1"></i> {{ 'Yeni Cloudinary Ayarı' | t }}
                 </button>
             </div>
             <div class="card-body">
                 <div class="mb-3">
-                    <input type="text" class="form-control" placeholder="Ara... (Cloud Name, API Key)"
+                    <input type="text" class="form-control" [placeholder]="'Ara... (Cloud Name, API Key)' | t"
                         [(ngModel)]="filterText" (ngModelChange)="onFilterChange()">
                 </div>
 
                 @if (loading) {
                     <div class="text-center py-4">
                         <div class="spinner-border text-primary" role="status"></div>
-                        <p class="mt-2 text-muted">Yükleniyor...</p>
+                        <p class="mt-2 text-muted">{{ 'Yükleniyor...' | t }}</p>
                     </div>
                 } @else {
                     <div class="table-responsive">
                         <table class="table table-centered table-hover mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th class="actions-col">İşlemler</th>
+                                    <th class="actions-col">{{ 'İşlemler' | t }}</th>
                                     <th>Cloud Name</th>
                                     <th>API Key</th>
-                                    <th>Aktif</th>
-                                    <th>Durum</th>
+                                    <th>{{ 'Aktif' | t }}</th>
+                                    <th>{{ 'Durum' | t }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -36,11 +36,11 @@
                                         <td class="actions-col">
                                             <app-row-actions>
                                                 <button type="button" class="dropdown-item" (click)="openEdit(setting)">
-                                                    <i class="fa-regular fa-pen-to-square me-2 text-muted"></i>Düzenle
+                                                    <i class="fa-regular fa-pen-to-square me-2 text-muted"></i>{{ 'Düzenle' | t }}
                                                 </button>
                                                 <div class="dropdown-divider"></div>
                                                 <button type="button" class="dropdown-item text-danger" (click)="deleteSetting(setting)">
-                                                    <i class="fa-regular fa-trash-can me-2"></i>Sil
+                                                    <i class="fa-regular fa-trash-can me-2"></i>{{ 'Sil' | t }}
                                                 </button>
                                             </app-row-actions>
                                         </td>
@@ -48,24 +48,24 @@
                                         <td>{{ setting.apiKey }}</td>
                                         <td>
                                             <span class="badge" [class]="setting.isActive ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning'">
-                                                {{ setting.isActive ? 'Aktif' : 'Pasif' }}
+                                                {{ setting.isActive ? ('Aktif' | t) : ('Pasif' | t) }}
                                             </span>
                                         </td>
                                         <td>
                                             <span class="badge" [class]="setting.isBlocked ? 'bg-danger-subtle text-danger' : 'bg-success-subtle text-success'">
-                                                {{ setting.isBlocked ? 'Engelli' : 'Aktif' }}
+                                                {{ setting.isBlocked ? ('Engelli' | t) : ('Aktif' | t) }}
                                             </span>
                                         </td>
                                     </tr>
                                 } @empty {
-                                    <tr><td colspan="5" class="text-center text-muted">Cloudinary ayarı bulunamadı.</td></tr>
+                                    <tr><td colspan="5" class="text-center text-muted">{{ 'Cloudinary ayarı bulunamadı.' | t }}</td></tr>
                                 }
                             </tbody>
                         </table>
                     </div>
 
                     <div class="d-flex justify-content-between align-items-center mt-3">
-                        <small class="text-muted">Toplam {{ filteredItems.length }} kayıt</small>
+                        <small class="text-muted">{{ 'Toplam {count} kayıt' | t: { count: filteredItems.length } }}</small>
                         <nav>
                             <ul class="pagination pagination-sm mb-0">
                                 <li class="page-item" [class.disabled]="currentPage === 1">
@@ -93,8 +93,8 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">{{ editMode ? 'Cloudinary Ayarı Düzenle' : 'Yeni Cloudinary Ayarı' }}</h5>
-                    <button type="button" class="btn-close" (click)="closeModal()"></button>
+                    <h5 class="modal-title">{{ editMode ? ('Cloudinary Ayarı Düzenle' | t) : ('Yeni Cloudinary Ayarı' | t) }}</h5>
+                    <button type="button" class="btn-close" [attr.aria-label]="'Kapat' | t" (click)="closeModal()"></button>
                 </div>
                 <div class="modal-body" style="background-color: #f7f7f9;">
                     <form>
@@ -112,19 +112,19 @@
                         </div>
                         <div class="form-check mb-3">
                             <input class="form-check-input" type="checkbox" [(ngModel)]="form.isActive" name="isActive" id="cloudinaryIsActive">
-                            <label class="form-check-label" for="cloudinaryIsActive">Aktif</label>
+                            <label class="form-check-label" for="cloudinaryIsActive">{{ 'Aktif' | t }}</label>
                         </div>
                         @if (editMode) {
                             <div class="form-check mb-3">
                                 <input class="form-check-input" type="checkbox" [(ngModel)]="form.isBlocked" name="isBlocked" id="cloudinaryBlocked">
-                                <label class="form-check-label" for="cloudinaryBlocked">Engelli</label>
+                                <label class="form-check-label" for="cloudinaryBlocked">{{ 'Engelli' | t }}</label>
                             </div>
                         }
                     </form>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-light" (click)="closeModal()">İptal</button>
-                    <button type="button" class="btn btn-primary" (click)="save()">{{ editMode ? 'Güncelle' : 'Kaydet' }}</button>
+                    <button type="button" class="btn btn-light" (click)="closeModal()">{{ 'İptal' | t }}</button>
+                    <button type="button" class="btn btn-primary" (click)="save()">{{ editMode ? ('Güncelle' | t) : ('Kaydet' | t) }}</button>
                 </div>
             </div>
         </div>
@@ -133,9 +133,9 @@
 
 @if (pendingDelete) {
     <app-confirm-modal
-        title="Cloudinary Ayarını Sil"
-        [message]="'“' + pendingDelete.cloudName + '” Cloudinary ayarı silinecek. Bu işlem geri alınamaz.'"
-        confirmText="Cloudinary Ayarını Sil"
+        [title]="'Cloudinary Ayarını Sil' | t"
+        [message]="'“{name}” Cloudinary ayarı silinecek. Bu işlem geri alınamaz.' | t: { name: pendingDelete.cloudName }"
+        [confirmText]="'Cloudinary Ayarını Sil' | t"
         [danger]="true"
         [busy]="deleting"
         (confirmed)="confirmDelete()"

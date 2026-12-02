@@ -1,15 +1,15 @@
 <div class="sa-kpis mb-3">
   <div class="sa-kpi">
-    <div class="sa-kpi-label">Açılan Talep</div>
+    <div class="sa-kpi-label">{{ 'Açılan Talep' | t }}</div>
     <div class="sa-kpi-figures"><span class="sa-kpi-value">{{ metrics.opened }}</span></div>
     @if (deltas) {
       <div class="rp-kpi-delta"><app-report-delta [delta]="deltas.opened.delta" [title]="deltas.opened.title" /></div>
     } @else {
-      <div class="rp-kpi-note">Seçilen dönemde</div>
+      <div class="rp-kpi-note">{{ 'Seçilen dönemde' | t }}</div>
     }
   </div>
   <div class="sa-kpi">
-    <div class="sa-kpi-label">Tamamlanan</div>
+    <div class="sa-kpi-label">{{ 'Tamamlanan' | t }}</div>
     <div class="sa-kpi-figures">
       <span class="sa-kpi-value">{{ metrics.completed }}</span>
       <span class="sa-kpi-share">{{ formatPercent(completion) }}</span>
@@ -20,47 +20,47 @@
     <div class="sa-meter"><span [style.width.%]="completion ?? 0"></span></div>
   </div>
   <div class="sa-kpi">
-    <div class="sa-kpi-label">Açık</div>
+    <div class="sa-kpi-label">{{ 'Açık' | t }}</div>
     <div class="sa-kpi-figures"><span class="sa-kpi-value">{{ metrics.open }}</span></div>
     @if (metrics.overdueOpen > 0) {
-      <div class="rp-kpi-note rp-kpi-note--alert">{{ metrics.overdueOpen }} tanesi hedef süreyi aştı</div>
+      <div class="rp-kpi-note rp-kpi-note--alert">{{ '{count} tanesi hedef süreyi aştı' | t: { count: metrics.overdueOpen } }}</div>
     } @else {
-      <div class="rp-kpi-note">Hedef süreyi aşan yok</div>
+      <div class="rp-kpi-note">{{ 'Hedef süreyi aşan yok' | t }}</div>
     }
   </div>
   <div class="sa-kpi">
-    <div class="sa-kpi-label">İptal</div>
+    <div class="sa-kpi-label">{{ 'İptal' | t }}</div>
     <div class="sa-kpi-figures"><span class="sa-kpi-value">{{ metrics.cancelled }}</span></div>
     @if (deltas) {
       <div class="rp-kpi-delta"><app-report-delta [delta]="deltas.cancelled.delta" [title]="deltas.cancelled.title" /></div>
     }
   </div>
   <div class="sa-kpi">
-    <div class="sa-kpi-label">Ort. Çözüm Süresi</div>
+    <div class="sa-kpi-label">{{ 'Ort. Çözüm Süresi' | t }}</div>
     <div class="sa-kpi-figures"><span class="sa-kpi-value">{{ formatDuration(metrics.avgResolutionMinutes) }}</span></div>
     @if (deltas) {
       <div class="rp-kpi-delta"><app-report-delta [delta]="deltas.resolution.delta" [title]="deltas.resolution.title" /></div>
     }
     <div class="rp-kpi-note">
-      Ortanca {{ formatDuration(metrics.medianResolutionMinutes) }}{{ metrics.workingHoursBased ? ' · mesai saatine göre' : '' }}
+      {{ 'Ortanca {value}' | t: { value: formatDuration(metrics.medianResolutionMinutes) } }}{{ metrics.workingHoursBased ? ' · ' + ('mesai saatine göre' | t) : '' }}
     </div>
   </div>
   <div class="sa-kpi">
-    <div class="sa-kpi-label">Hedef Sürede Kapanan</div>
+    <div class="sa-kpi-label">{{ 'Hedef Sürede Kapanan' | t }}</div>
     <div class="sa-kpi-figures"><span class="sa-kpi-value">{{ formatPercent(withinTarget) }}</span></div>
     @if (deltas) {
       <div class="rp-kpi-delta"><app-report-delta [delta]="deltas.target.delta" [title]="deltas.target.title" /></div>
     }
     <div class="rp-kpi-note">
       @if (metrics.withTargetCount) {
-        {{ metrics.withinTargetCount }} / {{ metrics.withTargetCount }} talep
+        {{ '{done} / {total} talep' | t: { done: metrics.withinTargetCount, total: metrics.withTargetCount } }}
       } @else {
-        Önceliklerde hedef süre tanımlı değil
+        {{ 'Önceliklerde hedef süre tanımlı değil' | t }}
       }
     </div>
   </div>
   <div class="sa-kpi">
-    <div class="sa-kpi-label">Memnuniyet</div>
+    <div class="sa-kpi-label">{{ 'Memnuniyet' | t }}</div>
     <div class="sa-kpi-figures">
       <span class="sa-kpi-value">{{ formatRating(metrics.avgSatisfaction) }}</span>
       @if (metrics.avgSatisfaction !== null) {
@@ -70,7 +70,7 @@
     @if (deltas) {
       <div class="rp-kpi-delta"><app-report-delta [delta]="deltas.satisfaction.delta" [title]="deltas.satisfaction.title" /></div>
     }
-    <div class="rp-kpi-note">{{ metrics.ratedCount }} değerlendirme</div>
+    <div class="rp-kpi-note">{{ '{count} değerlendirme' | t: { count: metrics.ratedCount } }}</div>
   </div>
   <ng-content />
 </div>

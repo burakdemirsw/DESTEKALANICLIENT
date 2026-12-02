@@ -2,15 +2,15 @@
   <article class="s-article">
     <header class="s-page-head">
       <div class="s-wrap s-wrap--narrow">
-        <nav class="s-crumbs" aria-label="Sayfa yolu">
-          <a routerLink="/home">Anasayfa</a>
-          <a routerLink="/rehber">Rehber</a>
+        <nav class="s-crumbs" [attr.aria-label]="'Sayfa yolu' | t">
+          <a routerLink="/home">{{ 'Anasayfa' | t }}</a>
+          <a routerLink="/rehber">{{ 'Rehber' | t }}</a>
         </nav>
-        <h1 class="s-h1">{{ page.title }}</h1>
-        <p class="s-lead">{{ page.summary }}</p>
+        <h1 class="s-h1">{{ page.title | t }}</h1>
+        <p class="s-lead">{{ page.summary | t }}</p>
         <p class="s-article-meta">
           <time [attr.datetime]="page.published">{{ publishedText }}</time>
-          <span>{{ page.readMinutes }} dk okuma</span>
+          <span>{{ '{minutes} dk okuma' | t: { minutes: page.readMinutes } }}</span>
         </p>
       </div>
     </header>
@@ -18,14 +18,14 @@
     <div class="s-section s-section--tight-top">
       <div class="s-wrap s-wrap--narrow s-prose">
         @for (section of page.sections; track section.heading) {
-          <h2>{{ section.heading }}</h2>
+          <h2>{{ section.heading | t }}</h2>
           @for (paragraph of section.paragraphs; track paragraph) {
-            <p>{{ paragraph }}</p>
+            <p>{{ paragraph | t }}</p>
           }
           @if (section.list?.length) {
             <ul>
               @for (item of section.list; track item) {
-                <li>{{ item }}</li>
+                <li>{{ item | t }}</li>
               }
             </ul>
           }
@@ -33,10 +33,10 @@
 
         @if (page.related.length) {
           <aside class="s-related">
-            <h2>İlgili sayfalar</h2>
+            <h2>{{ 'İlgili sayfalar' | t }}</h2>
             <ul>
               @for (link of page.related; track link.path) {
-                <li><a class="s-link" [routerLink]="link.path">{{ link.label }}<i class="fa-solid fa-arrow-right"></i></a></li>
+                <li><a class="s-link" [routerLink]="link.path">{{ link.label | t }}<i class="fa-solid fa-arrow-right"></i></a></li>
               }
             </ul>
           </aside>

@@ -2,7 +2,7 @@
     @for (item of menuItems; track $index) {
 
         @if (item.isTitle) {
-            <li class="side-nav-title mt-2">{{ item.label }}</li>
+            <li class="side-nav-title mt-2">{{ item.label | t }}</li>
         }
 
         @if (!item.isTitle) {
@@ -30,7 +30,7 @@
             } @else if (item.icon) {
                 <lucide-angular class="menu-icon" [img]="item.icon"/>
             }
-            <span class="menu-text">{{ item.label }}</span>
+            <span class="menu-text">{{ item.label | t }}</span>
             @if (item.badge) {
                 <span [class]="`badge bg-${item.badge.variant}`">{{ item.badge.text }}</span>
             }
@@ -70,7 +70,7 @@
                 } @else if (item.icon) {
                     <lucide-angular class="menu-icon" [img]="item.icon"/>
                 }
-                <span class="menu-text">{{ item.label }}</span>
+                <span class="menu-text">{{ item.label | t }}</span>
                 @if (item.badge) {
                     <span class="badge text-bg-{{item.badge.variant}} opacity-50"
                           [innerHTML]="item.badge.text"></span>
@@ -83,7 +83,7 @@
                 } @else if (item.icon) {
                     <lucide-angular class="menu-icon" [img]="item.icon"/>
                 }
-                <span class="menu-text">{{ item.label }}</span>
+                <span class="menu-text">{{ item.label | t }}</span>
             </span>
         }
     </li>

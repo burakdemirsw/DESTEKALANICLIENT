@@ -1,0 +1,175 @@
+<div class="card border-0 shadow-sm mt-4">
+    <div class="card-header bg-transparent border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <h5 class="card-title mb-0">
+            <i class="fa-solid fa-envelope-open-text me-2"></i>{{ 'Davetler' | t }}
+        </h5>
+        <button type="button" class="btn btn-primary btn-sm invite-btn" (click)="openModal()">
+            <i class="fa-solid fa-paper-plane me-1"></i>{{ 'Kullanıcı Davet Et' | t }}
+        </button>
+    </div>
+    <div class="card-body">
+        <p class="text-muted small mb-3">
+            {{ 'Davet edilen kişi e-postasındaki bağlantıyla adını ve şifresini yazıp kendisi kaydolur. Bağlantı 7 gün geçerlidir.' | t }}
+        </p>
+
+        @if (loading) {
+            <div class="text-center py-3">
+                <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                <span class="ms-2 text-muted">{{ 'Yükleniyor...' | t }}</span>
+            </div>
+        } @else if (loadError) {
+            <div class="warning-note" role="alert">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>{{ loadError }}</span>
+            </div>
+        } @else {
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div class="text-muted">{{ 'Toplam {count} kayıt' | t: { count: filteredItems.length } }}</div>
+                <input type="text" class="form-control form-control-sm invite-search" [placeholder]="'E-posta veya ad ara...' | t"
+                       [(ngModel)]="filterText" (ngModelChange)="onFilterChange()">
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-centered table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="actions-col">{{ 'İşlemler' | t }}</th>
+                            <th>{{ 'E-posta' | t }}</th>
+                            <th class="d-none d-md-table-cell">{{ 'Ad Soyad' | t }}</th>
+                            <th class="d-none d-lg-table-cell">{{ 'Davet Eden' | t }}</th>
+                            <th class="d-none d-md-table-cell">{{ 'Gönderildi' | t }}</th>
+                            <th class="d-none d-lg-table-cell">{{ 'Son Geçerlilik' | t }}</th>
+                            <th>{{ 'Durum' | t }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (item of pagedItems; track item.id) {
+                            <tr [class.invite-muted]="item.status === 'cancelled' || item.status === 'expired'">
+                                <td class="actions-col">
+                                    @if (item.status !== 'used') {
+                                        <app-row-actions [label]="'Davet işlemleri' | t">
+                                            <button type="button" class="dropdown-item" [disabled]="busyId === item.id" (click)="resend(item)">
+                                                <i class="fa-solid fa-paper-plane me-2 text-muted"></i>{{ 'Yeniden Gönder' | t }}
+                                            </button>
+                                            @if (item.status === 'pending') {
+                                                <div class="dropdown-divider"></div>
+                                                <button type="button" class="dropdown-item text-danger" [disabled]="busyId === item.id" (click)="askCancel(item)">
+                                                    <i class="fa-solid fa-ban me-2"></i>{{ 'Daveti İptal Et' | t }}
+                                                </button>
+                                            }
+                                        </app-row-actions>
+                                    }
+                                </td>
+                                <td class="text-break">{{ item.email }}</td>
+                                <td class="d-none d-md-table-cell">{{ fullName(item) || '-' }}</td>
+                                <td class="d-none d-lg-table-cell">{{ item.invitedByName || '-' }}</td>
+                                <td class="d-none d-md-table-cell text-nowrap">{{ item.createdDate | date: 'dd.MM.yyyy HH:mm' }}</td>
+                                <td class="d-none d-lg-table-cell text-nowrap">{{ item.expiredDate | date: 'dd.MM.yyyy HH:mm' }}</td>
+                                <td>
+                                    @if (item.status === 'used') {
+                                        <span class="badge bg-success-subtle text-success">{{ statusLabel(item.status) | t }}</span>
+                                    } @else {
+                                        <span class="text-muted">{{ statusLabel(item.status) | t }}</span>
+                                    }
+                                </td>
+                            </tr>
+                        } @empty {
+                            <tr>
+                                <td colspan="7" class="text-center text-muted">{{ 'Henüz davet gönderilmedi.' | t }}</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (totalPages > 1) {
+                <nav class="d-flex justify-content-end mt-3" [attr.aria-label]="'Sayfalama' | t">
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item" [class.disabled]="currentPage === 1">
+                            <button class="page-link" (click)="setPage(currentPage - 1)" [disabled]="currentPage === 1">&laquo;</button>
+                        </li>
+                        @for (p of totalPagesArray; track p) {
+                            <li class="page-item" [class.active]="p === currentPage">
+                                <button class="page-link" (click)="setPage(p)">{{ p }}</button>
+                            </li>
+                        }
+                        <li class="page-item" [class.disabled]="currentPage === totalPages">
+                            <button class="page-link" (click)="setPage(currentPage + 1)" [disabled]="currentPage === totalPages">&raquo;</button>
+                        </li>
+                    </ul>
+                </nav>
+            }
+        }
+    </div>
+</div>
+
+@if (showModal) {
+    <div class="modal fade show d-block invite-backdrop" tabindex="-1" role="dialog" aria-modal="true" (click)="closeModal()"
+         (keydown.escape)="closeModal()">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" (click)="$event.stopPropagation()">
+            <form class="modal-content" (ngSubmit)="send()" autocomplete="off" novalidate>
+                <div class="modal-header">
+                    <h5 class="modal-title">{{ 'Kullanıcı Davet Et' | t }}</h5>
+                    <button type="button" class="btn-close" [attr.aria-label]="'Kapat' | t" [disabled]="saving" (click)="closeModal()"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted small">
+                        {{ 'Davet e-postasındaki bağlantıyla kişi kendi şifresini belirleyip bu şirkete kaydolur.' | t }}
+                    </p>
+                    <div class="row g-3">
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label" for="inviteName">{{ 'Ad' | t }}</label>
+                            <input type="text" id="inviteName" class="form-control" name="name" [attr.maxlength]="nameMaxLength"
+                                   [(ngModel)]="form.name" [class.is-invalid]="submitted && nameError" autocomplete="off">
+                            @if (submitted && nameError) {
+                                <div class="invalid-feedback">{{ nameError }}</div>
+                            }
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label" for="inviteLastName">{{ 'Soyad' | t }}</label>
+                            <input type="text" id="inviteLastName" class="form-control" name="lastName" [attr.maxlength]="nameMaxLength"
+                                   [(ngModel)]="form.lastName" [class.is-invalid]="submitted && lastNameError" autocomplete="off">
+                            @if (submitted && lastNameError) {
+                                <div class="invalid-feedback">{{ lastNameError }}</div>
+                            }
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="inviteEmail">{{ 'E-posta' | t }}</label>
+                            <input type="email" id="inviteEmail" class="form-control" name="email" maxlength="256"
+                                   [(ngModel)]="form.email" [class.is-invalid]="submitted && emailError" autocomplete="off">
+                            @if (submitted && emailError) {
+                                <div class="invalid-feedback">{{ emailError }}</div>
+                            }
+                        </div>
+                    </div>
+                    @if (modalError) {
+                        <div class="warning-note mt-3" role="alert">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <span>{{ modalError }}</span>
+                        </div>
+                    }
+                </div>
+                <div class="modal-footer flex-wrap">
+                    <button type="button" class="btn btn-light" [disabled]="saving" (click)="closeModal()">{{ 'Vazgeç' | t }}</button>
+                    <button type="submit" class="btn btn-primary" [disabled]="saving">
+                        @if (saving) {
+                            <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                        }
+                        {{ 'Davet Gönder' | t }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+@if (cancelTarget) {
+    <app-confirm-modal
+        [title]="'Daveti İptal Et' | t"
+        [message]="'{email} adresine gönderilen davetin bağlantısı artık çalışmayacak.' | t: { email: cancelTarget.email }"
+        [confirmText]="'Daveti İptal Et' | t"
+        [danger]="true"
+        [busy]="busyId === cancelTarget.id"
+        (confirmed)="confirmCancel()"
+        (cancelled)="cancelTarget = null" />
+}

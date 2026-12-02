@@ -8,6 +8,8 @@ import { ReleaseNotesService } from '@core/services/release-notes.service';
 import { UrlQueryStateService } from '@core/services/url-query-state.service';
 import { ReleaseNote, ReleaseNoteSectionView, ReleaseNoteView } from '@core/models/release-note/release-note.models';
 import { APP_VERSION } from '@/environments/version';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 import { filterNotes, normalizeSearch, noteToText, sectionToText } from './release-notes.filter';
 
 // Bir seferde gösterilen sürüm sayısı; eskileri "Daha Eski Sürümler" ile eklenir
@@ -19,7 +21,7 @@ const COPIED_MS = 1600;
 // Sürüm Notları: her build'in müşteriye yönelik değişiklik notları (assets/release-notes), yeniden eskiye
 @Component({
     selector: 'app-release-notes-page',
-    imports: [FormsModule, NgTemplateOutlet],
+    imports: [FormsModule, NgTemplateOutlet, TranslatePipe],
     templateUrl: './release-notes.html',
     styleUrl: './release-notes.scss',
 })
@@ -97,15 +99,18 @@ export class ReleaseNotesPage implements OnInit, OnDestroy {
     }
 
     copyVersion(): Promise<void> {
-        return this.copy('version', this.appVersion, 'Sürüm numarası');
+        return this.copy('version', this.appVersion, t('Sürüm numarası kopyalandı'));
     }
 
     copyNote(note: ReleaseNoteView): Promise<void> {
-        return this.copy(note.version.text, noteToText(note), `Sürüm ${note.version.text} notları`);
+        return this.copy(note.version.text, noteToText(note), t('Sürüm {version} notları kopyalandı', { version: note.version.text }));
     }
 
     copySection(note: ReleaseNoteView, section: ReleaseNoteSectionView, index: number): Promise<void> {
-        return this.copy(`${note.version.text}#${index}`, sectionToText(section), `${section.title.text || 'Not'} maddeleri`);
+        const copiedMessage = section.title.text
+            ? t('{section} maddeleri kopyalandı', { section: section.title.text })
+            : t('Not maddeleri kopyalandı');
+        return this.copy(`${note.version.text}#${index}`, sectionToText(section), copiedMessage);
     }
 
     // İlk açılışta sürüm listesi de okunur; her çağrıda sıradaki sürümlerin notu listeye eklenir
@@ -122,7 +127,7 @@ export class ReleaseNotesPage implements OnInit, OnDestroy {
             const next = this.versions.slice(this.notes.length, end);
             this.notes = [...this.notes, ...await this.releaseNotesService.getNotes(next)];
         } catch {
-            this.errorMessage = 'Sürüm notları okunamadı. Sayfayı yenileyip tekrar deneyin.';
+            this.errorMessage = t('Sürüm notları okunamadı. Sayfayı yenileyip tekrar deneyin.');
         } finally {
             this.isLoading = false;
         }
@@ -138,14 +143,14 @@ export class ReleaseNotesPage implements OnInit, OnDestroy {
         this.visibleNotes = filterNotes(this.notes, this.searchText);
     }
 
-    private async copy(key: string, text: string, label: string): Promise<void> {
+    private async copy(key: string, text: string, copiedMessage: string): Promise<void> {
         try {
             await this.clipboardService.copyText(text);
         } catch {
-            this.toast('error', 'Kopyalanamadı');
+            this.toast('error', t('Kopyalanamadı'));
             return;
         }
-        this.toast('success', `${label} kopyalandı`);
+        this.toast('success', copiedMessage);
         this.copiedKey = key;
         if (this.copiedTimer) {
             clearTimeout(this.copiedTimer);

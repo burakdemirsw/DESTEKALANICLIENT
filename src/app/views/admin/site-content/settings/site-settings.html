@@ -1,0 +1,45 @@
+@if (loading) {
+    <div class="text-center py-4">
+        <div class="spinner-border text-primary" role="status"></div>
+        <p class="mt-2 text-muted">{{ 'Yükleniyor...' | t }}</p>
+    </div>
+} @else if (loadError) {
+    <div class="alert alert-danger d-flex flex-wrap align-items-center gap-2 mb-0" role="alert">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <span class="flex-grow-1">{{ loadError }}</span>
+        <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">{{ 'Yenile' | t }}</button>
+    </div>
+} @else {
+    @let error = recipientsError;
+    <form class="sst-form" (ngSubmit)="save()">
+        <section class="sst-section">
+            <h5 class="sst-section-title">{{ 'İletişim Formu' | t }}</h5>
+            <label class="form-label" for="sstRecipients">{{ 'İletişim formu alıcıları' | t }}</label>
+            <textarea id="sstRecipients" class="form-control" rows="4" name="recipients"
+                      autocomplete="off" spellcheck="false" placeholder="destek@ornek.com&#10;satis@ornek.com"
+                      [class.is-invalid]="!!error" [(ngModel)]="recipients"></textarea>
+            @if (error) {
+                <div class="invalid-feedback d-block">{{ error }}</div>
+            }
+            <div class="form-text">
+                {{ 'Adresleri virgülle ya da her satıra bir adres yazarak ayırın.' | t }}
+                {{ 'Tanıtım sitesindeki iletişim formundan gelen mesajlar bu adreslere gider. Boş bırakılırsa platform yöneticilerine gönderilir.' | t }}
+            </div>
+        </section>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+            <div class="small text-muted">
+                @if (updatedDate) {
+                    {{ 'Son kaydedilme: {date}' | t: { date: formatDate(updatedDate) } }}
+                }
+            </div>
+            <button type="submit" class="btn btn-primary sst-save" [disabled]="saving || !isDirty || !!error">
+                @if (saving) {
+                    <span class="spinner-border spinner-border-sm me-1" role="status"></span>{{ 'Kaydediliyor...' | t }}
+                } @else {
+                    {{ 'Kaydet' | t }}
+                }
+            </button>
+        </div>
+    </form>
+}

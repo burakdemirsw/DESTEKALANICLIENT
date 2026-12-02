@@ -1,12 +1,12 @@
 <div class="container-fluid sa-page">
   <div class="sa-page-head">
     <div>
-      <h1 class="sa-title">Şirket Bazlı Rapor</h1>
-      <p class="sa-subtitle">Seçilen dönemde açılan talepler: şirketlere göre sayı, çözüm süresi ve memnuniyet</p>
+      <h1 class="sa-title">{{ 'Şirket Bazlı Rapor' | t }}</h1>
+      <p class="sa-subtitle">{{ 'Seçilen dönemde açılan talepler: şirketlere göre sayı, çözüm süresi ve memnuniyet' | t }}</p>
     </div>
     <div class="sa-head-actions">
       <button type="button" class="btn btn-light" [disabled]="loading || !table.filteredItems.length" (click)="exportCsv()">
-        <i class="fa-solid fa-file-excel me-2"></i>Excel'e Aktar
+        <i class="fa-solid fa-file-excel me-2"></i>{{ 'Excel\'e Aktar' | t }}
       </button>
     </div>
   </div>
@@ -22,28 +22,28 @@
 
       <div class="sa-panel mb-3">
         <div class="sa-panel-head">
-          <h2 class="sa-panel-title">Şirketlere Göre <span class="sa-panel-note ms-1">{{ periodText }}</span></h2>
-          <input type="search" class="form-control form-control-sm rp-search" placeholder="Şirket ara..." aria-label="Şirket ara"
+          <h2 class="sa-panel-title">{{ 'Şirketlere Göre' | t }} <span class="sa-panel-note ms-1">{{ periodText }}</span></h2>
+          <input type="search" class="form-control form-control-sm rp-search" [placeholder]="'Şirket ara...' | t" [attr.aria-label]="'Şirket ara' | t"
                  [(ngModel)]="table.filterText" (ngModelChange)="table.onFilterChange()">
         </div>
         <div class="table-responsive">
           <table class="table table-centered table-hover sa-table">
             <thead>
               <tr>
-                <th class="actions-col">İşlemler</th>
-                <th appReportSort="label" [table]="table">Şirket</th>
-                <th appReportSort="opened" [table]="table" class="text-end">Açılan</th>
+                <th class="actions-col">{{ 'İşlemler' | t }}</th>
+                <th appReportSort="label" [table]="table">{{ 'Şirket' | t }}</th>
+                <th appReportSort="opened" [table]="table" class="text-end">{{ 'Açılan' | t }}</th>
                 @if (comparing) {
-                  <th appReportSort="change" [table]="table" class="text-end d-none d-sm-table-cell">Önceki Döneme Göre</th>
+                  <th appReportSort="change" [table]="table" class="text-end d-none d-sm-table-cell">{{ 'Önceki Döneme Göre' | t }}</th>
                 }
-                <th class="d-none d-lg-table-cell">Pay</th>
-                <th appReportSort="completed" [table]="table" class="text-end">Tamamlanan</th>
-                <th appReportSort="open" [table]="table" class="text-end d-none d-md-table-cell">Açık</th>
-                <th appReportSort="overdue" [table]="table" class="text-end d-none d-xl-table-cell">Hedefi Aşan</th>
-                <th appReportSort="resolution" [table]="table" class="text-end d-none d-md-table-cell">Ort. Çözüm</th>
-                <th appReportSort="target" [table]="table" class="text-end d-none d-xl-table-cell">Hedef Sürede</th>
-                <th appReportSort="satisfaction" [table]="table" class="text-end d-none d-lg-table-cell">Memnuniyet</th>
-                <th class="d-none d-xxl-table-cell">En Çok Uygulama</th>
+                <th class="d-none d-lg-table-cell">{{ 'Pay' | t }}</th>
+                <th appReportSort="completed" [table]="table" class="text-end">{{ 'Tamamlanan' | t }}</th>
+                <th appReportSort="open" [table]="table" class="text-end d-none d-md-table-cell">{{ 'Açık' | t }}</th>
+                <th appReportSort="overdue" [table]="table" class="text-end d-none d-xl-table-cell">{{ 'Hedefi Aşan' | t }}</th>
+                <th appReportSort="resolution" [table]="table" class="text-end d-none d-md-table-cell">{{ 'Ort. Çözüm' | t }}</th>
+                <th appReportSort="target" [table]="table" class="text-end d-none d-xl-table-cell">{{ 'Hedef Sürede' | t }}</th>
+                <th appReportSort="satisfaction" [table]="table" class="text-end d-none d-lg-table-cell">{{ 'Memnuniyet' | t }}</th>
+                <th class="d-none d-xxl-table-cell">{{ 'En Çok Uygulama' | t }}</th>
               </tr>
             </thead>
             <tbody>
@@ -53,10 +53,10 @@
                     @if (row.companyId) {
                       <app-row-actions>
                         <a class="dropdown-item" [routerLink]="listUrl" [queryParams]="listQuery({ sirket: row.companyId })">
-                          <i class="fa-regular fa-rectangle-list me-2 text-muted"></i>Talepleri Listele
+                          <i class="fa-regular fa-rectangle-list me-2 text-muted"></i>{{ 'Talepleri Listele' | t }}
                         </a>
                         <a class="dropdown-item" [routerLink]="['/admin/companies', row.companyId]">
-                          <i class="fa-regular fa-building me-2 text-muted"></i>Şirket Detayı
+                          <i class="fa-regular fa-building me-2 text-muted"></i>{{ 'Şirket Detayı' | t }}
                         </a>
                       </app-row-actions>
                     }
@@ -75,7 +75,7 @@
                     </td>
                   }
                   <td class="rp-share d-none d-lg-table-cell">
-                    <span>%{{ row.share }}</span>
+                    <span>{{ formatPercent(row.share) }}</span>
                     <div class="sa-meter"><span [style.width.%]="row.share"></span></div>
                   </td>
                   <td class="text-end text-nowrap">
@@ -96,7 +96,7 @@
                 </tr>
               } @empty {
                 <tr>
-                  <td [attr.colspan]="comparing ? 12 : 11" class="text-center sa-muted py-4">Kayıt bulunamadı.</td>
+                  <td [attr.colspan]="comparing ? 12 : 11" class="text-center sa-muted py-4">{{ 'Kayıt bulunamadı.' | t }}</td>
                 </tr>
               }
             </tbody>
@@ -108,10 +108,10 @@
       @if (trendRows.length) {
         <div class="sa-panel">
           <div class="sa-panel-head">
-            <h2 class="sa-panel-title">Dönem İçinde Şirketlerin Talep Sayısı</h2>
+            <h2 class="sa-panel-title">{{ 'Dönem İçinde Şirketlerin Talep Sayısı' | t }}</h2>
             <span class="sa-panel-note">{{ trendNote }}</span>
           </div>
-          <app-report-matrix rowHeader="Şirket" caption="Şirketlerin dönem dilimlerine göre açtığı talep sayısı"
+          <app-report-matrix [rowHeader]="'Şirket' | t" [caption]="'Şirketlerin dönem dilimlerine göre açtığı talep sayısı' | t"
                              [rows]="trendRows" [columns]="trendColumns" [values]="trendValues" />
         </div>
       }

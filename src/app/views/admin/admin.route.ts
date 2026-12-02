@@ -29,6 +29,7 @@ import { ClaudeSessionDetailPage } from './claude-sessions/claude-session-detail
 import { UserTypesPage } from './user-types/user-types';
 import { RequestResponsiblesPage } from './request-responsibles/request-responsibles';
 import { AppLogsPage } from './app-logs/app-logs';
+import { SiteContentPage } from './site-content/site-content';
 import { CompanyReportPage } from './reports/company-report/company-report';
 import { ApplicationReportPage } from './reports/application-report/application-report';
 import { TimeReportPage } from './reports/time-report/time-report';
@@ -263,6 +264,13 @@ export const ADMIN_ROUTES: Routes = [
         path: 'admin/app-logs',
         component: AppLogsPage,
         data: { title: 'Sistem Logları' },
+        canActivate: [AuthGuard],
+    },
+    // Tanıtım sitesinin planları, sayfa metinleri ve iletişim formu alıcıları (yalnız Platform Yöneticisi)
+    {
+        path: 'admin/site-content',
+        component: SiteContentPage,
+        data: { title: 'Tanıtım Sitesi' },
         canActivate: [AuthGuard],
     },
 

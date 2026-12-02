@@ -1,0 +1,25 @@
+.invite-backdrop {
+    background: rgba(9, 9, 11, 0.55);
+}
+
+.invite-search {
+    max-width: 300px;
+}
+
+// İptal edilen / süresi dolan davet soluk görünür
+.invite-muted td:not(.actions-col) {
+    opacity: 0.6;
+}
+
+@media (max-width: 575.98px) {
+    .invite-btn,
+    .invite-search {
+        width: 100%;
+        max-width: none;
+    }
+
+    // iPhone Safari odaklanınca 16px'ten küçük alanlarda sayfayı yakınlaştırır
+    .form-control {
+        font-size: 16px;
+    }
+}

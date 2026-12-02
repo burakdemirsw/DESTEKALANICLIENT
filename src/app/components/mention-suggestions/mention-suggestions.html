@@ -1,4 +1,4 @@
-<ul class="mention-list" role="listbox" aria-label="Anılacak kişi">
+<ul class="mention-list" role="listbox" [attr.aria-label]="'Anılacak kişi' | t">
     @for (item of items; track item.userId; let index = $index) {
         <li role="option" [attr.aria-selected]="index === activeIndex">
             <button type="button" class="mention-item" [class.is-active]="index === activeIndex"
@@ -9,7 +9,7 @@
                     <span class="mention-handle">&#64;{{ item.handle }}</span>
                 </span>
                 @if (item.isManager) {
-                    <span class="mention-role">Destek Ekibi</span>
+                    <span class="mention-role">{{ 'Destek Ekibi' | t }}</span>
                 }
             </button>
         </li>

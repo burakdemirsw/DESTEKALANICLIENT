@@ -1,6 +1,8 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, ElementRef, NgZone, OnDestroy, computed, effect, inject, viewChild } from '@angular/core';
 import { GuidedTourService } from '@core/services/guided-tour.service';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 
 interface Box {
     left: number;
@@ -25,6 +27,7 @@ const OUTER_PATH = 'M-10 -10H100000V100000H-10Z';
 // ölçülür: kaydırma, pencere boyutu ve modal kayması ayrıca dinlenmez. Ana yerleşimde (MainLayout) bir kez durur.
 @Component({
     selector: 'app-guided-tour',
+    imports: [TranslatePipe],
     templateUrl: './guided-tour.html',
 })
 export class GuidedTourOverlay implements OnDestroy {
@@ -40,7 +43,9 @@ export class GuidedTourOverlay implements OnDestroy {
     /** Ekran okuyucuya adım değişince okunur. */
     readonly announcement = computed(() => {
         const view = this.tour.view();
-        return view ? `${view.number}. adım: ${view.step.title}. ${view.step.text}` : '';
+        return view
+            ? t('{number}. adım: {title}. {text}', { number: view.number, title: t(view.step.title), text: t(view.step.text) })
+            : '';
     });
 
     private frameId: number | null = null;

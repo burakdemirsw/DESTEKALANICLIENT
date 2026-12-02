@@ -8,6 +8,8 @@ import {
     CompanyPriorityLevelResponse,
 } from '@core/models/company-request-setting/company-request-setting.models';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 
 interface LevelForm {
     name: string;
@@ -22,7 +24,7 @@ interface LevelForm {
  */
 @Component({
     selector: 'app-company-priority-levels',
-    imports: [FormsModule, RowActions, ConfirmModal],
+    imports: [FormsModule, RowActions, ConfirmModal, TranslatePipe],
     templateUrl: './company-priority-levels.html',
     styleUrl: './company-priority-levels.scss',
 })
@@ -69,14 +71,14 @@ export class CompanyPriorityLevels implements OnInit {
     // ── Doğrulama ──
     get nameError(): string {
         const length = this.form.name.trim().length;
-        if (!length) return 'Seviye adı zorunludur.';
-        if (length > this.maxNameLength) return `En çok ${this.maxNameLength} karakter olabilir.`;
+        if (!length) return t('Seviye adı zorunludur.');
+        if (length > this.maxNameLength) return t('En çok {max} karakter olabilir.', { max: this.maxNameLength });
         return '';
     }
 
     get orderError(): string {
         return this.form.order === null || !Number.isInteger(this.form.order) || this.form.order < 0
-            ? 'Sıra 0 ya da daha büyük bir tam sayı olmalıdır.'
+            ? t('Sıra 0 ya da daha büyük bir tam sayı olmalıdır.')
             : '';
     }
 
@@ -94,7 +96,7 @@ export class CompanyPriorityLevels implements OnInit {
                 .sort((a, b) => a.order - b.order || (a.name ?? '').localeCompare(b.name ?? '', 'tr'));
         } catch (err) {
             this.items = [];
-            this.loadError = describeHttpError(err) || 'Öncelik seviyeleri yüklenemedi.';
+            this.loadError = describeHttpError(err) || t('Öncelik seviyeleri yüklenemedi.');
         } finally {
             this.loading = false;
         }
@@ -167,16 +169,16 @@ export class CompanyPriorityLevels implements OnInit {
         try {
             if (this.selectedItem) {
                 await this.settingsService.updatePriorityLevel(this.selectedItem.id, { ...body, isBlocked: this.form.isBlocked });
-                showToast('success', 'Öncelik seviyesi güncellendi.');
+                showToast('success', t('Öncelik seviyesi güncellendi.'));
             } else {
                 await this.settingsService.createPriorityLevel(body);
-                showToast('success', 'Öncelik seviyesi eklendi.');
+                showToast('success', t('Öncelik seviyesi eklendi.'));
             }
             this.showModal = false;
             this.changed.emit();
             await this.loadItems();
         } catch (err) {
-            this.modalError = describeHttpError(err) || 'Öncelik seviyesi kaydedilemedi.';
+            this.modalError = describeHttpError(err) || t('Öncelik seviyesi kaydedilemedi.');
         } finally {
             this.saving = false;
         }
@@ -194,10 +196,10 @@ export class CompanyPriorityLevels implements OnInit {
     get deleteMessage(): string {
         const target = this.deleteTarget;
         if (!target) return '';
-        const effect = target.companyCount > 0
-            ? `Bu seviyedeki ${target.companyCount} şirketin önceliği kaldırılır.`
-            : 'Bu seviyeye bağlı şirket yok.';
-        return `“${target.name}” seviyesi silinecek. ${effect} Bu işlem geri alınamaz.`;
+        return target.companyCount > 0
+            ? t('“{name}” seviyesi silinecek. Bu seviyedeki {count} şirketin önceliği kaldırılır. Bu işlem geri alınamaz.',
+                { name: target.name, count: target.companyCount })
+            : t('“{name}” seviyesi silinecek. Bu seviyeye bağlı şirket yok. Bu işlem geri alınamaz.', { name: target.name });
     }
 
     async confirmDelete(): Promise<void> {
@@ -207,11 +209,11 @@ export class CompanyPriorityLevels implements OnInit {
         try {
             await this.settingsService.deletePriorityLevel(target.id);
             this.deleteTarget = null;
-            showToast('success', 'Öncelik seviyesi silindi.');
+            showToast('success', t('Öncelik seviyesi silindi.'));
             this.changed.emit();
             await this.loadItems();
         } catch (err) {
-            showToast('error', describeHttpError(err) || 'Öncelik seviyesi silinemedi.');
+            showToast('error', describeHttpError(err) || t('Öncelik seviyesi silinemedi.'));
         } finally {
             this.deleting = false;
         }

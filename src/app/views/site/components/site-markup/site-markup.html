@@ -1,0 +1,36 @@
+@for (block of blocks; track $index) {
+  @switch (block.type) {
+    @case ('h2') {
+      <h2><ng-container *ngTemplateOutlet="inline; context: { $implicit: block.inlines }" /></h2>
+    }
+    @case ('h3') {
+      <h3><ng-container *ngTemplateOutlet="inline; context: { $implicit: block.inlines }" /></h3>
+    }
+    @case ('ul') {
+      <ul>
+        @for (item of block.items; track $index) {
+          <li><ng-container *ngTemplateOutlet="inline; context: { $implicit: item }" /></li>
+        }
+      </ul>
+    }
+    @default {
+      <p><ng-container *ngTemplateOutlet="inline; context: { $implicit: block.inlines }" /></p>
+    }
+  }
+}
+
+<ng-template #inline let-parts>
+  @for (part of parts; track $index) {
+    @if (part.link) {
+      @if (part.link.internal) {
+        <a [routerLink]="part.link.href" [queryParams]="part.link.query">{{ part.text }}</a>
+      } @else {
+        <a [href]="part.link.href" target="_blank" rel="noopener">{{ part.text }}</a>
+      }
+    } @else if (part.bold) {
+      <strong>{{ part.text }}</strong>
+    } @else {
+      {{ part.text }}
+    }
+  }
+</ng-template>

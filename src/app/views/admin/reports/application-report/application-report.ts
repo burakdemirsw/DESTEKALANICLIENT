@@ -12,6 +12,8 @@ import {
     ReportSummary,
 } from '@app/components/report-parts/report-parts';
 import { RowActions } from '@app/components/row-actions/row-actions';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 import { ReportTable } from '@/app/utils/report-table';
 import { downloadCsv } from '@/app/utils/csv-export';
 import {
@@ -73,6 +75,7 @@ const MATRIX_TOP_APPLICATIONS = 10;
         ReportMatrix,
         ReportDeltaLabel,
         RowActions,
+        TranslatePipe,
     ],
     templateUrl: './application-report.html',
 })
@@ -106,7 +109,7 @@ export class ApplicationReportPage extends RequestReportPage {
     trendValues: number[][] = [];
 
     protected recompute(): void {
-        const compared = this.groupWithPrevious(item => item.applicationId, item => item.applicationName, 'Uygulaması belirtilmemiş');
+        const compared = this.groupWithPrevious(item => item.applicationId, item => item.applicationName, t('Uygulaması belirtilmemiş'));
         // Tablolar yalnız bu dönemde talebi olan uygulamaları gösterir; ana tabloda önceki dönemdekiler de vardır
         const groups = compared.filter(group => group.items.length);
         this.expandedKeys = new Set<string>();
@@ -118,7 +121,7 @@ export class ApplicationReportPage extends RequestReportPage {
     private toRow(group: ComparedGroup): ApplicationRow {
         const hasAreas = group.items.some(item => item.applicationAreaId);
         const areas = hasAreas
-            ? groupRequests(group.items, item => item.applicationAreaId, item => item.applicationAreaName, 'Hata alanı seçilmemiş', this.workingDays).map(area => ({
+            ? groupRequests(group.items, item => item.applicationAreaId, item => item.applicationAreaName, t('Hata alanı seçilmemiş'), this.workingDays).map(area => ({
                 key: area.key,
                 areaId: area.key || null,
                 label: area.label,
@@ -141,13 +144,13 @@ export class ApplicationReportPage extends RequestReportPage {
 
     // Satırlar uygulamalar, kolonlar en sık kategoriler (gerisi "Diğer")
     private buildCategoryMatrix(groups: ReportGroup[]): void {
-        const categories = groupRequests(this.items, item => item.categoryId, item => item.categoryName, 'Kategorisi belirtilmemiş', this.workingDays);
+        const categories = groupRequests(this.items, item => item.categoryId, item => item.categoryName, t('Kategorisi belirtilmemiş'), this.workingDays);
         const topCategories = categories.slice(0, MATRIX_TOP_CATEGORIES);
         const hasOther = categories.length > MATRIX_TOP_CATEGORIES;
         const columnOf = new Map(topCategories.map((category, index) => [category.key, index]));
 
         this.categoryColumns = topCategories.map(category => ({ key: category.key || '__yok', label: category.label }));
-        if (hasOther) this.categoryColumns.push({ key: '__diger', label: 'Diğer' });
+        if (hasOther) this.categoryColumns.push({ key: '__diger', label: t('Diğer') });
 
         this.categoryRows = groups.map(group => this.applicationAxisItem(group));
         this.categoryValues = groups.map(group => {
@@ -175,10 +178,10 @@ export class ApplicationReportPage extends RequestReportPage {
         this.trendRows = top.map(group => this.applicationAxisItem(group));
         this.trendValues = top.map(group => openedPerBucket(group.items, axis));
         if (rest.length) {
-            this.trendRows.push({ key: '__diger', label: `Diğer ${rest.length} uygulama`, muted: true });
+            this.trendRows.push({ key: '__diger', label: t('Diğer {count} uygulama', { count: rest.length }), muted: true });
             this.trendValues.push(openedPerBucket(rest.flatMap(group => group.items), axis));
         }
-        this.trendNote = `${TREND_GRANULARITY_LABELS[axis.granularity]} · en çok talep açılan ${top.length} uygulama`;
+        this.trendNote = `${t(TREND_GRANULARITY_LABELS[axis.granularity])} · ${t('en çok talep açılan {count} uygulama', { count: top.length })}`;
     }
 
     private applicationAxisItem(group: ReportGroup): MatrixAxisItem {
@@ -204,11 +207,11 @@ export class ApplicationReportPage extends RequestReportPage {
         if (!rows.length) return;
         downloadCsv(
             this.exportFileName('uygulama-raporu'),
-            ['Uygulama', 'Hata Alanı', ...METRICS_CSV_HEADERS, ...this.changeCsvHeaders, 'En Sık Kategori'],
+            [t('Uygulama'), t('Hata Alanı'), ...METRICS_CSV_HEADERS.map(header => t(header)), ...this.changeCsvHeaders, t('En Sık Kategori')],
             rows.flatMap(row => [
                 [
                     row.label,
-                    'Tümü',
+                    t('Tümü'),
                     ...metricsCsvCells(row.metrics, row.share),
                     ...this.changeCsvCells(row.previousOpened, row.change),
                     row.topCategory,

@@ -1,5 +1,6 @@
 import Swal from 'sweetalert2';
 import { getNotificationIcon } from './request-notification.utils';
+import { t } from '@core/i18n/translate';
 
 // Talep olayının köşede (sağ üst) çıkan anlık bildirimi. Görünümü src/assets/scss/components/_notification-toast.scss'te.
 // Başlık ve metin düz metin olarak basılır (kişi adı, mesaj önizlemesi HTML olarak yorumlanmaz).
@@ -27,7 +28,7 @@ export async function showNotificationToast(options: NotificationToastOptions): 
         confirmButtonText: options.actionText,
         buttonsStyling: false,
         showCloseButton: true,
-        closeButtonAriaLabel: 'Kapat',
+        closeButtonAriaLabel: t('Kapat'),
         timer: options.timer,
         timerProgressBar: true,
         customClass: {

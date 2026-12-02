@@ -1,4 +1,5 @@
 import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, Input, Output, ViewChild } from '@angular/core';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 export interface LightboxImage {
     id: string;
@@ -25,6 +26,7 @@ const DIRECTION_LOCK_PX = 8;
  */
 @Component({
     selector: 'app-image-lightbox',
+    imports: [TranslatePipe],
     templateUrl: './image-lightbox.html',
     styleUrl: './image-lightbox.scss',
 })

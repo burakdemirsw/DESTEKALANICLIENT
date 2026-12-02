@@ -1,10 +1,11 @@
+import { t } from '@core/i18n/translate';
 import { SiteCollection } from '@core/models/site/site.models';
 import { COMPARISONS } from './comparisons.content';
 import { GUIDES } from './guides.content';
 import { SOLUTIONS } from './solutions.content';
 
 // Liste sayfaları (Çözümler, Karşılaştırma, Rehber): kartlar içerik dosyalarından üretilir; yeni çözüm, karşılaştırma
-// ya da yazı eklenince liste kendiliğinden uzar.
+// ya da yazı eklenince liste kendiliğinden uzar. Metinler Türkçe anahtardır, gösterildiği yerde çevrilir.
 
 export type SiteCollectionKey = 'cozumler' | 'karsilastirma' | 'rehber';
 
@@ -52,7 +53,10 @@ export const SITE_COLLECTIONS: Record<SiteCollectionKey, SiteCollection> = {
       title: guide.title,
       text: guide.summary,
       path: `/rehber/${guide.slug}`,
-      note: `${guide.readMinutes} dk okuma`,
+      // Dil sayfa açılırken belirlenir: not modül yüklenirken değil, gösterilirken çevrilir
+      get note() {
+        return t('{minutes} dk okuma', { minutes: guide.readMinutes });
+      },
     })),
   },
 };

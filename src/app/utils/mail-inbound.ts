@@ -23,3 +23,29 @@ export function describeImapError(address: string | null, port: number | null): 
     }
     return null;
 }
+
+// Mail Ayarları > "Gelen Yanıtlar" listesi: yanıt mailinin işlenme sonucu (API'deki InboundMailResults ile aynı
+// değerler, birlikte değişir). Etiketler kullanıldığı yerde çevrilir (inboundMailResultLabel).
+const INBOUND_MAIL_RESULT_LABELS: Readonly<Record<string, string>> = {
+    added: 'Talebe eklendi',
+    reopened: 'Talep yeniden açıldı ve eklendi',
+    'request-not-found': 'Talep bulunamadı',
+    'sender-not-allowed': 'Gönderen kabul edilmedi',
+    ignored: 'Otomatik mail',
+    'request-cancelled': 'Talep iptal edilmiş',
+    empty: 'Yanıt boş',
+    failed: 'Hata oluştu',
+    processing: 'İşleniyor',
+};
+
+const INBOUND_MAIL_ADDED_RESULTS: readonly string[] = ['added', 'reopened'];
+
+export function inboundMailResultLabel(result: string): string {
+    const label = INBOUND_MAIL_RESULT_LABELS[result];
+    return label ? t(label) : result;
+}
+
+/** Yanıt talebe eklendi mi (yeniden açılarak eklenen dahil). */
+export function isInboundMailAdded(result: string): boolean {
+    return INBOUND_MAIL_ADDED_RESULTS.includes(result);
+}

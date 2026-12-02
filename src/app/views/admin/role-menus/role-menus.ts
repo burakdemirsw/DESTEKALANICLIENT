@@ -5,6 +5,8 @@ import { MenusService } from '@/app/core/services/menus.service';
 import { RolesService } from '@/app/core/services/roles.service';
 import { Role } from '@/app/core/models/role/role.models';
 import { Menu, RoleMenu, CreateRoleMenuRequest, UpdateRoleMenuRequest } from '@/app/core/models/menu/menu.models';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 
 export interface MenuTreeNode {
     menu: Menu;
@@ -16,7 +18,7 @@ export interface MenuTreeNode {
 
 @Component({
     selector: 'app-role-menus-page',
-    imports: [CommonModule, FormsModule],
+    imports: [CommonModule, FormsModule, TranslatePipe],
     templateUrl: './role-menus.html',
 })
 export class RoleMenusPage implements OnInit {
@@ -152,7 +154,7 @@ export class RoleMenusPage implements OnInit {
     }
 
     getParentName(parentId: string | null): string {
-        if (!parentId) return 'Kök (Ana Menü)';
+        if (!parentId) return t('Kök (Ana Menü)');
         return this.menus.find(m => m.id === parentId)?.name ?? '-';
     }
 
@@ -245,7 +247,7 @@ export class RoleMenusPage implements OnInit {
 
     // ── Remove from preview ──
     async removeMenu(rm: RoleMenu): Promise<void> {
-        if (confirm(`"${this.getMenuName(rm.menuId)}" menüsünü bu rolden kaldırmak istediğinize emin misiniz?`)) {
+        if (confirm(t('"{name}" menüsünü bu rolden kaldırmak istediğinize emin misiniz?', { name: this.getMenuName(rm.menuId) }))) {
             try {
                 await this.menusService.removeRoleMenu(rm.id);
                 if (this.selectedNode?.roleMenu?.id === rm.id) this.selectedNode = null;

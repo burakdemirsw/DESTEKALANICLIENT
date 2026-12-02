@@ -1,25 +1,25 @@
-<app-page-title title="Sistem Logları" subTitle="Sistem Yönetimi" />
+<app-page-title [title]="'Sistem Logları' | t" [subTitle]="'Sistem Yönetimi' | t" />
 
 <div class="row">
     <div class="col-12">
         <div class="card">
             <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <div>
-                    <h4 class="card-title mb-1">Sistem Logları</h4>
+                    <h4 class="card-title mb-1">{{ 'Sistem Logları' | t }}</h4>
                     <p class="text-muted small mb-0">
-                        API hataları ve her isteğin kaydı. Bağlantı adresindeki oturum anahtarları gizlenir.
+                        {{ 'API hataları ve her isteğin kaydı. Bağlantı adresindeki oturum anahtarları gizlenir.' | t }}
                     </p>
                 </div>
                 <div class="d-flex flex-wrap align-items-center gap-2">
-                    <input type="text" class="form-control form-control-sm search-input" placeholder="Mesaj, adres, kaynak ya da IP ara..."
+                    <input type="text" class="form-control form-control-sm search-input" [placeholder]="'Mesaj, adres, kaynak ya da IP ara...' | t"
                            [(ngModel)]="filterText" (ngModelChange)="onFilterChange()" name="logSearch">
                     <button type="button" class="btn btn-light btn-sm" (click)="showFilters = !showFilters">
-                        <i class="fa-solid fa-filter me-1"></i>{{ showFilters ? 'Filtreleri Gizle' : 'Filtreleri Göster' }}
+                        <i class="fa-solid fa-filter me-1"></i>{{ showFilters ? ('Filtreleri Gizle' | t) : ('Filtreleri Göster' | t) }}
                         @if (!showFilters && hasActiveFilters) {
-                            <span class="text-muted">(etkin)</span>
+                            <span class="text-muted">{{ '(etkin)' | t }}</span>
                         }
                     </button>
-                    <button type="button" class="btn btn-light btn-sm" [disabled]="loading" (click)="applyFilterAndPaging()" title="Yenile">
+                    <button type="button" class="btn btn-light btn-sm" [disabled]="loading" (click)="applyFilterAndPaging()" [title]="'Yenile' | t">
                         <i class="fa-solid fa-rotate"></i>
                     </button>
                 </div>
@@ -30,33 +30,33 @@
                     <form class="filter-panel mb-3" (ngSubmit)="search()">
                         <div class="row g-3">
                             <div class="col-sm-6 col-lg-3">
-                                <label class="form-label small text-muted mb-1" for="logLevel">Seviye</label>
+                                <label class="form-label small text-muted mb-1" for="logLevel">{{ 'Seviye' | t }}</label>
                                 <select id="logLevel" class="form-select form-select-sm" [(ngModel)]="level" name="level">
                                     @for (option of levelOptions; track option.value) {
-                                        <option [value]="option.value">{{ option.label }}</option>
+                                        <option [value]="option.value">{{ option.label | t }}</option>
                                     }
                                 </select>
                             </div>
                             <div class="col-sm-6 col-lg-3">
-                                <label class="form-label small text-muted mb-1" for="logStatus">Durum kodu</label>
+                                <label class="form-label small text-muted mb-1" for="logStatus">{{ 'Durum kodu' | t }}</label>
                                 <input id="logStatus" type="number" class="form-control form-control-sm" min="100" max="599"
-                                       placeholder="örn. 500" [(ngModel)]="statusCode" name="statusCode">
+                                       [placeholder]="'örn. 500' | t" [(ngModel)]="statusCode" name="statusCode">
                             </div>
                             <div class="col-sm-6 col-lg-3">
-                                <label class="form-label small text-muted mb-1" for="logFrom">Başlangıç tarihi</label>
+                                <label class="form-label small text-muted mb-1" for="logFrom">{{ 'Başlangıç tarihi' | t }}</label>
                                 <input id="logFrom" type="date" class="form-control form-control-sm" [(ngModel)]="startDate" name="startDate">
                             </div>
                             <div class="col-sm-6 col-lg-3">
-                                <label class="form-label small text-muted mb-1" for="logTo">Bitiş tarihi</label>
+                                <label class="form-label small text-muted mb-1" for="logTo">{{ 'Bitiş tarihi' | t }}</label>
                                 <input id="logTo" type="date" class="form-control form-control-sm" [(ngModel)]="endDate" name="endDate">
                                 @if (dateRangeInvalid) {
-                                    <div class="small text-danger mt-1">Bitiş tarihi başlangıçtan önce olamaz.</div>
+                                    <div class="small text-danger mt-1">{{ 'Bitiş tarihi başlangıçtan önce olamaz.' | t }}</div>
                                 }
                             </div>
                         </div>
                         <div class="d-flex justify-content-end gap-2 mt-3">
-                            <button type="button" class="btn btn-light btn-sm" [disabled]="loading" (click)="clearFilters()">Temizle</button>
-                            <button type="submit" class="btn btn-primary btn-sm" [disabled]="loading || dateRangeInvalid">Filtrele</button>
+                            <button type="button" class="btn btn-light btn-sm" [disabled]="loading" (click)="clearFilters()">{{ 'Temizle' | t }}</button>
+                            <button type="submit" class="btn btn-primary btn-sm" [disabled]="loading || dateRangeInvalid">{{ 'Filtrele' | t }}</button>
                         </div>
                     </form>
                 }
@@ -64,23 +64,23 @@
                 @if (loading && !pagedItems.length) {
                     <div class="text-center py-4">
                         <div class="spinner-border text-primary" role="status"></div>
-                        <p class="mt-2 text-muted">Yükleniyor...</p>
+                        <p class="mt-2 text-muted">{{ 'Yükleniyor...' | t }}</p>
                     </div>
                 } @else if (loadError) {
                     <div class="text-center py-4">
                         <p class="text-danger mb-2">{{ loadError }}</p>
-                        <button type="button" class="btn btn-light btn-sm" (click)="applyFilterAndPaging()">Tekrar Dene</button>
+                        <button type="button" class="btn btn-light btn-sm" (click)="applyFilterAndPaging()">{{ 'Tekrar Dene' | t }}</button>
                     </div>
                 } @else {
                     <div class="table-responsive" [class.opacity-50]="loading">
                         <table class="table table-centered table-hover mb-0 log-table">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Tarih</th>
-                                    <th>Seviye</th>
-                                    <th>İstek</th>
-                                    <th>Durum</th>
-                                    <th>Mesaj</th>
+                                    <th>{{ 'Tarih' | t }}</th>
+                                    <th>{{ 'Seviye' | t }}</th>
+                                    <th>{{ 'İstek' | t }}</th>
+                                    <th>{{ 'Durum' | t }}</th>
+                                    <th>{{ 'Mesaj' | t }}</th>
                                     <th>IP</th>
                                 </tr>
                             </thead>
@@ -114,7 +114,7 @@
                                     </tr>
                                 } @empty {
                                     <tr>
-                                        <td colspan="6" class="text-center text-muted">Kayıt bulunamadı.</td>
+                                        <td colspan="6" class="text-center text-muted">{{ 'Kayıt bulunamadı.' | t }}</td>
                                     </tr>
                                 }
                             </tbody>
@@ -123,18 +123,18 @@
 
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
                         <div class="d-flex align-items-center gap-2 small text-muted">
-                            <span>Toplam: {{ filteredItems.length ? totalCount : 0 }} kayıt | Sayfa {{ currentPage }} / {{ totalPages }}</span>
+                            <span>{{ 'Toplam: {count} kayıt | Sayfa {page} / {pages}' | t: { count: filteredItems.length ? totalCount : 0, page: currentPage, pages: totalPages } }}</span>
                             <select class="form-select form-select-sm w-auto" [(ngModel)]="pageSize" (ngModelChange)="onPageSizeChange()" name="pageSize"
-                                    aria-label="Sayfa başına kayıt">
+                                    [attr.aria-label]="'Sayfa başına kayıt' | t">
                                 @for (size of pageSizeOptions; track size) {
-                                    <option [ngValue]="size">{{ size }} / sayfa</option>
+                                    <option [ngValue]="size">{{ '{size} / sayfa' | t: { size: size } }}</option>
                                 }
                             </select>
                         </div>
                         <nav>
                             <ul class="pagination pagination-sm mb-0">
                                 <li class="page-item" [class.disabled]="currentPage === 1">
-                                    <button class="page-link" (click)="setPage(1)" [disabled]="currentPage === 1" title="İlk Sayfa">&laquo;&laquo;</button>
+                                    <button class="page-link" (click)="setPage(1)" [disabled]="currentPage === 1" [title]="'İlk Sayfa' | t">&laquo;&laquo;</button>
                                 </li>
                                 <li class="page-item" [class.disabled]="currentPage === 1">
                                     <button class="page-link" (click)="setPage(currentPage - 1)" [disabled]="currentPage === 1">&laquo;</button>
@@ -148,7 +148,7 @@
                                     <button class="page-link" (click)="setPage(currentPage + 1)" [disabled]="currentPage === totalPages">&raquo;</button>
                                 </li>
                                 <li class="page-item" [class.disabled]="currentPage === totalPages">
-                                    <button class="page-link" (click)="setPage(totalPages)" [disabled]="currentPage === totalPages" title="Son Sayfa">&raquo;&raquo;</button>
+                                    <button class="page-link" (click)="setPage(totalPages)" [disabled]="currentPage === totalPages" [title]="'Son Sayfa' | t">&raquo;&raquo;</button>
                                 </li>
                             </ul>
                         </nav>
@@ -165,39 +165,39 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <div>
-                        <h5 class="modal-title">Log Ayrıntısı</h5>
+                        <h5 class="modal-title">{{ 'Log Ayrıntısı' | t }}</h5>
                         <div class="small text-muted">{{ detail.createdDate | date: 'dd.MM.yyyy HH:mm:ss' }} · {{ levelLabel(detail.level) }}</div>
                     </div>
-                    <button type="button" class="btn-close" aria-label="Kapat" (click)="closeDetail()"></button>
+                    <button type="button" class="btn-close" [attr.aria-label]="'Kapat' | t" (click)="closeDetail()"></button>
                 </div>
                 <div class="modal-body">
                     <dl class="row small mb-3">
-                        <dt class="col-sm-3 text-muted fw-normal">İstek</dt>
+                        <dt class="col-sm-3 text-muted fw-normal">{{ 'İstek' | t }}</dt>
                         <dd class="col-sm-9 font-monospace text-break">{{ detail.requestMethod }} {{ detail.requestPath || '—' }}</dd>
-                        <dt class="col-sm-3 text-muted fw-normal">Sorgu</dt>
+                        <dt class="col-sm-3 text-muted fw-normal">{{ 'Sorgu' | t }}</dt>
                         <dd class="col-sm-9 font-monospace text-break">{{ detail.queryString || '—' }}</dd>
-                        <dt class="col-sm-3 text-muted fw-normal">Durum kodu</dt>
+                        <dt class="col-sm-3 text-muted fw-normal">{{ 'Durum kodu' | t }}</dt>
                         <dd class="col-sm-9">{{ detail.statusCode ?? '—' }}</dd>
-                        <dt class="col-sm-3 text-muted fw-normal">Kaynak</dt>
+                        <dt class="col-sm-3 text-muted fw-normal">{{ 'Kaynak' | t }}</dt>
                         <dd class="col-sm-9 text-break">{{ detail.source || '—' }}</dd>
                         <dt class="col-sm-3 text-muted fw-normal">IP</dt>
                         <dd class="col-sm-9">{{ detail.userIp || '—' }}</dd>
                     </dl>
 
-                    <div class="small text-muted mb-1">Mesaj</div>
+                    <div class="small text-muted mb-1">{{ 'Mesaj' | t }}</div>
                     <pre class="log-pre mb-3">{{ detail.message || '—' }}</pre>
 
                     @if (detailLoading) {
-                        <div class="small text-muted"><span class="spinner-border spinner-border-sm me-1"></span>Ayrıntı yükleniyor...</div>
+                        <div class="small text-muted"><span class="spinner-border spinner-border-sm me-1"></span>{{ 'Ayrıntı yükleniyor...' | t }}</div>
                     } @else if (detailError) {
                         <div class="small text-danger">{{ detailError }}</div>
                     } @else if (detail.stackTrace) {
-                        <div class="small text-muted mb-1">Hata yığını</div>
+                        <div class="small text-muted mb-1">{{ 'Hata yığını' | t }}</div>
                         <pre class="log-pre log-pre-tall mb-0">{{ detail.stackTrace }}</pre>
                     }
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-light" (click)="closeDetail()">Kapat</button>
+                    <button type="button" class="btn btn-light" (click)="closeDetail()">{{ 'Kapat' | t }}</button>
                 </div>
             </div>
         </div>

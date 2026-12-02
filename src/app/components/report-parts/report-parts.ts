@@ -1,6 +1,8 @@
 import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ReportPagerState, ReportSortState } from '@/app/utils/report-table';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 import {
     compareCount,
     compareDuration,
@@ -20,11 +22,12 @@ import {
 /** Önceki döneme göre değişim: ok + "+12 (%27)". Kötüleşme kırmızı, diğerleri gri. */
 @Component({
     selector: 'app-report-delta',
+    imports: [TranslatePipe],
     template: `
         @if (delta) {
             <span class="rp-delta" [class.rp-delta--worse]="delta.worse" [attr.title]="title || null">
                 <i class="fa-solid" [class.fa-arrow-up]="delta.direction === 'up'" [class.fa-arrow-down]="delta.direction === 'down'"
-                   [class.fa-minus]="delta.direction === 'same'" aria-hidden="true"></i>{{ delta.label }}<span class="visually-hidden"> önceki döneme göre</span>
+                   [class.fa-minus]="delta.direction === 'same'" aria-hidden="true"></i>{{ delta.label }}<span class="visually-hidden"> {{ 'önceki döneme göre' | t }}</span>
             </span>
         }
     `,
@@ -44,7 +47,7 @@ interface SummaryDelta {
  *  sonuna eklenir. */
 @Component({
     selector: 'app-report-summary',
-    imports: [ReportDeltaLabel],
+    imports: [ReportDeltaLabel, TranslatePipe],
     templateUrl: './report-summary.html',
 })
 export class ReportSummary implements OnChanges {
@@ -74,16 +77,17 @@ export class ReportSummary implements OnChanges {
             this.deltas = null;
             return;
         }
-        const title = (value: string) => `Önceki dönem${this.previousText ? ` (${this.previousText})` : ''}: ${value}`;
+        const title = (value: string) =>
+            this.previousText ? t('Önceki dönem ({range}): {value}', { range: this.previousText, value }) : t('Önceki dönem: {value}', { value });
         const previousCompletion = completionPercent(previous);
         const previousTarget = withinTargetPercent(previous);
         this.deltas = {
-            opened: { delta: compareCount(current.opened, previous.opened), title: title(`${previous.opened} talep`) },
+            opened: { delta: compareCount(current.opened, previous.opened), title: title(t('{count} talep', { count: previous.opened })) },
             completion: {
                 delta: comparePercent(completionPercent(current), previousCompletion, 'higher'),
-                title: title(`${previous.completed} tamamlanan, ${formatPercent(previousCompletion)}`),
+                title: title(t('{count} tamamlanan, {percent}', { count: previous.completed, percent: formatPercent(previousCompletion) })),
             },
-            cancelled: { delta: compareCount(current.cancelled, previous.cancelled), title: title(`${previous.cancelled} iptal`) },
+            cancelled: { delta: compareCount(current.cancelled, previous.cancelled), title: title(t('{count} iptal', { count: previous.cancelled })) },
             resolution: {
                 delta: compareDuration(current.avgResolutionMinutes, previous.avgResolutionMinutes),
                 title: title(formatDuration(previous.avgResolutionMinutes)),
@@ -103,6 +107,7 @@ export class ReportSummary implements OnChanges {
 /** Yükleniyor / hata / boş sonuç / sınıra takılan dönem bilgisi; karşılaştırmada önceki dönemin durumu */
 @Component({
     selector: 'app-report-status',
+    imports: [TranslatePipe],
     templateUrl: './report-status.html',
 })
 export class ReportStatus {
@@ -121,6 +126,7 @@ export class ReportStatus {
 /** Tablonun altındaki kayıt sayısı ve sayfa düğmeleri */
 @Component({
     selector: 'app-report-pager',
+    imports: [TranslatePipe],
     templateUrl: './report-pager.html',
 })
 export class ReportPager {
@@ -156,7 +162,7 @@ export interface MatrixAxisItem {
  *  compact: hücreye sayı yazılmaz (gün × saat haritası); değer ipucunda ve ekran okuyucu metnindedir. */
 @Component({
     selector: 'app-report-matrix',
-    imports: [RouterLink],
+    imports: [RouterLink, TranslatePipe],
     templateUrl: './report-matrix.html',
 })
 export class ReportMatrix implements OnChanges {
@@ -193,6 +199,6 @@ export class ReportMatrix implements OnChanges {
     }
 
     cellTitle(row: MatrixAxisItem, column: MatrixAxisItem, value: number): string {
-        return `${row.label} · ${column.title || column.label}: ${value} talep`;
+        return `${row.label} · ${column.title || column.label}: ${t('{count} talep', { count: value })}`;
     }
 }

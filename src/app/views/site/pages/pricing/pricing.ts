@@ -1,32 +1,52 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SitePlan } from '@core/models/site/site.models';
+import { t } from '@core/i18n/translate';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { SitePlan } from '@core/models/site-content/site-content.models';
+import { SiteLink } from '@core/models/site/site.models';
 import { SeoService } from '@core/services/seo.service';
+import { SiteContentService } from '@core/services/site-content.service';
+import { formatPlanLimit, pickLanguage, pickLanguageList } from '@/app/utils/site-content';
 import { SiteCta } from '../../components/site-cta/site-cta';
 import { SiteFaq } from '../../components/site-faq/site-faq';
 import { SitePageHead } from '../../components/site-page-head/site-page-head';
 import { PRICING_FAQ, faqJsonLd } from '../../content/faq.content';
-import { HAS_PUBLISHED_LIMITS, HAS_PUBLISHED_PRICES, SITE_PLANS } from '../../content/plans.content';
 import { SITE_PRICE_CTA } from '../../content/site-nav.content';
 
+interface PlanLimitRow {
+  label: string;
+  format: (plan: SitePlan) => string;
+}
+
 /**
- * Fiyatlandırma (/fiyatlandirma). Planlar, fiyatlar ve sınırlar plans.content.ts'ten gelir; fiyat girilmemişse
- * rakam yerine "Fiyat açıklanacak" yazar ve ziyaretçi teklif formuna yönlenir. Rakam bu dosyaya yazılmaz.
+ * Fiyatlandırma (/fiyatlandirma). Planlar, fiyatlar ve sınırlar veritabanındadır (Tanıtım Sitesi > Planlar ve
+ * Fiyatlar; API `SiteContent/plans`). Fiyat girilmemişse rakam yerine "Fiyat açıklanacak" yazar ve ziyaretçi teklif
+ * formuna yönlenir; hiçbir plana sınır girilmemişse karşılaştırma tablosu gösterilmez. Rakam bu dosyaya yazılmaz.
  */
 @Component({
   selector: 'app-site-pricing',
-  imports: [RouterLink, DecimalPipe, SitePageHead, SiteFaq, SiteCta],
+  imports: [RouterLink, DecimalPipe, SitePageHead, SiteFaq, SiteCta, TranslatePipe],
   templateUrl: './pricing.html',
 })
-export class PricingPage {
-  readonly plans = SITE_PLANS;
-  readonly hasPrices = HAS_PUBLISHED_PRICES;
-  readonly hasLimits = HAS_PUBLISHED_LIMITS;
+export class PricingPage implements OnInit {
+  private readonly siteContent = inject(SiteContentService);
+
+  plans: SitePlan[] = [];
+  loading = true;
+  hasPrices = false;
+  hasLimits = false;
+
   readonly faq = PRICING_FAQ;
   readonly priceCta = SITE_PRICE_CTA;
-  /** Karşılaştırma tablosunun satır başlıkları (tüm planlarda aynı sırada) */
-  readonly limitLabels = SITE_PLANS[0].limits.map(limit => limit.label);
+  readonly ctaSecondary: SiteLink = { label: t('Özellikleri inceleyin'), path: '/ozellikler' };
+
+  /** Karşılaştırma tablosunun satırları; sınır alanları API'deki Plan tablosuyla aynıdır */
+  readonly limitRows: PlanLimitRow[] = [
+    { label: 'Destek ekibi kullanıcısı', format: plan => formatPlanLimit(plan.agentLimit) },
+    { label: 'Müşteri şirket', format: plan => formatPlanLimit(plan.companyLimit) },
+    { label: 'Dosya alanı', format: plan => formatPlanLimit(plan.storageLimitGb, 'GB') },
+  ];
 
   /** Yıllık ödeme seçili mi (yalnız fiyat yayınlandıysa gösterilir) */
   yearly = true;
@@ -51,19 +71,37 @@ export class PricingPage {
 
   constructor() {
     inject(SeoService).apply({
-      title: 'Fiyatlandırma: Ücretsiz, Standart ve Profesyonel planlar',
-      description:
+      title: t('Fiyatlandırma: Ücretsiz, Standart ve Profesyonel planlar'),
+      description: t(
         'Destek talebi yönetim sistemi planları: Ücretsiz, Standart ve Profesyonel. Türk lirası fiyat, havale / EFT ile ödeme, kredi kartı istenmez.',
+      ),
       jsonLd: [faqJsonLd(PRICING_FAQ)],
     });
+  }
+
+  async ngOnInit(): Promise<void> {
+    this.plans = await this.siteContent.getPlans();
+    this.hasPrices = this.plans.some(plan => !plan.isFree && plan.monthlyPrice !== null);
+    this.hasLimits = this.plans.some(
+      plan => plan.agentLimit !== null || plan.companyLimit !== null || plan.storageLimitGb !== null,
+    );
+    this.loading = false;
+  }
+
+  nameOf(plan: SitePlan): string {
+    return pickLanguage(plan.name, plan.nameEn);
+  }
+
+  taglineOf(plan: SitePlan): string {
+    return pickLanguage(plan.tagline, plan.taglineEn);
+  }
+
+  featuresOf(plan: SitePlan): string[] {
+    return pickLanguageList(plan.features, plan.featuresEn);
   }
 
   /** Seçili ödeme dönemine göre planın aylık fiyatı; girilmemişse null */
   priceOf(plan: SitePlan): number | null {
     return this.yearly ? plan.yearlyMonthlyPrice ?? plan.monthlyPrice : plan.monthlyPrice;
-  }
-
-  limitOf(plan: SitePlan, label: string): string {
-    return plan.limits.find(limit => limit.label === label)?.value ?? '-';
   }
 }

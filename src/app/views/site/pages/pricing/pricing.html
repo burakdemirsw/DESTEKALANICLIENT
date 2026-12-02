@@ -1,60 +1,73 @@
 <app-site-page-head
-  eyebrow="Fiyatlandırma"
-  title="Ekibinizin büyüklüğüne göre üç plan."
-  lead="Ücretsiz planla başlayın, ihtiyacınız arttıkça yükseltin. Ödeme havale ile yapılır, kredi kartı istenmez.">
+  [eyebrow]="'Fiyatlandırma' | t"
+  [title]="'Ekibinizin büyüklüğüne göre üç plan.' | t"
+  [lead]="'Ücretsiz planla başlayın, ihtiyacınız arttıkça yükseltin. Ödeme havale ile yapılır, kredi kartı istenmez.' | t">
   @if (hasPrices) {
-    <div class="s-toggle" role="group" aria-label="Ödeme dönemi">
-      <button type="button" [class.is-active]="yearly" [attr.aria-pressed]="yearly" (click)="yearly = true">Yıllık</button>
-      <button type="button" [class.is-active]="!yearly" [attr.aria-pressed]="!yearly" (click)="yearly = false">Aylık</button>
+    <div class="s-toggle" role="group" [attr.aria-label]="'Ödeme dönemi' | t">
+      <button type="button" [class.is-active]="yearly" [attr.aria-pressed]="yearly" (click)="yearly = true">{{ 'Yıllık' | t }}</button>
+      <button type="button" [class.is-active]="!yearly" [attr.aria-pressed]="!yearly" (click)="yearly = false">{{ 'Aylık' | t }}</button>
     </div>
   }
 </app-site-page-head>
 
 <section class="s-section s-section--tight-top">
   <div class="s-wrap">
-    <div class="s-grid s-grid--3 s-plans">
-      @for (plan of plans; track plan.key) {
-        <article class="s-plan" [class.is-featured]="plan.featured">
-          @if (plan.featured) {
-            <span class="s-plan-flag">Önerilen</span>
-          }
-          <h2>{{ plan.name }}</h2>
-          <p class="s-plan-tagline">{{ plan.tagline }}</p>
+    @if (loading) {
+      <p class="s-note s-note--center">{{ 'Planlar yükleniyor...' | t }}</p>
+    } @else if (!plans.length) {
+      <p class="s-note s-note--center">
+        {{ 'Planlar şu anda gösterilemiyor.' | t }}
+        <a [routerLink]="priceCta.path" [queryParams]="priceCta.query">{{ 'Teklif için bize yazın.' | t }}</a>
+      </p>
+    } @else {
+      <div class="s-grid s-grid--3 s-plans">
+        @for (plan of plans; track plan.key) {
+          <article class="s-plan" [class.is-featured]="plan.isFeatured">
+            @if (plan.isFeatured) {
+              <span class="s-plan-flag">{{ 'Önerilen' | t }}</span>
+            }
+            <h2>{{ nameOf(plan) }}</h2>
+            @if (taglineOf(plan); as tagline) {
+              <p class="s-plan-tagline">{{ tagline }}</p>
+            }
 
-          <div class="s-plan-price">
-            @if (plan.isFree) {
-              <b>Ücretsiz</b>
-            } @else {
-              @if (priceOf(plan); as price) {
-                <b>{{ price | number: '1.0-0' }} ₺</b>
-                <span>/ ay · KDV hariç{{ yearly ? ' · yıllık ödemede' : '' }}</span>
+            <div class="s-plan-price">
+              @if (plan.isFree) {
+                <b>{{ 'Ücretsiz' | t }}</b>
               } @else {
-                <b class="is-pending">Fiyat açıklanacak</b>
-                <span>Ekibinize uygun teklif için bize yazın.</span>
+                @if (priceOf(plan); as price) {
+                  <b>{{ price | number: '1.0-2' }} ₺</b>
+                  <span>{{ (yearly && plan.yearlyMonthlyPrice !== null ? '/ ay · KDV hariç · yıllık ödemede' : '/ ay · KDV hariç') | t }}</span>
+                } @else {
+                  <b class="is-pending">{{ 'Fiyat açıklanacak' | t }}</b>
+                  <span>{{ 'Ekibinize uygun teklif için bize yazın.' | t }}</span>
+                }
+              }
+            </div>
+
+            @if (featuresOf(plan); as features) {
+              @if (features.length) {
+                <ul class="s-list">
+                  @for (feature of features; track $index) {
+                    <li>{{ feature }}</li>
+                  }
+                </ul>
               }
             }
-          </div>
 
-          @if (plan.highlights.length) {
-            <ul class="s-list">
-              @for (highlight of plan.highlights; track highlight) {
-                <li>{{ highlight }}</li>
-              }
-            </ul>
-          }
+            <a class="s-btn" [class.s-btn--primary]="plan.isFeatured" [class.s-btn--ghost]="!plan.isFeatured"
+               [routerLink]="priceCta.path" [queryParams]="priceCta.query">
+              {{ (plan.isFree ? 'Başlamak için yazın' : priceCta.label) | t }}
+            </a>
+          </article>
+        }
+      </div>
 
-          <a class="s-btn" [class.s-btn--primary]="plan.featured" [class.s-btn--ghost]="!plan.featured"
-             [routerLink]="priceCta.path" [queryParams]="priceCta.query">
-            {{ plan.isFree ? 'Başlamak için yazın' : priceCta.label }}
-          </a>
-        </article>
+      @if (!hasPrices) {
+        <p class="s-note s-note--center">
+          {{ 'Planların fiyatları ve sınırları açıklandığında bu sayfada yer alacak.' | t }}
+        </p>
       }
-    </div>
-
-    @if (!hasPrices) {
-      <p class="s-note s-note--center">
-        Planların fiyatları ve sınırları açıklandığında bu sayfada yer alacak.
-      </p>
     }
   </div>
 </section>
@@ -63,24 +76,24 @@
   <section class="s-section s-section--alt">
     <div class="s-wrap">
       <div class="s-section-head">
-        <h2 class="s-h2">Planları karşılaştırın.</h2>
+        <h2 class="s-h2">{{ 'Planları karşılaştırın.' | t }}</h2>
       </div>
       <div class="s-table-wrap">
         <table class="s-table">
           <thead>
             <tr>
-              <th scope="col">Sınır</th>
+              <th scope="col">{{ 'Sınır' | t }}</th>
               @for (plan of plans; track plan.key) {
-                <th scope="col">{{ plan.name }}</th>
+                <th scope="col">{{ nameOf(plan) }}</th>
               }
             </tr>
           </thead>
           <tbody>
-            @for (label of limitLabels; track label) {
+            @for (row of limitRows; track row.label) {
               <tr>
-                <th scope="row">{{ label }}</th>
+                <th scope="row">{{ row.label | t }}</th>
                 @for (plan of plans; track plan.key) {
-                  <td>{{ limitOf(plan, label) }}</td>
+                  <td>{{ row.format(plan) }}</td>
                 }
               </tr>
             }
@@ -94,15 +107,15 @@
 <section class="s-section s-section--alt">
   <div class="s-wrap">
     <div class="s-section-head">
-      <p class="s-eyebrow">Ödeme</p>
-      <h2 class="s-h2">Sürpriz yok.</h2>
+      <p class="s-eyebrow">{{ 'Ödeme' | t }}</p>
+      <h2 class="s-h2">{{ 'Sürpriz yok.' | t }}</h2>
     </div>
     <div class="s-grid s-grid--3">
       @for (term of terms; track term.title) {
         <article class="s-card">
           <span class="s-card-icon"><i [class]="term.icon"></i></span>
-          <h3>{{ term.title }}</h3>
-          <p>{{ term.text }}</p>
+          <h3>{{ term.title | t }}</h3>
+          <p>{{ term.text | t }}</p>
         </article>
       }
     </div>
@@ -112,14 +125,14 @@
 <section class="s-section">
   <div class="s-wrap s-wrap--narrow">
     <div class="s-section-head">
-      <p class="s-eyebrow">Sık sorulanlar</p>
-      <h2 class="s-h2">Fiyat ve ödeme hakkında.</h2>
+      <p class="s-eyebrow">{{ 'Sık sorulanlar' | t }}</p>
+      <h2 class="s-h2">{{ 'Fiyat ve ödeme hakkında.' | t }}</h2>
     </div>
     <app-site-faq [items]="faq" />
   </div>
 </section>
 
 <app-site-cta
-  title="Ekibinize uygun planı birlikte belirleyelim."
-  text="Kaç kişilik bir ekiple, kaç müşteriye destek verdiğinizi yazın; size uygun planı ve teklifi iletelim."
-  [secondary]="{ label: 'Özellikleri inceleyin', path: '/ozellikler' }" />
+  [title]="'Ekibinize uygun planı birlikte belirleyelim.' | t"
+  [text]="'Kaç kişilik bir ekiple, kaç müşteriye destek verdiğinizi yazın; size uygun planı ve teklifi iletelim.' | t"
+  [secondary]="ctaSecondary" />

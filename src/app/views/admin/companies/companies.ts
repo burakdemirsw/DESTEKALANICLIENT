@@ -14,6 +14,8 @@ import { RowActions } from '@app/components/row-actions/row-actions';
 import { CustomerSummaryService } from '@core/services/customer-summary.service';
 import { CustomerCompanyStats, CustomerSummaryResponse } from '@core/models/customer-summary/customer-summary.models';
 import { REQUEST_LIST_ALL_STATUSES } from '@/app/utils/support-request.utils';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 
 type CompanyModalMode = 'create' | 'edit' | 'copy';
 
@@ -38,7 +40,7 @@ interface CompanyFormModel {
 }
 
 const SEARCH_DEBOUNCE_MS = 400;
-const COPY_NAME_SUFFIX = ' (Kopya)';
+const COPY_NAME_FORMAT = '{name} (Kopya)';
 
 const MODAL_TITLES: Record<CompanyModalMode, string> = {
     create: 'Yeni Şirket',
@@ -94,7 +96,7 @@ function formFromCompany(item: Company): CompanyFormModel {
 // "Kendi firmanız" diye işaretlenir.
 @Component({
     selector: 'app-companies-page',
-    imports: [CommonModule, FormsModule, RouterModule, RowActions],
+    imports: [CommonModule, FormsModule, RouterModule, RowActions, TranslatePipe],
     templateUrl: './companies.html',
     styleUrl: './companies.scss',
 })
@@ -156,11 +158,11 @@ export class CompaniesPage implements OnInit, OnDestroy {
     }
 
     get modalTitle(): string {
-        return MODAL_TITLES[this.modalMode];
+        return t(MODAL_TITLES[this.modalMode]);
     }
 
     get saveLabel(): string {
-        return SAVE_LABELS[this.modalMode];
+        return t(SAVE_LABELS[this.modalMode]);
     }
 
     get canSave(): boolean {
@@ -228,7 +230,7 @@ export class CompaniesPage implements OnInit, OnDestroy {
             this.totalCount = 0;
             this.totalPages = 1;
             this.totalPagesArray = [];
-            this.loadError = this.describeError(err) || 'Şirketler yüklenemedi.';
+            this.loadError = this.describeError(err) || t('Şirketler yüklenemedi.');
         } finally {
             this.loading = false;
         }
@@ -267,7 +269,7 @@ export class CompaniesPage implements OnInit, OnDestroy {
     // Bilgiler dolu gelir; ad "(Kopya)" ekiyle başlar, kaydetmeden önce değiştirilebilir. Ayarlar API'de kopyalanır.
     openCopy(item: Company): void {
         const form = formFromCompany(item);
-        form.name = `${form.name}${COPY_NAME_SUFFIX}`;
+        form.name = t(COPY_NAME_FORMAT, { name: form.name });
         // Kopya şirket sitede kendiliğinden görünmesin
         form.showOnWebsite = false;
         this.openModal('copy', item, form);
@@ -299,10 +301,10 @@ export class CompaniesPage implements OnInit, OnDestroy {
                 await this.service.create(request);
             }
             this.showModal = false;
-            this.showToast('success', SUCCESS_MESSAGES[mode]);
+            this.showToast('success', t(SUCCESS_MESSAGES[mode]));
             await Promise.all([this.applyFilterAndPaging(), this.loadCustomerSummary()]);
         } catch (err) {
-            this.modalError = this.describeError(err) || 'İşlem sırasında bir hata oluştu.';
+            this.modalError = this.describeError(err) || t('İşlem sırasında bir hata oluştu.');
         } finally {
             this.saving = false;
         }
@@ -381,10 +383,10 @@ export class CompaniesPage implements OnInit, OnDestroy {
         try {
             await this.service.delete(this.deleteTarget.id);
             this.deleteTarget = null;
-            this.showToast('success', 'Şirket silindi.');
+            this.showToast('success', t('Şirket silindi.'));
             await Promise.all([this.applyFilterAndPaging(), this.loadCustomerSummary()]);
         } catch (err) {
-            this.showToast('error', this.describeError(err) || 'Şirket silinemedi.');
+            this.showToast('error', this.describeError(err) || t('Şirket silinemedi.'));
         } finally {
             this.deleting = false;
         }
@@ -445,8 +447,8 @@ export class CompaniesPage implements OnInit, OnDestroy {
 
     private describeError(err: unknown): string {
         const httpError = err as { status?: number; error?: { message?: string; title?: string } } | null;
-        if (httpError?.status === 0) return 'Sunucuya bağlanılamadı.';
-        if (httpError?.status === 403) return 'Bu işlem yalnız destek yöneticileri içindir.';
+        if (httpError?.status === 0) return t('Sunucuya bağlanılamadı.');
+        if (httpError?.status === 403) return t('Bu işlem yalnız destek yöneticileri içindir.');
         return httpError?.error?.message || httpError?.error?.title || '';
     }
 

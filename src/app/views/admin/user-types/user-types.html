@@ -2,31 +2,31 @@
     <div class="col-12">
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <h4 class="card-title mb-0"><i class="fa-solid fa-user-tag me-2"></i>Kullanıcı Türleri</h4>
+                <h4 class="card-title mb-0"><i class="fa-solid fa-user-tag me-2"></i>{{ 'Kullanıcı Türleri' | t }}</h4>
                 <button class="btn btn-primary btn-sm" (click)="openCreate()">
-                    <i class="fa-solid fa-plus me-1"></i>Yeni Kullanıcı Türü
+                    <i class="fa-solid fa-plus me-1"></i>{{ 'Yeni Kullanıcı Türü' | t }}
                 </button>
             </div>
             <div class="card-body">
                 <div class="d-flex mb-3">
-                    <input type="text" class="form-control form-control-sm w-auto" placeholder="Ad veya kod ara..." [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange()">
+                    <input type="text" class="form-control form-control-sm w-auto" [placeholder]="'Ad veya kod ara...' | t" [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange()">
                 </div>
                 @if (loading) {
                     <div class="text-center py-4">
                         <div class="spinner-border text-primary" role="status"></div>
-                        <p class="mt-2 text-muted">Yükleniyor...</p>
+                        <p class="mt-2 text-muted">{{ 'Yükleniyor...' | t }}</p>
                     </div>
                 } @else {
                     <div class="table-responsive">
                         <table class="table table-centered table-hover mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th class="actions-col">İşlemler</th>
+                                    <th class="actions-col">{{ 'İşlemler' | t }}</th>
                                     <th>#</th>
-                                    <th>Ad</th>
-                                    <th>Kod</th>
-                                    <th class="text-center">Durum</th>
-                                    <th>Oluşturulma</th>
+                                    <th>{{ 'Ad' | t }}</th>
+                                    <th>{{ 'Kod' | t }}</th>
+                                    <th class="text-center">{{ 'Durum' | t }}</th>
+                                    <th>{{ 'Oluşturulma' | t }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -35,11 +35,11 @@
                                         <td class="actions-col">
                                             <app-row-actions>
                                                 <button type="button" class="dropdown-item" (click)="openEdit(item)">
-                                                    <i class="fa-regular fa-pen-to-square me-2 text-muted"></i>Düzenle
+                                                    <i class="fa-regular fa-pen-to-square me-2 text-muted"></i>{{ 'Düzenle' | t }}
                                                 </button>
                                                 <div class="dropdown-divider"></div>
                                                 <button type="button" class="dropdown-item text-danger" (click)="deleteItem(item)">
-                                                    <i class="fa-regular fa-trash-can me-2"></i>Sil
+                                                    <i class="fa-regular fa-trash-can me-2"></i>{{ 'Sil' | t }}
                                                 </button>
                                             </app-row-actions>
                                         </td>
@@ -50,21 +50,21 @@
                                         <td><code>{{ item.code || '-' }}</code></td>
                                         <td class="text-center">
                                             @if (item.isBlocked) {
-                                                <span class="badge bg-danger-subtle text-danger">Pasif</span>
+                                                <span class="badge bg-danger-subtle text-danger">{{ 'Pasif' | t }}</span>
                                             } @else {
-                                                <span class="badge bg-success-subtle text-success">Aktif</span>
+                                                <span class="badge bg-success-subtle text-success">{{ 'Aktif' | t }}</span>
                                             }
                                         </td>
                                         <td class="small text-muted">{{ item.createdDate | date:'dd.MM.yyyy HH:mm' }}</td>
                                     </tr>
                                 } @empty {
-                                    <tr><td colspan="6" class="text-center text-muted">Kayıt bulunamadı.</td></tr>
+                                    <tr><td colspan="6" class="text-center text-muted">{{ 'Kayıt bulunamadı.' | t }}</td></tr>
                                 }
                             </tbody>
                         </table>
                     </div>
                     <div class="d-flex justify-content-between align-items-center mt-2">
-                        <div class="small text-muted">Toplam: {{ totalCount }} kayıt</div>
+                        <div class="small text-muted">{{ 'Toplam: {count} kayıt' | t: { count: totalCount } }}</div>
                         <nav>
                             <ul class="pagination pagination-sm mb-0">
                                 <li class="page-item" [class.disabled]="currentPage === 1">
@@ -93,25 +93,25 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">{{ editMode ? 'Kullanıcı Türü Düzenle' : 'Yeni Kullanıcı Türü' }}</h5>
-                    <button type="button" class="btn-close" (click)="closeModal()"></button>
+                    <h5 class="modal-title">{{ editMode ? ('Kullanıcı Türü Düzenle' | t) : ('Yeni Kullanıcı Türü' | t) }}</h5>
+                    <button type="button" class="btn-close" [attr.aria-label]="'Kapat' | t" (click)="closeModal()"></button>
                 </div>
                 <div class="modal-body">
                     <form>
                         <div class="mb-3">
-                            <label class="form-label">Ad</label>
-                            <input type="text" class="form-control" [(ngModel)]="form.name" name="name" placeholder="Kullanıcı türü adı">
+                            <label class="form-label">{{ 'Ad' | t }}</label>
+                            <input type="text" class="form-control" [(ngModel)]="form.name" name="name" [placeholder]="'Kullanıcı türü adı' | t">
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Kod</label>
-                            <input type="text" class="form-control" [(ngModel)]="form.code" name="code" placeholder="Kullanıcı türü kodu (örn: ADMIN, USER)">
+                            <label class="form-label">{{ 'Kod' | t }}</label>
+                            <input type="text" class="form-control" [(ngModel)]="form.code" name="code" [placeholder]="'Kullanıcı türü kodu (örn: ADMIN, USER)' | t">
                         </div>
                     </form>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-light" (click)="closeModal()">İptal</button>
+                    <button type="button" class="btn btn-light" (click)="closeModal()">{{ 'İptal' | t }}</button>
                     <button type="button" class="btn btn-primary" (click)="save()">
-                        {{ editMode ? 'Güncelle' : 'Kaydet' }}
+                        {{ editMode ? ('Güncelle' | t) : ('Kaydet' | t) }}
                     </button>
                 </div>
             </div>
@@ -121,9 +121,9 @@
 
 @if (pendingDelete) {
     <app-confirm-modal
-        title="Kullanıcı Tipini Sil"
-        [message]="'“' + (pendingDelete.name ?? '') + '” kullanıcı tipi silinecek. Bu işlem geri alınamaz.'"
-        confirmText="Kullanıcı Tipini Sil"
+        [title]="'Kullanıcı Tipini Sil' | t"
+        [message]="'“{name}” kullanıcı tipi silinecek. Bu işlem geri alınamaz.' | t: { name: pendingDelete.name ?? '' }"
+        [confirmText]="'Kullanıcı Tipini Sil' | t"
         [danger]="true"
         [busy]="deleting"
         (confirmed)="confirmDelete()"

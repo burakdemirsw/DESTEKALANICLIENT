@@ -3,7 +3,7 @@
     <div class="d-flex justify-content-center align-items-center py-5">
         <div class="text-center">
             <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;" role="status"></div>
-            <p class="text-muted fs-6">Şirket bilgileri yükleniyor...</p>
+            <p class="text-muted fs-6">{{ 'Şirket bilgileri yükleniyor...' | t }}</p>
         </div>
     </div>
 }
@@ -17,7 +17,7 @@
                     <i class="fa-solid fa-circle-exclamation text-danger fs-1 mb-3"></i>
                     <h5 class="text-danger">{{ errorMessage }}</h5>
                     <button class="btn btn-primary mt-3" (click)="goBack()">
-                        <i class="fa-solid fa-arrow-left me-1"></i>Geri Dön
+                        <i class="fa-solid fa-arrow-left me-1"></i>{{ 'Geri Dön' | t }}
                     </button>
                 </div>
             </div>
@@ -46,29 +46,29 @@
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
         <div class="d-flex align-items-center gap-3 min-w-0">
             @if (isManagedCompany) {
-                <a class="btn btn-light btn-sm shadow-sm back-btn" routerLink="/admin/companies" title="Şirketlere dön" aria-label="Şirketlere dön">
+                <a class="btn btn-light btn-sm shadow-sm back-btn" routerLink="/admin/companies" [title]="'Şirketlere dön' | t" [attr.aria-label]="'Şirketlere dön' | t">
                     <i class="fa-solid fa-arrow-left"></i>
                 </a>
             }
             <div class="min-w-0">
-                <h4 class="mb-0 fw-bold text-break">{{ isManagedCompany ? (company.name || 'Şirket Detayı') : 'Şirket Profili' }}</h4>
-                <small class="text-muted">{{ isManagedCompany ? 'Şirketler listesinden yönetilen şirket' : 'Şirket detay bilgileri' }}</small>
+                <h4 class="mb-0 fw-bold text-break">{{ isManagedCompany ? (company.name || ('Şirket Detayı' | t)) : ('Şirket Profili' | t) }}</h4>
+                <small class="text-muted">{{ isManagedCompany ? ('Şirketler listesinden yönetilen şirket' | t) : ('Şirket detay bilgileri' | t) }}</small>
             </div>
         </div>
         <div class="d-flex flex-wrap align-items-center gap-2">
             @if (activeTab === 'company' && !editMode) {
                 <button class="btn btn-soft-primary btn-sm" (click)="enterEditMode()">
-                    <i class="fa-solid fa-pen-to-square me-1"></i>Düzenle
+                    <i class="fa-solid fa-pen-to-square me-1"></i>{{ 'Düzenle' | t }}
                 </button>
             } @else if (activeTab === 'company' && editMode) {
                 <button class="btn btn-light btn-sm" (click)="cancelEdit()" [disabled]="saving">
-                    <i class="fa-solid fa-xmark me-1"></i>İptal
+                    <i class="fa-solid fa-xmark me-1"></i>{{ 'İptal' | t }}
                 </button>
                 <button class="btn btn-primary btn-sm" (click)="saveCompany()" [disabled]="saving || !editForm.name">
                     @if (saving) {
-                        <span class="spinner-border spinner-border-sm me-1" role="status"></span>Kaydediliyor...
+                        <span class="spinner-border spinner-border-sm me-1" role="status"></span>{{ 'Kaydediliyor...' | t }}
                     } @else {
-                        <i class="fa-solid fa-floppy-disk me-1"></i>Kaydet
+                        <i class="fa-solid fa-floppy-disk me-1"></i>{{ 'Kaydet' | t }}
                     }
                 </button>
             }
@@ -83,17 +83,17 @@
     <ul class="nav nav-tabs nav-bordered mb-4" role="tablist">
         <li class="nav-item">
             <a class="nav-link" [class.active]="activeTab === 'company'" (click)="switchTab('company')" style="cursor: pointer;">
-                <i class="fa-solid fa-building me-2"></i>Şirket Bilgileri
+                <i class="fa-solid fa-building me-2"></i>{{ 'Şirket Bilgileri' | t }}
             </a>
         </li>
         <li class="nav-item">
             <a class="nav-link" [class.active]="activeTab === 'users'" (click)="switchTab('users')" style="cursor: pointer;">
-                <i class="fa-solid fa-users me-2"></i>Kullanıcılar
+                <i class="fa-solid fa-users me-2"></i>{{ 'Kullanıcılar' | t }}
             </a>
         </li>
         <li class="nav-item">
             <a class="nav-link" [class.active]="activeTab === 'settings'" (click)="switchTab('settings')" style="cursor: pointer;">
-                <i class="fa-solid fa-gear me-2"></i>Şirket Ayarları
+                <i class="fa-solid fa-gear me-2"></i>{{ 'Şirket Ayarları' | t }}
             </a>
         </li>
     </ul>
@@ -119,11 +119,11 @@
 
                     @if (editMode) {
                         <input type="text" class="form-control form-control-sm text-center fw-bold fs-5 mb-1"
-                               [(ngModel)]="editForm.name" placeholder="Şirket adı">
+                               [(ngModel)]="editForm.name" [placeholder]="'Şirket adı' | t">
                         <div class="mt-2 mb-3">
                             <select class="form-select form-select-sm text-center" [(ngModel)]="editForm.isBlocked">
-                                <option [ngValue]="false">🟢 Aktif</option>
-                                <option [ngValue]="true">🔴 Pasif</option>
+                                <option [ngValue]="false">🟢 {{ 'Aktif' | t }}</option>
+                                <option [ngValue]="true">🔴 {{ 'Pasif' | t }}</option>
                             </select>
                         </div>
                     } @else {
@@ -133,7 +133,7 @@
                                 <i class="fa-solid fa-location-dot me-1"></i>
                                 {{ company.cityName }}, {{ company.countryName }}
                             } @else {
-                                <i class="fa-solid fa-building me-1"></i>Konum belirtilmemiş
+                                <i class="fa-solid fa-building me-1"></i>{{ 'Konum belirtilmemiş' | t }}
                             }
                         </p>
                     }
@@ -145,21 +145,21 @@
                         @if (editMode) {
                             <div class="mb-3">
                                 <label class="form-label small text-muted mb-1">
-                                    <i class="fa-solid fa-phone text-primary me-1"></i>Telefon
+                                    <i class="fa-solid fa-phone text-primary me-1"></i>{{ 'Telefon' | t }}
                                 </label>
                                 <input type="text" class="form-control form-control-sm"
-                                       [(ngModel)]="editForm.phone" placeholder="Telefon numarası">
+                                       [(ngModel)]="editForm.phone" [placeholder]="'Telefon numarası' | t">
                             </div>
                             <div class="mb-3">
                                 <label class="form-label small text-muted mb-1">
-                                    <i class="fa-solid fa-envelope text-success me-1"></i>E-posta
+                                    <i class="fa-solid fa-envelope text-success me-1"></i>{{ 'E-posta' | t }}
                                 </label>
                                 <input type="email" class="form-control form-control-sm"
-                                       [(ngModel)]="editForm.email" placeholder="E-posta adresi">
+                                       [(ngModel)]="editForm.email" [placeholder]="'E-posta adresi' | t">
                             </div>
                             <div class="mb-3">
                                 <label class="form-label small text-muted mb-1">
-                                    <i class="fa-solid fa-globe text-info me-1"></i>Web Sitesi
+                                    <i class="fa-solid fa-globe text-info me-1"></i>{{ 'Web Sitesi' | t }}
                                 </label>
                                 <input type="text" class="form-control form-control-sm"
                                        [(ngModel)]="editForm.website" placeholder="https://...">
@@ -178,7 +178,7 @@
                                         <i class="fa-solid fa-phone"></i>
                                     </div>
                                     <div>
-                                        <small class="text-muted d-block">Telefon</small>
+                                        <small class="text-muted d-block">{{ 'Telefon' | t }}</small>
                                         <span class="fw-semibold">{{ company.phone }}</span>
                                     </div>
                                 </div>
@@ -189,7 +189,7 @@
                                         <i class="fa-solid fa-envelope"></i>
                                     </div>
                                     <div>
-                                        <small class="text-muted d-block">E-posta</small>
+                                        <small class="text-muted d-block">{{ 'E-posta' | t }}</small>
                                         <span class="fw-semibold">{{ company.email }}</span>
                                     </div>
                                 </div>
@@ -200,7 +200,7 @@
                                         <i class="fa-solid fa-globe"></i>
                                     </div>
                                     <div>
-                                        <small class="text-muted d-block">Web Sitesi</small>
+                                        <small class="text-muted d-block">{{ 'Web Sitesi' | t }}</small>
                                         <a [href]="company.website" target="_blank" class="fw-semibold text-decoration-none">
                                             {{ company.website }}
                                         </a>
@@ -209,7 +209,7 @@
                             }
                             @if (!company.phone && !company.email && !company.website) {
                                 <p class="text-muted text-center small mb-0">
-                                    <i class="fa-solid fa-info-circle me-1"></i>İletişim bilgisi girilmemiş
+                                    <i class="fa-solid fa-info-circle me-1"></i>{{ 'İletişim bilgisi girilmemiş' | t }}
                                 </p>
                             }
                         }
@@ -239,17 +239,17 @@
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-transparent border-bottom">
                     <h5 class="card-title mb-0">
-                        <i class="fa-solid fa-file-invoice text-primary me-2"></i>Vergi & Resmi Bilgiler
+                        <i class="fa-solid fa-file-invoice text-primary me-2"></i>{{ 'Vergi & Resmi Bilgiler' | t }}
                     </h5>
                 </div>
                 <div class="card-body p-4">
                     <div class="row g-4">
                         <div class="col-md-6">
                             <div class="info-item">
-                                <label class="info-label">Vergi Numarası</label>
+                                <label class="info-label">{{ 'Vergi Numarası' | t }}</label>
                                 @if (editMode) {
                                     <input type="text" class="form-control form-control-sm"
-                                           [(ngModel)]="editForm.taxNumber" placeholder="Vergi numarası">
+                                           [(ngModel)]="editForm.taxNumber" [placeholder]="'Vergi numarası' | t">
                                 } @else {
                                     <div class="info-value">
                                         @if (company.taxNumber) {
@@ -263,10 +263,10 @@
                         </div>
                         <div class="col-md-6">
                             <div class="info-item">
-                                <label class="info-label">Vergi Dairesi</label>
+                                <label class="info-label">{{ 'Vergi Dairesi' | t }}</label>
                                 @if (editMode) {
                                     <input type="text" class="form-control form-control-sm"
-                                           [(ngModel)]="editForm.taxOffice" placeholder="Vergi dairesi">
+                                           [(ngModel)]="editForm.taxOffice" [placeholder]="'Vergi dairesi' | t">
                                 } @else {
                                     <div class="info-value">{{ company.taxOffice || '-' }}</div>
                                 }
@@ -274,10 +274,10 @@
                         </div>
                         <div class="col-md-6">
                             <div class="info-item">
-                                <label class="info-label">Ticaret Sicil No</label>
+                                <label class="info-label">{{ 'Ticaret Sicil No' | t }}</label>
                                 @if (editMode) {
                                     <input type="text" class="form-control form-control-sm"
-                                           [(ngModel)]="editForm.tradeRegisterNo" placeholder="Ticaret sicil no">
+                                           [(ngModel)]="editForm.tradeRegisterNo" [placeholder]="'Ticaret sicil no' | t">
                                 } @else {
                                     <div class="info-value">{{ company.tradeRegisterNo || '-' }}</div>
                                 }
@@ -285,10 +285,10 @@
                         </div>
                         <div class="col-md-6">
                             <div class="info-item">
-                                <label class="info-label">MERSİS No</label>
+                                <label class="info-label">{{ 'MERSİS No' | t }}</label>
                                 @if (editMode) {
                                     <input type="text" class="form-control form-control-sm"
-                                           [(ngModel)]="editForm.mersisNo" placeholder="MERSİS no">
+                                           [(ngModel)]="editForm.mersisNo" [placeholder]="'MERSİS no' | t">
                                 } @else {
                                     <div class="info-value">{{ company.mersisNo || '-' }}</div>
                                 }
@@ -302,17 +302,17 @@
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-transparent border-bottom">
                     <h5 class="card-title mb-0">
-                        <i class="fa-solid fa-address-book text-success me-2"></i>İletişim Bilgileri
+                        <i class="fa-solid fa-address-book text-success me-2"></i>{{ 'İletişim Bilgileri' | t }}
                     </h5>
                 </div>
                 <div class="card-body p-4">
                     <div class="row g-4">
                         <div class="col-md-6">
                             <div class="info-item">
-                                <label class="info-label">Telefon</label>
+                                <label class="info-label">{{ 'Telefon' | t }}</label>
                                 @if (editMode) {
                                     <input type="text" class="form-control form-control-sm"
-                                           [(ngModel)]="editForm.phone" placeholder="Telefon numarası">
+                                           [(ngModel)]="editForm.phone" [placeholder]="'Telefon numarası' | t">
                                 } @else {
                                     <div class="info-value">
                                         @if (company.phone) {
@@ -328,10 +328,10 @@
                         </div>
                         <div class="col-md-6">
                             <div class="info-item">
-                                <label class="info-label">E-posta</label>
+                                <label class="info-label">{{ 'E-posta' | t }}</label>
                                 @if (editMode) {
                                     <input type="email" class="form-control form-control-sm"
-                                           [(ngModel)]="editForm.email" placeholder="E-posta adresi">
+                                           [(ngModel)]="editForm.email" [placeholder]="'E-posta adresi' | t">
                                 } @else {
                                     <div class="info-value">
                                         @if (company.email) {
@@ -347,7 +347,7 @@
                         </div>
                         <div class="col-md-6">
                             <div class="info-item">
-                                <label class="info-label">Web Sitesi</label>
+                                <label class="info-label">{{ 'Web Sitesi' | t }}</label>
                                 @if (editMode) {
                                     <input type="text" class="form-control form-control-sm"
                                            [(ngModel)]="editForm.website" placeholder="https://...">
@@ -392,18 +392,18 @@
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-transparent border-bottom">
                     <h5 class="card-title mb-0">
-                        <i class="fa-solid fa-map-location-dot text-warning me-2"></i>Adres Bilgileri
+                        <i class="fa-solid fa-map-location-dot text-warning me-2"></i>{{ 'Adres Bilgileri' | t }}
                     </h5>
                 </div>
                 <div class="card-body p-4">
                     <div class="row g-4">
                         <div class="col-md-4">
                             <div class="info-item">
-                                <label class="info-label">Ülke</label>
+                                <label class="info-label">{{ 'Ülke' | t }}</label>
                                 @if (editMode) {
                                     <select class="form-select form-select-sm"
                                             [(ngModel)]="editForm.countryId" (ngModelChange)="onCountryChange()">
-                                        <option value="">Seçiniz</option>
+                                        <option value="">{{ 'Seçiniz' | t }}</option>
                                         @for (c of countries; track c.id) {
                                             <option [value]="c.id">{{ c.name }}</option>
                                         }
@@ -415,11 +415,11 @@
                         </div>
                         <div class="col-md-4">
                             <div class="info-item">
-                                <label class="info-label">Şehir</label>
+                                <label class="info-label">{{ 'Şehir' | t }}</label>
                                 @if (editMode) {
                                     <select class="form-select form-select-sm"
                                             [(ngModel)]="editForm.cityId" (ngModelChange)="onCityChange()">
-                                        <option value="">Seçiniz</option>
+                                        <option value="">{{ 'Seçiniz' | t }}</option>
                                         @for (c of cities; track c.id) {
                                             <option [value]="c.id">{{ c.name }}</option>
                                         }
@@ -431,11 +431,11 @@
                         </div>
                         <div class="col-md-4">
                             <div class="info-item">
-                                <label class="info-label">İlçe</label>
+                                <label class="info-label">{{ 'İlçe' | t }}</label>
                                 @if (editMode) {
                                     <select class="form-select form-select-sm"
                                             [(ngModel)]="editForm.districtId" (ngModelChange)="onDistrictChange()">
-                                        <option value="">Seçiniz</option>
+                                        <option value="">{{ 'Seçiniz' | t }}</option>
                                         @for (d of districts; track d.id) {
                                             <option [value]="d.id">{{ d.name }}</option>
                                         }
@@ -447,10 +447,10 @@
                         </div>
                         <div class="col-md-4">
                             <div class="info-item">
-                                <label class="info-label">Mahalle</label>
+                                <label class="info-label">{{ 'Mahalle' | t }}</label>
                                 @if (editMode) {
                                     <select class="form-select form-select-sm" [(ngModel)]="editForm.neighbourhoodId">
-                                        <option value="">Seçiniz</option>
+                                        <option value="">{{ 'Seçiniz' | t }}</option>
                                         @for (n of neighbourhoods; track n.id) {
                                             <option [value]="n.id">{{ n.name }}</option>
                                         }
@@ -462,10 +462,10 @@
                         </div>
                         <div class="col-12">
                             <div class="info-item">
-                                <label class="info-label">Açık Adres</label>
+                                <label class="info-label">{{ 'Açık Adres' | t }}</label>
                                 @if (editMode) {
                                     <textarea class="form-control form-control-sm" rows="3"
-                                              [(ngModel)]="editForm.address" placeholder="Açık adres"></textarea>
+                                              [(ngModel)]="editForm.address" [placeholder]="'Açık adres' | t"></textarea>
                                 } @else {
                                     <div class="info-value address-box">
                                         <i class="fa-solid fa-location-dot me-2 text-danger"></i>
@@ -476,10 +476,10 @@
                         </div>
                         <div class="col-md-4">
                             <div class="info-item">
-                                <label class="info-label">Posta Kodu</label>
+                                <label class="info-label">{{ 'Posta Kodu' | t }}</label>
                                 @if (editMode) {
                                     <input type="text" class="form-control form-control-sm"
-                                           [(ngModel)]="editForm.postalCode" placeholder="Posta kodu">
+                                           [(ngModel)]="editForm.postalCode" [placeholder]="'Posta kodu' | t">
                                 } @else {
                                     <div class="info-value">{{ company.postalCode || '-' }}</div>
                                 }
@@ -494,13 +494,13 @@
                 <div class="card border-0 shadow-sm">
                     <div class="card-body d-flex justify-content-end gap-2 py-3">
                         <button class="btn btn-light" (click)="cancelEdit()" [disabled]="saving">
-                            <i class="fa-solid fa-xmark me-1"></i>İptal
+                            <i class="fa-solid fa-xmark me-1"></i>{{ 'İptal' | t }}
                         </button>
                         <button class="btn btn-primary" (click)="saveCompany()" [disabled]="saving || !editForm.name">
                             @if (saving) {
-                                <span class="spinner-border spinner-border-sm me-1" role="status"></span>Kaydediliyor...
+                                <span class="spinner-border spinner-border-sm me-1" role="status"></span>{{ 'Kaydediliyor...' | t }}
                             } @else {
-                                <i class="fa-solid fa-floppy-disk me-1"></i>Kaydet
+                                <i class="fa-solid fa-floppy-disk me-1"></i>{{ 'Kaydet' | t }}
                             }
                         </button>
                     </div>
@@ -517,24 +517,24 @@
                 <div class="card border-0 shadow-sm">
                     <div class="card-header bg-transparent border-bottom">
                         <h5 class="card-title mb-0">
-                            <i class="fa-solid fa-users me-2"></i>Kullanıcı Listesi
+                            <i class="fa-solid fa-users me-2"></i>{{ 'Kullanıcı Listesi' | t }}
                         </h5>
                     </div>
                     <div class="card-body">
                         @if (usersLoading) {
                             <div class="text-center py-4">
                                 <div class="spinner-border text-primary" role="status"></div>
-                                <p class="mt-2 text-muted">Yükleniyor...</p>
+                                <p class="mt-2 text-muted">{{ 'Yükleniyor...' | t }}</p>
                             </div>
                         } @else {
                             <div class="d-flex justify-content-between align-items-center mb-3">
-                                <div class="text-muted">Toplam: <strong>{{ usersTotalCount }}</strong> kayıt</div>
+                                <div class="text-muted">{{ 'Toplam:' | t }} <strong>{{ usersTotalCount }}</strong> {{ 'kayıt' | t }}</div>
                                 <div class="d-flex align-items-center gap-2">
                                     <button type="button" class="btn btn-primary btn-sm" (click)="openCreateUser()">
-                                        <i class="fa-solid fa-user-plus me-1"></i>Yeni Kullanıcı
+                                        <i class="fa-solid fa-user-plus me-1"></i>{{ 'Yeni Kullanıcı' | t }}
                                     </button>
                                     <div style="max-width:300px">
-                                        <input type="text" class="form-control form-control-sm" placeholder="Ad, soyad veya e-posta ara..."
+                                        <input type="text" class="form-control form-control-sm" [placeholder]="'Ad, soyad veya e-posta ara...' | t"
                                                [(ngModel)]="userFilterText" (ngModelChange)="onUserFilterChange()">
                                     </div>
                                 </div>
@@ -543,15 +543,15 @@
                                 <table class="table table-centered table-hover mb-0">
                                     <thead class="table-light">
                                         <tr>
-                                            <th class="actions-col">İşlemler</th>
-                                            <th>Ad</th>
-                                            <th>Soyad</th>
-                                            <th>E-posta</th>
+                                            <th class="actions-col">{{ 'İşlemler' | t }}</th>
+                                            <th>{{ 'Ad' | t }}</th>
+                                            <th>{{ 'Soyad' | t }}</th>
+                                            <th>{{ 'E-posta' | t }}</th>
                                             @if (isAdmin) {
-                                                <th class="d-none d-md-table-cell">Etiketler</th>
+                                                <th class="d-none d-md-table-cell">{{ 'Etiketler' | t }}</th>
                                             }
-                                            <th>Cinsiyet</th>
-                                            <th>Durum</th>
+                                            <th>{{ 'Cinsiyet' | t }}</th>
+                                            <th>{{ 'Durum' | t }}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -560,11 +560,11 @@
                                                 <td class="actions-col">
                                                     <app-row-actions>
                                                         <button type="button" class="dropdown-item" (click)="openEditUser(user)">
-                                                            <i class="fa-regular fa-pen-to-square me-2 text-muted"></i>Düzenle
+                                                            <i class="fa-regular fa-pen-to-square me-2 text-muted"></i>{{ 'Düzenle' | t }}
                                                         </button>
                                                         @if (isAdmin && user.id !== ownUserId) {
                                                             <button type="button" class="dropdown-item" (click)="passwordResetUser = user">
-                                                                <i class="fa-solid fa-key me-2 text-muted"></i>Şifre Sıfırla
+                                                                <i class="fa-solid fa-key me-2 text-muted"></i>{{ 'Şifre Sıfırla' | t }}
                                                             </button>
                                                         }
                                                     </app-row-actions>
@@ -576,21 +576,21 @@
                                                     <td class="d-none d-md-table-cell text-break">
                                                         @for (label of user.labels ?? []; track label.id) {
                                                             <span class="cd-label" [class.cd-label-blocked]="label.isBlocked"
-                                                                  [title]="label.isBlocked ? 'Pasif etiket' : ''">{{ label.name }}</span>
+                                                                  [title]="label.isBlocked ? ('Pasif etiket' | t) : ''">{{ label.name }}</span>
                                                         } @empty {
                                                             <span class="text-muted">-</span>
                                                         }
                                                     </td>
                                                 }
-                                                <td>{{ user.gender }}</td>
+                                                <td>{{ user.gender | t }}</td>
                                                 <td>
                                                     <span class="badge" [class]="user.isBlocked ? 'bg-danger-subtle text-danger' : 'bg-success-subtle text-success'">
-                                                        {{ user.isBlocked ? 'Engelli' : 'Aktif' }}
+                                                        {{ user.isBlocked ? ('Engelli' | t) : ('Aktif' | t) }}
                                                     </span>
                                                 </td>
                                             </tr>
                                         } @empty {
-                                            <tr><td [attr.colspan]="isAdmin ? 7 : 6" class="text-center text-muted">Kullanıcı bulunamadı.</td></tr>
+                                            <tr><td [attr.colspan]="isAdmin ? 7 : 6" class="text-center text-muted">{{ 'Kullanıcı bulunamadı.' | t }}</td></tr>
                                         }
                                     </tbody>
                                 </table>
@@ -598,13 +598,13 @@
 
                             <div class="d-flex justify-content-between align-items-center mt-3">
                                 <div class="d-flex align-items-center gap-2">
-                                    <span class="small text-muted">Sayfa {{ usersCurrentPage }} / {{ usersTotalPages }}</span>
+                                    <span class="small text-muted">{{ 'Sayfa {page} / {pages}' | t: { page: usersCurrentPage, pages: usersTotalPages } }}</span>
                                     <select class="form-select form-select-sm" style="width:auto" [(ngModel)]="usersPageSize" (ngModelChange)="onUsersPageSizeChange()">
                                         @for (opt of usersPageSizeOptions; track opt) {
                                             <option [ngValue]="opt">{{ opt }}</option>
                                         }
                                     </select>
-                                    <span class="small text-muted">kayıt/sayfa</span>
+                                    <span class="small text-muted">{{ 'kayıt/sayfa' | t }}</span>
                                 </div>
                                 @if (usersTotalPages > 1) {
                                     <nav>
@@ -630,6 +630,11 @@
             </div>
         </div>
 
+        <!-- Kullanıcı davetleri (A6): davet edilen e-postadaki bağlantıyla kendisi kaydolur -->
+        @if (companyId) {
+            <app-company-invitations [companyId]="companyId" />
+        }
+
         <!-- Kullanıcıya yeni şifre verme (yalnız yönetici) -->
         @if (passwordResetUser) {
             <app-user-password-reset-modal [user]="passwordResetUser" (closed)="passwordResetUser = null"/>
@@ -641,71 +646,71 @@
                 <div class="modal-dialog">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title">{{ userModalMode === 'create' ? 'Yeni Kullanıcı' : 'Kullanıcı Düzenle' }}</h5>
-                            <button type="button" class="btn-close" (click)="closeUserModal()"></button>
+                            <h5 class="modal-title">{{ userModalMode === 'create' ? ('Yeni Kullanıcı' | t) : ('Kullanıcı Düzenle' | t) }}</h5>
+                            <button type="button" class="btn-close" [attr.aria-label]="'Kapat' | t" (click)="closeUserModal()"></button>
                         </div>
                         <div class="modal-body">
                             <form>
                                 <div class="mb-3">
-                                    <label class="form-label">Ad</label>
+                                    <label class="form-label">{{ 'Ad' | t }}</label>
                                     <input type="text" class="form-control" [(ngModel)]="userForm.name" name="name" required>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label">Soyad</label>
+                                    <label class="form-label">{{ 'Soyad' | t }}</label>
                                     <input type="text" class="form-control" [(ngModel)]="userForm.lastName" name="lastName" required>
                                 </div>
                                 @if (userModalMode === 'create') {
                                     <div class="mb-3">
-                                        <label class="form-label">E-posta</label>
+                                        <label class="form-label">{{ 'E-posta' | t }}</label>
                                         <input type="email" class="form-control" [(ngModel)]="userForm.email" name="email" required>
                                     </div>
                                     <div class="mb-3">
-                                        <label class="form-label">Şifre</label>
+                                        <label class="form-label">{{ 'Şifre' | t }}</label>
                                         <input type="password" class="form-control" [(ngModel)]="userForm.password" name="password" required autocomplete="new-password">
                                         <app-password-strength-bar [password]="userForm.password" />
                                     </div>
                                 }
                                 <div class="mb-3">
-                                    <label class="form-label">Cinsiyet</label>
+                                    <label class="form-label">{{ 'Cinsiyet' | t }}</label>
                                     <select class="form-select" [(ngModel)]="userForm.gender" name="gender">
-                                        <option value="Erkek">Erkek</option>
-                                        <option value="Kadın">Kadın</option>
-                                        <option value="Diğer">Diğer</option>
+                                        <option value="Erkek">{{ 'Erkek' | t }}</option>
+                                        <option value="Kadın">{{ 'Kadın' | t }}</option>
+                                        <option value="Diğer">{{ 'Diğer' | t }}</option>
                                     </select>
                                 </div>
                                 <!-- Kullanıcı etiketleri (yalnız yönetici): birden çok seçilebilir -->
                                 @if (isAdmin && selectableLabels.length) {
                                     <div class="mb-3">
-                                        <span class="form-label d-block">Etiketler</span>
+                                        <span class="form-label d-block">{{ 'Etiketler' | t }}</span>
                                         <div class="cd-label-options">
                                             @for (label of selectableLabels; track label.id) {
                                                 <div class="form-check">
                                                     <input class="form-check-input" type="checkbox" id="userLabel{{ label.id }}"
                                                            [checked]="isLabelSelected(label.id)" (change)="toggleLabel(label.id)">
                                                     <label class="form-check-label" for="userLabel{{ label.id }}">
-                                                        {{ label.name }}{{ label.isBlocked ? ' (pasif)' : '' }}
+                                                        {{ label.name }}{{ label.isBlocked ? ' ' + ('(pasif)' | t) : '' }}
                                                     </label>
                                                 </div>
                                             }
                                         </div>
-                                        <div class="form-text">Etiketleri yalnız destek ekibi görür; tanımlar Kullanıcı Etiketleri ekranındadır.</div>
+                                        <div class="form-text">{{ 'Etiketleri yalnız destek ekibi görür; tanımlar Kullanıcı Etiketleri ekranındadır.' | t }}</div>
                                     </div>
                                 }
                                 @if (userModalMode === 'edit') {
                                     <div class="form-check mb-3">
                                         <input class="form-check-input" type="checkbox" [(ngModel)]="userForm.isBlocked" name="isBlocked">
-                                        <label class="form-check-label">Engelli</label>
+                                        <label class="form-check-label">{{ 'Engelli' | t }}</label>
                                     </div>
                                 }
                             </form>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-light" (click)="closeUserModal()" [disabled]="usersSaving">İptal</button>
+                            <button type="button" class="btn btn-light" (click)="closeUserModal()" [disabled]="usersSaving">{{ 'İptal' | t }}</button>
                             <button type="button" class="btn btn-primary" (click)="saveUser()" [disabled]="usersSaving">
                                 @if (usersSaving) {
-                                    <span class="spinner-border spinner-border-sm me-1" role="status"></span>Kaydediliyor...
+                                    <span class="spinner-border spinner-border-sm me-1" role="status"></span>{{ 'Kaydediliyor...' | t }}
                                 } @else {
-                                    {{ userModalMode === 'create' ? 'Oluştur' : 'Güncelle' }}
+                                    {{ userModalMode === 'create' ? ('Oluştur' | t) : ('Güncelle' | t) }}
                                 }
                             </button>
                         </div>
@@ -722,14 +727,14 @@
                 <div class="card border-0 shadow-sm">
                     <div class="card-header bg-transparent border-bottom">
                         <h5 class="card-title mb-0">
-                            <i class="fa-solid fa-gear me-2"></i>Şirket Ayarları
+                            <i class="fa-solid fa-gear me-2"></i>{{ 'Şirket Ayarları' | t }}
                         </h5>
                     </div>
                     <div class="card-body">
                         @if (settingsLoading) {
                             <div class="text-center py-4">
                                 <div class="spinner-border text-primary" role="status"></div>
-                                <p class="mt-2 text-muted">Yükleniyor...</p>
+                                <p class="mt-2 text-muted">{{ 'Yükleniyor...' | t }}</p>
                             </div>
                         } @else {
                             @if (settingsSuccessMessage) {
@@ -752,10 +757,10 @@
                                         <div>
                                             <h6 class="mb-1">
                                                 <i class="fa-solid fa-shield-halved me-2 text-primary"></i>
-                                                İki Faktörlü Doğrulama (2FA)
+                                                {{ 'İki Faktörlü Doğrulama (2FA)' | t }}
                                             </h6>
                                             <p class="text-muted small mb-0">
-                                                Kullanıcıların giriş yaparken ek doğrulama adımı gerektirir. Güvenliği artırır.
+                                                {{ 'Kullanıcıların giriş yaparken ek doğrulama adımı gerektirir. Güvenliği artırır.' | t }}
                                             </p>
                                         </div>
                                         <div class="form-check form-switch ms-3">
@@ -769,11 +774,11 @@
                                     <div class="mt-2">
                                         @if (settingsForm.isTwoFactorAuthEnabled) {
                                             <span class="badge bg-success-subtle text-success">
-                                                <i class="fa-solid fa-check me-1"></i>Aktif
+                                                <i class="fa-solid fa-check me-1"></i>{{ 'Aktif' | t }}
                                             </span>
                                         } @else {
                                             <span class="badge bg-danger-subtle text-danger">
-                                                <i class="fa-solid fa-xmark me-1"></i>Pasif
+                                                <i class="fa-solid fa-xmark me-1"></i>{{ 'Pasif' | t }}
                                             </span>
                                         }
                                     </div>
@@ -782,9 +787,9 @@
                                 <div class="d-flex justify-content-end mt-3">
                                     <button class="btn btn-primary" type="button" (click)="saveSettings()" [disabled]="settingsSaving">
                                         @if (settingsSaving) {
-                                            <i class="fa-solid fa-spinner fa-spin me-1"></i> Kaydediliyor...
+                                            <i class="fa-solid fa-spinner fa-spin me-1"></i> {{ 'Kaydediliyor...' | t }}
                                         } @else {
-                                            <i class="fa-solid fa-floppy-disk me-1"></i> Kaydet
+                                            <i class="fa-solid fa-floppy-disk me-1"></i> {{ 'Kaydet' | t }}
                                         }
                                     </button>
                                 </div>
@@ -794,7 +799,7 @@
                                 <div class="mt-3 pt-3 border-top">
                                     <small class="text-muted">
                                         <i class="fa-solid fa-clock me-1"></i>
-                                        Son güncelleme: {{ setting.updatedDate | date:'dd.MM.yyyy HH:mm' }}
+                                        {{ 'Son güncelleme: {date}' | t: { date: (setting.updatedDate | date:'dd.MM.yyyy HH:mm') } }}
                                     </small>
                                 </div>
                             }

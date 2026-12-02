@@ -2,31 +2,29 @@
     <div class="col-12 col-xl-9">
         <div class="card">
             <div class="card-header">
-                <h4 class="card-title mb-0"><i class="fa-regular fa-clock me-2"></i>Mesai Saatleri</h4>
+                <h4 class="card-title mb-0"><i class="fa-regular fa-clock me-2"></i>{{ 'Mesai Saatleri' | t }}</h4>
             </div>
             <div class="card-body">
                 <p class="text-muted small mb-3">
-                    Destek ekibinin çalışma saatleri. Mesai dışında açılan talepte müşteriye ilk çalışma saati
-                    bildirilir: yeni talep formunda, talep açılınca ekranda ve "Talebiniz Alındı" e-postasında.
+                    {{ 'Destek ekibinin çalışma saatleri. Mesai dışında açılan talepte müşteriye ilk çalışma saati bildirilir: yeni talep formunda, talep açılınca ekranda ve "Talebiniz Alındı" e-postasında.' | t }}
                 </p>
 
                 @if (loading) {
                     <div class="text-center py-4">
                         <div class="spinner-border text-primary" role="status"></div>
-                        <p class="mt-2 text-muted">Yükleniyor...</p>
+                        <p class="mt-2 text-muted">{{ 'Yükleniyor...' | t }}</p>
                     </div>
                 } @else if (loadError) {
                     <div class="alert alert-danger d-flex flex-wrap align-items-center gap-2 mb-0" role="alert">
                         <i class="fa-solid fa-circle-exclamation"></i>
                         <span class="flex-grow-1">{{ loadError }}</span>
-                        <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Tekrar Dene</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">{{ 'Tekrar Dene' | t }}</button>
                     </div>
                 } @else {
                     @if (!isDefined) {
                         <div class="wh-note small mb-3">
                             <i class="fa-solid fa-circle-info me-2 text-muted"></i>
-                            Mesai saatleri henüz kaydedilmedi; kaydedilene kadar müşteriye mesai dışı bildirimi yapılmaz.
-                            Aşağıdaki saatler öneridir.
+                            {{ 'Mesai saatleri henüz kaydedilmedi; kaydedilene kadar müşteriye mesai dışı bildirimi yapılmaz. Aşağıdaki saatler öneridir.' | t }}
                         </div>
                     }
 
@@ -41,19 +39,19 @@
                                                    id="whOpen{{ day.dayOfWeek }}" name="open{{ day.dayOfWeek }}"
                                                    [(ngModel)]="day.isOpen">
                                             <label class="form-check-label" for="whOpen{{ day.dayOfWeek }}">
-                                                {{ day.isOpen ? 'Açık' : 'Kapalı' }}
+                                                {{ day.isOpen ? ('Açık' | t) : ('Kapalı' | t) }}
                                             </label>
                                         </div>
                                     </div>
                                     <div class="col-12 col-md-7">
                                         <div class="d-flex align-items-center gap-2">
                                             <input type="time" class="form-control wh-time" name="start{{ day.dayOfWeek }}"
-                                                   [attr.aria-label]="day.name + ' başlangıç saati'"
+                                                   [attr.aria-label]="'{day} başlangıç saati' | t: { day: day.name }"
                                                    [class.is-invalid]="!!dayError(day)" [disabled]="!day.isOpen"
                                                    [(ngModel)]="day.startTime">
                                             <span class="text-muted">–</span>
                                             <input type="time" class="form-control wh-time" name="end{{ day.dayOfWeek }}"
-                                                   [attr.aria-label]="day.name + ' bitiş saati'"
+                                                   [attr.aria-label]="'{day} bitiş saati' | t: { day: day.name }"
                                                    [class.is-invalid]="!!dayError(day)" [disabled]="!day.isOpen"
                                                    [(ngModel)]="day.endTime">
                                         </div>
@@ -68,16 +66,16 @@
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
                             <div class="small" [class.text-danger]="!hasOpenDay" [class.text-muted]="hasOpenDay">
                                 @if (hasOpenDay) {
-                                    Bitiş saati mesaiye dahil değildir (09:00 – 18:00 → 17:59'a kadar mesai içi).
+                                    {{ 'Bitiş saati mesaiye dahil değildir (09:00 – 18:00 → 17:59\'a kadar mesai içi).' | t }}
                                 } @else {
-                                    En az bir gün açık olmalıdır.
+                                    {{ 'En az bir gün açık olmalıdır.' | t }}
                                 }
                             </div>
                             <button type="submit" class="btn btn-primary wh-save" [disabled]="!canSave">
                                 @if (saving) {
-                                    <span class="spinner-border spinner-border-sm me-1" role="status"></span>Kaydediliyor...
+                                    <span class="spinner-border spinner-border-sm me-1" role="status"></span>{{ 'Kaydediliyor...' | t }}
                                 } @else {
-                                    Kaydet
+                                    {{ 'Kaydet' | t }}
                                 }
                             </button>
                         </div>

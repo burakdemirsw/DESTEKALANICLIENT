@@ -8,6 +8,8 @@ import { AuthStateService } from '@core/services/auth-state.service';
 import { Company } from '@core/models/customer/company.models';
 import { PagedResult } from '@core/models/pagination.model';
 import { RequestReportFilter } from '@core/models/support-report/support-report.models';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 import { parseDateKey, toDateKey } from '@/app/utils/support-request.utils';
 import {
     DEFAULT_REPORT_PERIOD,
@@ -50,7 +52,7 @@ const QUERY = {
  */
 @Component({
     selector: 'app-report-filters',
-    imports: [FormsModule],
+    imports: [FormsModule, TranslatePipe],
     templateUrl: './report-filters.html',
     styleUrl: './report-filters.scss',
 })
@@ -121,15 +123,15 @@ export class ReportFilters implements OnInit {
         const value = this.applied;
         if (!value) return [];
         const parts = [
-            value.period === 'ozel' ? 'Özel aralık' : reportPeriodLabel(value.period),
+            value.period === 'ozel' ? t('Özel aralık') : reportPeriodLabel(value.period),
             `${formatReportDate(value.startDate)} - ${formatReportDate(value.endDate)}`,
         ];
         const company = this.companies.find(item => item.id === value.companyId);
         const application = this.applications.find(item => item.id === value.applicationId);
-        if (company) parts.push(`Şirket: ${company.name}`);
-        if (application) parts.push(`Uygulama: ${application.name}`);
+        if (company) parts.push(t('Şirket: {name}', { name: company.name }));
+        if (application) parts.push(t('Uygulama: {name}', { name: application.name }));
         const previous = value.compare ? this.previousText(value) : '';
-        if (previous) parts.push(`Önceki dönem: ${previous}`);
+        if (previous) parts.push(t('Önceki dönem: {value}', { value: previous }));
         return parts;
     }
 
@@ -214,10 +216,10 @@ export class ReportFilters implements OnInit {
         try {
             const response = await this.applicationsService.getPaged({ companyId: this.companyId, pageNumber: 1, pageSize: 1000 });
             this.applications = (response?.data?.items ?? [])
-                .map(application => ({
-                    id: application.id,
-                    name: `${application.applicationName ?? ''}${application.isBlocked ? ' (pasif)' : ''}`.trim(),
-                }))
+                .map(application => {
+                    const name = application.applicationName ?? '';
+                    return { id: application.id, name: (application.isBlocked ? t('{name} (pasif)', { name }) : name).trim() };
+                })
                 .sort((left, right) => left.name.localeCompare(right.name, 'tr'));
         } catch {
             this.applications = [];

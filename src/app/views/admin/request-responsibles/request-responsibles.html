@@ -1,13 +1,12 @@
-<app-page-title title="Talep Sorumluları" subTitle="Destek Merkezi" />
+<app-page-title [title]="'Talep Sorumluları' | t" [subTitle]="'Destek Merkezi' | t" />
 
 <div class="row">
     <div class="col-12">
         <div class="card">
             <div class="card-header">
-                <h4 class="card-title mb-1">Talep Sorumluları</h4>
+                <h4 class="card-title mb-1">{{ 'Talep Sorumluları' | t }}</h4>
                 <p class="text-muted small mb-0">
-                    Açılan talep, uygulamasının veya kategorisinin sorumlularına düşer: onlara bildirim ve e-posta
-                    gider. Sorumlusu olmayan talep tüm destek yöneticilerine düşer.
+                    {{ 'Açılan talep, uygulamasının veya kategorisinin sorumlularına düşer: onlara bildirim ve e-posta gider. Sorumlusu olmayan talep tüm destek yöneticilerine düşer.' | t }}
                 </p>
             </div>
 
@@ -15,17 +14,17 @@
                 <ul class="nav nav-tabs mb-3">
                     <li class="nav-item">
                         <button type="button" class="nav-link" [class.active]="activeTab === 'application'" (click)="setTab('application')">
-                            Uygulamalar <span class="text-muted small">({{ applications.length }})</span>
+                            {{ 'Uygulamalar' | t }} <span class="text-muted small">({{ applications.length }})</span>
                         </button>
                     </li>
                     <li class="nav-item">
                         <button type="button" class="nav-link" [class.active]="activeTab === 'category'" (click)="setTab('category')">
-                            Kategoriler <span class="text-muted small">({{ categories.length }})</span>
+                            {{ 'Kategoriler' | t }} <span class="text-muted small">({{ categories.length }})</span>
                         </button>
                     </li>
                     <li class="nav-item">
                         <button type="button" class="nav-link" [class.active]="activeTab === 'manager'" (click)="setTab('manager')">
-                            Yöneticiler <span class="text-muted small">({{ managers.length }})</span>
+                            {{ 'Yöneticiler' | t }} <span class="text-muted small">({{ managers.length }})</span>
                         </button>
                     </li>
                 </ul>
@@ -33,21 +32,21 @@
                 @if (loading) {
                     <div class="text-center py-4">
                         <div class="spinner-border text-primary" role="status"></div>
-                        <p class="mt-2 text-muted">Yükleniyor...</p>
+                        <p class="mt-2 text-muted">{{ 'Yükleniyor...' | t }}</p>
                     </div>
                 } @else if (loadError) {
                     <div class="text-center py-4">
                         <p class="text-danger mb-2">{{ loadError }}</p>
-                        <button type="button" class="btn btn-light btn-sm" (click)="loadData()">Tekrar Dene</button>
+                        <button type="button" class="btn btn-light btn-sm" (click)="loadData()">{{ 'Tekrar Dene' | t }}</button>
                     </div>
                 } @else {
                     <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
                         <input type="text" class="form-control form-control-sm filter-input"
-                               [placeholder]="activeTab === 'manager' ? 'Yönetici, uygulama ya da kategori ara...' : 'Ad ya da sorumlu ara...'"
+                               [placeholder]="activeTab === 'manager' ? ('Yönetici, uygulama ya da kategori ara...' | t) : ('Ad ya da sorumlu ara...' | t)"
                                [(ngModel)]="filterText" (ngModelChange)="onFilterChange()">
                         @if (activeTab !== 'manager' && unassignedCount > 0) {
                             <span class="small text-muted">
-                                <i class="fa-solid fa-circle-info me-1"></i>{{ unassignedCount }} kaydın sorumlusu yok
+                                <i class="fa-solid fa-circle-info me-1"></i>{{ '{count} kaydın sorumlusu yok' | t: { count: unassignedCount } }}
                             </span>
                         }
                     </div>
@@ -57,10 +56,10 @@
                             <table class="table table-centered table-hover mb-0">
                                 <thead class="table-light">
                                     <tr>
-                                        <th class="actions-col">İşlemler</th>
-                                        <th>{{ activeTab === 'application' ? 'Uygulama' : 'Kategori' }}</th>
-                                        <th>Sorumlular</th>
-                                        <th>Durum</th>
+                                        <th class="actions-col">{{ 'İşlemler' | t }}</th>
+                                        <th>{{ activeTab === 'application' ? ('Uygulama' | t) : ('Kategori' | t) }}</th>
+                                        <th>{{ 'Sorumlular' | t }}</th>
+                                        <th>{{ 'Durum' | t }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -69,7 +68,7 @@
                                             <td class="actions-col">
                                                 <app-row-actions>
                                                     <button type="button" class="dropdown-item" (click)="openEdit(item)">
-                                                        <i class="fa-solid fa-user-pen me-2 text-muted"></i>Sorumluları Düzenle
+                                                        <i class="fa-solid fa-user-pen me-2 text-muted"></i>{{ 'Sorumluları Düzenle' | t }}
                                                     </button>
                                                 </app-row-actions>
                                             </td>
@@ -83,20 +82,20 @@
                                                 @if (item.responsibles.length) {
                                                     <span class="text-break">{{ responsibleNames(item) }}</span>
                                                 } @else {
-                                                    <span class="text-muted small">Sorumlu yok · tüm yöneticilere düşer</span>
+                                                    <span class="text-muted small">{{ 'Sorumlu yok · tüm yöneticilere düşer' | t }}</span>
                                                 }
                                             </td>
                                             <td>
                                                 @if (item.isBlocked) {
-                                                    <span class="badge bg-danger-subtle text-danger">Pasif</span>
+                                                    <span class="badge bg-danger-subtle text-danger">{{ 'Pasif' | t }}</span>
                                                 } @else {
-                                                    <span class="badge bg-success-subtle text-success">Aktif</span>
+                                                    <span class="badge bg-success-subtle text-success">{{ 'Aktif' | t }}</span>
                                                 }
                                             </td>
                                         </tr>
                                     } @empty {
                                         <tr>
-                                            <td colspan="4" class="text-center text-muted">Kayıt bulunamadı.</td>
+                                            <td colspan="4" class="text-center text-muted">{{ 'Kayıt bulunamadı.' | t }}</td>
                                         </tr>
                                     }
                                 </tbody>
@@ -107,9 +106,9 @@
                             <table class="table table-centered table-hover mb-0">
                                 <thead class="table-light">
                                     <tr>
-                                        <th>Yönetici</th>
-                                        <th>Sorumlu Olduğu Uygulamalar</th>
-                                        <th>Sorumlu Olduğu Kategoriler</th>
+                                        <th>{{ 'Yönetici' | t }}</th>
+                                        <th>{{ 'Sorumlu Olduğu Uygulamalar' | t }}</th>
+                                        <th>{{ 'Sorumlu Olduğu Kategoriler' | t }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -139,7 +138,7 @@
                                     } @empty {
                                         <tr>
                                             <td colspan="3" class="text-center text-muted">
-                                                @if (managers.length) { Aramaya uyan yönetici yok. } @else { "Destek Alanı Yönetici" rolünde kullanıcı yok. }
+                                                @if (managers.length) { {{ 'Aramaya uyan yönetici yok.' | t }} } @else { {{ '"Destek Alanı Yönetici" rolünde kullanıcı yok.' | t }} }
                                             </td>
                                         </tr>
                                     }
@@ -147,15 +146,13 @@
                             </table>
                         </div>
                         <p class="small text-muted mt-2 mb-0">
-                            Yöneticiye sorumlu olduğu uygulama ve kategorilerdeki talepler, kendisine atanan talepler
-                            ve sorumlusu olmayan talepler bildirilir. Yönetici eklemek için
-                            Sistem Yönetimi &gt; Rol Atamaları'ndan kullanıcıya "Destek Alanı Yönetici" rolü verilir.
+                            {{ 'Yöneticiye sorumlu olduğu uygulama ve kategorilerdeki talepler, kendisine atanan talepler ve sorumlusu olmayan talepler bildirilir. Yönetici eklemek için Sistem Yönetimi > Rol Atamaları\'ndan kullanıcıya "Destek Alanı Yönetici" rolü verilir.' | t }}
                         </p>
                     }
 
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
                         <div class="small text-muted">
-                            Toplam: {{ totalCount }} kayıt | Sayfa {{ currentPage }} / {{ totalPages }}
+                            {{ 'Toplam: {count} kayıt | Sayfa {page} / {pages}' | t: { count: totalCount, page: currentPage, pages: totalPages } }}
                         </div>
                         <nav>
                             <ul class="pagination pagination-sm mb-0">

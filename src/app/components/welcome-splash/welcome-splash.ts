@@ -2,12 +2,14 @@ import { Component, OnInit, OnDestroy, Output, EventEmitter, HostListener } from
 import { AuthStateService } from '@core/services/auth-state.service';
 import { BrandShowcase } from '@app/components/brand-showcase/brand-showcase';
 import { BRAND_SCREEN_FADE_MS, WELCOME_SCREEN_MS } from '@/app/utils/brand-showcase';
+import { appLocale } from '@core/i18n/language';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 const SPLASH_SHOWN_KEY = 'welcomeSplashShownDate';
 
 @Component({
   selector: 'app-welcome-splash',
-  imports: [BrandShowcase],
+  imports: [BrandShowcase, TranslatePipe],
   templateUrl: './welcome-splash.html',
 })
 export class WelcomeSplash implements OnInit, OnDestroy {
@@ -111,12 +113,8 @@ export class WelcomeSplash implements OnInit, OnDestroy {
       const d = new Date(dateStr);
       if (isNaN(d.getTime())) return dateStr;
 
-      const day = String(d.getDate()).padStart(2, '0');
-      const month = String(d.getMonth() + 1).padStart(2, '0');
-      const year = d.getFullYear();
-      const hours = String(d.getHours()).padStart(2, '0');
-      const minutes = String(d.getMinutes()).padStart(2, '0');
-      return `${day}.${month}.${year} ${hours}:${minutes}`;
+      // Seçili dilin biçimi: Türkçede 02.12.2026 14:05
+      return d.toLocaleString(appLocale(), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     } catch {
       return dateStr;
     }

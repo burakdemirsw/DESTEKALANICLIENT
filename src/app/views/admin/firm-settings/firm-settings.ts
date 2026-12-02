@@ -5,6 +5,8 @@ import { TenantSettingsService } from '@core/services/tenant-settings.service';
 import { TenantRequestFormSettings } from '@core/models/tenant-setting/tenant-setting.models';
 import { RequestContactMethodInfo, REQUEST_CONTACT_METHODS } from '@/app/utils/request-contact-method';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 
 // Talep formu ayarındaki her yöntemin alanı (yöntemlerin adı / simgesi utils/request-contact-method.ts'ten gelir)
 interface ContactMethodSetting {
@@ -23,7 +25,7 @@ const CONTACT_METHOD_KEYS: Record<number, keyof TenantRequestFormSettings> = {
  */
 @Component({
     selector: 'app-firm-settings-page',
-    imports: [FormsModule, RouterLink],
+    imports: [FormsModule, RouterLink, TranslatePipe],
     templateUrl: './firm-settings.html',
     styleUrl: './firm-settings.scss',
 })
@@ -53,7 +55,7 @@ export class FirmSettingsPage implements OnInit {
             if (!response?.data) throw new Error('Boş yanıt');
             this.apply(response.data);
         } catch (err) {
-            this.loadError = describeHttpError(err) || 'Firma ayarları yüklenemedi.';
+            this.loadError = describeHttpError(err) || t('Firma ayarları yüklenemedi.');
         } finally {
             this.loading = false;
         }
@@ -73,9 +75,9 @@ export class FirmSettingsPage implements OnInit {
         try {
             const response = await this.tenantSettingsService.updateRequestForm({ ...this.form });
             this.apply(response?.data ?? this.form);
-            showToast('success', 'Firma ayarları kaydedildi.');
+            showToast('success', t('Firma ayarları kaydedildi.'));
         } catch (err) {
-            showToast('error', describeHttpError(err) || 'Firma ayarları kaydedilemedi.');
+            showToast('error', describeHttpError(err) || t('Firma ayarları kaydedilemedi.'));
         } finally {
             this.saving = false;
         }

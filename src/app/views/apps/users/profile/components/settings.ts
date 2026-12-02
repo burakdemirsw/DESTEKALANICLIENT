@@ -3,11 +3,13 @@ import { FormsModule } from '@angular/forms';
 import { UserResponse, UpdateUserRequest } from '@core/models/user/user.models';
 import { UserService } from '@core/services/user.service';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
+import { t } from '@core/i18n/translate';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 // Profilim > Profil Bilgileri: kullanıcının kendi adını, telefonunu, cinsiyetini ve fotoğraf adresini güncellemesi
 @Component({
     selector: 'app-settings',
-    imports: [FormsModule],
+    imports: [FormsModule, TranslatePipe],
     templateUrl: './settings.html',
     styleUrl: './settings.scss',
 })
@@ -49,13 +51,13 @@ export class Settings implements OnChanges {
         try {
             const response = await this.userService.updateUser(this.user.id, this.formModel);
             if (response.isSuccess) {
-                showToast('success', 'Profil bilgileriniz güncellendi.');
+                showToast('success', t('Profil bilgileriniz güncellendi.'));
                 this.profileUpdated.emit();
             } else {
-                this.errorMessage = 'Profil bilgileri güncellenemedi. Lütfen tekrar deneyin.';
+                this.errorMessage = t('Profil bilgileri güncellenemedi. Lütfen tekrar deneyin.');
             }
         } catch (err) {
-            this.errorMessage = describeHttpError(err) || 'Profil bilgileri güncellenemedi. Lütfen tekrar deneyin.';
+            this.errorMessage = describeHttpError(err) || t('Profil bilgileri güncellenemedi. Lütfen tekrar deneyin.');
         } finally {
             this.saving = false;
         }

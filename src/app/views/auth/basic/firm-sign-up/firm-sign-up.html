@@ -15,29 +15,29 @@
                     <i class="fa-solid fa-paper-plane"></i>
                 </div>
                 <h1 class="brand-title">Destek <span>Alanı</span></h1>
-                <p class="brand-subtitle">Müşterilerinizin destek taleplerini tek yerden yönetin.</p>
+                <p class="brand-subtitle">{{ 'Müşterilerinizin destek taleplerini tek yerden yönetin.' | t }}</p>
             </div>
 
             <div class="steps-list">
                 <div class="step-item">
                     <div class="step-number">1</div>
                     <div>
-                        <strong>Firmanızı Oluşturun</strong>
-                        <span>Firma adınızı ve yönetici bilgilerinizi girin</span>
+                        <strong>{{ 'Firmanızı Oluşturun' | t }}</strong>
+                        <span>{{ 'Firma adınızı ve yönetici bilgilerinizi girin' | t }}</span>
                     </div>
                 </div>
                 <div class="step-item">
                     <div class="step-number">2</div>
                     <div>
-                        <strong>Kurulumu Tamamlayın</strong>
-                        <span>Talep durumlarını, uygulamalarınızı ve mesai saatlerinizi seçin</span>
+                        <strong>{{ 'Kurulumu Tamamlayın' | t }}</strong>
+                        <span>{{ 'Talep durumlarını, uygulamalarınızı ve mesai saatlerinizi seçin' | t }}</span>
                     </div>
                 </div>
                 <div class="step-item">
                     <div class="step-number">3</div>
                     <div>
-                        <strong>Müşterilerinizi Ekleyin</strong>
-                        <span>Müşterileriniz talep açsın, ekibiniz yanıtlasın</span>
+                        <strong>{{ 'Müşterilerinizi Ekleyin' | t }}</strong>
+                        <span>{{ 'Müşterileriniz talep açsın, ekibiniz yanıtlasın' | t }}</span>
                     </div>
                 </div>
             </div>
@@ -55,8 +55,8 @@
                 </div>
 
                 <div class="register-header">
-                    <h2>Firma Hesabı Oluştur</h2>
-                    <p>Destek Alanı'nı firmanızın müşterileri için kullanmaya başlayın</p>
+                    <h2>{{ 'Firma Hesabı Oluştur' | t }}</h2>
+                    <p>{{ "Destek Alanı'nı firmanızın müşterileri için kullanmaya başlayın" | t }}</p>
                 </div>
 
                 @if (errorMessage) {
@@ -70,10 +70,10 @@
                     <div class="form-floating-group">
                         <label for="firmName">
                             <i class="fa-regular fa-building"></i>
-                            Firma Adı
+                            {{ 'Firma Adı' | t }}
                         </label>
                         <div class="input-wrapper">
-                            <input type="text" id="firmName" placeholder="Firmanızın adı" [maxlength]="firmNameMax"
+                            <input type="text" id="firmName" [placeholder]="'Firmanızın adı' | t" [maxlength]="firmNameMax"
                                 [(ngModel)]="form.firmName" name="firmName" required autocomplete="organization">
                         </div>
                     </div>
@@ -82,20 +82,20 @@
                         <div class="form-floating-group">
                             <label for="firmUserName">
                                 <i class="fa-regular fa-user"></i>
-                                Ad
+                                {{ 'Ad' | t }}
                             </label>
                             <div class="input-wrapper">
-                                <input type="text" id="firmUserName" placeholder="Adınız" [maxlength]="personNameMax"
+                                <input type="text" id="firmUserName" [placeholder]="'Adınız' | t" [maxlength]="personNameMax"
                                     [(ngModel)]="form.name" name="name" required autocomplete="given-name">
                             </div>
                         </div>
                         <div class="form-floating-group">
                             <label for="firmUserLastName">
                                 <i class="fa-regular fa-user"></i>
-                                Soyad
+                                {{ 'Soyad' | t }}
                             </label>
                             <div class="input-wrapper">
-                                <input type="text" id="firmUserLastName" placeholder="Soyadınız" [maxlength]="personNameMax"
+                                <input type="text" id="firmUserLastName" [placeholder]="'Soyadınız' | t" [maxlength]="personNameMax"
                                     [(ngModel)]="form.lastName" name="lastName" required autocomplete="family-name">
                             </div>
                         </div>
@@ -104,10 +104,10 @@
                     <div class="form-floating-group">
                         <label for="firmUserEmail">
                             <i class="fa-regular fa-envelope"></i>
-                            İş E-postası
+                            {{ 'İş E-postası' | t }}
                         </label>
                         <div class="input-wrapper">
-                            <input type="email" id="firmUserEmail" placeholder="ad&#64;firmaniz.com"
+                            <input type="email" id="firmUserEmail" [placeholder]="'ad@firmaniz.com' | t"
                                 [(ngModel)]="form.email" name="email" required autocomplete="email">
                         </div>
                     </div>
@@ -115,7 +115,7 @@
                     <div class="form-floating-group">
                         <label for="firmUserPhone">
                             <i class="fa-solid fa-phone"></i>
-                            Telefon <span class="optional-label">(isteğe bağlı)</span>
+                            {{ 'Telefon' | t }} <span class="optional-label">{{ '(isteğe bağlı)' | t }}</span>
                         </label>
                         <div class="input-wrapper">
                             <input type="tel" id="firmUserPhone" placeholder="05xx xxx xx xx" [maxlength]="phoneMax"
@@ -132,13 +132,13 @@
                     <div class="form-floating-group">
                         <label for="firmUserPassword">
                             <i class="fa-solid fa-lock"></i>
-                            Şifre
+                            {{ 'Şifre' | t }}
                         </label>
                         <div class="input-wrapper">
                             <input [type]="showPassword ? 'text' : 'password'" id="firmUserPassword" placeholder="••••••••"
                                 [(ngModel)]="password" name="password" required autocomplete="new-password">
                             <button type="button" class="toggle-password" (click)="showPassword = !showPassword"
-                                [attr.aria-label]="showPassword ? 'Şifreyi gizle' : 'Şifreyi göster'">
+                                [attr.aria-label]="showPassword ? ('Şifreyi gizle' | t) : ('Şifreyi göster' | t)">
                                 <i [class]="showPassword ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye'"></i>
                             </button>
                         </div>
@@ -151,33 +151,33 @@
                     <label class="custom-checkbox">
                         <input type="checkbox" [(ngModel)]="agreeTerms" name="agreeTerms">
                         <span class="checkmark"></span>
-                        <a href="javascript:void(0)" class="terms-link">Şartları ve Koşulları</a>&nbsp;Kabul Ediyorum
+                        <a href="javascript:void(0)" class="terms-link">{{ 'Şartları ve Koşulları' | t }}</a>&nbsp;{{ 'Kabul Ediyorum' | t }}
                     </label>
 
                     @if (submitted && (formError || !agreeTerms)) {
                         <div class="field-error firm-form-error" role="alert">
-                            {{ formError || 'Devam etmek için Şartları ve Koşulları kabul edin.' }}
+                            {{ formError || ('Devam etmek için Şartları ve Koşulları kabul edin.' | t) }}
                         </div>
                     }
 
                     <button type="submit" class="register-btn" [disabled]="loading" [class.is-loading]="loading">
                         @if (loading) {
                             <span class="spinner"></span>
-                            <span>Firma oluşturuluyor...</span>
+                            <span>{{ 'Firma oluşturuluyor...' | t }}</span>
                         } @else {
-                            <span>Firma Hesabı Oluştur</span>
+                            <span>{{ 'Firma Hesabı Oluştur' | t }}</span>
                             <i class="fa-solid fa-arrow-right"></i>
                         }
                     </button>
                 </form>
 
                 <p class="signin-text">
-                    Zaten hesabınız var mı?
-                    <a routerLink="/auth/sign-in">Giriş Yap</a>
+                    {{ 'Zaten hesabınız var mı?' | t }}
+                    <a routerLink="/auth/sign-in">{{ 'Giriş Yap' | t }}</a>
                 </p>
                 <p class="signin-text signin-text--firm">
-                    Bir firmanın müşterisi olarak talep mi açacaksınız?
-                    <a routerLink="/auth/sign-up">Müşteri hesabı oluşturun</a>
+                    {{ 'Bir firmanın müşterisi olarak talep mi açacaksınız?' | t }}
+                    <a routerLink="/auth/sign-up">{{ 'Müşteri hesabı oluşturun' | t }}</a>
                 </p>
             </div>
 

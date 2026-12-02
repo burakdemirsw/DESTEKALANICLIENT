@@ -1,8 +1,8 @@
-import { appName } from '@/app/constants';
 import { FeatureGroup, FeatureItem, SetupStep, TourStep } from '@core/models/site/site.models';
 
 // Yalnız üründe GERÇEKTEN olan özellikler yazılır. Yeni özellik eklenince buraya, kaldırılınca buradan çıkarılır;
 // olmayan özellik (canlı destek, WhatsApp, e-postadan talep açma, bilgi bankası) vaat edilmez.
+// Metinler Türkçe anahtardır, gösterildiği yerde çevrilir; ürün adı `{app}` yazılır (bkz. site-text.ts).
 
 /** Talebin yolculuğu: anasayfadaki tur ve Nasıl Çalışır */
 export const TOUR_STEPS: TourStep[] = [
@@ -349,7 +349,7 @@ export const SETUP_STEPS: SetupStep[] = [
   },
   {
     title: 'Destek yapınızı tanımlayın',
-    text: `${appName} sizin düzeninize uyar: destek verdiğiniz uygulamaları ve iş kurallarınızı siz belirlersiniz.`,
+    text: '{app} sizin düzeninize uyar: destek verdiğiniz uygulamaları ve iş kurallarınızı siz belirlersiniz.',
     points: [
       'Uygulamalar, hata alanları ve kategoriler',
       'Durumlar, öncelikler ve hedef süreler',

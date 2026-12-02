@@ -1,0 +1,18 @@
+<app-site-page-head [eyebrow]="eyebrow" [title]="title" [lead]="description">
+  @if (legal && updatedText) {
+    <p class="s-article-meta"><span>{{ 'Son güncelleme: {date}' | t: { date: updatedText } }}</span></p>
+  }
+</app-site-page-head>
+
+<section class="s-section s-section--tight-top">
+  <div class="s-wrap s-wrap--narrow s-prose">
+    @if (loading) {
+      <p class="s-note">{{ 'Yükleniyor...' | t }}</p>
+    } @else if (body) {
+      <app-site-markup [text]="body" />
+    } @else {
+      <app-site-markup [text]="pendingText" />
+    }
+    <ng-content />
+  </div>
+</section>

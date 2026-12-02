@@ -1,21 +1,21 @@
-<app-site-page-head [eyebrow]="collection.eyebrow" [title]="collection.title" [lead]="collection.lead" />
+<app-site-page-head [eyebrow]="collection.eyebrow | t" [title]="collection.title | t" [lead]="collection.lead | t" />
 
 <section class="s-section s-section--tight-top">
   <div class="s-wrap">
     <div class="s-grid s-grid--2">
       @for (item of collection.items; track item.path) {
         <a class="s-card s-card--link" [routerLink]="item.path">
-          <h2>{{ item.title }}</h2>
-          <p>{{ item.text }}</p>
+          <h2>{{ item.title | t }}</h2>
+          <p>{{ item.text | t: textParams }}</p>
           <span class="s-card-foot">
-            <span class="s-link">Oku<i class="fa-solid fa-arrow-right"></i></span>
+            <span class="s-link">{{ 'Oku' | t }}<i class="fa-solid fa-arrow-right"></i></span>
             @if (item.note) {
               <small>{{ item.note }}</small>
             }
           </span>
         </a>
       } @empty {
-        <p class="s-text">Henüz içerik eklenmedi.</p>
+        <p class="s-text">{{ 'Henüz içerik eklenmedi.' | t }}</p>
       }
     </div>
   </div>

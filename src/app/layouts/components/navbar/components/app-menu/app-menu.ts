@@ -6,6 +6,7 @@ import {NgbDropdown, NgbDropdownMenu, NgbDropdownToggle} from '@ng-bootstrap/ng-
 import {Router, RouterLink} from '@angular/router';
 import {UserMenuService} from '@core/services/user-menu.service';
 import {LucideAngularModule} from 'lucide-angular';
+import {TranslatePipe} from '@core/i18n/translate.pipe';
 
 @Component({
     selector: 'app-menu-navbar',
@@ -16,7 +17,8 @@ import {LucideAngularModule} from 'lucide-angular';
         NgbDropdownToggle,
         RouterLink,
         NgbDropdownMenu,
-        LucideAngularModule
+        LucideAngularModule,
+        TranslatePipe
     ],
     templateUrl: './app-menu.html'
 })

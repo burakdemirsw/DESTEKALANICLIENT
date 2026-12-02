@@ -3,7 +3,7 @@
         <div class="card-body text-center p-4">
             <div class="pc-avatar mx-auto mb-3">
                 @if (user.photoUrl) {
-                    <img [src]="user.photoUrl" alt="Profil fotoğrafı">
+                    <img [src]="user.photoUrl" [alt]="'Profil fotoğrafı' | t">
                 } @else {
                     {{ initials }}
                 }
@@ -13,36 +13,36 @@
                 <p class="text-muted mb-3 text-break">{{ user.email }}</p>
             }
             @if (user.isBlocked) {
-                <span class="badge bg-danger-subtle text-danger">Pasif</span>
+                <span class="badge bg-danger-subtle text-danger">{{ 'Pasif' | t }}</span>
             } @else {
-                <span class="badge bg-success-subtle text-success">Aktif</span>
+                <span class="badge bg-success-subtle text-success">{{ 'Aktif' | t }}</span>
             }
         </div>
 
         <div class="card-body border-top">
             <dl class="pc-facts mb-0">
                 <div class="pc-fact">
-                    <dt><i class="fa-solid fa-envelope-circle-check"></i>E-posta Onayı</dt>
-                    <dd>{{ user.isMailConfirmed ? 'Onaylı' : 'Onaylanmadı' }}</dd>
+                    <dt><i class="fa-solid fa-envelope-circle-check"></i>{{ 'E-posta Onayı' | t }}</dt>
+                    <dd>{{ user.isMailConfirmed ? ('Onaylı' | t) : ('Onaylanmadı' | t) }}</dd>
                 </div>
                 <div class="pc-fact">
-                    <dt><i class="fa-solid fa-phone"></i>Telefon</dt>
+                    <dt><i class="fa-solid fa-phone"></i>{{ 'Telefon' | t }}</dt>
                     <dd>{{ user.phoneNumber || '—' }}</dd>
                 </div>
                 <div class="pc-fact">
-                    <dt><i class="fa-solid fa-user"></i>Cinsiyet</dt>
-                    <dd>{{ user.gender || '—' }}</dd>
+                    <dt><i class="fa-solid fa-user"></i>{{ 'Cinsiyet' | t }}</dt>
+                    <dd>{{ (user.gender | t) || '—' }}</dd>
                 </div>
                 <div class="pc-fact">
-                    <dt><i class="fa-solid fa-right-to-bracket"></i>Son Giriş</dt>
+                    <dt><i class="fa-solid fa-right-to-bracket"></i>{{ 'Son Giriş' | t }}</dt>
                     <dd>{{ (user.lastLoginDate | date:'dd.MM.yyyy HH:mm') || '—' }}</dd>
                 </div>
                 <div class="pc-fact">
-                    <dt><i class="fa-regular fa-calendar"></i>Kayıt Tarihi</dt>
+                    <dt><i class="fa-regular fa-calendar"></i>{{ 'Kayıt Tarihi' | t }}</dt>
                     <dd>{{ (user.createdDate | date:'dd.MM.yyyy') || '—' }}</dd>
                 </div>
                 <div class="pc-fact">
-                    <dt><i class="fa-solid fa-clock-rotate-left"></i>Son Güncelleme</dt>
+                    <dt><i class="fa-solid fa-clock-rotate-left"></i>{{ 'Son Güncelleme' | t }}</dt>
                     <dd>{{ (user.updatedDate | date:'dd.MM.yyyy HH:mm') || '—' }}</dd>
                 </div>
             </dl>

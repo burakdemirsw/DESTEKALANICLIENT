@@ -1,6 +1,8 @@
 // Rapor ekranlarının dönemi: hazır dönemler (Son 30 Gün, Geçen Ay, Geçen Yıl ...) ve özel aralık. Tarihler yyyy-MM-dd,
 // iki uç da dahildir (API'deki talep listesinin açılış tarihi süzgeciyle aynı).
 import { parseDateKey, toDateKey } from './support-request.utils';
+import { t } from '@core/i18n/translate';
+import { appLocale } from '@core/i18n/language';
 
 export type ReportPeriodKey = 'son-30-gun' | 'bu-ay' | 'gecen-ay' | 'son-3-ay' | 'son-12-ay' | 'bu-yil' | 'gecen-yil' | 'ozel';
 export type ReportPresetKey = Exclude<ReportPeriodKey, 'ozel'>;
@@ -49,7 +51,8 @@ export function reportPeriodRange(key: ReportPresetKey, now = new Date()): Repor
 }
 
 export function reportPeriodLabel(key: ReportPeriodKey): string {
-    return REPORT_PERIODS.find(period => period.key === key)?.label ?? '';
+    const label = REPORT_PERIODS.find(period => period.key === key)?.label;
+    return label ? t(label) : '';
 }
 
 // Aralıktaki gün sayısı (iki uç dahil); geçersiz aralıkta 0
@@ -64,9 +67,9 @@ export function reportRangeDays(range: ReportDateRange): number {
 export function reportRangeError(range: ReportDateRange): string {
     const start = parseDateKey(range.startDate);
     const end = parseDateKey(range.endDate);
-    if (!start || !end) return 'Başlangıç ve bitiş tarihini seçin.';
-    if (end < start) return 'Bitiş tarihi başlangıçtan önce olamaz.';
-    if (reportRangeDays(range) > MAX_REPORT_RANGE_DAYS) return 'Aralık en çok 3 yıl olabilir; daha eski dönemleri ayrı ayrı raporlayın.';
+    if (!start || !end) return t('Başlangıç ve bitiş tarihini seçin.');
+    if (end < start) return t('Bitiş tarihi başlangıçtan önce olamaz.');
+    if (reportRangeDays(range) > MAX_REPORT_RANGE_DAYS) return t('Aralık en çok 3 yıl olabilir; daha eski dönemleri ayrı ayrı raporlayın.');
     return '';
 }
 
@@ -109,5 +112,5 @@ function shiftMonths(date: Date, months: number, toMonthEnd: boolean): Date {
 // 2026-11-30 → 30.11.2026
 export function formatReportDate(key: string): string {
     const date = parseDateKey(key);
-    return date ? date.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+    return date ? date.toLocaleDateString(appLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
 }

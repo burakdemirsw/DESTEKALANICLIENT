@@ -8,6 +8,8 @@ import { UserRequestNotificationsService } from '@core/services/user-request-not
 import { UserRequestInboxService } from '@core/services/user-request-inbox.service';
 import { UserRequestNotification } from '@core/models/user-request/user-request-notification.models';
 import { groupNotificationsByDay, NotificationGroup } from '@/app/utils/request-notification.utils';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 
 const LIST_SIZE = 20;
 
@@ -30,7 +32,7 @@ const PLACEMENTS: Record<'sidenav' | 'topbar', Placement[]> = {
  */
 @Component({
     selector: 'app-notification-bell',
-    imports: [RouterLink, NgbDropdown, NgbDropdownToggle, NgbDropdownMenu, NgIcon],
+    imports: [RouterLink, NgbDropdown, NgbDropdownToggle, NgbDropdownMenu, NgIcon, TranslatePipe],
     templateUrl: './notification-bell.html',
     styleUrl: './notification-bell.scss',
 })
@@ -101,7 +103,7 @@ export class NotificationBell implements OnInit, OnDestroy {
             this.items.forEach(item => (item.isRead = true));
             this.inbox.setUnreadCount(0);
         } catch {
-            Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: 'Bildirimler okundu yapılamadı.', showConfirmButton: false, timer: 3000 });
+            Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: t('Bildirimler okundu yapılamadı.'), showConfirmButton: false, timer: 3000 });
         } finally {
             this.markingAll = false;
         }

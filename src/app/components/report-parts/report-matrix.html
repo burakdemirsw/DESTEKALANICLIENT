@@ -9,7 +9,7 @@
         @for (column of columns; track column.key) {
           <th scope="col" [title]="column.title || column.label">{{ column.label }}</th>
         }
-        <th scope="col" class="rp-matrix-total">Toplam</th>
+        <th scope="col" class="rp-matrix-total">{{ 'Toplam' | t }}</th>
       </tr>
     </thead>
     <tbody>
@@ -38,7 +38,7 @@
     </tbody>
     <tfoot>
       <tr>
-        <th scope="row" class="rp-matrix-rowhead">Toplam</th>
+        <th scope="row" class="rp-matrix-rowhead">{{ 'Toplam' | t }}</th>
         @for (column of columns; track column.key; let c = $index) {
           <td>{{ columnTotals[c] }}</td>
         }
@@ -48,9 +48,9 @@
   </table>
 </div>
 <div class="rp-heat-legend" aria-hidden="true">
-  <span>Az</span>
+  <span>{{ 'Az' | t }}</span>
   @for (level of legendLevels; track level) {
     <i class="rp-heat" [attr.data-level]="level"></i>
   }
-  <span>Çok</span>
+  <span>{{ 'Çok' | t }}</span>
 </div>

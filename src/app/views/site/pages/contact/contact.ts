@@ -1,6 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { t } from '@core/i18n/translate';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
 import {
   SITE_CONTACT_LIMITS,
@@ -20,7 +22,7 @@ import { SitePageHead } from '../../components/site-page-head/site-page-head';
  */
 @Component({
   selector: 'app-site-contact',
-  imports: [FormsModule, SitePageHead],
+  imports: [FormsModule, SitePageHead, TranslatePipe],
   templateUrl: './contact.html',
 })
 export class ContactPage {
@@ -45,9 +47,10 @@ export class ContactPage {
 
   constructor() {
     inject(SeoService).apply({
-      title: 'İletişim ve demo talebi',
-      description:
+      title: t('İletişim ve demo talebi'),
+      description: t(
         'Destek talebi yönetim sistemi için demo isteyin, fiyat teklifi alın ya da sorunuzu yazın; ekibimiz size dönüş yapsın.',
+      ),
     });
     this.form.topic = normalizeSiteContactTopic(inject(ActivatedRoute).snapshot.queryParamMap.get('konu'));
   }
@@ -83,7 +86,7 @@ export class ContactPage {
       });
       this.isSent = true;
     } catch (err) {
-      this.errorMessage = describeHttpError(err) || 'Mesajınız gönderilemedi. Lütfen biraz sonra yeniden deneyin.';
+      this.errorMessage = describeHttpError(err) || t('Mesajınız gönderilemedi. Lütfen biraz sonra yeniden deneyin.');
       showToast('error', this.errorMessage);
     } finally {
       this.isSending = false;

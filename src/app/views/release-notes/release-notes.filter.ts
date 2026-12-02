@@ -5,6 +5,7 @@ import {
     ReleaseNoteView,
     TextPart,
 } from '@core/models/release-note/release-note.models';
+import { t } from '@core/i18n/translate';
 
 // Türkçe küçük harf: "İade" aramada "iade" ile eşleşir; harf sayısı değişmediği için vurgu konumları tutar
 export function normalizeSearch(text: string): string {
@@ -45,7 +46,9 @@ export function sectionToText(section: ReleaseNoteSectionView): string {
 }
 
 export function noteToText(note: ReleaseNoteView): string {
-    const header = note.date.text ? `Sürüm ${note.version.text} - ${note.date.text}` : `Sürüm ${note.version.text}`;
+    const header = note.date.text
+        ? t('Sürüm {version} - {date}', { version: note.version.text, date: note.date.text })
+        : t('Sürüm {version}', { version: note.version.text });
     return [header, ...note.sections.map(sectionToText)].join('\n\n');
 }
 

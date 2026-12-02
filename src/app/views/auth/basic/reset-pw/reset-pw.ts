@@ -5,6 +5,8 @@ import { FormsModule } from '@angular/forms';
 import { UserService } from '@core/services/user.service';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, describeNewPasswordError } from '@/app/utils/password-policy';
+import { t } from '@core/i18n/translate';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CODE_PATTERN = /^\d{6}$/;
@@ -18,7 +20,7 @@ type ResetStep = 'email' | 'code';
 // kullanıcının açık oturumları kapanır, giriş sayfasına dönülür.
 @Component({
     selector: 'app-reset-pw',
-    imports: [RouterLink, FormsModule],
+    imports: [RouterLink, FormsModule, TranslatePipe],
     templateUrl: './reset-pw.html',
     styleUrls: ['../sign-in/sign-in.scss', './reset-pw.scss'],
 })
@@ -56,14 +58,14 @@ export class ResetPw implements OnDestroy {
 
     get emailError(): string {
         const email = this.email.trim();
-        if (!email) return 'E-posta zorunludur.';
-        return EMAIL_PATTERN.test(email) ? '' : 'Geçerli bir e-posta adresi girin.';
+        if (!email) return t('E-posta zorunludur.');
+        return EMAIL_PATTERN.test(email) ? '' : t('Geçerli bir e-posta adresi girin.');
     }
 
     get codeError(): string {
         const code = this.code.trim();
-        if (!code) return 'Doğrulama kodu zorunludur.';
-        return CODE_PATTERN.test(code) ? '' : 'Kod 6 haneli bir sayı olmalıdır.';
+        if (!code) return t('Doğrulama kodu zorunludur.');
+        return CODE_PATTERN.test(code) ? '' : t('Kod 6 haneli bir sayı olmalıdır.');
     }
 
     get newPasswordError(): string {
@@ -71,8 +73,8 @@ export class ResetPw implements OnDestroy {
     }
 
     get confirmPasswordError(): string {
-        if (!this.confirmPassword) return 'Yeni şifreyi tekrar girin.';
-        return this.confirmPassword === this.newPassword ? '' : 'Şifreler birbiriyle aynı değil.';
+        if (!this.confirmPassword) return t('Yeni şifreyi tekrar girin.');
+        return this.confirmPassword === this.newPassword ? '' : t('Şifreler birbiriyle aynı değil.');
     }
 
     /** Enter: ilk adımda kod gönderir, ikinci adımda şifreyi değiştirir. */
@@ -97,7 +99,7 @@ export class ResetPw implements OnDestroy {
         try {
             await this.userService.forgotPassword({ email });
             if (this.step === 'code') {
-                showToast('success', 'Yeni doğrulama kodu gönderildi.');
+                showToast('success', t('Yeni doğrulama kodu gönderildi.'));
             }
             this.codeSentTo = email;
             this.code = '';
@@ -105,7 +107,7 @@ export class ResetPw implements OnDestroy {
             this.submitted = false;
             this.startResendTimer();
         } catch (err) {
-            this.errorMessage = describeHttpError(err) || 'Doğrulama kodu gönderilemedi. Lütfen tekrar deneyin.';
+            this.errorMessage = describeHttpError(err) || t('Doğrulama kodu gönderilemedi. Lütfen tekrar deneyin.');
         } finally {
             this.sending = false;
         }
@@ -133,10 +135,10 @@ export class ResetPw implements OnDestroy {
                 newPassword: this.newPassword,
             });
             this.stopResendTimer();
-            showToast('success', 'Şifreniz değiştirildi. Yeni şifrenizle giriş yapabilirsiniz.');
+            showToast('success', t('Şifreniz değiştirildi. Yeni şifrenizle giriş yapabilirsiniz.'));
             await this.router.navigate(['/auth/sign-in']);
         } catch (err) {
-            this.errorMessage = describeHttpError(err) || 'Şifre değiştirilemedi. Lütfen tekrar deneyin.';
+            this.errorMessage = describeHttpError(err) || t('Şifre değiştirilemedi. Lütfen tekrar deneyin.');
         } finally {
             this.saving = false;
         }

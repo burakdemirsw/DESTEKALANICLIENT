@@ -3,6 +3,8 @@ import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { PageTitle } from '@app/components/page-title';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 import { PAGE_SIZE_OPTIONS, DEFAULT_PAGE_SIZE } from '@/app/constants';
 import { AppLogsService } from '@core/services/app-logs.service';
 import { UrlQueryStateService } from '@core/services/url-query-state.service';
@@ -35,7 +37,7 @@ const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
  */
 @Component({
     selector: 'app-app-logs-page',
-    imports: [FormsModule, DatePipe, PageTitle],
+    imports: [FormsModule, DatePipe, PageTitle, TranslatePipe],
     templateUrl: './app-logs.html',
     styleUrl: './app-logs.scss',
 })
@@ -94,7 +96,8 @@ export class AppLogsPage implements OnInit, OnDestroy {
     }
 
     levelLabel(level: string): string {
-        return LEVEL_OPTIONS.find(o => o.value === level)?.label ?? level;
+        const label = LEVEL_OPTIONS.find(o => o.value === level)?.label;
+        return label ? t(label) : level;
     }
 
     /** Arama yazılırken 400 ms duraksamadan sonra arar. */
@@ -170,7 +173,7 @@ export class AppLogsPage implements OnInit, OnDestroy {
         } catch (err) {
             this.filteredItems = [];
             this.pagedItems = [];
-            this.loadError = this.describeError(err) || 'Loglar yüklenemedi.';
+            this.loadError = this.describeError(err) || t('Loglar yüklenemedi.');
             this.showFilters = true;
             return false;
         } finally {
@@ -186,7 +189,7 @@ export class AppLogsPage implements OnInit, OnDestroy {
             const data = (await this.appLogsService.getById(item.id))?.data;
             if (data && this.detail?.id === item.id) this.detail = data;
         } catch (err) {
-            this.detailError = this.describeError(err) || 'Log ayrıntısı alınamadı.';
+            this.detailError = this.describeError(err) || t('Log ayrıntısı alınamadı.');
         } finally {
             this.detailLoading = false;
         }
@@ -242,8 +245,8 @@ export class AppLogsPage implements OnInit, OnDestroy {
 
     private describeError(err: unknown): string {
         const httpError = err as { status?: number; error?: { message?: string; title?: string } } | null;
-        if (httpError?.status === 0) return 'Sunucuya bağlanılamadı.';
-        if (httpError?.status === 403) return 'Bu sayfa yalnız destek yöneticileri içindir.';
+        if (httpError?.status === 0) return t('Sunucuya bağlanılamadı.');
+        if (httpError?.status === 403) return t('Bu sayfa yalnız destek yöneticileri içindir.');
         return httpError?.error?.message || httpError?.error?.title || '';
     }
 }

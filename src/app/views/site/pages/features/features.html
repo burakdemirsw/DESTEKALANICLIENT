@@ -1,10 +1,10 @@
 <app-site-page-head
-  eyebrow="Özellikler"
-  title="Talebin açılışından raporuna, destek işinin tamamı."
-  lead="Aşağıdaki her özellik bugün üründe çalışıyor. Canlı destek, çağrı merkezi ve chatbot bilerek yok.">
-  <nav class="s-chips" aria-label="Özellik başlıkları">
+  [eyebrow]="'Özellikler' | t"
+  [title]="'Talebin açılışından raporuna, destek işinin tamamı.' | t"
+  [lead]="'Aşağıdaki her özellik bugün üründe çalışıyor. Canlı destek, çağrı merkezi ve chatbot bilerek yok.' | t">
+  <nav class="s-chips" [attr.aria-label]="'Özellik başlıkları' | t">
     @for (group of groups; track group.id) {
-      <a class="s-chip" routerLink="/ozellikler" [fragment]="group.id">{{ group.eyebrow }}</a>
+      <a class="s-chip" routerLink="/ozellikler" [fragment]="group.id">{{ group.eyebrow | t }}</a>
     }
   </nav>
 </app-site-page-head>
@@ -14,9 +14,9 @@
     <div class="s-wrap">
       <div class="s-split" [class.s-split--flip]="odd">
         <div class="s-split-copy">
-          <p class="s-eyebrow">{{ group.eyebrow }}</p>
-          <h2 class="s-h2">{{ group.title }}</h2>
-          <p class="s-text">{{ group.lead }}</p>
+          <p class="s-eyebrow">{{ group.eyebrow | t }}</p>
+          <h2 class="s-h2">{{ group.title | t }}</h2>
+          <p class="s-text">{{ group.lead | t }}</p>
         </div>
         <div class="s-split-visual">
           <app-site-mock [kind]="group.mock" />
@@ -28,8 +28,8 @@
           <article class="s-feature">
             <i [class]="item.icon"></i>
             <div>
-              <h3>{{ item.title }}</h3>
-              <p>{{ item.text }}</p>
+              <h3>{{ item.title | t }}</h3>
+              <p>{{ item.text | t }}</p>
             </div>
           </article>
         }
@@ -40,10 +40,10 @@
 
 <section class="s-section s-section--tight">
   <div class="s-wrap">
-    <p class="s-note s-note--center">Ekranlar temsilidir; şirket, kişi ve rakamlar örnektir.</p>
+    <p class="s-note s-note--center">{{ 'Ekranlar temsilidir; şirket, kişi ve rakamlar örnektir.' | t }}</p>
   </div>
 </section>
 
 <app-site-cta
-  title="Bu özellikleri kendi senaryonuzla görün."
-  text="Ekibinizin bugünkü düzenini anlatın; ürünün buna nasıl uyduğunu birlikte inceleyelim." />
+  [title]="'Bu özellikleri kendi senaryonuzla görün.' | t"
+  [text]="'Ekibinizin bugünkü düzenini anlatın; ürünün buna nasıl uyduğunu birlikte inceleyelim.' | t" />

@@ -1,0 +1,36 @@
+// Tanıtım Sitesi > Ayarlar
+
+.sst-form {
+    max-width: 720px;
+}
+
+.sst-section {
+    padding: 1rem;
+    background: #f7f7f9;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.375rem;
+}
+
+.sst-section-title {
+    margin-bottom: 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--bs-secondary-color);
+}
+
+@media (max-width: 575.98px) {
+    .sst-section {
+        padding: 0.75rem;
+    }
+
+    // iPhone Safari odaklanınca sayfayı yakınlaştırmasın
+    .form-control {
+        font-size: 16px;
+    }
+
+    .sst-save {
+        width: 100%;
+    }
+}

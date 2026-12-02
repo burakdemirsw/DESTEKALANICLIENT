@@ -1,24 +1,24 @@
-<app-page-title title="Talep Durumları" subtitle="Yönetim" />
+<app-page-title [title]="'Talep Durumları' | t" subtitle="Yönetim" />
 
 <div class="row">
     <div class="col-12">
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <h4 class="card-title mb-0">Talep Durumları</h4>
+                <h4 class="card-title mb-0">{{ 'Talep Durumları' | t }}</h4>
                 <button class="btn btn-primary btn-sm" (click)="openCreate()">
-                    + Yeni Durum
+                    + {{ 'Yeni Durum' | t }}
                 </button>
             </div>
             <div class="card-body">
                 @if (loading) {
                     <div class="text-center py-4">
                         <div class="spinner-border text-primary" role="status"></div>
-                        <p class="mt-2 text-muted">Yükleniyor...</p>
+                        <p class="mt-2 text-muted">{{ 'Yükleniyor...' | t }}</p>
                     </div>
                 } @else {
                     <!-- Arama -->
                     <div class="d-flex mb-3 gap-2">
-                        <input type="text" class="form-control form-control-sm w-auto" placeholder="Durum ara..."
+                        <input type="text" class="form-control form-control-sm w-auto" [placeholder]="'Durum ara...' | t"
                                [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange()">
                     </div>
 
@@ -27,14 +27,14 @@
                         <table class="table table-centered table-hover mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th class="actions-col">İşlemler</th>
-                                    <th>Durum Adı</th>
-                                    <th>Açıklama</th>
-                                    <th>Sıra</th>
-                                    <th>Renk Kodu</th>
-                                    <th class="d-none d-md-table-cell">E-posta</th>
-                                    <th class="d-none d-md-table-cell">Hatırlatma</th>
-                                    <th>Durum</th>
+                                    <th class="actions-col">{{ 'İşlemler' | t }}</th>
+                                    <th>{{ 'Durum Adı' | t }}</th>
+                                    <th>{{ 'Açıklama' | t }}</th>
+                                    <th>{{ 'Sıra' | t }}</th>
+                                    <th>{{ 'Renk Kodu' | t }}</th>
+                                    <th class="d-none d-md-table-cell">{{ 'E-posta' | t }}</th>
+                                    <th class="d-none d-md-table-cell">{{ 'Hatırlatma' | t }}</th>
+                                    <th>{{ 'Durum' | t }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -43,12 +43,12 @@
                                         <td class="actions-col">
                                             <app-row-actions>
                                                 <button type="button" class="dropdown-item" (click)="openEdit(item)">
-                                                    <i class="fa-regular fa-pen-to-square me-2 text-muted"></i>Düzenle
+                                                    <i class="fa-regular fa-pen-to-square me-2 text-muted"></i>{{ 'Düzenle' | t }}
                                                 </button>
                                                 @if (!item.systemKey) {
                                                     <div class="dropdown-divider"></div>
                                                     <button type="button" class="dropdown-item text-danger" (click)="deleteStatus(item)">
-                                                        <i class="fa-regular fa-trash-can me-2"></i>Sil
+                                                        <i class="fa-regular fa-trash-can me-2"></i>{{ 'Sil' | t }}
                                                     </button>
                                                 }
                                             </app-row-actions>
@@ -56,7 +56,7 @@
                                         <td>
                                             {{ item.name }}
                                             @if (item.systemKey) {
-                                                <i class="fa-solid fa-lock ms-1 text-muted small" title="Sistem durumu: talep akışında kullanılır, silinemez ve pasif yapılamaz"></i>
+                                                <i class="fa-solid fa-lock ms-1 text-muted small" [title]="'Sistem durumu: talep akışında kullanılır, silinemez ve pasif yapılamaz' | t"></i>
                                             }
                                         </td>
                                         <td>
@@ -74,8 +74,8 @@
                                         </td>
                                         <td class="d-none d-md-table-cell">
                                             @if (item.notifyRequester) {
-                                                <span title="Talep bu duruma geçince talep sahibine e-posta gider">
-                                                    <i class="fa-regular fa-envelope me-1 text-muted"></i>Talep sahibine
+                                                <span [title]="'Talep bu duruma geçince talep sahibine e-posta gider' | t">
+                                                    <i class="fa-regular fa-envelope me-1 text-muted"></i>{{ 'Talep sahibine' | t }}
                                                 </span>
                                             } @else {
                                                 <span class="text-muted">—</span>
@@ -83,7 +83,7 @@
                                         </td>
                                         <td class="d-none d-md-table-cell">
                                             @if (reminderLabel(item); as label) {
-                                                <span title="Müşteriden yanıt gelmezse talep sahibine hatırlatma gider">
+                                                <span [title]="'Müşteriden yanıt gelmezse talep sahibine hatırlatma gider' | t">
                                                     <i class="fa-regular fa-hourglass-half me-1 text-muted"></i>{{ label }}
                                                 </span>
                                             } @else {
@@ -92,14 +92,14 @@
                                         </td>
                                         <td>
                                             @if (item.isBlocked) {
-                                                <span class="badge bg-danger-subtle text-danger">Pasif</span>
+                                                <span class="badge bg-danger-subtle text-danger">{{ 'Pasif' | t }}</span>
                                             } @else {
-                                                <span class="badge bg-success-subtle text-success">Aktif</span>
+                                                <span class="badge bg-success-subtle text-success">{{ 'Aktif' | t }}</span>
                                             }
                                         </td>
                                     </tr>
                                 } @empty {
-                                    <tr><td colspan="8" class="text-center text-muted">Talep durumu bulunamadı.</td></tr>
+                                    <tr><td colspan="8" class="text-center text-muted">{{ 'Talep durumu bulunamadı.' | t }}</td></tr>
                                 }
                             </tbody>
                         </table>
@@ -108,12 +108,12 @@
                     <!-- Pagination -->
                     <div class="d-flex justify-content-between align-items-center mt-2">
                         <div class="small text-muted">
-                            Toplam: {{ totalCount }} kayıt | Sayfa {{ currentPage }} / {{ totalPages }}
+                            {{ 'Toplam: {count} kayıt | Sayfa {page} / {pages}' | t: { count: totalCount, page: currentPage, pages: totalPages } }}
                         </div>
                         <nav>
                             <ul class="pagination pagination-sm mb-0">
                                 <li class="page-item" [class.disabled]="currentPage === 1">
-                                    <button class="page-link" (click)="setPage(1)" [disabled]="currentPage === 1" title="İlk Sayfa">&laquo;&laquo;</button>
+                                    <button class="page-link" (click)="setPage(1)" [disabled]="currentPage === 1" [title]="'İlk Sayfa' | t">&laquo;&laquo;</button>
                                 </li>
                                 <li class="page-item" [class.disabled]="currentPage === 1">
                                     <button class="page-link" (click)="setPage(currentPage - 1)" [disabled]="currentPage === 1">&laquo;</button>
@@ -127,7 +127,7 @@
                                     <button class="page-link" (click)="setPage(currentPage + 1)" [disabled]="currentPage === totalPages">&raquo;</button>
                                 </li>
                                 <li class="page-item" [class.disabled]="currentPage === totalPages">
-                                    <button class="page-link" (click)="setPage(totalPages)" [disabled]="currentPage === totalPages" title="Son Sayfa">&raquo;&raquo;</button>
+                                    <button class="page-link" (click)="setPage(totalPages)" [disabled]="currentPage === totalPages" [title]="'Son Sayfa' | t">&raquo;&raquo;</button>
                                 </li>
                             </ul>
                         </nav>
@@ -144,57 +144,55 @@
         <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">{{ editMode ? 'Durum Düzenle' : 'Yeni Durum' }}</h5>
+                    <h5 class="modal-title">{{ editMode ? ('Durum Düzenle' | t) : ('Yeni Durum' | t) }}</h5>
                     <button type="button" class="btn-close" (click)="closeModal()"></button>
                 </div>
                 <div class="modal-body">
                     <form>
                         <div class="mb-3">
-                            <label class="form-label">Durum Adı</label>
+                            <label class="form-label">{{ 'Durum Adı' | t }}</label>
                             <input type="text" class="form-control" [(ngModel)]="form.name" name="name" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Açıklama</label>
+                            <label class="form-label">{{ 'Açıklama' | t }}</label>
                             <textarea class="form-control" [(ngModel)]="form.description" name="description" rows="3" required></textarea>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Sıra</label>
+                            <label class="form-label">{{ 'Sıra' | t }}</label>
                             <input type="number" class="form-control" [(ngModel)]="form.order" name="order" min="0" step="1" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Renk Kodu</label>
+                            <label class="form-label">{{ 'Renk Kodu' | t }}</label>
                             <div class="d-flex align-items-center gap-2">
-                                <input type="color" class="form-control form-control-color" [(ngModel)]="form.colorCode" name="colorCode" title="Renk seçin">
+                                <input type="color" class="form-control form-control-color" [(ngModel)]="form.colorCode" name="colorCode" [title]="'Renk seçin' | t">
                                 <input type="text" class="form-control" [value]="form.colorCode" readonly>
                             </div>
                         </div>
                         <div class="mb-3">
                             <div class="form-check form-switch">
                                 <input class="form-check-input" type="checkbox" [(ngModel)]="form.notifyRequester" name="notifyRequester" id="notifyRequesterSwitch">
-                                <label class="form-check-label" for="notifyRequesterSwitch">Talep sahibine e-posta ile bildir</label>
+                                <label class="form-check-label" for="notifyRequesterSwitch">{{ 'Talep sahibine e-posta ile bildir' | t }}</label>
                             </div>
                             <div class="form-text">
-                                Talep bu duruma geçirilince ya da bu durumla kapatılınca talep sahibine e-posta gider.
-                                Yan menüdeki bildirim her durum değişikliğinde gider.
+                                {{ 'Talep bu duruma geçirilince ya da bu durumla kapatılınca talep sahibine e-posta gider. Yan menüdeki bildirim her durum değişikliğinde gider.' | t }}
                             </div>
                         </div>
                         <div class="mb-3">
                             <div class="form-check form-switch">
                                 <input class="form-check-input" type="checkbox" [(ngModel)]="form.reminderEnabled" name="reminderEnabled" id="reminderEnabledSwitch">
-                                <label class="form-check-label" for="reminderEnabledSwitch">Müşteriden yanıt gelmezse hatırlat</label>
+                                <label class="form-check-label" for="reminderEnabledSwitch">{{ 'Müşteriden yanıt gelmezse hatırlat' | t }}</label>
                             </div>
                             <div class="form-text">
-                                Açık talep bu durumda beklerken talep sahibine "yanıtınızı bekliyoruz" e-postası ve bildirimi
-                                gider. Müşteri yanıt yazınca sayım durur; siz yeniden yanıtlayınca baştan başlar.
+                                {{ 'Açık talep bu durumda beklerken talep sahibine "yanıtınızı bekliyoruz" e-postası ve bildirimi gider. Müşteri yanıt yazınca sayım durur; siz yeniden yanıtlayınca baştan başlar.' | t }}
                             </div>
                             @if (form.reminderEnabled) {
                                 <div class="mt-2">
-                                    <label class="form-label" for="reminderAfterDays">Kaç gün sonra hatırlatılsın?</label>
+                                    <label class="form-label" for="reminderAfterDays">{{ 'Kaç gün sonra hatırlatılsın?' | t }}</label>
                                     <div class="input-group rs-days">
                                         <input type="number" class="form-control" id="reminderAfterDays" name="reminderAfterDays"
                                                [(ngModel)]="form.reminderAfterDays" min="1" [max]="reminderMaxDays" step="1"
                                                [class.is-invalid]="!!reminderDaysError">
-                                        <span class="input-group-text">gün</span>
+                                        <span class="input-group-text">{{ 'gün' | t }}</span>
                                     </div>
                                     @if (reminderDaysError) {
                                         <div class="invalid-feedback d-block">{{ reminderDaysError }}</div>
@@ -202,23 +200,22 @@
                                 </div>
                                 <div class="form-check form-switch mt-3">
                                     <input class="form-check-input" type="checkbox" [(ngModel)]="form.autoCloseEnabled" name="autoCloseEnabled" id="autoCloseEnabledSwitch">
-                                    <label class="form-check-label" for="autoCloseEnabledSwitch">Hatırlatmaya da yanıt gelmezse talebi otomatik tamamla</label>
+                                    <label class="form-check-label" for="autoCloseEnabledSwitch">{{ 'Hatırlatmaya da yanıt gelmezse talebi otomatik tamamla' | t }}</label>
                                 </div>
                                 @if (form.autoCloseEnabled) {
                                     <div class="mt-2">
-                                        <label class="form-label" for="autoCloseAfterDays">Hatırlatmadan kaç gün sonra tamamlansın?</label>
+                                        <label class="form-label" for="autoCloseAfterDays">{{ 'Hatırlatmadan kaç gün sonra tamamlansın?' | t }}</label>
                                         <div class="input-group rs-days">
                                             <input type="number" class="form-control" id="autoCloseAfterDays" name="autoCloseAfterDays"
                                                    [(ngModel)]="form.autoCloseAfterDays" min="1" [max]="reminderMaxDays" step="1"
                                                    [class.is-invalid]="!!autoCloseDaysError">
-                                            <span class="input-group-text">gün</span>
+                                            <span class="input-group-text">{{ 'gün' | t }}</span>
                                         </div>
                                         @if (autoCloseDaysError) {
                                             <div class="invalid-feedback d-block">{{ autoCloseDaysError }}</div>
                                         }
                                         <div class="form-text">
-                                            Hatırlatma e-postasında talebin tamamlanacağı tarih yazar; o tarihte de yanıt
-                                            gelmezse talep "Tamamlandı" olur ve talep sahibine bildirilir.
+                                            {{ 'Hatırlatma e-postasında talebin tamamlanacağı tarih yazar; o tarihte de yanıt gelmezse talep "Tamamlandı" olur ve talep sahibine bildirilir.' | t }}
                                         </div>
                                     </div>
                                 }
@@ -226,26 +223,25 @@
                         </div>
                         @if (editMode && selectedStatus?.systemKey) {
                             <div class="form-text mb-3">
-                                <i class="fa-solid fa-lock me-1"></i>Bu durum talep akışında kullanılır; silinemez ve pasif
-                                yapılamaz. Adını, rengini ve sırasını değiştirebilirsiniz.
+                                <i class="fa-solid fa-lock me-1"></i>{{ 'Bu durum talep akışında kullanılır; silinemez ve pasif yapılamaz. Adını, rengini ve sırasını değiştirebilirsiniz.' | t }}
                             </div>
                         } @else if (editMode) {
                             <div class="mb-3">
                                 <div class="form-check form-switch">
                                     <input class="form-check-input" type="checkbox" [(ngModel)]="form.isBlocked" name="isBlocked" id="isBlockedSwitch">
-                                    <label class="form-check-label" for="isBlockedSwitch">Pasif (Engelli)</label>
+                                    <label class="form-check-label" for="isBlockedSwitch">{{ 'Pasif (Engelli)' | t }}</label>
                                 </div>
                             </div>
                         }
                     </form>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-light" (click)="closeModal()">İptal</button>
+                    <button type="button" class="btn btn-light" (click)="closeModal()">{{ 'İptal' | t }}</button>
                     <button type="button" class="btn btn-primary" [disabled]="!canSave" (click)="save()">
                         @if (saving) {
                             <span class="spinner-border spinner-border-sm me-1" role="status"></span>
                         }
-                        {{ editMode ? 'Güncelle' : 'Kaydet' }}
+                        {{ editMode ? ('Güncelle' | t) : ('Kaydet' | t) }}
                     </button>
                 </div>
             </div>
@@ -255,9 +251,9 @@
 
 @if (pendingDelete) {
     <app-confirm-modal
-        title="Durumu Sil"
-        [message]="'“' + pendingDelete.name + '” durumu silinecek. Bu işlem geri alınamaz.'"
-        confirmText="Durumu Sil"
+        [title]="'Durumu Sil' | t"
+        [message]="'“{name}” durumu silinecek. Bu işlem geri alınamaz.' | t: { name: pendingDelete.name }"
+        [confirmText]="'Durumu Sil' | t"
         [danger]="true"
         [busy]="deleting"
         (confirmed)="confirmDelete()"

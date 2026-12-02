@@ -8,10 +8,12 @@ import { AuthStateService } from '@core/services/auth-state.service';
 import { RowActions } from '@app/components/row-actions/row-actions';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
 import { ConfirmModal } from '@app/components/confirm-modal';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 
 @Component({
     selector: 'app-request-priorities-page',
-    imports: [CommonModule, FormsModule, PageTitle, RowActions, ConfirmModal],
+    imports: [CommonModule, FormsModule, PageTitle, RowActions, ConfirmModal, TranslatePipe],
     templateUrl: './request-priorities.html',
 })
 export class RequestPrioritiesPage implements OnInit {
@@ -112,7 +114,7 @@ export class RequestPrioritiesPage implements OnInit {
 
     targetLabel(hours?: number | null): string {
         if (!hours) return '—';
-        return hours % 24 === 0 ? `${hours / 24} gün` : `${hours} saat`;
+        return hours % 24 === 0 ? t('{days} gün', { days: hours / 24 }) : t('{hours} saat', { hours });
     }
 
     async save(): Promise<void> {
@@ -146,7 +148,7 @@ export class RequestPrioritiesPage implements OnInit {
                 await this.loadPriorities();
                 return;
             }
-            showToast('error', describeHttpError(err) || 'Kaydedilemedi.');
+            showToast('error', describeHttpError(err) || t('Kaydedilemedi.'));
         }
     }
 
@@ -170,11 +172,11 @@ export class RequestPrioritiesPage implements OnInit {
         try {
             await this.priorityService.delete(priority.id);
             this.pendingDelete = null;
-            showToast('success', 'Öncelik silindi.');
+            showToast('success', t('Öncelik silindi.'));
             await this.loadPriorities();
         } catch (err) {
             console.error('Delete error:', err);
-            showToast('error', describeHttpError(err) || 'Öncelik silinemedi.');
+            showToast('error', describeHttpError(err) || t('Öncelik silinemedi.'));
         } finally {
             this.deleting = false;
         }

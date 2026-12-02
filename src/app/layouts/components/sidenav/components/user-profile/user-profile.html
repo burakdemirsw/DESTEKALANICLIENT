@@ -5,7 +5,7 @@
             {{ authState.initials || '?' }}
         </div>
         <div class="ms-2 overflow-hidden sidenav-profile-text">
-            <div class="fw-semibold text-truncate" style="font-size: 14px;">{{ authState.profile?.name || 'Kullanıcı' }}</div>
+            <div class="fw-semibold text-truncate" style="font-size: 14px;">{{ authState.profile?.name || ('Kullanıcı' | t) }}</div>
         </div>
 
         <!-- Action Buttons -->
@@ -24,7 +24,7 @@
                         <div>
                             @if (item.isHeader) {
                                 <div class="dropdown-header noti-title">
-                                    <h6 class="text-overflow m-0">{{ item.label }}</h6>
+                                    <h6 class="text-overflow m-0">{{ item.label | t }}</h6>
                                 </div>
                             }
                             @if (item.isDivider) {
@@ -36,7 +36,7 @@
                                    (click)="onItemClick(item, $event)">
                                     <ng-icon [name]="item.icon" size="17"
                                              class="align-middle d-inline-flex align-items-center me-2"/>
-                                    <span class="align-middle" [innerHTML]="item.label"></span>
+                                    <span class="align-middle" [innerHTML]="item.label | t"></span>
                                 </a>
                             }
                         </div>

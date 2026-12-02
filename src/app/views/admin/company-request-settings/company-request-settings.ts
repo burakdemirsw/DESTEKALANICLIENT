@@ -14,6 +14,8 @@ import {
 import { RequestApplicationResponse } from '@core/models/request-application/request-application.models';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
 import { DAILY_REQUEST_LIMIT_MAX, DAILY_REQUEST_LIMIT_MIN, isValidDailyRequestLimit } from '@/app/utils/daily-request-limit';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 
 type SettingsTab = 'companies' | 'levels';
 
@@ -35,7 +37,7 @@ const LEVELS_TAB_VALUE = 'seviyeler';
  */
 @Component({
     selector: 'app-company-request-settings-page',
-    imports: [FormsModule, RouterLink, RowActions, CompanyPriorityLevels],
+    imports: [FormsModule, RouterLink, RowActions, CompanyPriorityLevels, TranslatePipe],
     templateUrl: './company-request-settings.html',
     styleUrl: './company-request-settings.scss',
 })
@@ -121,7 +123,7 @@ export class CompanyRequestSettingsPage implements OnInit, OnDestroy {
                 .sort((a, b) => (a.companyName ?? '').localeCompare(b.companyName ?? '', 'tr'));
         } catch (err) {
             this.items = [];
-            this.loadError = describeHttpError(err) || 'Şirket talep ayarları yüklenemedi.';
+            this.loadError = describeHttpError(err) || t('Şirket talep ayarları yüklenemedi.');
         } finally {
             this.loading = false;
         }
@@ -242,10 +244,10 @@ export class CompanyRequestSettingsPage implements OnInit, OnDestroy {
                 dailyRequestLimit: this.formDailyLimit ?? null,
             });
             this.showModal = false;
-            showToast('success', 'Şirket talep ayarları kaydedildi.');
+            showToast('success', t('Şirket talep ayarları kaydedildi.'));
             await this.loadAll();
         } catch (err) {
-            showToast('error', describeHttpError(err) || 'Şirket talep ayarları kaydedilemedi.');
+            showToast('error', describeHttpError(err) || t('Şirket talep ayarları kaydedilemedi.'));
         } finally {
             this.saving = false;
         }

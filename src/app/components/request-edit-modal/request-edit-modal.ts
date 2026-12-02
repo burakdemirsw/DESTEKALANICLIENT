@@ -12,6 +12,8 @@ import { RequestResponsibleUser } from '@core/models/request-responsible/request
 import { RequestApplicationAreaResponse } from '@core/models/request-application-area/request-application-area.models';
 import { fullName } from '@/app/utils/support-request.utils';
 import { areasForApplication, isAreaOfApplication } from '@/app/utils/request-application-area';
+import { t } from '@core/i18n/translate';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 /** Modalın ihtiyaç duyduğu talep alanları; liste satırı (UserRequest / UserRequestResponse) doğrudan verilebilir. */
 export type EditableUserRequest = Pick<
@@ -40,7 +42,7 @@ type RequiredField = 'subject' | 'categoryId' | 'priorityId' | 'statusId';
  */
 @Component({
     selector: 'app-request-edit-modal',
-    imports: [FormsModule],
+    imports: [FormsModule, TranslatePipe],
     templateUrl: './request-edit-modal.html',
     styleUrl: './request-edit-modal.scss',
 })
@@ -142,7 +144,7 @@ export class RequestEditModal implements OnInit, AfterViewInit {
     get missingAssigneeName(): string {
         const assignedUserId = this.request.assignedUserId;
         if (!assignedUserId || this.assigneesLoading || this.assignees.some(a => a.userId === assignedUserId)) return '';
-        return fullName(this.request.assignedUserName, this.request.assignedUserLastName) || 'Atanan kişi';
+        return fullName(this.request.assignedUserName, this.request.assignedUserLastName) || t('Atanan kişi');
     }
 
     onApplicationChange(): void {
@@ -192,10 +194,10 @@ export class RequestEditModal implements OnInit, AfterViewInit {
         this.saving = true;
         try {
             await this.requestService.update(this.request.id, body);
-            this.toast('success', 'Talep güncellendi.');
+            this.toast('success', t('Talep güncellendi.'));
             this.saved.emit();
         } catch (err) {
-            this.toast('error', this.describeError(err) || 'Talep güncellenemedi.');
+            this.toast('error', this.describeError(err) || t('Talep güncellenemedi.'));
         } finally {
             this.saving = false;
         }
@@ -207,7 +209,7 @@ export class RequestEditModal implements OnInit, AfterViewInit {
 
     private describeError(err: unknown): string {
         const httpError = err as { status?: number; error?: { message?: string; title?: string } } | null;
-        if (httpError?.status === 0) return 'Sunucuya bağlanılamadı.';
+        if (httpError?.status === 0) return t('Sunucuya bağlanılamadı.');
         return httpError?.error?.message || httpError?.error?.title || '';
     }
 }

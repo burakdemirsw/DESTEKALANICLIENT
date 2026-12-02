@@ -3,6 +3,9 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { UsersService } from '@core/services/users.service';
 import { AuthStateService } from '@core/services/auth-state.service';
 import { describeHttpError } from '@/app/utils/feedback';
+import { LogoComponent } from '@/app/components/logo/logo.component';
+import { t } from '@core/i18n/translate';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 // API: AppErrors.UserMailAlreadyConfirmed (bağlantı eskiyse, ör. adres girişteki kodla onaylandıysa) ve
 // AppErrors.UserMailConfirmTokenInvalid (bağlantı geçersiz / süresi dolmuş; API'nin metni yerine sayfanınki gösterilir)
@@ -16,13 +19,13 @@ const REDIRECT_DELAY_MS = 3000;
 // çalışır. Onaydan sonra oturum varsa profile, yoksa giriş sayfasına geçilir.
 @Component({
     selector: 'app-confirm-mail',
-    imports: [RouterLink],
+    imports: [RouterLink, LogoComponent, TranslatePipe],
     templateUrl: './confirm-mail.html',
     styleUrl: './confirm-mail.scss'
 })
 export class ConfirmMailPage implements OnInit, OnDestroy {
     status: 'loading' | 'success' | 'already' | 'error' = 'loading';
-    errorMessage = 'E-posta onaylama bağlantısı geçersiz veya süresi dolmuş. Profilinizden yeni bir onay maili isteyin.';
+    errorMessage = t('E-posta onaylama bağlantısı geçersiz veya süresi dolmuş. Profilinizden yeni bir onay maili isteyin.');
     currentYear = new Date().getFullYear();
     readonly signedIn: boolean;
 
@@ -47,7 +50,7 @@ export class ConfirmMailPage implements OnInit, OnDestroy {
 
         if (!userId || !token) {
             this.status = 'error';
-            this.errorMessage = 'Bağlantı eksik. E-postadaki bağlantıyı tam olarak açın ya da yeni bir onay maili isteyin.';
+            this.errorMessage = t('Bağlantı eksik. E-postadaki bağlantıyı tam olarak açın ya da yeni bir onay maili isteyin.');
             return;
         }
 

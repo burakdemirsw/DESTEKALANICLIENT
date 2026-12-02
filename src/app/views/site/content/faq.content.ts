@@ -1,16 +1,18 @@
-import { appName } from '@/app/constants';
+import { t } from '@core/i18n/translate';
 import { FaqGroup, FaqItem } from '@core/models/site/site.models';
+import { SITE_TEXT_PARAMS } from './site-text';
 
 // Yanıtlar ürünün bugünkü hâlini anlatır; olmayan özellik "var" denmez. Fiyat rakamı burada yazılmaz
-// (plans.content.ts tek kaynaktır).
+// (planlar ve fiyatlar veritabanındadır: Tanıtım Sitesi > Planlar ve Fiyatlar). Metinler Türkçe anahtardır, gösterildiği yerde çevrilir; ürün adı `{app}` yazılır
+// (bkz. site-text.ts).
 
 export const FAQ_GROUPS: FaqGroup[] = [
   {
     title: 'Genel',
     items: [
       {
-        question: `${appName} nedir?`,
-        answer: `${appName}, müşterilerine yazılım ya da hizmet desteği veren ekipler için bir destek talebi (ticket) yönetim sistemidir. Müşteri şirketleriniz taleplerini panelden açar, ekibiniz hepsini tek listeden yanıtlar. Her talebin numarası, durumu, sorumlusu ve geçmişi vardır.`,
+        question: '{app} nedir?',
+        answer: '{app}, müşterilerine yazılım ya da hizmet desteği veren ekipler için bir destek talebi (ticket) yönetim sistemidir. Müşteri şirketleriniz taleplerini panelden açar, ekibiniz hepsini tek listeden yanıtlar. Her talebin numarası, durumu, sorumlusu ve geçmişi vardır.',
       },
       {
         question: 'Kimler için uygun?',
@@ -109,15 +111,15 @@ export const PRICING_FAQ: FaqItem[] = [
   },
 ];
 
-/** SSS'yi arama motoruna yapısal veri (FAQPage) olarak verir */
+/** SSS'yi arama motoruna yapısal veri (FAQPage) olarak, sayfanın dilinde verir */
 export function faqJsonLd(items: FaqItem[]): object {
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
     mainEntity: items.map(item => ({
       '@type': 'Question',
-      name: item.question,
-      acceptedAnswer: { '@type': 'Answer', text: item.answer },
+      name: t(item.question, SITE_TEXT_PARAMS),
+      acceptedAnswer: { '@type': 'Answer', text: t(item.answer, SITE_TEXT_PARAMS) },
     })),
   };
 }

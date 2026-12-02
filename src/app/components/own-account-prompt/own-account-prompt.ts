@@ -5,6 +5,9 @@ import { UsersService } from '@core/services/users.service';
 import { CreateOwnAccountRequest } from '@core/models/user/user.models';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
 import { describeNewPasswordError } from '@/app/utils/password-policy';
+import { splitAtPlaceholder } from '@/app/utils/string-utils';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CODE_PATTERN = /^\d{6}$/;
@@ -26,7 +29,7 @@ type PromptStep = 'form' | 'code';
 // kullanıcı açılır (giriş yapanın şirketine, e-postası onaylı). "Daha Sonra" yalnız bu girişte kapatır.
 @Component({
     selector: 'app-own-account-prompt',
-    imports: [FormsModule],
+    imports: [FormsModule, TranslatePipe],
     templateUrl: './own-account-prompt.html',
     styleUrl: './own-account-prompt.scss',
 })
@@ -42,6 +45,10 @@ export class OwnAccountPrompt implements OnInit, OnDestroy {
     resendSeconds = 0;
     errorMessage = '';
     form: OwnAccountForm = { name: '', lastName: '', email: '', password: '', gender: 'Erkek' };
+
+    // Açıklamalar tek çeviri anahtarıdır; e-posta adresi şablonda arada kalın basılır
+    readonly introText = splitAtPlaceholder(t('Şirketinizin ortak e-posta adresiyle {email} giriş yaptınız. Taleplerinizi kendi adınıza açıp takip edebilmeniz için kendi e-posta adresinizle şirketinize kullanıcı ekleyin. Adresin size ait olduğunu doğrulamak için bu adrese bir kod göndereceğiz.'), '{email}');
+    readonly codeSentText = splitAtPlaceholder(t('{email} adresine 6 haneli bir doğrulama kodu gönderdik. Kod 10 dakika geçerlidir; gelen kutunuzda göremezseniz istenmeyen (spam) klasörüne bakın.'), '{email}');
 
     private resendTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -67,19 +74,19 @@ export class OwnAccountPrompt implements OnInit, OnDestroy {
     }
 
     get nameError(): string {
-        return this.form.name.trim() ? '' : 'Ad zorunludur.';
+        return this.form.name.trim() ? '' : t('Ad zorunludur.');
     }
 
     get lastNameError(): string {
-        return this.form.lastName.trim() ? '' : 'Soyad zorunludur.';
+        return this.form.lastName.trim() ? '' : t('Soyad zorunludur.');
     }
 
     get emailError(): string {
         const email = this.form.email.trim();
-        if (!email) return 'E-posta zorunludur.';
-        if (!EMAIL_PATTERN.test(email)) return 'Geçerli bir e-posta adresi girin.';
+        if (!email) return t('E-posta zorunludur.');
+        if (!EMAIL_PATTERN.test(email)) return t('Geçerli bir e-posta adresi girin.');
         if (normalizeEmail(email) === normalizeEmail(this.companyEmail)) {
-            return 'Şirket e-postası yerine kendi e-posta adresinizi girin.';
+            return t('Şirket e-postası yerine kendi e-posta adresinizi girin.');
         }
         return '';
     }
@@ -94,8 +101,8 @@ export class OwnAccountPrompt implements OnInit, OnDestroy {
 
     get codeError(): string {
         const code = this.code.trim();
-        if (!code) return 'Doğrulama kodu zorunludur.';
-        return CODE_PATTERN.test(code) ? '' : 'Kod 6 haneli bir sayı olmalıdır.';
+        if (!code) return t('Doğrulama kodu zorunludur.');
+        return CODE_PATTERN.test(code) ? '' : t('Kod 6 haneli bir sayı olmalıdır.');
     }
 
     @HostListener('document:keydown.escape')
@@ -127,14 +134,14 @@ export class OwnAccountPrompt implements OnInit, OnDestroy {
         try {
             await this.usersService.sendOwnAccountCode({ email });
             if (this.step === 'code') {
-                showToast('success', 'Yeni doğrulama kodu gönderildi.');
+                showToast('success', t('Yeni doğrulama kodu gönderildi.'));
             }
             this.codeSentTo = email;
             this.code = '';
             this.step = 'code';
             this.startResendTimer();
         } catch (err) {
-            this.errorMessage = describeHttpError(err) || 'Doğrulama kodu gönderilemedi. Lütfen tekrar deneyin.';
+            this.errorMessage = describeHttpError(err) || t('Doğrulama kodu gönderilemedi. Lütfen tekrar deneyin.');
         } finally {
             this.sending = false;
         }
@@ -164,9 +171,9 @@ export class OwnAccountPrompt implements OnInit, OnDestroy {
             await this.usersService.createOwnAccount(request);
             this.visible = false;
             this.stopResendTimer();
-            showToast('success', 'Hesabınız eklendi. Bundan sonra kendi e-postanızla giriş yapabilirsiniz.');
+            showToast('success', t('Hesabınız eklendi. Bundan sonra kendi e-postanızla giriş yapabilirsiniz.'));
         } catch (err) {
-            this.errorMessage = describeHttpError(err) || 'Hesabınız eklenemedi. Lütfen tekrar deneyin.';
+            this.errorMessage = describeHttpError(err) || t('Hesabınız eklenemedi. Lütfen tekrar deneyin.');
         } finally {
             this.saving = false;
         }

@@ -2,20 +2,20 @@
     <div class="sa-panel rr-panel">
         <div class="sa-panel-head">
             <div class="min-w-0">
-                <h2 class="sa-panel-title">Hatırlatmalar</h2>
+                <h2 class="sa-panel-title">{{ 'Hatırlatmalar' | t }}</h2>
                 @if (settingsNote) {
                     <span class="sa-panel-note">{{ settingsNote }}</span>
                 }
             </div>
-            <a class="rr-settings small" routerLink="/admin/request-statuses" title="Süreler Talep Durumları'nda ayarlanır">
-                <i class="fa-solid fa-gear me-1" aria-hidden="true"></i>Süreler
+            <a class="rr-settings small" routerLink="/admin/request-statuses" [title]="'Süreler Talep Durumları\'nda ayarlanır' | t">
+                <i class="fa-solid fa-gear me-1" aria-hidden="true"></i>{{ 'Süreler' | t }}
             </a>
         </div>
 
         @if (loadError) {
             <div class="sa-empty">
                 <p class="mb-2 text-break">{{ loadError }}</p>
-                <button type="button" class="btn btn-sm btn-light" [disabled]="loading" (click)="load()">Tekrar Dene</button>
+                <button type="button" class="btn btn-sm btn-light" [disabled]="loading" (click)="load()">{{ 'Tekrar Dene' | t }}</button>
             </div>
         } @else {
             @if (planText) {
@@ -45,7 +45,7 @@
                         </div>
                     </li>
                 } @empty {
-                    <li class="sa-empty rr-empty">Bu talebe henüz hatırlatma gönderilmedi.</li>
+                    <li class="sa-empty rr-empty">{{ 'Bu talebe henüz hatırlatma gönderilmedi.' | t }}</li>
                 }
             </ul>
         }

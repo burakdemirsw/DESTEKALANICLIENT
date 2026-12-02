@@ -3,10 +3,11 @@ import { RouterLink } from '@angular/router';
 import { LayoutStoreService } from '@core/services/layout-store.service';
 import { AuthStateService } from '@core/services/auth-state.service';
 import { appName } from '@/app/constants';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-logo',
-  imports: [RouterLink],
+  imports: [RouterLink, TranslatePipe],
   templateUrl: './logo.component.html',
   styleUrls: ['./logo.component.scss']
 })

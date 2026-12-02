@@ -1,11 +1,12 @@
 import { Component, Input } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { UserResponse } from '@core/models/user/user.models';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 // Profilim sol kartı: kimlik (fotoğraf / baş harfler, ad, e-posta, durum) ve hesap bilgileri
 @Component({
     selector: 'app-profile-card',
-    imports: [DatePipe],
+    imports: [DatePipe, TranslatePipe],
     templateUrl: './profile-card.html',
     styleUrl: './profile-card.scss',
 })

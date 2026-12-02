@@ -12,6 +12,8 @@ import { RequestApplicationAreaResponse } from '@core/models/request-application
 import { RequestApplicationResponse } from '@core/models/request-application/request-application.models';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
 import { nextAreaOrder, REQUEST_AREA_NAME_MAX_LENGTH } from '@/app/utils/request-application-area';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 
 interface AreaForm {
     applicationId: string;
@@ -39,7 +41,7 @@ const LIST_QUERY = {
  */
 @Component({
     selector: 'app-request-application-areas-page',
-    imports: [CommonModule, FormsModule, RowActions, ConfirmModal],
+    imports: [CommonModule, FormsModule, RowActions, ConfirmModal, TranslatePipe],
     templateUrl: './request-application-areas.html',
     styleUrl: './request-application-areas.scss',
 })
@@ -108,25 +110,25 @@ export class RequestApplicationAreasPage implements OnInit, OnDestroy {
 
     // ── Doğrulama ──
     get applicationError(): string {
-        return this.form.applicationId ? '' : 'Uygulama seçimi zorunludur.';
+        return this.form.applicationId ? '' : t('Uygulama seçimi zorunludur.');
     }
 
     get nameError(): string {
         const length = this.form.name.trim().length;
-        if (!length) return 'Hata alanı adı zorunludur.';
-        if (length > MAX_NAME_LENGTH) return `En çok ${MAX_NAME_LENGTH} karakter olabilir.`;
+        if (!length) return t('Hata alanı adı zorunludur.');
+        if (length > MAX_NAME_LENGTH) return t('En çok {max} karakter olabilir.', { max: MAX_NAME_LENGTH });
         return '';
     }
 
     get descriptionError(): string {
         return this.form.description.trim().length > MAX_DESCRIPTION_LENGTH
-            ? `En çok ${MAX_DESCRIPTION_LENGTH} karakter olabilir.`
+            ? t('En çok {max} karakter olabilir.', { max: MAX_DESCRIPTION_LENGTH })
             : '';
     }
 
     get orderError(): string {
         return this.form.order === null || !Number.isInteger(this.form.order) || this.form.order < 0
-            ? 'Sıra 0 ya da daha büyük bir tam sayı olmalıdır.'
+            ? t('Sıra 0 ya da daha büyük bir tam sayı olmalıdır.')
             : '';
     }
 
@@ -158,7 +160,7 @@ export class RequestApplicationAreasPage implements OnInit, OnDestroy {
             this.items = response?.data?.items ?? [];
         } catch (err) {
             this.items = [];
-            this.loadError = describeHttpError(err) || 'Hata alanları yüklenemedi.';
+            this.loadError = describeHttpError(err) || t('Hata alanları yüklenemedi.');
         } finally {
             this.loading = false;
         }
@@ -280,10 +282,10 @@ export class RequestApplicationAreasPage implements OnInit, OnDestroy {
                 await this.areasService.create(body);
             }
             this.showModal = false;
-            showToast('success', wasEdit ? 'Hata alanı güncellendi.' : 'Hata alanı eklendi.');
+            showToast('success', wasEdit ? t('Hata alanı güncellendi.') : t('Hata alanı eklendi.'));
             await this.loadItems();
         } catch (err) {
-            this.modalError = describeHttpError(err) || 'Hata alanı kaydedilemedi.';
+            this.modalError = describeHttpError(err) || t('Hata alanı kaydedilemedi.');
         } finally {
             this.saving = false;
         }
@@ -301,8 +303,8 @@ export class RequestApplicationAreasPage implements OnInit, OnDestroy {
     get deleteMessage(): string {
         const target = this.deleteTarget;
         if (!target) return '';
-        return `“${this.applicationName(target)} › ${target.name}” hata alanı silinecek; bu alanı seçmiş taleplerde alan boş kalır. `
-            + 'Bu işlem geri alınamaz; yalnız yeni taleplerde gizlemek için pasif yapabilirsiniz.';
+        return t('“{application} › {name}” hata alanı silinecek; bu alanı seçmiş taleplerde alan boş kalır. Bu işlem geri alınamaz; yalnız yeni taleplerde gizlemek için pasif yapabilirsiniz.',
+            { application: this.applicationName(target), name: target.name });
     }
 
     async confirmDelete(): Promise<void> {
@@ -312,10 +314,10 @@ export class RequestApplicationAreasPage implements OnInit, OnDestroy {
         try {
             await this.areasService.delete(target.id);
             this.deleteTarget = null;
-            showToast('success', 'Hata alanı silindi.');
+            showToast('success', t('Hata alanı silindi.'));
             await this.loadItems();
         } catch (err) {
-            showToast('error', describeHttpError(err) || 'Hata alanı silinemedi.');
+            showToast('error', describeHttpError(err) || t('Hata alanı silinemedi.'));
         } finally {
             this.deleting = false;
         }

@@ -1,0 +1,134 @@
+<div class="login-wrapper">
+    <div class="login-right-panel">
+        <div class="login-form-container">
+            <div class="login-form-inner">
+                <div class="mobile-logo reset-logo">
+                    <div class="brand-icon-sm">
+                        <i class="fa-solid fa-headset"></i>
+                    </div>
+                </div>
+
+                @if (loading) {
+                    <div class="login-header">
+                        <h2>{{ 'Davet' | t }}</h2>
+                        <p>{{ 'Davet bilgileri yükleniyor...' | t }}</p>
+                    </div>
+                } @else if (!preview) {
+                    <div class="login-header">
+                        <h2>{{ 'Davet' | t }}</h2>
+                    </div>
+                    <div class="error-alert" role="alert">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span>{{ invalidMessage }}</span>
+                    </div>
+                    <p class="text-muted small">{{ 'Yeni bir davet için sizi davet eden kişiye başvurun.' | t }}</p>
+                    <a routerLink="/auth/sign-in" class="login-btn text-decoration-none">
+                        <span>{{ 'Giriş Yap' | t }}</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                } @else {
+                    <div class="login-header">
+                        <h2>{{ 'Hesabınızı Oluşturun' | t }}</h2>
+                        <p class="text-break">
+                            {{ '{firm}, {company} adına destek talebi açabilmeniz için sizi davet etti.' | t: { firm: preview.firmName, company: preview.companyName } }}
+                        </p>
+                    </div>
+
+                    @if (errorMessage) {
+                        <div class="error-alert" role="alert">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            <span>{{ errorMessage }}</span>
+                        </div>
+                    }
+
+                    <form (ngSubmit)="submit()" class="login-form" novalidate>
+                        <div class="form-floating-group">
+                            <label for="inviteEmail">
+                                <i class="fa-regular fa-envelope"></i>
+                                {{ 'E-posta Adresi' | t }}
+                            </label>
+                            <div class="input-wrapper">
+                                <input type="email" id="inviteEmail" [value]="preview.email" readonly autocomplete="email">
+                            </div>
+                        </div>
+
+                        <div class="form-floating-group">
+                            <label for="inviteName">
+                                <i class="fa-regular fa-user"></i>
+                                {{ 'Ad' | t }}
+                            </label>
+                            <div class="input-wrapper">
+                                <input type="text" id="inviteName" name="name" [attr.maxlength]="nameMaxLength"
+                                       [(ngModel)]="name" autocomplete="given-name">
+                            </div>
+                            @if (submitted && nameError) {
+                                <div class="field-error">{{ nameError }}</div>
+                            }
+                        </div>
+
+                        <div class="form-floating-group">
+                            <label for="inviteLastName">
+                                <i class="fa-regular fa-user"></i>
+                                {{ 'Soyad' | t }}
+                            </label>
+                            <div class="input-wrapper">
+                                <input type="text" id="inviteLastName" name="lastName" [attr.maxlength]="nameMaxLength"
+                                       [(ngModel)]="lastName" autocomplete="family-name">
+                            </div>
+                            @if (submitted && lastNameError) {
+                                <div class="field-error">{{ lastNameError }}</div>
+                            }
+                        </div>
+
+                        <div class="form-floating-group">
+                            <label for="invitePassword">
+                                <i class="fa-solid fa-lock"></i>
+                                {{ 'Şifre' | t }}
+                            </label>
+                            <div class="input-wrapper">
+                                <input [type]="showPassword ? 'text' : 'password'" id="invitePassword" name="password"
+                                       [attr.maxlength]="passwordMaxLength" [(ngModel)]="password" autocomplete="new-password">
+                                <button type="button" class="toggle-password" (click)="showPassword = !showPassword"
+                                        [attr.aria-label]="showPassword ? ('Şifreyi gizle' | t) : ('Şifreyi göster' | t)">
+                                    <i [class]="showPassword ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye'"></i>
+                                </button>
+                            </div>
+                            <app-password-strength-bar [password]="password"></app-password-strength-bar>
+                            @if (submitted && passwordError) {
+                                <div class="field-error">{{ passwordError }}</div>
+                            }
+                        </div>
+
+                        <div class="form-floating-group">
+                            <label for="inviteConfirmPassword">
+                                <i class="fa-solid fa-lock"></i>
+                                {{ 'Şifre (Tekrar)' | t }}
+                            </label>
+                            <div class="input-wrapper">
+                                <input [type]="showPassword ? 'text' : 'password'" id="inviteConfirmPassword" name="confirmPassword"
+                                       [attr.maxlength]="passwordMaxLength" [(ngModel)]="confirmPassword" autocomplete="new-password">
+                            </div>
+                            @if (submitted && confirmPasswordError) {
+                                <div class="field-error">{{ confirmPasswordError }}</div>
+                            }
+                        </div>
+
+                        <button type="submit" class="login-btn" [disabled]="saving">
+                            @if (saving) {
+                                <span class="spinner"></span>
+                                <span>{{ 'Kaydediliyor...' | t }}</span>
+                            } @else {
+                                <span>{{ 'Hesabımı Oluştur' | t }}</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            }
+                        </button>
+
+                        <p class="text-muted small text-center mt-3 mb-0">
+                            {{ 'Davetin son geçerlilik tarihi: {date}' | t: { date: (preview.expiredDate | date: 'dd.MM.yyyy HH:mm') } }}
+                        </p>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

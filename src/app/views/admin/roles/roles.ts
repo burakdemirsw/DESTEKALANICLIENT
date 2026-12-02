@@ -6,10 +6,12 @@ import { Role, CreateRoleRequest, UpdateRoleRequest } from '@/app/core/models/ro
 import { RowActions } from '@app/components/row-actions/row-actions';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
 import { ConfirmModal } from '@app/components/confirm-modal';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 
 @Component({
     selector: 'app-roles-page',
-    imports: [CommonModule, FormsModule, RowActions, ConfirmModal],
+    imports: [CommonModule, FormsModule, RowActions, ConfirmModal, TranslatePipe],
     templateUrl: './roles.html',
 })
 export class RolesPage implements OnInit {
@@ -101,11 +103,11 @@ export class RolesPage implements OnInit {
         try {
             await this.rolesService.delete(role.id);
             this.pendingDelete = null;
-            showToast('success', 'Rol silindi.');
+            showToast('success', t('Rol silindi.'));
             await this.loadRoles();
         } catch (err) {
             console.error('Delete error:', err);
-            showToast('error', describeHttpError(err) || 'Rol silinemedi.');
+            showToast('error', describeHttpError(err) || t('Rol silinemedi.'));
         } finally {
             this.deleting = false;
         }

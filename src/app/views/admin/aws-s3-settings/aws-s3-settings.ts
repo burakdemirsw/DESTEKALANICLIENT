@@ -6,10 +6,12 @@ import { AwsS3SettingResponse, CreateAwsS3SettingRequest, UpdateAwsS3SettingRequ
 import { RowActions } from '@app/components/row-actions/row-actions';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
 import { ConfirmModal } from '@app/components/confirm-modal';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 
 @Component({
     selector: 'app-aws-s3-settings-page',
-    imports: [CommonModule, FormsModule, RowActions, ConfirmModal],
+    imports: [CommonModule, FormsModule, RowActions, ConfirmModal, TranslatePipe],
     templateUrl: './aws-s3-settings.html',
 })
 export class AwsS3SettingsPage implements OnInit {
@@ -159,11 +161,11 @@ export class AwsS3SettingsPage implements OnInit {
         try {
             await this.awsS3Service.delete(setting.id);
             this.pendingDelete = null;
-            showToast('success', 'AWS S3 ayarı silindi.');
+            showToast('success', t('AWS S3 ayarı silindi.'));
             await this.loadSettings();
         } catch (err) {
             console.error('Delete error:', err);
-            showToast('error', describeHttpError(err) || 'AWS S3 ayarı silinemedi.');
+            showToast('error', describeHttpError(err) || t('AWS S3 ayarı silinemedi.'));
         } finally {
             this.deleting = false;
         }

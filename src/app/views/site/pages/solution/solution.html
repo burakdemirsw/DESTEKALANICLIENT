@@ -1,23 +1,23 @@
 @if (solution; as page) {
-  <app-site-page-head eyebrow="Çözümler" [title]="page.title" [lead]="page.lead">
-    <nav class="s-crumbs" aria-label="Sayfa yolu">
-      <a routerLink="/home">Anasayfa</a>
-      <a routerLink="/cozumler">Çözümler</a>
-      <span>{{ page.name }}</span>
+  <app-site-page-head [eyebrow]="'Çözümler' | t" [title]="page.title | t" [lead]="page.lead | t: textParams">
+    <nav class="s-crumbs" [attr.aria-label]="'Sayfa yolu' | t">
+      <a routerLink="/home">{{ 'Anasayfa' | t }}</a>
+      <a routerLink="/cozumler">{{ 'Çözümler' | t }}</a>
+      <span>{{ page.name | t }}</span>
     </nav>
   </app-site-page-head>
 
   <section class="s-section s-section--tight-top">
     <div class="s-wrap">
       <div class="s-section-head">
-        <p class="s-eyebrow">Sorun</p>
-        <h2 class="s-h2">Her gün karşılaştıklarınız.</h2>
+        <p class="s-eyebrow">{{ 'Sorun' | t }}</p>
+        <h2 class="s-h2">{{ 'Her gün karşılaştıklarınız.' | t }}</h2>
       </div>
       <div class="s-grid s-grid--3">
         @for (pain of page.pains; track pain.title) {
           <article class="s-card s-card--quote">
-            <h3>{{ pain.title }}</h3>
-            <p>{{ pain.text }}</p>
+            <h3>{{ pain.title | t }}</h3>
+            <p>{{ pain.text | t }}</p>
           </article>
         }
       </div>
@@ -28,15 +28,15 @@
     <div class="s-wrap">
       <div class="s-split">
         <div class="s-split-copy">
-          <p class="s-eyebrow">Çözüm</p>
-          <h2 class="s-h2">{{ appName }} bunu nasıl çözer?</h2>
+          <p class="s-eyebrow">{{ 'Çözüm' | t }}</p>
+          <h2 class="s-h2">{{ '{app} bunu nasıl çözer?' | t: textParams }}</h2>
           <div class="s-stack">
             @for (answer of page.answers; track answer.title) {
               <article class="s-feature">
                 <i [class]="answer.icon"></i>
                 <div>
-                  <h3>{{ answer.title }}</h3>
-                  <p>{{ answer.text }}</p>
+                  <h3>{{ answer.title | t }}</h3>
+                  <p>{{ answer.text | t }}</p>
                 </div>
               </article>
             }
@@ -44,7 +44,7 @@
         </div>
         <div class="s-split-visual">
           <app-site-mock [kind]="page.mock" />
-          <p class="s-note">Ekran temsilidir; şirket, kişi ve rakamlar örnektir.</p>
+          <p class="s-note">{{ 'Ekran temsilidir; şirket, kişi ve rakamlar örnektir.' | t }}</p>
         </div>
       </div>
     </div>
@@ -53,12 +53,12 @@
   <section class="s-section">
     <div class="s-wrap s-wrap--narrow">
       <div class="s-section-head">
-        <p class="s-eyebrow">Örnek akış</p>
-        <h2 class="s-h2">Bir talep nasıl ilerler?</h2>
+        <p class="s-eyebrow">{{ 'Örnek akış' | t }}</p>
+        <h2 class="s-h2">{{ 'Bir talep nasıl ilerler?' | t }}</h2>
       </div>
       <ol class="s-flow">
         @for (step of page.flow; track step; let i = $index) {
-          <li><span>{{ i + 1 }}</span><p>{{ step }}</p></li>
+          <li><span>{{ i + 1 }}</span><p>{{ step | t }}</p></li>
         }
       </ol>
     </div>
@@ -68,8 +68,8 @@
     <section class="s-section s-section--alt">
       <div class="s-wrap s-wrap--narrow">
         <div class="s-section-head">
-          <p class="s-eyebrow">Sık sorulanlar</p>
-          <h2 class="s-h2">Bu alana özel sorular.</h2>
+          <p class="s-eyebrow">{{ 'Sık sorulanlar' | t }}</p>
+          <h2 class="s-h2">{{ 'Bu alana özel sorular.' | t }}</h2>
         </div>
         <app-site-faq [items]="page.faq" />
       </div>

@@ -2,34 +2,32 @@
     <div class="col-12">
         <div class="card">
             <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <h4 class="card-title mb-0"><i class="fa-solid fa-layer-group me-2"></i>Hata Alanları</h4>
+                <h4 class="card-title mb-0"><i class="fa-solid fa-layer-group me-2"></i>{{ 'Hata Alanları' | t }}</h4>
                 <button class="btn btn-primary btn-sm header-action" (click)="openCreate()">
-                    <i class="fa-solid fa-plus me-1"></i>Yeni Hata Alanı
+                    <i class="fa-solid fa-plus me-1"></i>{{ 'Yeni Hata Alanı' | t }}
                 </button>
             </div>
             <div class="card-body">
                 <p class="text-muted small mb-3">
-                    Talep uygulamalarının alt başlıkları (örn. Raf Takip › Sipariş Toplama, Paketleme). Talep açan uygulamayı
-                    seçtikten sonra hata alanını isteğe bağlı olarak seçer; talep listeleri hata alanına göre süzülür.
-                    Pasif alanlar yeni talepte listelenmez, eski taleplerde görünmeye devam eder.
+                    {{ 'Talep uygulamalarının alt başlıkları (örn. Raf Takip › Sipariş Toplama, Paketleme). Talep açan uygulamayı seçtikten sonra hata alanını isteğe bağlı olarak seçer; talep listeleri hata alanına göre süzülür. Pasif alanlar yeni talepte listelenmez, eski taleplerde görünmeye devam eder.' | t }}
                 </p>
                 <div class="row g-2 mb-3">
                     <div class="col-12 col-md-5 col-xl-4">
                         <input type="search" class="form-control form-control-sm"
-                               placeholder="Hata alanı, açıklama veya uygulama ara..." aria-label="Hata alanı ara"
+                               [placeholder]="'Hata alanı, açıklama veya uygulama ara...' | t" [attr.aria-label]="'Hata alanı ara' | t"
                                [(ngModel)]="filterText" (ngModelChange)="onFilterChange()">
                     </div>
                     <div class="col-12 col-sm col-md-4 col-xl-3">
-                        <select class="form-select form-select-sm" aria-label="Uygulama" [(ngModel)]="applicationFilter"
+                        <select class="form-select form-select-sm" [attr.aria-label]="'Uygulama' | t" [(ngModel)]="applicationFilter"
                                 (ngModelChange)="onApplicationFilterChange()">
-                            <option value="">Uygulama (Tümü)</option>
+                            <option value="">{{ 'Uygulama (Tümü)' | t }}</option>
                             @for (application of applications; track application.id) {
                                 <option [value]="application.id">{{ application.applicationName }}</option>
                             }
                         </select>
                     </div>
                     <div class="col-12 col-sm-auto d-grid">
-                        <button type="button" class="btn btn-light btn-sm" [disabled]="!hasActiveFilters" (click)="clearFilters()">Temizle</button>
+                        <button type="button" class="btn btn-light btn-sm" [disabled]="!hasActiveFilters" (click)="clearFilters()">{{ 'Temizle' | t }}</button>
                     </div>
                 </div>
 
@@ -37,25 +35,25 @@
                     <div class="alert alert-danger d-flex flex-wrap align-items-center gap-2 mb-3" role="alert">
                         <i class="fa-solid fa-circle-exclamation"></i>
                         <span class="flex-grow-1">{{ loadError }}</span>
-                        <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadItems()">Tekrar Dene</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadItems()">{{ 'Tekrar Dene' | t }}</button>
                     </div>
                 }
 
                 @if (loading) {
                     <div class="text-center py-4">
                         <div class="spinner-border text-primary" role="status"></div>
-                        <p class="mt-2 text-muted">Yükleniyor...</p>
+                        <p class="mt-2 text-muted">{{ 'Yükleniyor...' | t }}</p>
                     </div>
                 } @else {
                     <div class="table-responsive">
                         <table class="table table-centered table-hover mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th class="actions-col">İşlemler</th>
-                                    <th class="d-none d-md-table-cell">Uygulama</th>
-                                    <th>Hata Alanı</th>
-                                    <th class="d-none d-md-table-cell">Sıra</th>
-                                    <th class="text-center">Durum</th>
+                                    <th class="actions-col">{{ 'İşlemler' | t }}</th>
+                                    <th class="d-none d-md-table-cell">{{ 'Uygulama' | t }}</th>
+                                    <th>{{ 'Hata Alanı' | t }}</th>
+                                    <th class="d-none d-md-table-cell">{{ 'Sıra' | t }}</th>
+                                    <th class="text-center">{{ 'Durum' | t }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -64,11 +62,11 @@
                                         <td class="actions-col">
                                             <app-row-actions>
                                                 <button type="button" class="dropdown-item" (click)="openEdit(item)">
-                                                    <i class="fa-regular fa-pen-to-square me-2 text-muted"></i>Düzenle
+                                                    <i class="fa-regular fa-pen-to-square me-2 text-muted"></i>{{ 'Düzenle' | t }}
                                                 </button>
                                                 <div class="dropdown-divider"></div>
                                                 <button type="button" class="dropdown-item text-danger" (click)="askDelete(item)">
-                                                    <i class="fa-regular fa-trash-can me-2"></i>Sil
+                                                    <i class="fa-regular fa-trash-can me-2"></i>{{ 'Sil' | t }}
                                                 </button>
                                             </app-row-actions>
                                         </td>
@@ -83,18 +81,18 @@
                                         <td class="d-none d-md-table-cell text-muted">{{ item.order }}</td>
                                         <td class="text-center">
                                             @if (item.isBlocked) {
-                                                <span class="badge bg-danger-subtle text-danger">Pasif</span>
+                                                <span class="badge bg-danger-subtle text-danger">{{ 'Pasif' | t }}</span>
                                             } @else {
-                                                <span class="badge bg-success-subtle text-success">Aktif</span>
+                                                <span class="badge bg-success-subtle text-success">{{ 'Aktif' | t }}</span>
                                             }
                                         </td>
                                     </tr>
                                 } @empty {
                                     <tr>
                                         <td colspan="5" class="text-center text-muted py-4">
-                                            Kayıt bulunamadı.
+                                            {{ 'Kayıt bulunamadı.' | t }}
                                             @if (hasActiveFilters) {
-                                                <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline" (click)="clearFilters()">Filtreleri temizle</button>
+                                                <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline" (click)="clearFilters()">{{ 'Filtreleri temizle' | t }}</button>
                                             }
                                         </td>
                                     </tr>
@@ -103,12 +101,12 @@
                         </table>
                     </div>
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
-                        <div class="small text-muted">Toplam: {{ filteredItems.length }} kayıt | Sayfa {{ currentPage }} / {{ totalPages }}</div>
+                        <div class="small text-muted">{{ 'Toplam: {count} kayıt | Sayfa {page} / {pages}' | t: { count: filteredItems.length, page: currentPage, pages: totalPages } }}</div>
                         @if (totalPages > 1) {
-                            <nav aria-label="Sayfalama">
+                            <nav [attr.aria-label]="'Sayfalama' | t">
                                 <ul class="pagination pagination-sm mb-0 flex-wrap">
                                     <li class="page-item" [class.disabled]="currentPage === 1">
-                                        <button class="page-link" (click)="setPage(currentPage - 1)" aria-label="Önceki sayfa">&laquo;</button>
+                                        <button class="page-link" (click)="setPage(currentPage - 1)" [attr.aria-label]="'Önceki sayfa' | t">&laquo;</button>
                                     </li>
                                     @for (page of totalPagesArray; track page) {
                                         <li class="page-item" [class.active]="page === currentPage">
@@ -116,7 +114,7 @@
                                         </li>
                                     }
                                     <li class="page-item" [class.disabled]="currentPage === totalPages">
-                                        <button class="page-link" (click)="setPage(currentPage + 1)" aria-label="Sonraki sayfa">&raquo;</button>
+                                        <button class="page-link" (click)="setPage(currentPage + 1)" [attr.aria-label]="'Sonraki sayfa' | t">&raquo;</button>
                                     </li>
                                 </ul>
                             </nav>
@@ -134,8 +132,8 @@
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">{{ isEdit ? 'Hata Alanını Düzenle' : 'Yeni Hata Alanı' }}</h5>
-                    <button type="button" class="btn-close" aria-label="Kapat" [disabled]="saving" (click)="closeModal()"></button>
+                    <h5 class="modal-title">{{ isEdit ? ('Hata Alanını Düzenle' | t) : ('Yeni Hata Alanı' | t) }}</h5>
+                    <button type="button" class="btn-close" [attr.aria-label]="'Kapat' | t" [disabled]="saving" (click)="closeModal()"></button>
                 </div>
                 <div class="modal-body">
                     @if (modalError) {
@@ -145,11 +143,11 @@
                     }
                     <form id="applicationAreaForm" (ngSubmit)="save()">
                         <div class="mb-3">
-                            <label class="form-label" for="haApplication">Uygulama</label>
+                            <label class="form-label" for="haApplication">{{ 'Uygulama' | t }}</label>
                             <select id="haApplication" class="form-select" name="applicationId"
                                     [class.is-invalid]="saveAttempted && applicationError"
                                     [(ngModel)]="form.applicationId" (ngModelChange)="onFormApplicationChange()">
-                                <option value="">Seçiniz...</option>
+                                <option value="">{{ 'Seçiniz...' | t }}</option>
                                 @for (application of selectableApplications; track application.id) {
                                     <option [value]="application.id">{{ application.applicationName }}</option>
                                 }
@@ -159,53 +157,53 @@
                             }
                         </div>
                         <div class="mb-3">
-                            <label class="form-label" for="haName">Hata Alanı Adı</label>
+                            <label class="form-label" for="haName">{{ 'Hata Alanı Adı' | t }}</label>
                             <input id="haName" type="text" class="form-control" name="name" autocomplete="off"
-                                   placeholder="Örn. Sipariş Toplama" [class.is-invalid]="saveAttempted && nameError"
+                                   [placeholder]="'Örn. Sipariş Toplama' | t" [class.is-invalid]="saveAttempted && nameError"
                                    [(ngModel)]="form.name">
                             @if (saveAttempted && nameError) {
                                 <div class="invalid-feedback d-block">{{ nameError }}</div>
                             } @else {
-                                <div class="form-text">Yeni talep formunda uygulamanın altında bu adla listelenir.</div>
+                                <div class="form-text">{{ 'Yeni talep formunda uygulamanın altında bu adla listelenir.' | t }}</div>
                             }
                         </div>
                         <div class="mb-3">
                             <label class="form-label" for="haDescription">
-                                Açıklama <span class="text-muted fw-normal">(isteğe bağlı)</span>
+                                {{ 'Açıklama' | t }} <span class="text-muted fw-normal">{{ '(isteğe bağlı)' | t }}</span>
                             </label>
                             <textarea id="haDescription" class="form-control" name="description" rows="2"
-                                      placeholder="Bu alana hangi sorunların girdiğini kısaca yazın"
+                                      [placeholder]="'Bu alana hangi sorunların girdiğini kısaca yazın' | t"
                                       [class.is-invalid]="!!descriptionError" [(ngModel)]="form.description"></textarea>
                             @if (descriptionError) {
                                 <div class="invalid-feedback d-block">{{ descriptionError }}</div>
                             }
                         </div>
                         <div class="mb-3">
-                            <label class="form-label" for="haOrder">Sıra</label>
+                            <label class="form-label" for="haOrder">{{ 'Sıra' | t }}</label>
                             <input id="haOrder" type="number" class="form-control ha-order" name="order" min="0" step="1"
                                    [class.is-invalid]="saveAttempted && orderError" [(ngModel)]="form.order">
                             @if (saveAttempted && orderError) {
                                 <div class="invalid-feedback d-block">{{ orderError }}</div>
                             } @else {
-                                <div class="form-text">Uygulamanın alanları bu sıraya göre listelenir.</div>
+                                <div class="form-text">{{ 'Uygulamanın alanları bu sıraya göre listelenir.' | t }}</div>
                             }
                         </div>
                         @if (isEdit) {
                             <div class="form-check form-switch">
                                 <input class="form-check-input" type="checkbox" id="haBlocked" name="isBlocked" [(ngModel)]="form.isBlocked">
-                                <label class="form-check-label" for="haBlocked">Pasif</label>
+                                <label class="form-check-label" for="haBlocked">{{ 'Pasif' | t }}</label>
                             </div>
-                            <div class="form-text">Pasif alan yeni talepte listelenmez; silinmez, tekrar aktif yapılabilir.</div>
+                            <div class="form-text">{{ 'Pasif alan yeni talepte listelenmez; silinmez, tekrar aktif yapılabilir.' | t }}</div>
                         }
                     </form>
                 </div>
                 <div class="modal-footer flex-wrap">
-                    <button type="button" class="btn btn-light" [disabled]="saving" (click)="closeModal()">Vazgeç</button>
+                    <button type="button" class="btn btn-light" [disabled]="saving" (click)="closeModal()">{{ 'Vazgeç' | t }}</button>
                     <button type="submit" form="applicationAreaForm" class="btn btn-primary" [disabled]="saving">
                         @if (saving) {
-                            <span class="spinner-border spinner-border-sm me-1" role="status"></span>Kaydediliyor...
+                            <span class="spinner-border spinner-border-sm me-1" role="status"></span>{{ 'Kaydediliyor...' | t }}
                         } @else {
-                            {{ isEdit ? 'Güncelle' : 'Kaydet' }}
+                            {{ isEdit ? ('Güncelle' | t) : ('Kaydet' | t) }}
                         }
                     </button>
                 </div>
@@ -216,9 +214,9 @@
 
 @if (deleteTarget) {
     <app-confirm-modal
-        title="Hata Alanını Sil"
+        [title]="'Hata Alanını Sil' | t"
         [message]="deleteMessage"
-        confirmText="Hata Alanını Sil"
+        [confirmText]="'Hata Alanını Sil' | t"
         [danger]="true"
         [busy]="deleting"
         (confirmed)="confirmDelete()"

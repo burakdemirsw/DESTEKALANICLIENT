@@ -8,22 +8,21 @@
                         <div class="small text-muted text-break">{{ targetName }}</div>
                     }
                 </div>
-                <button type="button" class="btn-close" aria-label="Kapat" [disabled]="saving" (click)="cancel()"></button>
+                <button type="button" class="btn-close" [attr.aria-label]="'Kapat' | t" [disabled]="saving" (click)="cancel()"></button>
             </div>
 
             <div class="modal-body">
                 <p class="small text-muted mb-3">
-                    Bu {{ targetLabel }} açılan talepler seçilen yöneticilere düşer: onlara bildirim ve e-posta
-                    gider. Kimse seçilmezse talep tüm destek yöneticilerine düşer.
+                    {{ intro }}
                 </p>
 
-                <input #searchInput type="text" class="form-control form-control-sm mb-2" placeholder="Ad, e-posta ya da şirket ara..."
+                <input #searchInput type="text" class="form-control form-control-sm mb-2" [placeholder]="'Ad, e-posta ya da şirket ara...' | t"
                        [(ngModel)]="searchText" (ngModelChange)="applyFilter()" name="responsibleSearch">
 
                 @if (loading) {
                     <div class="text-center py-4">
                         <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
-                        <span class="ms-2 text-muted small">Yükleniyor...</span>
+                        <span class="ms-2 text-muted small">{{ 'Yükleniyor...' | t }}</span>
                     </div>
                 } @else if (loadError) {
                     <div class="text-danger small py-3">{{ loadError }}</div>
@@ -42,23 +41,23 @@
                             </label>
                         } @empty {
                             <div class="text-muted small py-3 text-center">
-                                @if (users.length) { Aramaya uyan yönetici yok. } @else { Destek yöneticisi rolünde kullanıcı yok. }
+                                @if (users.length) { {{ 'Aramaya uyan yönetici yok.' | t }} } @else { {{ 'Destek yöneticisi rolünde kullanıcı yok.' | t }} }
                             </div>
                         }
                     </div>
                     <div class="small text-muted mt-2">
-                        Yalnız "Destek Alanı Yönetici" rolündeki kullanıcılar listelenir · Seçili: {{ selected.size }}
+                        {{ 'Yalnız "Destek Alanı Yönetici" rolündeki kullanıcılar listelenir · Seçili: {count}' | t: { count: selected.size } }}
                     </div>
                 }
             </div>
 
             <div class="modal-footer">
-                <button type="button" class="btn btn-light" [disabled]="saving" (click)="cancel()">Vazgeç</button>
+                <button type="button" class="btn btn-light" [disabled]="saving" (click)="cancel()">{{ 'Vazgeç' | t }}</button>
                 <button type="button" class="btn btn-primary" [disabled]="saving || loading || !!loadError" (click)="save()">
                     @if (saving) {
                         <span class="spinner-border spinner-border-sm me-1" role="status"></span>
                     }
-                    Sorumluları Kaydet
+                    {{ 'Sorumluları Kaydet' | t }}
                 </button>
             </div>
         </div>

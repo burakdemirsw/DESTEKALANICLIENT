@@ -6,6 +6,8 @@ import {
     RequestResponsibleTargetType,
     RequestResponsibleUser,
 } from '@core/models/request-responsible/request-responsible.models';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 
 /**
  * Bir talep uygulamasının ya da kategorisinin sorumlu (destek yöneticisi) kullanıcılarını seçer ve kaydeder.
@@ -13,7 +15,7 @@ import {
  */
 @Component({
     selector: 'app-request-responsibles-modal',
-    imports: [FormsModule],
+    imports: [FormsModule, TranslatePipe],
     templateUrl: './request-responsibles-modal.html',
     styleUrl: './request-responsibles-modal.scss',
 })
@@ -42,11 +44,14 @@ export class RequestResponsiblesModal implements OnInit, AfterViewInit {
     constructor(private responsiblesService: RequestResponsiblesService) {}
 
     get title(): string {
-        return this.type === 'application' ? 'Uygulama Sorumluları' : 'Kategori Sorumluları';
+        return this.type === 'application' ? t('Uygulama Sorumluları') : t('Kategori Sorumluları');
     }
 
-    get targetLabel(): string {
-        return this.type === 'application' ? 'uygulamasında' : 'kategorisinde';
+    // Cümle bütün olarak çevrilir (İngilizcede sözcük sırası farklı)
+    get intro(): string {
+        return this.type === 'application'
+            ? t('Bu uygulamasında açılan talepler seçilen yöneticilere düşer: onlara bildirim ve e-posta gider. Kimse seçilmezse talep tüm destek yöneticilerine düşer.')
+            : t('Bu kategorisinde açılan talepler seçilen yöneticilere düşer: onlara bildirim ve e-posta gider. Kimse seçilmezse talep tüm destek yöneticilerine düşer.');
     }
 
     async ngOnInit(): Promise<void> {
@@ -63,7 +68,7 @@ export class RequestResponsiblesModal implements OnInit, AfterViewInit {
             const response = await this.responsiblesService.getCandidates();
             this.users = response?.data ?? [];
         } catch {
-            this.loadError = 'Yönetici listesi alınamadı. Sayfayı yenileyip tekrar deneyin.';
+            this.loadError = t('Yönetici listesi alınamadı. Sayfayı yenileyip tekrar deneyin.');
         } finally {
             this.loading = false;
             this.applyFilter();
@@ -109,11 +114,11 @@ export class RequestResponsiblesModal implements OnInit, AfterViewInit {
         this.saving = true;
         try {
             await this.responsiblesService.set(this.type, this.targetId, userIds);
-            this.toast('success', 'Sorumlular kaydedildi.');
+            this.toast('success', t('Sorumlular kaydedildi.'));
             this.saved.emit(userIds);
         } catch (err) {
             const message = (err as { error?: { message?: string } } | null)?.error?.message;
-            this.toast('error', message || 'Sorumlular kaydedilemedi.');
+            this.toast('error', message || t('Sorumlular kaydedilemedi.'));
         } finally {
             this.saving = false;
         }

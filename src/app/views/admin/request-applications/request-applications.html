@@ -1,25 +1,25 @@
-<app-page-title title="Talep Uygulamaları" subtitle="Yönetim" />
+<app-page-title [title]="'Talep Uygulamaları' | t" subtitle="Yönetim" />
 
 <div class="row">
   <div class="col-12">
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center">
-        <h4 class="card-title mb-0">Talep Uygulamaları</h4>
-        <button class="btn btn-primary btn-sm" (click)="openCreate()">+ Yeni Uygulama</button>
+        <h4 class="card-title mb-0">{{ 'Talep Uygulamaları' | t }}</h4>
+        <button class="btn btn-primary btn-sm" (click)="openCreate()">+ {{ 'Yeni Uygulama' | t }}</button>
       </div>
 
       <div class="card-body">
         @if (loading) {
           <div class="text-center py-4">
             <div class="spinner-border text-primary" role="status"></div>
-            <p class="mt-2 text-muted">Yükleniyor...</p>
+            <p class="mt-2 text-muted">{{ 'Yükleniyor...' | t }}</p>
           </div>
         } @else {
           <div class="d-flex mb-3 gap-2">
             <input
               type="text"
               class="form-control form-control-sm w-auto"
-              placeholder="Uygulama ara..."
+              [placeholder]="'Uygulama ara...' | t"
               [(ngModel)]="searchTerm"
               (ngModelChange)="onSearchChange()"
             >
@@ -29,11 +29,11 @@
             <table class="table table-centered table-hover mb-0">
               <thead class="table-light">
                 <tr>
-                  <th class="actions-col">İşlemler</th>
-                  <th>Uygulama Adı</th>
-                  <th>Açıklama</th>
-                  <th>Foto URL</th>
-                  <th>Durum</th>
+                  <th class="actions-col">{{ 'İşlemler' | t }}</th>
+                  <th>{{ 'Uygulama Adı' | t }}</th>
+                  <th>{{ 'Açıklama' | t }}</th>
+                  <th>{{ 'Foto URL' | t }}</th>
+                  <th>{{ 'Durum' | t }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -42,11 +42,11 @@
                     <td class="actions-col">
                       <app-row-actions>
                         <button type="button" class="dropdown-item" (click)="openEdit(item)">
-                          <i class="fa-regular fa-pen-to-square me-2 text-muted"></i>Düzenle
+                          <i class="fa-regular fa-pen-to-square me-2 text-muted"></i>{{ 'Düzenle' | t }}
                         </button>
                         <div class="dropdown-divider"></div>
                         <button type="button" class="dropdown-item text-danger" (click)="deleteItem(item)">
-                          <i class="fa-regular fa-trash-can me-2"></i>Sil
+                          <i class="fa-regular fa-trash-can me-2"></i>{{ 'Sil' | t }}
                         </button>
                       </app-row-actions>
                     </td>
@@ -63,15 +63,15 @@
                     </td>
                     <td>
                       @if (item.isBlocked) {
-                        <span class="badge bg-danger-subtle text-danger">Pasif</span>
+                        <span class="badge bg-danger-subtle text-danger">{{ 'Pasif' | t }}</span>
                       } @else {
-                        <span class="badge bg-success-subtle text-success">Aktif</span>
+                        <span class="badge bg-success-subtle text-success">{{ 'Aktif' | t }}</span>
                       }
                     </td>
                   </tr>
                 } @empty {
                   <tr>
-                    <td colspan="5" class="text-center text-muted">Kayıt bulunamadı.</td>
+                    <td colspan="5" class="text-center text-muted">{{ 'Kayıt bulunamadı.' | t }}</td>
                   </tr>
                 }
               </tbody>
@@ -80,12 +80,12 @@
 
           <div class="d-flex justify-content-between align-items-center mt-2">
             <div class="small text-muted">
-              Toplam: {{ totalCount }} kayıt | Sayfa {{ currentPage }} / {{ totalPages }}
+              {{ 'Toplam: {count} kayıt | Sayfa {page} / {pages}' | t: { count: totalCount, page: currentPage, pages: totalPages } }}
             </div>
             <nav>
               <ul class="pagination pagination-sm mb-0">
                 <li class="page-item" [class.disabled]="currentPage === 1">
-                  <button class="page-link" (click)="setPage(1)" [disabled]="currentPage === 1" title="İlk Sayfa">&laquo;&laquo;</button>
+                  <button class="page-link" (click)="setPage(1)" [disabled]="currentPage === 1" [title]="'İlk Sayfa' | t">&laquo;&laquo;</button>
                 </li>
                 <li class="page-item" [class.disabled]="currentPage === 1">
                   <button class="page-link" (click)="setPage(currentPage - 1)" [disabled]="currentPage === 1">&laquo;</button>
@@ -99,7 +99,7 @@
                   <button class="page-link" (click)="setPage(currentPage + 1)" [disabled]="currentPage === totalPages">&raquo;</button>
                 </li>
                 <li class="page-item" [class.disabled]="currentPage === totalPages">
-                  <button class="page-link" (click)="setPage(totalPages)" [disabled]="currentPage === totalPages" title="Son Sayfa">&raquo;&raquo;</button>
+                  <button class="page-link" (click)="setPage(totalPages)" [disabled]="currentPage === totalPages" [title]="'Son Sayfa' | t">&raquo;&raquo;</button>
                 </li>
               </ul>
             </nav>
@@ -115,21 +115,21 @@
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title">{{ editMode ? 'Uygulama Düzenle' : 'Yeni Uygulama' }}</h5>
+          <h5 class="modal-title">{{ editMode ? ('Uygulama Düzenle' | t) : ('Yeni Uygulama' | t) }}</h5>
           <button type="button" class="btn-close" (click)="closeModal()"></button>
         </div>
         <div class="modal-body">
           <form>
             <div class="mb-3">
-              <label class="form-label">Uygulama Adı</label>
+              <label class="form-label">{{ 'Uygulama Adı' | t }}</label>
               <input type="text" class="form-control" [(ngModel)]="form.applicationName" name="applicationName" required>
             </div>
             <div class="mb-3">
-              <label class="form-label">Açıklama</label>
+              <label class="form-label">{{ 'Açıklama' | t }}</label>
               <textarea class="form-control" [(ngModel)]="form.description" name="description" rows="3" required></textarea>
             </div>
             <div class="mb-3">
-              <label class="form-label">Foto URL</label>
+              <label class="form-label">{{ 'Foto URL' | t }}</label>
               <input type="url" class="form-control" [(ngModel)]="form.photoUrl" name="photoUrl" placeholder="https://...">
             </div>
 
@@ -137,15 +137,15 @@
               <div class="mb-3">
                 <div class="form-check form-switch">
                   <input class="form-check-input" type="checkbox" [(ngModel)]="form.isBlocked" name="isBlocked" id="isBlockedSwitch">
-                  <label class="form-check-label" for="isBlockedSwitch">Pasif (Engelli)</label>
+                  <label class="form-check-label" for="isBlockedSwitch">{{ 'Pasif (Engelli)' | t }}</label>
                 </div>
               </div>
             }
           </form>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-light" (click)="closeModal()">İptal</button>
-          <button type="button" class="btn btn-primary" (click)="save()">{{ editMode ? 'Güncelle' : 'Kaydet' }}</button>
+          <button type="button" class="btn btn-light" (click)="closeModal()">{{ 'İptal' | t }}</button>
+          <button type="button" class="btn btn-primary" (click)="save()">{{ editMode ? ('Güncelle' | t) : ('Kaydet' | t) }}</button>
         </div>
       </div>
     </div>
@@ -154,9 +154,9 @@
 
 @if (pendingDelete) {
     <app-confirm-modal
-        title="Uygulamayı Sil"
-        [message]="'“' + (pendingDelete.applicationName ?? '') + '” uygulaması silinecek. Bu işlem geri alınamaz.'"
-        confirmText="Uygulamayı Sil"
+        [title]="'Uygulamayı Sil' | t"
+        [message]="'“{name}” uygulaması silinecek. Bu işlem geri alınamaz.' | t: { name: pendingDelete.applicationName ?? '' }"
+        [confirmText]="'Uygulamayı Sil' | t"
         [danger]="true"
         [busy]="deleting"
         (confirmed)="confirmDelete()"

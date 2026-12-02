@@ -2,8 +2,8 @@
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">{{ isEdit ? 'İletişim Bilgisini Düzenle' : 'İletişim Bilgisi Ekle' }}</h5>
-                <button type="button" class="btn-close" aria-label="Kapat" [disabled]="saving" (click)="cancel()"></button>
+                <h5 class="modal-title">{{ (isEdit ? 'İletişim Bilgisini Düzenle' : 'İletişim Bilgisi Ekle') | t }}</h5>
+                <button type="button" class="btn-close" [attr.aria-label]="'Kapat' | t" [disabled]="saving" (click)="cancel()"></button>
             </div>
             <div class="modal-body">
                 @if (error) {
@@ -13,41 +13,41 @@
                 }
                 <form id="companyContactForm" (ngSubmit)="save()">
                     <div class="mb-3">
-                        <label class="form-label" [attr.for]="showCompanySelect ? 'ccCompany' : null">Şirket</label>
+                        <label class="form-label" [attr.for]="showCompanySelect ? 'ccCompany' : null">{{ 'Şirket' | t }}</label>
                         @if (showCompanySelect) {
                             <select id="ccCompany" class="form-select" name="companyId" [(ngModel)]="selectedCompanyId">
-                                <option value="">Şirket seçiniz...</option>
+                                <option value="">{{ 'Şirket seçiniz...' | t }}</option>
                                 @for (company of companies; track company.id) {
                                     <option [value]="company.id">{{ company.name }}</option>
                                 }
                             </select>
                             @if (!selectedCompanyId) {
-                                <div class="form-text">Şirket seçiniz.</div>
+                                <div class="form-text">{{ 'Şirket seçiniz.' | t }}</div>
                             }
                         } @else {
                             <div class="form-control-plaintext fw-medium text-break py-0">{{ fixedCompanyName || '-' }}</div>
                             @if (isEdit) {
-                                <div class="form-text">Kaydın şirketi değiştirilemez; yanlış şirkete girildiyse silip doğru şirkete ekleyin.</div>
+                                <div class="form-text">{{ 'Kaydın şirketi değiştirilemez; yanlış şirkete girildiyse silip doğru şirkete ekleyin.' | t }}</div>
                             }
                         }
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label" for="ccType">İletişim Tipi</label>
+                        <label class="form-label" for="ccType">{{ 'İletişim Tipi' | t }}</label>
                         <select id="ccType" class="form-select" name="contactTypeId" [(ngModel)]="contactTypeId" [disabled]="!typeOptions.length">
                             @for (type of typeOptions; track type.id) {
-                                <option [value]="type.id">{{ type.name }}{{ type.isBlocked ? ' (pasif)' : '' }}</option>
+                                <option [value]="type.id">{{ type.name }}{{ type.isBlocked ? (' (pasif)' | t) : '' }}</option>
                             }
                         </select>
                         @if (!typeOptions.length) {
-                            <div class="form-text text-danger">{{ emptyTypesText }}</div>
+                            <div class="form-text text-danger">{{ emptyTypesText | t }}</div>
                         }
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label" for="ccValue">Bilgi</label>
+                        <label class="form-label" for="ccValue">{{ 'Bilgi' | t }}</label>
                         <input id="ccValue" type="text" class="form-control" name="value" autocomplete="off"
-                               placeholder="Örn. 123 456 789 ya da 0555 555 55 55"
+                               [placeholder]="'Örn. 123 456 789 ya da 0555 555 55 55' | t"
                                [(ngModel)]="value" [class.is-invalid]="value.length > 0 && !!valueError">
                         @if (valueError) {
                             <div class="form-text" [class.text-danger]="value.length > 0">{{ valueError }}</div>
@@ -55,9 +55,9 @@
                     </div>
 
                     <div class="mb-0">
-                        <label class="form-label" for="ccDescription">Not <span class="text-muted fw-normal">(isteğe bağlı)</span></label>
+                        <label class="form-label" for="ccDescription">{{ 'Not' | t }} <span class="text-muted fw-normal">{{ '(isteğe bağlı)' | t }}</span></label>
                         <input id="ccDescription" type="text" class="form-control" name="description" autocomplete="off"
-                               placeholder="Örn. Muhasebe bilgisayarı, Ahmet Bey'in numarası"
+                               [placeholder]="'Örn. Muhasebe bilgisayarı, Ahmet Bey\'in numarası' | t"
                                [(ngModel)]="description" [class.is-invalid]="!!descriptionError">
                         @if (descriptionError) {
                             <div class="form-text text-danger">{{ descriptionError }}</div>
@@ -66,12 +66,12 @@
                 </form>
             </div>
             <div class="modal-footer flex-wrap">
-                <button type="button" class="btn btn-light" [disabled]="saving" (click)="cancel()">Vazgeç</button>
+                <button type="button" class="btn btn-light" [disabled]="saving" (click)="cancel()">{{ 'Vazgeç' | t }}</button>
                 <button type="submit" form="companyContactForm" class="btn btn-primary" [disabled]="!canSave">
                     @if (saving) {
-                        <span class="spinner-border spinner-border-sm me-1" role="status"></span>Kaydediliyor...
+                        <span class="spinner-border spinner-border-sm me-1" role="status"></span>{{ 'Kaydediliyor...' | t }}
                     } @else {
-                        {{ isEdit ? 'Güncelle' : 'Ekle' }}
+                        {{ (isEdit ? 'Güncelle' : 'Ekle') | t }}
                     }
                 </button>
             </div>

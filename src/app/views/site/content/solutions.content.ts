@@ -1,7 +1,7 @@
-import { appName } from '@/app/constants';
 import { SolutionPage } from '@core/models/site/site.models';
 
 // Kullanım alanı sayfaları. Örnek akışlar temsilidir; gerçek müşteri adı, rakam ya da yorum yazılmaz.
+// Metinler Türkçe anahtardır, gösterildiği yerde çevrilir; ürün adı `{app}` yazılır (bkz. site-text.ts).
 
 export const SOLUTIONS: SolutionPage[] = [
   {
@@ -179,7 +179,7 @@ export const SOLUTIONS: SolutionPage[] = [
     faq: [
       {
         question: 'Son kullanıcıların (alışveriş yapanların) sorularını yönetebilir miyim?',
-        answer: `Hayır. ${appName} şirket müşterileriniz (mağazalar, markalar) için tasarlandı. Alışveriş yapan son kullanıcılarla WhatsApp ya da canlı destek üzerinden konuşmak için çok kanallı bir platform daha uygundur.`,
+        answer: 'Hayır. {app} şirket müşterileriniz (mağazalar, markalar) için tasarlandı. Alışveriş yapan son kullanıcılarla WhatsApp ya da canlı destek üzerinden konuşmak için çok kanallı bir platform daha uygundur.',
       },
       {
         question: 'Pazaryeri ya da e-ticaret altyapısı entegrasyonu var mı?',

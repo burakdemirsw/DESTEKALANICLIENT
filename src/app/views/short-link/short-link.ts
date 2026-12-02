@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { UserRequestLinksService } from '@core/services/user-request-links.service';
 import { isRequestShortCode } from '@/app/utils/request-short-link';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 type ShortLinkState = 'loading' | 'not-found' | 'error';
 
@@ -10,7 +11,7 @@ type ShortLinkState = 'loading' | 'not-found' | 'error';
 // göremiyorsa ikisi ayırt edilmeden "bulunamadı" yazılır.
 @Component({
     selector: 'app-short-link',
-    imports: [RouterLink],
+    imports: [RouterLink, TranslatePipe],
     templateUrl: './short-link.html',
     styleUrl: './short-link.scss',
 })

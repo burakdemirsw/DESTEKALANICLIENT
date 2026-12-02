@@ -7,6 +7,7 @@ import { RequestReportData } from '@core/models/support-report/support-report.mo
 import { UserRequestResponse } from '@core/models/user-request/user-request.models';
 import { ReportFilterValue } from '@app/components/report-filters/report-filters';
 import { REQUEST_LIST_ALL_STATUSES } from '@/app/utils/support-request.utils';
+import { t } from '@core/i18n/translate';
 import { formatReportDate, previousReportRange, ReportDateRange } from '@/app/utils/report-period';
 import {
     ComparedGroup,
@@ -161,12 +162,14 @@ export abstract class RequestReportPage {
     }
 
     changeTitle(previousOpened: number | null): string {
-        return previousOpened === null ? '' : `Önceki dönem (${this.previousText}): ${previousOpened} talep`;
+        return previousOpened === null
+            ? ''
+            : t('Önceki dönem ({range}): {value}', { range: this.previousText, value: t('{count} talep', { count: previousOpened }) });
     }
 
     // Excel'de karşılaştırma kolonları (karşılaştırma kapalıysa boş)
     protected get changeCsvHeaders(): string[] {
-        return this.comparing ? ['Önceki Dönem Açılan', 'Değişim'] : [];
+        return this.comparing ? [t('Önceki Dönem Açılan'), t('Değişim')] : [];
     }
 
     protected changeCsvCells(previousOpened: number | null, change: ReportDelta | null): (string | number)[] {

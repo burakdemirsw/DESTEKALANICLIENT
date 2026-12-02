@@ -7,8 +7,10 @@ import {
 } from '@core/models/user-request/user-request-reminder.models';
 import { describeHttpError } from '@/app/utils/feedback';
 import { formatDateTime, toTime } from '@/app/utils/support-request.utils';
+import { t } from '@core/i18n/translate';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
-// Tür ve gönderim durumu etiketleri; yeni değer eklenince yalnız bu tablolara eklenir
+// Tür ve gönderim durumu etiketleri (satır kurulurken çevrilir); yeni değer eklenince yalnız bu tablolara eklenir
 const KIND_INFO: Record<string, { label: string; icon: string }> = {
     Reminder: { label: 'Yanıt hatırlatması', icon: 'fa-regular fa-bell' },
     AutoClosed: { label: 'Otomatik tamamlandı bildirimi', icon: 'fa-regular fa-circle-check' },
@@ -39,7 +41,7 @@ interface ReminderRow {
 // Durumda hatırlatma kapalıysa ve hiç kayıt yoksa panel gösterilmez.
 @Component({
     selector: 'app-request-reminders-panel',
-    imports: [RouterModule],
+    imports: [RouterModule, TranslatePipe],
     templateUrl: './request-reminders-panel.html',
     styleUrl: './request-reminders-panel.scss',
 })
@@ -72,8 +74,9 @@ export class RequestRemindersPanel implements OnChanges {
         const reminderDays = this.data?.reminderAfterDays;
         if (!reminderDays) return '';
         const closeDays = this.data?.autoCloseAfterDays;
-        const closeText = closeDays ? `, ${closeDays} gün sonra tamamlanır` : '';
-        return `${reminderDays} gün yanıt gelmezse hatırlatılır${closeText}`;
+        return closeDays
+            ? t('{reminderDays} gün yanıt gelmezse hatırlatılır, {closeDays} gün sonra tamamlanır', { reminderDays, closeDays })
+            : t('{reminderDays} gün yanıt gelmezse hatırlatılır', { reminderDays });
     }
 
     // Yanıt gelmezse sıradaki işlem; tarih geçtiyse arka plan işi kısa süre içinde yapar (15 dakikada bir çalışır)
@@ -81,14 +84,14 @@ export class RequestRemindersPanel implements OnChanges {
         const nextReminder = this.data?.nextReminderDate;
         if (nextReminder) {
             return this.isPast(nextReminder)
-                ? 'Yanıt gelmediği için hatırlatma kısa süre içinde gidecek.'
-                : `Yanıt gelmezse ${formatDateTime(nextReminder)} tarihinde hatırlatma gidecek.`;
+                ? t('Yanıt gelmediği için hatırlatma kısa süre içinde gidecek.')
+                : t('Yanıt gelmezse {date} tarihinde hatırlatma gidecek.', { date: formatDateTime(nextReminder) });
         }
         const autoClose = this.data?.plannedAutoCloseDate;
         if (autoClose) {
             return this.isPast(autoClose)
-                ? 'Yanıt gelmediği için talep kısa süre içinde otomatik tamamlanacak.'
-                : `Yanıt gelmezse talep ${formatDateTime(autoClose)} tarihinde otomatik tamamlanacak.`;
+                ? t('Yanıt gelmediği için talep kısa süre içinde otomatik tamamlanacak.')
+                : t('Yanıt gelmezse talep {date} tarihinde otomatik tamamlanacak.', { date: formatDateTime(autoClose) });
         }
         return '';
     }
@@ -108,23 +111,25 @@ export class RequestRemindersPanel implements OnChanges {
             this.rows = [];
             // Uç henüz yayınlanmamışsa (eski API) panel sessizce gizlenir
             const status = (err as { status?: number } | null)?.status;
-            this.loadError = status === 404 ? '' : describeHttpError(err) || 'Hatırlatmalar yüklenemedi.';
+            this.loadError = status === 404 ? '' : describeHttpError(err) || t('Hatırlatmalar yüklenemedi.');
         } finally {
             if (version === this.loadVersion) this.loading = false;
         }
     }
 
     private toRow(item: UserRequestReminderResponse): ReminderRow {
-        const kind = KIND_INFO[item.kind] ?? { label: item.kind, icon: 'fa-regular fa-envelope' };
+        const kindInfo = KIND_INFO[item.kind];
+        const kind = kindInfo ? { label: t(kindInfo.label), icon: kindInfo.icon } : { label: item.kind, icon: 'fa-regular fa-envelope' };
         const recipient = [item.recipientName?.trim(), item.recipientEmail?.trim()].filter(Boolean).join(' · ');
-        const delivery = DELIVERY_LABELS[item.deliveryStatus] ?? item.deliveryStatus;
+        const deliveryLabel = DELIVERY_LABELS[item.deliveryStatus];
+        const delivery = deliveryLabel ? t(deliveryLabel) : item.deliveryStatus;
         return {
             id: item.id,
             label: kind.label,
             icon: kind.icon,
             date: formatDateTime(item.createdDate),
             recipient,
-            autoCloseNote: item.autoCloseDate ? `Yazılan otomatik tamamlanma tarihi: ${formatDateTime(item.autoCloseDate)}` : '',
+            autoCloseNote: item.autoCloseDate ? t('Yazılan otomatik tamamlanma tarihi: {date}', { date: formatDateTime(item.autoCloseDate) }) : '',
             delivery: item.deliveryStatus === 'sent' && item.sentDate ? `${delivery} (${formatDateTime(item.sentDate)})` : delivery,
             failed: item.deliveryStatus === 'failed',
             error: item.deliveryError?.trim() || '',

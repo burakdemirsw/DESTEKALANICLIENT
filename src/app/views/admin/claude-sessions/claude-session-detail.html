@@ -1,38 +1,38 @@
 @if (loading && !session) {
     <div class="text-center py-5">
         <div class="spinner-border text-primary" role="status"></div>
-        <p class="mt-2 text-muted">Yükleniyor...</p>
+        <p class="mt-2 text-muted">{{ 'Yükleniyor...' | t }}</p>
     </div>
 } @else if (loadError && !session) {
     <div class="alert alert-danger d-flex flex-wrap align-items-center gap-2" role="alert">
         <i class="fa-solid fa-circle-exclamation"></i>
         <span class="flex-grow-1">{{ loadError }}</span>
-        <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Tekrar Dene</button>
-        <a class="btn btn-sm btn-light" routerLink="/admin/claude-sessions">Oturumlara Dön</a>
+        <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">{{ 'Tekrar Dene' | t }}</button>
+        <a class="btn btn-sm btn-light" routerLink="/admin/claude-sessions">{{ 'Oturumlara Dön' | t }}</a>
     </div>
 } @else if (session) {
     <div class="claude-chat card">
         <div class="claude-chat-head">
             <div class="claude-chat-title">
-                <a class="btn btn-light btn-sm" routerLink="/admin/claude-sessions" title="Claude Oturumları" aria-label="Claude Oturumları">
+                <a class="btn btn-light btn-sm" routerLink="/admin/claude-sessions" [title]="'Claude Oturumları' | t" [attr.aria-label]="'Claude Oturumları' | t">
                     <i class="fa-solid fa-arrow-left"></i>
                 </a>
                 <div class="claude-chat-title-text">
                     <h4 class="mb-0 text-break">{{ session.title }}</h4>
                     <div class="small text-muted d-flex flex-wrap column-gap-3">
                         @if (session.userRequestId && session.requestNo) {
-                            <a [routerLink]="['/admin/user-requests', session.userRequestId]">Talep {{ session.requestNo }}</a>
+                            <a [routerLink]="['/admin/user-requests', session.userRequestId]">{{ 'Talep {no}' | t: { no: session.requestNo } }}</a>
                         }
                         <span>{{ projectName }}</span>
                         <span>
                             <span class="claude-dot" [class.claude-dot-on]="session.status === 'running'"
                                   [class.claude-dot-wait]="session.status === 'waiting'"></span>
-                            {{ statusText[session.status] }}
+                            {{ statusText[session.status] | t }}
                         </span>
                         @if (workerOnline !== null) {
                             <span>
                                 <span class="claude-dot" [class.claude-dot-on]="workerOnline"></span>
-                                Bilgisayar {{ workerOnline ? 'çevrimiçi' : 'çevrimdışı' }}
+                                {{ workerOnline ? ('Bilgisayar çevrimiçi' | t) : ('Bilgisayar çevrimdışı' | t) }}
                             </span>
                         }
                     </div>
@@ -40,7 +40,7 @@
             </div>
             <div class="claude-chat-settings">
                 <label>
-                    <span>Model</span>
+                    <span>{{ 'Model' | t }}</span>
                     <select class="form-select form-select-sm" [(ngModel)]="model" (ngModelChange)="changeModel()" [disabled]="settingsSaving">
                         @for (item of modelOptions; track item.id) {
                             <option [value]="item.id">{{ item.name }}</option>
@@ -48,24 +48,24 @@
                     </select>
                 </label>
                 <label>
-                    <span>Çaba</span>
+                    <span>{{ 'Çaba' | t }}</span>
                     <select class="form-select form-select-sm" [(ngModel)]="effort" (ngModelChange)="changeEffort()"
-                            [disabled]="settingsSaving || !isIdle" [title]="isIdle ? '' : 'Çaba, Claude beklerken değiştirilir'">
+                            [disabled]="settingsSaving || !isIdle" [title]="isIdle ? '' : ('Çaba, Claude beklerken değiştirilir' | t)">
                         @for (option of effortOptions; track option.value) {
-                            <option [value]="option.value">{{ option.label }}</option>
+                            <option [value]="option.value">{{ option.label | t }}</option>
                         }
                     </select>
                 </label>
                 <label>
-                    <span>Mod</span>
+                    <span>{{ 'Mod' | t }}</span>
                     <select class="form-select form-select-sm" [(ngModel)]="mode" (ngModelChange)="changeMode()" [disabled]="settingsSaving">
                         @for (option of modeOptions; track option.value) {
-                            <option [value]="option.value">{{ option.label }}</option>
+                            <option [value]="option.value">{{ option.label | t }}</option>
                         }
                     </select>
                 </label>
                 <button type="button" class="btn btn-outline-danger btn-sm" [disabled]="isIdle || stopping" (click)="stop()">
-                    <i class="fa-solid fa-stop me-1"></i>Durdur
+                    <i class="fa-solid fa-stop me-1"></i>{{ 'Durdur' | t }}
                 </button>
             </div>
         </div>
@@ -73,7 +73,7 @@
         @if (workerOnline === false) {
             <div class="warning-note claude-chat-banner" role="alert">
                 <i class="fa-solid fa-circle-exclamation"></i>
-                <span>Claude'un çalıştığı bilgisayar çevrimdışı. Yazdığınız mesajlar bilgisayarda köprü programı açılınca işlenir.</span>
+                <span>{{ 'Claude\'un çalıştığı bilgisayar çevrimdışı. Yazdığınız mesajlar bilgisayarda köprü programı açılınca işlenir.' | t }}</span>
             </div>
         }
 
@@ -82,13 +82,13 @@
                 @switch (item.type) {
                     @case ('user') {
                         <div class="claude-msg claude-msg-user">
-                            <div class="claude-msg-who">Siz</div>
+                            <div class="claude-msg-who">{{ 'Siz' | t }}</div>
                             <div class="claude-bubble">{{ item.text }}</div>
                         </div>
                     }
                     @case ('assistant') {
                         <div class="claude-msg">
-                            <div class="claude-msg-who">{{ item.sub ? 'Claude (alt görev)' : 'Claude' }}</div>
+                            <div class="claude-msg-who">{{ item.sub ? ('Claude (alt görev)' | t) : 'Claude' }}</div>
                             <div class="claude-bubble">
                                 @for (segment of item.segments; track $index) {
                                     @if (segment.code) {
@@ -107,9 +107,9 @@
                                 <span class="claude-tool-target" [title]="item.target ?? ''">{{ item.target }}</span>
                                 <span class="claude-tool-state">
                                     @switch (item.state) {
-                                        @case ('done') { Tamam }
-                                        @case ('error') { Hata }
-                                        @case ('interrupted') { Kesildi }
+                                        @case ('done') { {{ 'Tamam' | t }} }
+                                        @case ('error') { {{ 'Hata' | t }} }
+                                        @case ('interrupted') { {{ 'Kesildi' | t }} }
                                         @default { … }
                                     }
                                 </span>
@@ -133,7 +133,7 @@
                                          [class.claude-code-added]="section.tone === 'added'">{{ section.text }}</pre>
                                 }
                                 @if (item.result) {
-                                    <div class="claude-label">Sonuç</div>
+                                    <div class="claude-label">{{ 'Sonuç' | t }}</div>
                                     <pre class="claude-code">{{ item.result }}</pre>
                                 }
                             </div>
@@ -143,9 +143,9 @@
                         <div class="claude-permission" [class.claude-permission-answered]="item.answer" [attr.role]="item.answer ? null : 'alert'">
                             <h5>
                                 @if (item.isPlan) {
-                                    Claude planı uygulamak için onay istiyor
+                                    {{ 'Claude planı uygulamak için onay istiyor' | t }}
                                 } @else {
-                                    İzin: {{ item.label }}
+                                    {{ 'İzin: {label}' | t: { label: item.label } }}
                                 }
                             </h5>
                             @if (item.target && !item.isPlan) {
@@ -166,17 +166,17 @@
                                 @if (item.answer) {
                                     <span class="small text-muted">
                                         @switch (item.answer) {
-                                            @case ('allow') { İzin verildi }
-                                            @case ('expired') { Geçersiz: Claude bu isteği beklemiyor (iş kesildi). Devam etmesi için mesaj yazın. }
-                                            @default { Reddedildi }
+                                            @case ('allow') { {{ 'İzin verildi' | t }} }
+                                            @case ('expired') { {{ 'Geçersiz: Claude bu isteği beklemiyor (iş kesildi). Devam etmesi için mesaj yazın.' | t }} }
+                                            @default { {{ 'Reddedildi' | t }} }
                                         }
                                     </span>
                                 } @else {
                                     <button type="button" class="btn btn-primary btn-sm" [disabled]="item.busy" (click)="answer(item, 'allow')">
-                                        {{ item.isPlan ? 'Onayla, uygula' : 'İzin Ver' }}
+                                        {{ item.isPlan ? ('Onayla, uygula' | t) : ('İzin Ver' | t) }}
                                     </button>
                                     <button type="button" class="btn btn-outline-danger btn-sm" [disabled]="item.busy" (click)="answer(item, 'deny')">
-                                        Reddet
+                                        {{ 'Reddet' | t }}
                                     </button>
                                 }
                             </div>
@@ -194,7 +194,7 @@
                     }
                 }
             } @empty {
-                <div class="claude-note">Henüz olay yok.</div>
+                <div class="claude-note">{{ 'Henüz olay yok.' | t }}</div>
             }
 
             @if (liveSegments.length) {
@@ -211,23 +211,23 @@
                     </div>
                 </div>
             } @else if (session.status === 'running') {
-                <div class="claude-note"><span class="spinner-border spinner-border-sm me-2" role="status"></span>Claude çalışıyor…</div>
+                <div class="claude-note"><span class="spinner-border spinner-border-sm me-2" role="status"></span>{{ 'Claude çalışıyor…' | t }}</div>
             }
         </div>
 
         <div class="claude-composer">
-            <textarea class="form-control" rows="2" placeholder="Mesaj yazın (Enter gönderir, Shift+Enter alt satır)"
+            <textarea class="form-control" rows="2" [placeholder]="'Mesaj yazın (Enter gönderir, Shift+Enter alt satır)' | t"
                       [(ngModel)]="messageText" (keydown)="onComposerKeydown($event)"></textarea>
             <div class="claude-composer-row">
                 <button type="button" class="btn btn-primary" [disabled]="sending || !messageText.trim()" (click)="send()">
                     @if (sending) {
                         <span class="spinner-border spinner-border-sm me-1" role="status"></span>
                     }
-                    Gönder
+                    {{ 'Gönder' | t }}
                 </button>
                 <button type="button" class="btn btn-light" [disabled]="!isIdle || sending" (click)="solve()"
-                        title="Düzenleme moduna geçer ve öneriyi uygulatır; her adım yine onayınıza düşer">
-                    Çöz
+                        [title]="'Düzenleme moduna geçer ve öneriyi uygulatır; her adım yine onayınıza düşer' | t">
+                    {{ 'Çöz' | t }}
                 </button>
                 <span class="claude-composer-stats" [title]="rateInfo">{{ totals }}</span>
             </div>

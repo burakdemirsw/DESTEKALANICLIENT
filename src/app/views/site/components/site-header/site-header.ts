@@ -3,6 +3,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/ro
 import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import { appName } from '@/app/constants';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { AuthStateService } from '@core/services/auth-state.service';
 import { SITE_NAV, SITE_PRIMARY_CTA } from '../../content/site-nav.content';
 import { LanguageSwitcher } from '@app/components/language-switcher/language-switcher';
@@ -10,7 +11,7 @@ import { LanguageSwitcher } from '@app/components/language-switcher/language-swi
 /** Tanıtım sitesinin üst menüsü. Telefonda bağlantılar düğmeyle açılan panele iner. */
 @Component({
   selector: 'app-site-header',
-  imports: [RouterLink, RouterLinkActive, LanguageSwitcher],
+  imports: [RouterLink, RouterLinkActive, LanguageSwitcher, TranslatePipe],
   templateUrl: './site-header.html',
 })
 export class SiteHeader implements OnInit, OnDestroy {

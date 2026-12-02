@@ -79,6 +79,9 @@ import {
     RequestContactChoiceForm,
     toContactChoiceRequest,
 } from '@/app/utils/request-contact-method';
+import { appLocale } from '@core/i18n/language';
+import { t } from '@core/i18n/translate';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 type SortDirection = 'desc' | 'asc';
 
@@ -150,7 +153,7 @@ interface CreatePrefill {
     selector: 'app-user-requests-page',
     imports: [
         CommonModule, FormsModule, RouterModule, RowActions, ConfirmModal, RequestEditModal, RequestContactPicker, AttachmentTiles,
-        ImageAnnotator, RequestAreaQuickAdd, GuidedTourStart,
+        ImageAnnotator, RequestAreaQuickAdd, GuidedTourStart, TranslatePipe,
     ],
     templateUrl: './user-requests.html',
     styleUrl: './user-requests.scss',
@@ -345,9 +348,9 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         const url = requestShareUrl(window.location.origin, request.id, request.shortCode);
         try {
             await this.clipboardService.copyText(url);
-            this.toast('success', 'Talep bağlantısı kopyalandı.');
+            this.toast('success', t('Talep bağlantısı kopyalandı.'));
         } catch {
-            this.toast('error', 'Kopyalanamadı.');
+            this.toast('error', t('Kopyalanamadı.'));
         }
     }
 
@@ -362,10 +365,10 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         this.assigningId = request.id;
         try {
             await this.requestService.assign(request.id, this.currentUserId);
-            this.toast('success', 'Talep üstlenildi.');
+            this.toast('success', t('Talep üstlenildi.'));
             await this.loadRequests(true);
         } catch (err) {
-            this.toast('error', this.describeError(err) || 'Talep üstlenilemedi.');
+            this.toast('error', this.describeError(err) || t('Talep üstlenilemedi.'));
         } finally {
             this.assigningId = null;
         }
@@ -395,10 +398,10 @@ export class UserRequestsPage implements OnInit, OnDestroy {
     get pendingActionMessage(): string {
         const action = this.pendingAction;
         if (!action) return '';
-        const subject = action.request.subject || action.request.requestNo || 'Talep';
+        const subject = action.request.subject || action.request.requestNo || t('Talep');
         return action.kind === 'close'
-            ? `“${subject}” talebi kapatılacak ve durumu Tamamlandı olacak.`
-            : `“${subject}” talebi ve tüm mesajları kalıcı olarak silinecek. Bu işlem geri alınamaz.`;
+            ? t('“{subject}” talebi kapatılacak ve durumu Tamamlandı olacak.', { subject })
+            : t('“{subject}” talebi ve tüm mesajları kalıcı olarak silinecek. Bu işlem geri alınamaz.', { subject });
     }
 
     async confirmPendingAction(): Promise<void> {
@@ -409,15 +412,15 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         try {
             if (action.kind === 'close') {
                 await this.requestService.close(action.request.id);
-                this.toast('success', 'Talep kapatıldı.');
+                this.toast('success', t('Talep kapatıldı.'));
             } else {
                 await this.requestService.delete(action.request.id);
-                this.toast('success', 'Talep silindi.');
+                this.toast('success', t('Talep silindi.'));
             }
             this.pendingAction = null;
             await this.loadRequests(true);
         } catch (err) {
-            this.toast('error', this.describeError(err) || 'İşlem yapılamadı.');
+            this.toast('error', this.describeError(err) || t('İşlem yapılamadı.'));
         } finally {
             this.actionBusy = false;
         }
@@ -508,24 +511,24 @@ export class UserRequestsPage implements OnInit, OnDestroy {
     }
 
     private reportBulkStatus(statusName: string, changed: number, unchanged: number, failed: UserRequest[], error: unknown): void {
-        const unchangedText = unchanged ? `${unchanged} talep zaten bu durumdaydı.` : '';
+        const unchangedText = unchanged ? t('{count} talep zaten bu durumdaydı.', { count: unchanged }) : '';
         if (!failed.length) {
             this.toast(
                 'success',
-                changed ? `${changed} talebin durumu “${statusName}” yapıldı.` : 'Seçili talepler zaten bu durumdaydı.',
+                changed ? t('{count} talebin durumu “{status}” yapıldı.', { count: changed, status: statusName }) : t('Seçili talepler zaten bu durumdaydı.'),
                 changed ? unchangedText : '',
             );
             return;
         }
 
-        const failedNos = failed.map(item => item.requestNo || item.subject || 'Talep').join(', ');
+        const failedNos = failed.map(item => item.requestNo || item.subject || t('Talep')).join(', ');
         this.toast(
             changed || unchanged ? 'warning' : 'error',
-            `${failed.length} talebin durumu değiştirilemedi.`,
+            t('{count} talebin durumu değiştirilemedi.', { count: failed.length }),
             [
-                changed ? `${changed} talebin durumu “${statusName}” yapıldı.` : '',
+                changed ? t('{count} talebin durumu “{status}” yapıldı.', { count: changed, status: statusName }) : '',
                 unchangedText,
-                `Değiştirilemeyenler seçili bırakıldı: ${failedNos}.`,
+                t('Değiştirilemeyenler seçili bırakıldı: {list}.', { list: failedNos }),
                 this.describeError(error),
             ].filter(Boolean).join(' '),
         );
@@ -572,18 +575,18 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         this.showBulkMail = false;
         this.selectedIds = new Set(failed.map(item => item.id));
 
-        const noAddressText = noAddress ? `${noAddress} talebin sahibinin e-posta adresi olmadığı için gönderilemedi.` : '';
+        const noAddressText = noAddress ? t('{count} talebin sahibinin e-posta adresi olmadığı için gönderilemedi.', { count: noAddress }) : '';
         if (!failed.length) {
-            this.toast(sent ? 'success' : 'warning', sent ? `${sent} talep için bilgilendirme e-postası gönderildi.` : 'E-posta gönderilemedi.', noAddressText);
+            this.toast(sent ? 'success' : 'warning', sent ? t('{count} talep için bilgilendirme e-postası gönderildi.', { count: sent }) : t('E-posta gönderilemedi.'), noAddressText);
             return;
         }
         this.toast(
             sent ? 'warning' : 'error',
-            `${failed.length} talep için e-posta gönderilemedi.`,
+            t('{count} talep için e-posta gönderilemedi.', { count: failed.length }),
             [
-                sent ? `${sent} talep için gönderildi.` : '',
+                sent ? t('{count} talep için gönderildi.', { count: sent }) : '',
                 noAddressText,
-                `Gönderilemeyenler seçili bırakıldı: ${failed.map(item => item.requestNo || item.subject || 'Talep').join(', ')}.`,
+                t('Gönderilemeyenler seçili bırakıldı: {list}.', { list: failed.map(item => item.requestNo || item.subject || t('Talep')).join(', ') }),
                 this.describeError(firstError),
             ].filter(Boolean).join(' '),
         );
@@ -880,13 +883,14 @@ export class UserRequestsPage implements OnInit, OnDestroy {
                 UserRequestsPage.CSV_MAX_ROWS,
             );
             if (!items.length) {
-                this.toast('info', 'Aktarılacak talep yok.');
+                this.toast('info', t('Aktarılacak talep yok.'));
                 return;
             }
 
             downloadCsv(
-                `talepler-${csvDateStamp()}`,
-                ['Talep No', 'Konu', 'Uygulama', 'Hata Alanı', 'Kategori', 'Öncelik', 'Durum', 'Talep Sahibi', 'Atanan Kişi', 'Oluşturma', 'Kapanış'],
+                `${t('talepler')}-${csvDateStamp()}`,
+                ['Talep No', 'Konu', 'Uygulama', 'Hata Alanı', 'Kategori', 'Öncelik', 'Durum', 'Talep Sahibi', 'Atanan Kişi', 'Oluşturma', 'Kapanış']
+                    .map(header => t(header)),
                 items.map(item => [
                     item.requestNo,
                     item.subject,
@@ -902,10 +906,10 @@ export class UserRequestsPage implements OnInit, OnDestroy {
                 ]),
             );
             if (totalCount > items.length) {
-                this.toast('info', `İlk ${items.length} talep aktarıldı (toplam ${totalCount}).`);
+                this.toast('info', t('İlk {count} talep aktarıldı (toplam {total}).', { count: items.length, total: totalCount }));
             }
         } catch {
-            this.toast('error', 'Liste indirilemedi.');
+            this.toast('error', t('Liste indirilemedi.'));
         } finally {
             this.exporting = false;
         }
@@ -1060,7 +1064,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
                 applicationAreaId: '',
                 categoryId: prefill.applicationId ? (prefill.categoryId ?? '') : '',
                 subject: prefill.subject ?? '',
-                description: prefill.relatedRequestNo ? `İlgili talep: ${prefill.relatedRequestNo}\n\n` : '',
+                description: prefill.relatedRequestNo ? `${t('İlgili talep: {no}', { no: prefill.relatedRequestNo })}\n\n` : '',
                 pageUrl: '',
                 checklistItems: [],
             };
@@ -1251,15 +1255,15 @@ export class UserRequestsPage implements OnInit, OnDestroy {
     priorityLabel(priority: RequestPriorityResponse): string {
         const hours = priority.targetHours;
         if (!hours) return priority.name;
-        const target = hours % 24 === 0 ? `${hours / 24} gün` : `${hours} saat`;
-        return `${priority.name} (hedef ${target})`;
+        const target = hours % 24 === 0 ? t('{count} gün', { count: hours / 24 }) : t('{count} saat', { count: hours });
+        return t('{name} (hedef {target})', { name: priority.name, target });
     }
 
     // Listede sıradaki yanıtın kimden beklendiği (API son mesaj bilgisini göndermezse boş)
     waitingLabel(item: UserRequest): string {
         if (this.isClosed(item) || typeof item.lastMessageFromManager !== 'boolean') return '';
-        if (this.isAdmin) return item.lastMessageFromManager ? '' : 'Yanıt bekliyor';
-        return item.lastMessageFromManager ? 'Yanıtınız bekleniyor' : '';
+        if (this.isAdmin) return item.lastMessageFromManager ? '' : t('Yanıt bekliyor');
+        return item.lastMessageFromManager ? t('Yanıtınız bekleniyor') : '';
     }
 
     // Yeni talep formundaki uygulamalar: şirkete tanımlı (Şirket Talep Ayarları) ve aktif olanlar
@@ -1285,12 +1289,12 @@ export class UserRequestsPage implements OnInit, OnDestroy {
     // Konunun hata metni; hata yoksa ''. Bağlantı ve uzunluk uyarısı kaydetmeyi beklemeden, yazarken gösterilir.
     get subjectError(): string {
         if (requestSubjectHasLink(this.form.subject)) {
-            return 'Konuya bağlantı (web adresi) yazmayın. Bağlantıyı aşağıdaki "Sorunun Yaşandığı Sayfa" alanına yapıştırın, konuya yalnız sorunu yazın.';
+            return t('Konuya bağlantı (web adresi) yazmayın. Bağlantıyı aşağıdaki "Sorunun Yaşandığı Sayfa" alanına yapıştırın, konuya yalnız sorunu yazın.');
         }
         if (this.subjectLength > REQUEST_SUBJECT_MAX_LENGTH) {
-            return `Konu en çok ${REQUEST_SUBJECT_MAX_LENGTH} karakter olabilir; ayrıntıları açıklamaya yazın.`;
+            return t('Konu en çok {count} karakter olabilir; ayrıntıları açıklamaya yazın.', { count: REQUEST_SUBJECT_MAX_LENGTH });
         }
-        return this.saveAttempted && !this.subjectLength ? 'Konu zorunludur.' : '';
+        return this.saveAttempted && !this.subjectLength ? t('Konu zorunludur.') : '';
     }
 
     canSelectCategory(): boolean {
@@ -1440,7 +1444,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
 
     formatFileSize(bytes: number): string {
         if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-        return `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
+        return `${(bytes / (1024 * 1024)).toLocaleString(appLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MB`;
     }
 
     async save(): Promise<void> {
@@ -1479,9 +1483,9 @@ export class UserRequestsPage implements OnInit, OnDestroy {
 
             const notices = await this.createdNotices();
             if (failedFiles.length) {
-                this.toast('warning', `Talep açıldı ama şu dosyalar kaydedilemedi: ${failedFiles.join(', ')}. Detay sayfasından tekrar ekleyebilirsiniz.`, notices);
+                this.toast('warning', t('Talep açıldı ama şu dosyalar kaydedilemedi: {files}. Detay sayfasından tekrar ekleyebilirsiniz.', { files: failedFiles.join(', ') }), notices);
             } else {
-                this.toast('success', 'Talebiniz oluşturuldu.', notices);
+                this.toast('success', t('Talebiniz oluşturuldu.'), notices);
             }
 
             if (id) {
@@ -1490,7 +1494,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
                 await this.loadRequests(true);
             }
         } catch (err) {
-            this.toast('error', 'Talep oluşturulamadı. ' + this.describeError(err));
+            this.toast('error', t('Talep oluşturulamadı.') + ' ' + this.describeError(err));
         } finally {
             this.saving = false;
         }
@@ -1510,7 +1514,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
 
     private describeError(err: unknown): string {
         const httpError = err as { status?: number; error?: { message?: string; title?: string } } | null;
-        if (httpError?.status === 0) return 'Sunucuya bağlanılamadı.';
+        if (httpError?.status === 0) return t('Sunucuya bağlanılamadı.');
         return httpError?.error?.message || httpError?.error?.title || '';
     }
 }

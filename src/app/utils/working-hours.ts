@@ -2,38 +2,44 @@
 // saati) API'deki WorkingHoursPolicy'dedir; e-postadaki cümle de oradadır. Raporların mesai süresi hesabı
 // (workingMinutesBetween) API'dekinin aynısıdır.
 import { WorkingHourDay, WorkingHoursStatusResponse } from '@core/models/working-hour/working-hour.models';
+import { t } from '@core/i18n/translate';
 
-// .NET DayOfWeek sırasıyla (0 = Pazar)
+// .NET DayOfWeek sırasıyla (0 = Pazar). Modül yüklenirken dil belli olmadığı için ad gösterilirken çevrilir.
 const DAY_NAMES = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
 
 export function workingDayName(dayOfWeek: number): string {
-    return DAY_NAMES[dayOfWeek] ?? '';
+    const name = DAY_NAMES[dayOfWeek];
+    return name ? t(name) : '';
 }
 
 function isOutsideHours(status: WorkingHoursStatusResponse | null): status is WorkingHoursStatusResponse {
     return !!status && status.isDefined && !status.isWithinWorkingHours;
 }
 
-function firstWorkingTime(status: WorkingHoursStatusResponse): string {
-    return status.nextStartText ? `ilk çalışma saatimizde (${status.nextStartText})` : 'ilk çalışma saatimizde';
-}
+// Metinler bütün cümle olarak çevrilir: ilk çalışma saati biliniyorsa parantez içinde yazar ({time}).
 
 // Yeni talep formunun üstündeki not; mesai içindeyse ya da mesai tanımlı değilse boş
 export function outsideHoursFormNotice(status: WorkingHoursStatusResponse | null): string {
     if (!isOutsideHours(status)) return '';
-    return `Şu an mesai saatlerimiz dışındayız. Talebinizi şimdi açabilirsiniz; ${firstWorkingTime(status)} ilgilenilecektir.`;
+    return status.nextStartText
+        ? t('Şu an mesai saatlerimiz dışındayız. Talebinizi şimdi açabilirsiniz; ilk çalışma saatimizde ({time}) ilgilenilecektir.', { time: status.nextStartText })
+        : t('Şu an mesai saatlerimiz dışındayız. Talebinizi şimdi açabilirsiniz; ilk çalışma saatimizde ilgilenilecektir.');
 }
 
 // Talep detayının üstündeki not (açık talepte); mesai içindeyse ya da mesai tanımlı değilse boş
 export function outsideHoursDetailNotice(status: WorkingHoursStatusResponse | null): string {
     if (!isOutsideHours(status)) return '';
-    return `Şu an mesai saatlerimiz dışındayız. Talebinizle ve mesajlarınızla ${firstWorkingTime(status)} ilgilenilecektir.`;
+    return status.nextStartText
+        ? t('Şu an mesai saatlerimiz dışındayız. Talebinizle ve mesajlarınızla ilk çalışma saatimizde ({time}) ilgilenilecektir.', { time: status.nextStartText })
+        : t('Şu an mesai saatlerimiz dışındayız. Talebinizle ve mesajlarınızla ilk çalışma saatimizde ilgilenilecektir.');
 }
 
 // Talep açıldıktan sonraki bilgi; mesai içindeyse ya da mesai tanımlı değilse boş
 export function outsideHoursCreatedNotice(status: WorkingHoursStatusResponse | null): string {
     if (!isOutsideHours(status)) return '';
-    return `Mesai saatlerimiz dışında olduğu için talebinizle ${firstWorkingTime(status)} ilgilenilecektir.`;
+    return status.nextStartText
+        ? t('Mesai saatlerimiz dışında olduğu için talebinizle ilk çalışma saatimizde ({time}) ilgilenilecektir.', { time: status.nextStartText })
+        : t('Mesai saatlerimiz dışında olduğu için talebinizle ilk çalışma saatimizde ilgilenilecektir.');
 }
 
 // Raporlar için: verilen an mesai içinde mi (API'deki kuralla aynı: o gün açık, başlangıç dahil, bitiş dahil değil).

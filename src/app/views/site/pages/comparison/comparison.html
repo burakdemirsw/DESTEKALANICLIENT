@@ -1,9 +1,9 @@
 @if (comparison; as page) {
-  <app-site-page-head eyebrow="Karşılaştırma" [title]="page.title" [lead]="page.lead">
-    <nav class="s-crumbs" aria-label="Sayfa yolu">
-      <a routerLink="/home">Anasayfa</a>
-      <a routerLink="/karsilastirma">Karşılaştırma</a>
-      <span>{{ page.name }}</span>
+  <app-site-page-head [eyebrow]="'Karşılaştırma' | t" [title]="page.title | t" [lead]="page.lead | t: textParams">
+    <nav class="s-crumbs" [attr.aria-label]="'Sayfa yolu' | t">
+      <a routerLink="/home">{{ 'Anasayfa' | t }}</a>
+      <a routerLink="/karsilastirma">{{ 'Karşılaştırma' | t }}</a>
+      <span>{{ page.name | t }}</span>
     </nav>
   </app-site-page-head>
 
@@ -13,17 +13,17 @@
         <table class="s-table s-table--compare">
           <thead>
             <tr>
-              <th scope="col">Konu</th>
-              <th scope="col">{{ page.otherLabel }}</th>
-              <th scope="col">{{ appName }} ile</th>
+              <th scope="col">{{ 'Konu' | t }}</th>
+              <th scope="col">{{ page.otherLabel | t }}</th>
+              <th scope="col">{{ '{app} ile' | t: textParams }}</th>
             </tr>
           </thead>
           <tbody>
             @for (row of page.rows; track row.topic) {
               <tr>
-                <th scope="row">{{ row.topic }}</th>
-                <td [attr.data-label]="page.otherLabel">{{ row.other }}</td>
-                <td [attr.data-label]="appName + ' ile'">{{ row.ours }}</td>
+                <th scope="row">{{ row.topic | t }}</th>
+                <td [attr.data-label]="page.otherLabel | t">{{ row.other | t }}</td>
+                <td [attr.data-label]="'{app} ile' | t: textParams">{{ row.ours | t }}</td>
               </tr>
             }
           </tbody>
@@ -35,23 +35,23 @@
   <section class="s-section s-section--alt">
     <div class="s-wrap">
       <div class="s-section-head">
-        <p class="s-eyebrow">Hangisi size uygun?</p>
-        <h2 class="s-h2">Dürüst bir değerlendirme.</h2>
+        <p class="s-eyebrow">{{ 'Hangisi size uygun?' | t }}</p>
+        <h2 class="s-h2">{{ 'Dürüst bir değerlendirme.' | t }}</h2>
       </div>
       <div class="s-grid s-grid--2">
         <article class="s-card s-card--plain">
-          <h3>Bugünkü yönteminiz yeterlidir, eğer…</h3>
+          <h3>{{ 'Bugünkü yönteminiz yeterlidir, eğer…' | t }}</h3>
           <ul class="s-list s-list--muted">
             @for (item of page.whenOther; track item) {
-              <li>{{ item }}</li>
+              <li>{{ item | t }}</li>
             }
           </ul>
         </article>
         <article class="s-card s-card--accent">
-          <h3>{{ appName }} daha uygundur, eğer…</h3>
+          <h3>{{ '{app} daha uygundur, eğer…' | t: textParams }}</h3>
           <ul class="s-list">
             @for (item of page.whenOurs; track item) {
-              <li>{{ item }}</li>
+              <li>{{ item | t }}</li>
             }
           </ul>
         </article>
@@ -63,8 +63,8 @@
     <section class="s-section">
       <div class="s-wrap s-wrap--narrow">
         <div class="s-section-head">
-          <p class="s-eyebrow">Sık sorulanlar</p>
-          <h2 class="s-h2">Geçişle ilgili sorular.</h2>
+          <p class="s-eyebrow">{{ 'Sık sorulanlar' | t }}</p>
+          <h2 class="s-h2">{{ 'Geçişle ilgili sorular.' | t }}</h2>
         </div>
         <app-site-faq [items]="page.faq" />
       </div>
@@ -74,13 +74,13 @@
   <section class="s-section s-section--alt">
     <div class="s-wrap">
       <div class="s-section-head">
-        <h2 class="s-h2">Diğer karşılaştırmalar</h2>
+        <h2 class="s-h2">{{ 'Diğer karşılaştırmalar' | t }}</h2>
       </div>
       <div class="s-grid s-grid--3">
         @for (other of others; track other.slug) {
           <a class="s-card s-card--link" [routerLink]="['/karsilastirma', other.slug]">
-            <h3>{{ other.name }}</h3>
-            <span class="s-link">Karşılaştır<i class="fa-solid fa-arrow-right"></i></span>
+            <h3>{{ other.name | t }}</h3>
+            <span class="s-link">{{ 'Karşılaştır' | t }}<i class="fa-solid fa-arrow-right"></i></span>
           </a>
         }
       </div>

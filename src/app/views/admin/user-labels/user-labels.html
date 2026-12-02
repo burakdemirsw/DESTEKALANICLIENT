@@ -2,20 +2,18 @@
     <div class="col-12 col-xl-9">
         <div class="card">
             <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <h4 class="card-title mb-0"><i class="fa-solid fa-tags me-2"></i>Kullanıcı Etiketleri</h4>
+                <h4 class="card-title mb-0"><i class="fa-solid fa-tags me-2"></i>{{ 'Kullanıcı Etiketleri' | t }}</h4>
                 <button class="btn btn-primary btn-sm ul-header-action" (click)="openCreate()">
-                    <i class="fa-solid fa-plus me-1"></i>Yeni Etiket
+                    <i class="fa-solid fa-plus me-1"></i>{{ 'Yeni Etiket' | t }}
                 </button>
             </div>
             <div class="card-body">
                 <p class="text-muted small mb-3">
-                    Kullanıcılara verilen etiketler (Firma Sahibi, Depocu, Mağaza Çalışanı vb.). Etiketler Şirketler &gt;
-                    şirket detayı &gt; Kullanıcılar'dan kullanıcıya atanır; bir kullanıcıya birden çok etiket verilebilir.
-                    Etiketleri yalnız destek ekibi görür, talep detayında talep sahibinin adının yanında yazar.
+                    {{ 'Kullanıcılara verilen etiketler (Firma Sahibi, Depocu, Mağaza Çalışanı vb.). Etiketler Şirketler > şirket detayı > Kullanıcılar\'dan kullanıcıya atanır; bir kullanıcıya birden çok etiket verilebilir. Etiketleri yalnız destek ekibi görür, talep detayında talep sahibinin adının yanında yazar.' | t }}
                 </p>
                 <div class="d-flex mb-3">
                     <input type="search" class="form-control form-control-sm ul-search"
-                           placeholder="Etiket ara..." aria-label="Etiket ara"
+                           [placeholder]="'Etiket ara...' | t" [attr.aria-label]="'Etiket ara' | t"
                            [(ngModel)]="filterText" (ngModelChange)="onFilterChange()">
                 </div>
 
@@ -23,24 +21,24 @@
                     <div class="alert alert-danger d-flex flex-wrap align-items-center gap-2 mb-3" role="alert">
                         <i class="fa-solid fa-circle-exclamation"></i>
                         <span class="flex-grow-1">{{ loadError }}</span>
-                        <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Tekrar Dene</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">{{ 'Tekrar Dene' | t }}</button>
                     </div>
                 }
 
                 @if (loading) {
                     <div class="text-center py-4">
                         <div class="spinner-border text-primary" role="status"></div>
-                        <p class="mt-2 text-muted">Yükleniyor...</p>
+                        <p class="mt-2 text-muted">{{ 'Yükleniyor...' | t }}</p>
                     </div>
                 } @else {
                     <div class="table-responsive">
                         <table class="table table-centered table-hover mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th class="actions-col">İşlemler</th>
-                                    <th>Etiket</th>
-                                    <th class="text-center">Kullanıcı Sayısı</th>
-                                    <th class="text-center">Durum</th>
+                                    <th class="actions-col">{{ 'İşlemler' | t }}</th>
+                                    <th>{{ 'Etiket' | t }}</th>
+                                    <th class="text-center">{{ 'Kullanıcı Sayısı' | t }}</th>
+                                    <th class="text-center">{{ 'Durum' | t }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -49,11 +47,11 @@
                                         <td class="actions-col">
                                             <app-row-actions>
                                                 <button type="button" class="dropdown-item" (click)="openEdit(item)">
-                                                    <i class="fa-regular fa-pen-to-square me-2 text-muted"></i>Düzenle
+                                                    <i class="fa-regular fa-pen-to-square me-2 text-muted"></i>{{ 'Düzenle' | t }}
                                                 </button>
                                                 <div class="dropdown-divider"></div>
                                                 <button type="button" class="dropdown-item text-danger" (click)="askDelete(item)">
-                                                    <i class="fa-regular fa-trash-can me-2"></i>Sil
+                                                    <i class="fa-regular fa-trash-can me-2"></i>{{ 'Sil' | t }}
                                                 </button>
                                             </app-row-actions>
                                         </td>
@@ -61,25 +59,25 @@
                                         <td class="text-center">{{ item.userCount }}</td>
                                         <td class="text-center">
                                             @if (item.isBlocked) {
-                                                <span class="badge bg-danger-subtle text-danger">Pasif</span>
+                                                <span class="badge bg-danger-subtle text-danger">{{ 'Pasif' | t }}</span>
                                             } @else {
-                                                <span class="badge bg-success-subtle text-success">Aktif</span>
+                                                <span class="badge bg-success-subtle text-success">{{ 'Aktif' | t }}</span>
                                             }
                                         </td>
                                     </tr>
                                 } @empty {
-                                    <tr><td colspan="4" class="text-center text-muted py-4">Kayıt bulunamadı.</td></tr>
+                                    <tr><td colspan="4" class="text-center text-muted py-4">{{ 'Kayıt bulunamadı.' | t }}</td></tr>
                                 }
                             </tbody>
                         </table>
                     </div>
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
-                        <div class="small text-muted">Toplam: {{ filteredItems.length }} kayıt | Sayfa {{ currentPage }} / {{ totalPages }}</div>
+                        <div class="small text-muted">{{ 'Toplam: {count} kayıt | Sayfa {page} / {pages}' | t: { count: filteredItems.length, page: currentPage, pages: totalPages } }}</div>
                         @if (totalPages > 1) {
-                            <nav aria-label="Sayfalama">
+                            <nav [attr.aria-label]="'Sayfalama' | t">
                                 <ul class="pagination pagination-sm mb-0 flex-wrap">
                                     <li class="page-item" [class.disabled]="currentPage === 1">
-                                        <button class="page-link" (click)="setPage(currentPage - 1)" aria-label="Önceki sayfa">&laquo;</button>
+                                        <button class="page-link" (click)="setPage(currentPage - 1)" [attr.aria-label]="'Önceki sayfa' | t">&laquo;</button>
                                     </li>
                                     @for (page of totalPagesArray; track page) {
                                         <li class="page-item" [class.active]="page === currentPage">
@@ -87,7 +85,7 @@
                                         </li>
                                     }
                                     <li class="page-item" [class.disabled]="currentPage === totalPages">
-                                        <button class="page-link" (click)="setPage(currentPage + 1)" aria-label="Sonraki sayfa">&raquo;</button>
+                                        <button class="page-link" (click)="setPage(currentPage + 1)" [attr.aria-label]="'Sonraki sayfa' | t">&raquo;</button>
                                     </li>
                                 </ul>
                             </nav>
@@ -105,8 +103,8 @@
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">{{ isEdit ? 'Etiketi Düzenle' : 'Yeni Etiket' }}</h5>
-                    <button type="button" class="btn-close" aria-label="Kapat" [disabled]="saving" (click)="closeModal()"></button>
+                    <h5 class="modal-title">{{ isEdit ? ('Etiketi Düzenle' | t) : ('Yeni Etiket' | t) }}</h5>
+                    <button type="button" class="btn-close" [attr.aria-label]="'Kapat' | t" [disabled]="saving" (click)="closeModal()"></button>
                 </div>
                 <div class="modal-body">
                     @if (modalError) {
@@ -116,9 +114,9 @@
                     }
                     <form id="userLabelForm" (ngSubmit)="save()">
                         <div class="mb-3">
-                            <label class="form-label" for="ulName">Etiket Adı</label>
+                            <label class="form-label" for="ulName">{{ 'Etiket Adı' | t }}</label>
                             <input id="ulName" type="text" class="form-control" name="name" autocomplete="off"
-                                   [maxlength]="maxNameLength" placeholder="Örn. Firma Sahibi" [(ngModel)]="form.name">
+                                   [maxlength]="maxNameLength" [placeholder]="'Örn. Firma Sahibi' | t" [(ngModel)]="form.name">
                             @if (nameError) {
                                 <div class="form-text" [class.text-danger]="form.name.length > 0">{{ nameError }}</div>
                             }
@@ -126,19 +124,19 @@
                         @if (isEdit) {
                             <div class="form-check form-switch">
                                 <input class="form-check-input" type="checkbox" id="ulBlocked" name="isBlocked" [(ngModel)]="form.isBlocked">
-                                <label class="form-check-label" for="ulBlocked">Pasif</label>
+                                <label class="form-check-label" for="ulBlocked">{{ 'Pasif' | t }}</label>
                             </div>
-                            <div class="form-text">Pasif etiket kullanıcıya yeni atanamaz ve talepte gösterilmez; atanmış olduğu kullanıcılarda kalır.</div>
+                            <div class="form-text">{{ 'Pasif etiket kullanıcıya yeni atanamaz ve talepte gösterilmez; atanmış olduğu kullanıcılarda kalır.' | t }}</div>
                         }
                     </form>
                 </div>
                 <div class="modal-footer flex-wrap">
-                    <button type="button" class="btn btn-light" [disabled]="saving" (click)="closeModal()">Vazgeç</button>
+                    <button type="button" class="btn btn-light" [disabled]="saving" (click)="closeModal()">{{ 'Vazgeç' | t }}</button>
                     <button type="submit" form="userLabelForm" class="btn btn-primary" [disabled]="!canSave">
                         @if (saving) {
-                            <span class="spinner-border spinner-border-sm me-1" role="status"></span>Kaydediliyor...
+                            <span class="spinner-border spinner-border-sm me-1" role="status"></span>{{ 'Kaydediliyor...' | t }}
                         } @else {
-                            {{ isEdit ? 'Güncelle' : 'Kaydet' }}
+                            {{ isEdit ? ('Güncelle' | t) : ('Kaydet' | t) }}
                         }
                     </button>
                 </div>
@@ -149,9 +147,9 @@
 
 @if (deleteTarget) {
     <app-confirm-modal
-        title="Etiketi Sil"
+        [title]="'Etiketi Sil' | t"
         [message]="deleteMessage"
-        confirmText="Etiketi Sil"
+        [confirmText]="'Etiketi Sil' | t"
         [danger]="true"
         [busy]="deleting"
         (confirmed)="confirmDelete()"

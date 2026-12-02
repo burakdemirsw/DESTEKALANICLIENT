@@ -1,5 +1,4 @@
 import { SiteFooterColumn, SiteLink } from '@core/models/site/site.models';
-import { PUBLISHED_LEGAL_DOCUMENTS } from './legal.content';
 
 /**
  * Tanıtım sitesinin ana çağrısı. Firma kaydı (kurulum sihirbazı) açılana kadar ziyaretçi iletişim formuna
@@ -46,9 +45,4 @@ export const SITE_FOOTER_COLUMNS: SiteFooterColumn[] = [
     ],
   },
 ];
-
-/** Yalnız metni girilmiş yasal sayfalar listelenir */
-export const SITE_LEGAL_LINKS: SiteLink[] = PUBLISHED_LEGAL_DOCUMENTS.map(document => ({
-  label: document.title,
-  path: `/yasal/${document.slug}`,
-}));
+// Yasal sayfaların bağlantıları veritabanından gelir (yalnız yayındakiler): `SiteContentService.getLegalLinks()`

@@ -1,0 +1,16 @@
+// Tanıtım Sitesi (yönetim)
+
+// Telefonda sekmeler tek satırda kalır, sekme şeridi kendi içinde kayar (sayfa yana kaymaz)
+@media (max-width: 575.98px) {
+    .sc-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+
+        .nav-link {
+            min-height: 44px;
+            white-space: nowrap;
+        }
+    }
+}

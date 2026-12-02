@@ -1,5 +1,7 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { credits } from '@/app/constants';
+import { appLocale } from '@core/i18n/language';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 export type BrandShowcaseMode = 'welcome' | 'screensaver';
 
@@ -12,6 +14,7 @@ const PARTICLE_COUNT = 18;
 // Stiller: assets/scss/pages/_brand-showcase.scss
 @Component({
   selector: 'app-brand-showcase',
+  imports: [TranslatePipe],
   templateUrl: './brand-showcase.html',
 })
 export class BrandShowcase implements OnInit, OnDestroy {
@@ -46,6 +49,6 @@ export class BrandShowcase implements OnInit, OnDestroy {
     const now = new Date();
     this.hours = String(now.getHours()).padStart(2, '0');
     this.minutes = String(now.getMinutes()).padStart(2, '0');
-    this.date = now.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' });
+    this.date = now.toLocaleDateString(appLocale(), { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' });
   }
 }

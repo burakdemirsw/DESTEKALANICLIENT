@@ -3,6 +3,7 @@ import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { SiteFooter } from '../components/site-footer/site-footer';
 import { SiteHeader } from '../components/site-header/site-header';
 
@@ -12,7 +13,7 @@ import { SiteHeader } from '../components/site-header/site-header';
  */
 @Component({
   selector: 'app-site-layout',
-  imports: [RouterOutlet, SiteHeader, SiteFooter],
+  imports: [RouterOutlet, SiteHeader, SiteFooter, TranslatePipe],
   templateUrl: './site-layout.html',
 })
 export class SiteLayout implements OnInit, OnDestroy {

@@ -6,7 +6,7 @@ import { environment } from '../../../environments/environment';
 import { AuthSessionService } from '../services/auth-session.service';
 
 // Oturum gerektirmeyen giriş uçları: token yenilenmez, 401 (hatalı şifre vb.) oturumu kapatmaz
-const ANONYMOUS_AUTH_ACTIONS = ['login', 'register', 'refresh-token', 'logout', 'forgot-password', 'reset-password', 'register-with-invitation'];
+const ANONYMOUS_AUTH_ACTIONS = ['login', 'register', 'refresh-token', 'logout', 'forgot-password', 'reset-password', 'register-with-invitation', 'invitation-preview'];
 
 function isAnonymousAuthCall(url: string): boolean {
   const path = url.split('?')[0];

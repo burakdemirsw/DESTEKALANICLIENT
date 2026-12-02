@@ -10,13 +10,15 @@ import {
     CompanyContactTypeOption,
 } from '@app/components/company-contact-modal/company-contact-modal';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
+import { t } from '@core/i18n/translate';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 // Bir şirketin iletişim bilgileri paneli (AnyDesk No, Telefon No vb.): listeler ve ekler; canManage ise (destek
 // yöneticisi) düzenler ve siler. Talep detayında talebin şirketi için gösterilir. Şirket kullanıcısı (canManage false)
 // yalnız kendi şirketinin bilgilerini görür ve ekler; başka şirket için API 403 döner.
 @Component({
     selector: 'app-company-contacts-panel',
-    imports: [RouterModule, RowActions, ConfirmModal, CompanyContactModal],
+    imports: [RouterModule, RowActions, ConfirmModal, CompanyContactModal, TranslatePipe],
     templateUrl: './company-contacts-panel.html',
     styleUrl: './company-contacts-panel.scss',
 })
@@ -58,14 +60,14 @@ export class CompanyContactsPanel implements OnChanges {
 
     get emptyText(): string {
         return this.canManage
-            ? 'Bu şirket için iletişim bilgisi girilmemiş.'
-            : 'Henüz iletişim bilgisi girilmemiş. Size ulaşabilmemiz için AnyDesk No, telefon gibi bilgilerinizi ekleyebilirsiniz.';
+            ? t('Bu şirket için iletişim bilgisi girilmemiş.')
+            : t('Henüz iletişim bilgisi girilmemiş. Size ulaşabilmemiz için AnyDesk No, telefon gibi bilgilerinizi ekleyebilirsiniz.');
     }
 
     get emptyTypesText(): string {
         return this.canManage
-            ? 'Aktif iletişim tipi yok; önce İletişim Tipleri sayfasından bir tip ekleyin.'
-            : 'Eklenebilecek iletişim tipi tanımlanmamış; lütfen destek ekibine bildirin.';
+            ? t('Aktif iletişim tipi yok; önce İletişim Tipleri sayfasından bir tip ekleyin.')
+            : t('Eklenebilecek iletişim tipi tanımlanmamış; lütfen destek ekibine bildirin.');
     }
 
     async load(): Promise<void> {
@@ -84,7 +86,7 @@ export class CompanyContactsPanel implements OnChanges {
         } catch (err) {
             if (version !== this.loadVersion) return;
             this.contacts = [];
-            this.loadError = describeHttpError(err) || 'İletişim bilgileri yüklenemedi.';
+            this.loadError = describeHttpError(err) || t('İletişim bilgileri yüklenemedi.');
         } finally {
             if (version === this.loadVersion) this.loading = false;
         }
@@ -127,10 +129,10 @@ export class CompanyContactsPanel implements OnChanges {
         try {
             await this.service.delete(target.id);
             this.deleteTarget = null;
-            showToast('success', 'İletişim bilgisi silindi.');
+            showToast('success', t('İletişim bilgisi silindi.'));
             await this.load();
         } catch (err) {
-            showToast('error', describeHttpError(err) || 'İletişim bilgisi silinemedi.');
+            showToast('error', describeHttpError(err) || t('İletişim bilgisi silinemedi.'));
         } finally {
             this.deleting = false;
         }

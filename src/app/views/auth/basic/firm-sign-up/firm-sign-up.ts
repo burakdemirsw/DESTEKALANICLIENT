@@ -13,6 +13,8 @@ import {
     FirmSignupForm,
     describeFirmSignupError,
 } from '@/app/utils/firm-signup';
+import { t } from '@core/i18n/translate';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 /**
  * Firma kaydı (/auth/firm-sign-up): ürünü kendi müşterilerine destek vermek için kullanacak firma. Firma, firmanın
@@ -21,7 +23,7 @@ import {
  */
 @Component({
     selector: 'app-firm-sign-up',
-    imports: [RouterLink, FormsModule, PasswordStrengthBar],
+    imports: [RouterLink, FormsModule, PasswordStrengthBar, TranslatePipe],
     templateUrl: './firm-sign-up.html',
     styleUrls: ['../sign-up/sign-up.scss', './firm-sign-up.scss'],
 })
@@ -76,7 +78,7 @@ export class FirmSignUp {
             const state: SignInNavigationState = { registeredEmail: email };
             this.router.navigate(['/auth/sign-in'], { state });
         } catch (err) {
-            this.errorMessage = apiErrorMessage(err) || 'Firma kaydı yapılamadı. Bilgilerinizi kontrol edip tekrar deneyin.';
+            this.errorMessage = apiErrorMessage(err) || t('Firma kaydı yapılamadı. Bilgilerinizi kontrol edip tekrar deneyin.');
         } finally {
             this.loading = false;
         }

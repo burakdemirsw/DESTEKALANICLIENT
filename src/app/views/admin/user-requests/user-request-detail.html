@@ -1,17 +1,17 @@
 @if (loading) {
     <div class="container-fluid sa-page">
         <div class="sa-panel sa-empty">
-            <span class="spinner-border spinner-border-sm text-primary me-2" role="status"></span>Talep yükleniyor...
+            <span class="spinner-border spinner-border-sm text-primary me-2" role="status"></span>{{ 'Talep yükleniyor...' | t }}
         </div>
     </div>
 } @else if (request) {
     <div class="container-fluid sa-page">
-        <nav class="td-crumb" aria-label="Konum">
-            <a [routerLink]="['/admin/user-requests']">Talepler</a>
+        <nav class="td-crumb" [attr.aria-label]="'Konum' | t">
+            <a [routerLink]="['/admin/user-requests']">{{ 'Talepler' | t }}</a>
             <span aria-hidden="true">/</span>
-            <span class="sa-mono">{{ request.requestNo || 'Talep' }}</span>
+            <span class="sa-mono">{{ request.requestNo || ('Talep' | t) }}</span>
             @if (request.requestNo) {
-                <button type="button" class="td-icon-btn" (click)="copyRequestNo()" title="Talep numarasını kopyala" aria-label="Talep numarasını kopyala">
+                <button type="button" class="td-icon-btn" (click)="copyRequestNo()" [title]="'Talep numarasını kopyala' | t" [attr.aria-label]="'Talep numarasını kopyala' | t">
                     <i class="fa-regular fa-copy"></i>
                 </button>
             }
@@ -19,59 +19,59 @@
 
         <div class="sa-page-head align-items-start">
             <div class="td-head-main">
-                <h1 class="sa-title">{{ request.subject || 'Başlıksız Talep' }}</h1>
+                <h1 class="sa-title">{{ request.subject || ('Başlıksız Talep' | t) }}</h1>
                 <div class="td-head-meta">
                     @if (request.statusName || getStatusName(request.statusId) !== '-') {
                         <span class="sa-pill">{{ request.statusName || getStatusName(request.statusId) }}</span>
                     }
                     @if (request.isBlocked) {
-                        <span class="badge bg-danger-subtle text-danger">Pasif</span>
+                        <span class="badge bg-danger-subtle text-danger">{{ 'Pasif' | t }}</span>
                     } @else {
-                        <span class="badge bg-success-subtle text-success">Aktif</span>
+                        <span class="badge bg-success-subtle text-success">{{ 'Aktif' | t }}</span>
                     }
                     @if (waitingLabel) {
                         <span class="td-waiting"><i class="fa-regular fa-hourglass-half me-1"></i>{{ waitingLabel }}</span>
                     }
-                    <span>Oluşturma: {{ formatDate(request.createdDate) }}</span>
+                    <span>{{ 'Oluşturma: {date}' | t: { date: formatDate(request.createdDate) } }}</span>
                     @if (request.closedDate) {
-                        <span><i class="fa-solid fa-lock me-1"></i>Kapanış: {{ formatDate(request.closedDate) }}</span>
+                        <span><i class="fa-solid fa-lock me-1"></i>{{ 'Kapanış: {date}' | t: { date: formatDate(request.closedDate) } }}</span>
                     }
                     @if (request.isOverdue && !isRequestCompleted()) {
-                        <span class="td-overdue"><i class="fa-solid fa-circle-exclamation me-1"></i>Hedef süre aşıldı</span>
+                        <span class="td-overdue"><i class="fa-solid fa-circle-exclamation me-1"></i>{{ 'Hedef süre aşıldı' | t }}</span>
                     }
                 </div>
             </div>
             <div class="sa-head-actions">
                 <button type="button" class="btn btn-light" (click)="copyRequestLink()">
-                    <i class="fa-solid fa-link me-2"></i>Bağlantıyı Kopyala
+                    <i class="fa-solid fa-link me-2"></i>{{ 'Bağlantıyı Kopyala' | t }}
                 </button>
                 @if (claudeProjectKey) {
                     <button type="button" class="btn btn-light" (click)="openClaudeModal()">
-                        <i class="fa-solid fa-robot me-2"></i>Claude'a Gönder
+                        <i class="fa-solid fa-robot me-2"></i>{{ 'Claude\'a Gönder' | t }}
                     </button>
                 }
                 @if (canEditRequest()) {
                     <button type="button" class="btn btn-light" (click)="openEditModal()">
-                        <i class="fa-solid fa-pen-to-square me-2"></i>Düzenle
+                        <i class="fa-solid fa-pen-to-square me-2"></i>{{ 'Düzenle' | t }}
                     </button>
                 }
                 @if (canCloseRequest()) {
                     <button type="button" class="btn btn-light" (click)="openCloseConfirm()">
-                        <i class="fa-solid fa-lock me-2"></i>Kapat
+                        <i class="fa-solid fa-lock me-2"></i>{{ 'Kapat' | t }}
                     </button>
                 }
                 @if (canComposeMessage()) {
                     <button type="button" class="btn btn-primary" (click)="focusComposer()">
-                        <i class="fa-solid fa-reply me-2"></i>Yanıtla
+                        <i class="fa-solid fa-reply me-2"></i>{{ 'Yanıtla' | t }}
                     </button>
                 } @else if (isRequestCompleted()) {
                     @if (canReopenRequest) {
                         <button type="button" class="btn btn-light" (click)="openReopenModal()">
-                            <i class="fa-solid fa-rotate-left me-2"></i>Yeniden Aç
+                            <i class="fa-solid fa-rotate-left me-2"></i>{{ 'Yeniden Aç' | t }}
                         </button>
                     }
                     <a class="btn btn-primary" [routerLink]="['/admin/user-requests']" [queryParams]="similarRequestQuery">
-                        <i class="fa-solid fa-plus me-2"></i>Benzer Yeni Talep Aç
+                        <i class="fa-solid fa-plus me-2"></i>{{ 'Benzer Yeni Talep Aç' | t }}
                     </a>
                 }
             </div>
@@ -92,9 +92,9 @@
 
                 <div class="sa-panel">
                     <div class="sa-panel-head td-panel-head">
-                        <h2 class="sa-panel-title">Yanıtlar</h2>
+                        <h2 class="sa-panel-title">{{ 'Yanıtlar' | t }}</h2>
                         @if (messagesLoaded && messages.length > 0) {
-                            <span class="sa-panel-note">{{ messages.length }} mesaj</span>
+                            <span class="sa-panel-note">{{ '{count} mesaj' | t: { count: messages.length } }}</span>
                         }
                     </div>
 
@@ -113,7 +113,7 @@
                                 <div class="td-msg-main">
                                     <div class="td-msg-head">
                                         <span class="td-msg-name">{{ ownerName }}</span>
-                                        <span class="td-msg-role">Talep açıklaması</span>
+                                        <span class="td-msg-role">{{ 'Talep açıklaması' | t }}</span>
                                         <span class="td-msg-date" [title]="getRelativeTimeLabel(request.createdDate)">
                                             {{ formatDate(request.createdDate) }}
                                             <span class="d-none d-sm-inline">· {{ getRelativeTimeLabel(request.createdDate) }}</span>
@@ -126,14 +126,14 @@
 
                         @if (!messagesLoaded && messagesLoading) {
                             <div class="sa-empty">
-                                <span class="spinner-border spinner-border-sm text-primary me-2" role="status"></span>Mesajlar yükleniyor...
+                                <span class="spinner-border spinner-border-sm text-primary me-2" role="status"></span>{{ 'Mesajlar yükleniyor...' | t }}
                             </div>
                         } @else {
                             @for (item of threadItems; track item.key) {
                               @if (item.kind === 'history') {
                                 <div class="td-event">
                                     <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
-                                    <span><strong>{{ item.entry.userName || 'Sistem' }}</strong> {{ describeHistory(item.entry) }}</span>
+                                    <span><strong>{{ item.entry.userName || ('Sistem' | t) }}</strong> {{ describeHistory(item.entry) }}</span>
                                     <span class="td-event-date" [title]="formatDate(item.entry.createdDate)">{{ getRelativeTimeLabel(item.entry.createdDate) }}</span>
                                 </div>
                               } @else {
@@ -152,15 +152,15 @@
                                         <div class="td-msg-head">
                                             <span class="td-msg-name">{{ getMessageSenderLabel(msg) }}</span>
                                             @if (msg.isInternal) {
-                                                <span class="td-msg-role td-msg-role--internal"><i class="fa-solid fa-lock me-1"></i>İç Not</span>
+                                                <span class="td-msg-role td-msg-role--internal"><i class="fa-solid fa-lock me-1"></i>{{ 'İç Not' | t }}</span>
                                             } @else if (msg.from || msg.isFromManager !== undefined) {
                                                 <span class="td-msg-role" [class.td-msg-role--staff]="isStaff">
                                                     @if (isStaff) {
-                                                        Müşteri Temsilcisi
+                                                        {{ 'Müşteri Temsilcisi' | t }}
                                                     } @else if (isRequestOwnerMessage(msg)) {
-                                                        Talep Sahibi
+                                                        {{ 'Talep Sahibi' | t }}
                                                     } @else {
-                                                        Kullanıcı
+                                                        {{ 'Kullanıcı' | t }}
                                                     }
                                                 </span>
                                             }
@@ -170,7 +170,7 @@
                                             </span>
                                             @if (canEditMessages()) {
                                                 <button type="button" class="td-icon-btn td-msg-edit" (click)="openMessageEdit(msg)"
-                                                        title="Mesajı düzenle" aria-label="Mesajı düzenle">
+                                                        [title]="'Mesajı düzenle' | t" [attr.aria-label]="'Mesajı düzenle' | t">
                                                     <i class="fa-solid fa-pen"></i>
                                                 </button>
                                             }
@@ -184,13 +184,13 @@
                                         @if (hasMessageAttachment(msg)) {
                                             @if (isImageAttachment(msg) && !failedAttachmentIds.has(msg.id)) {
                                                 @if (attachmentImageUrls[msg.id]; as imageUrl) {
-                                                    <button type="button" class="td-attachment-image" (click)="openImagePreview(msg)" aria-label="Resmi büyüt">
+                                                    <button type="button" class="td-attachment-image" (click)="openImagePreview(msg)" [attr.aria-label]="'Resmi büyüt' | t">
                                                         <img [src]="imageUrl" [alt]="getAttachmentFileName(msg)" (load)="onThreadImageLoad()" />
                                                     </button>
                                                 } @else {
                                                     <div class="td-attachment td-attachment-loading">
                                                         <span class="spinner-border spinner-border-sm" role="status"></span>
-                                                        <span class="sa-cell-sub">Resim yükleniyor...</span>
+                                                        <span class="sa-cell-sub">{{ 'Resim yükleniyor...' | t }}</span>
                                                     </div>
                                                 }
                                             } @else {
@@ -220,7 +220,7 @@
                                                                 } @else {
                                                                     <i class="fa-solid fa-play me-1"></i>
                                                                 }
-                                                                Oynat
+                                                                {{ 'Oynat' | t }}
                                                             </button>
                                                         }
                                                         <button type="button" class="btn btn-sm btn-light td-attachment-download"
@@ -230,7 +230,7 @@
                                                             } @else {
                                                                 <i class="fa-solid fa-download me-1"></i>
                                                             }
-                                                            İndir
+                                                            {{ 'İndir' | t }}
                                                         </button>
                                                     </div>
                                                 </div>
@@ -241,21 +241,21 @@
                                         @if (msg.isFromEmail || msg.isEdited || isOwnSideMessage(msg)) {
                                             <div class="td-msg-foot">
                                                 @if (msg.isFromEmail) {
-                                                    <span class="td-msg-edited" title="Müşterinin bildirim e-postasına verdiği yanıttan eklendi">
-                                                        <i class="fa-regular fa-envelope me-1" aria-hidden="true"></i>E-posta ile
+                                                    <span class="td-msg-edited" [title]="'Müşterinin bildirim e-postasına verdiği yanıttan eklendi' | t">
+                                                        <i class="fa-regular fa-envelope me-1" aria-hidden="true"></i>{{ 'E-posta ile' | t }}
                                                     </span>
                                                 }
                                                 @if (msg.isEdited) {
                                                     <span class="td-msg-edited">
-                                                        <i class="fa-solid fa-pen me-1" aria-hidden="true"></i>Düzenlendi@if (msg.editedDate) {<span> · {{ formatDate(msg.editedDate) }}</span>}@if (hasAdminRole && msg.editedByUserName) {<span> · {{ msg.editedByUserName }}</span>}
+                                                        <i class="fa-solid fa-pen me-1" aria-hidden="true"></i>{{ 'Düzenlendi' | t }}@if (msg.editedDate) {<span> · {{ formatDate(msg.editedDate) }}</span>}@if (hasAdminRole && msg.editedByUserName) {<span> · {{ msg.editedByUserName }}</span>}
                                                     </span>
                                                 }
                                                 @if (isOwnSideMessage(msg)) {
                                                     <span class="td-msg-seen" [class.is-seen]="msg.isRead" [title]="seenTitle(msg)">
                                                         @if (msg.isRead) {
-                                                            <i class="fa-solid fa-check-double me-1" aria-hidden="true"></i>Görüldü@if (msg.readDate) {<span class="d-none d-sm-inline"> · {{ formatDate(msg.readDate) }}</span>}
+                                                            <i class="fa-solid fa-check-double me-1" aria-hidden="true"></i>{{ 'Görüldü' | t }}@if (msg.readDate) {<span class="d-none d-sm-inline"> · {{ formatDate(msg.readDate) }}</span>}
                                                         } @else {
-                                                            <i class="fa-solid fa-check me-1" aria-hidden="true"></i>Gönderildi
+                                                            <i class="fa-solid fa-check me-1" aria-hidden="true"></i>{{ 'Gönderildi' | t }}
                                                         }
                                                     </span>
                                                 }
@@ -266,7 +266,7 @@
                               }
                             } @empty {
                                 <div class="sa-empty">
-                                    <i class="fa-regular fa-comments me-2"></i>Henüz yanıt yok.
+                                    <i class="fa-regular fa-comments me-2"></i>{{ 'Henüz yanıt yok.' | t }}
                                 </div>
                             }
                         }
@@ -282,12 +282,12 @@
 
                     @if (canConfirmResolution) {
                         <div class="td-resolution">
-                            <span><i class="fa-regular fa-circle-question me-2"></i>Destek ekibi yanıtladı. Sorununuz çözüldü mü?</span>
+                            <span><i class="fa-regular fa-circle-question me-2"></i>{{ 'Destek ekibi yanıtladı. Sorununuz çözüldü mü?' | t }}</span>
                             <div class="td-resolution-actions">
                                 <button type="button" class="btn btn-sm btn-primary" (click)="openRatingModal()">
-                                    <i class="fa-solid fa-check me-1"></i>Evet, çözüldü
+                                    <i class="fa-solid fa-check me-1"></i>{{ 'Evet, çözüldü' | t }}
                                 </button>
-                                <button type="button" class="btn btn-sm btn-light" (click)="focusComposer()">Hayır, yazacağım</button>
+                                <button type="button" class="btn btn-sm btn-light" (click)="focusComposer()">{{ 'Hayır, yazacağım' | t }}</button>
                             </div>
                         </div>
                     }
@@ -298,13 +298,13 @@
                             @if (hasAdminRole) {
                                 <div class="td-composer-tools">
                                     <button type="button" class="btn btn-sm btn-light" (click)="toggleCannedReplies()" [attr.aria-expanded]="showCannedReplies">
-                                        <i class="fa-regular fa-comment-dots me-1"></i>Hazır Yanıtlar
+                                        <i class="fa-regular fa-comment-dots me-1"></i>{{ 'Hazır Yanıtlar' | t }}
                                     </button>
                                     <div class="form-check form-switch td-internal-switch">
                                         <input class="form-check-input" type="checkbox" id="composeInternalSwitch"
                                                [(ngModel)]="composeInternal" (ngModelChange)="stopTyping()" name="composeInternal" [disabled]="sending">
                                         <label class="form-check-label" for="composeInternalSwitch">
-                                            <i class="fa-solid fa-lock me-1"></i>İç not (müşteri görmez)
+                                            <i class="fa-solid fa-lock me-1"></i>{{ 'İç not (müşteri görmez)' | t }}
                                         </label>
                                     </div>
                                 </div>
@@ -317,25 +317,25 @@
                                                     <span class="td-canned-preview">{{ reply.text }}</span>
                                                     @if (reply.requestStatusName) {
                                                         <span class="td-canned-status">
-                                                            <i class="fa-solid fa-arrow-right me-1"></i>Gönderince durum sorulur: {{ reply.requestStatusName }}
+                                                            <i class="fa-solid fa-arrow-right me-1"></i>{{ 'Gönderince durum sorulur: {status}' | t: { status: reply.requestStatusName } }}
                                                         </span>
                                                     }
                                                 </button>
-                                                <button type="button" class="td-icon-btn" (click)="removeCannedReply(reply)" title="Hazır yanıtı sil" aria-label="Hazır yanıtı sil">
+                                                <button type="button" class="td-icon-btn" (click)="removeCannedReply(reply)" [title]="'Hazır yanıtı sil' | t" [attr.aria-label]="'Hazır yanıtı sil' | t">
                                                     <i class="fa-regular fa-trash-can"></i>
                                                 </button>
                                             </div>
                                         } @empty {
-                                            <div class="sa-muted small py-1">Kayıtlı hazır yanıt yok.</div>
+                                            <div class="sa-muted small py-1">{{ 'Kayıtlı hazır yanıt yok.' | t }}</div>
                                         }
                                         <div class="td-canned-footer">
                                             <button type="button" class="btn btn-sm btn-light" [disabled]="!newMessage.trim() || cannedSaving" (click)="saveCannedReply()">
-                                                <i class="fa-solid fa-plus me-1"></i>Yazılanı ekibin hazır yanıtlarına ekle
+                                                <i class="fa-solid fa-plus me-1"></i>{{ 'Yazılanı ekibin hazır yanıtlarına ekle' | t }}
                                             </button>
                                             <!-- Yeni sekmede açılır: yazılmakta olan yanıt kaybolmasın -->
                                             <a class="btn btn-sm btn-link td-canned-manage" routerLink="/admin/canned-replies" target="_blank" rel="noopener"
-                                               title="Hazır yanıtları düzenle, sırala, pasif yap (yeni sekmede açılır)">
-                                                <i class="fa-solid fa-gear me-1"></i>Yönet
+                                               [title]="'Hazır yanıtları düzenle, sırala, pasif yap (yeni sekmede açılır)' | t">
+                                                <i class="fa-solid fa-gear me-1"></i>{{ 'Yönet' | t }}
                                                 <i class="fa-solid fa-arrow-up-right-from-square ms-1 small"></i>
                                             </a>
                                         </div>
@@ -352,13 +352,13 @@
                                 <textarea #replyTextarea
                                           class="form-control td-composer-input"
                                           rows="3"
-                                          aria-label="Yanıtınız"
+                                          [attr.aria-label]="'Yanıtınız' | t"
                                           [class.is-invalid]="shouldShowReplyLengthWarning()"
                                           [(ngModel)]="newMessage"
                                           (ngModelChange)="onNewMessageChange($event)"
                                           name="newMessage"
                                           [disabled]="sending"
-                                          [placeholder]="composeInternal ? 'İç not yazın... Yalnız destek ekibi görür.' : 'Yanıtınızı yazın... Ekran görüntüsünü Ctrl+V ile yapıştırabilirsiniz.'"
+                                          [placeholder]="(composeInternal ? 'İç not yazın... Yalnız destek ekibi görür.' : 'Yanıtınızı yazın... Ekran görüntüsünü Ctrl+V ile yapıştırabilirsiniz.') | t"
                                           (keydown)="onMessageKeydown($event)"
                                           (input)="onComposerInput()"
                                           (click)="updateMentionSuggestions()"
@@ -368,7 +368,7 @@
                                           (paste)="onPaste($event)"></textarea>
                             </div>
                             @if (shouldShowReplyLengthWarning()) {
-                                <div class="invalid-feedback d-block">Mesaj en az 10 karakter olmalıdır.</div>
+                                <div class="invalid-feedback d-block">{{ 'Mesaj en az 10 karakter olmalıdır.' | t }}</div>
                             }
                             @for (error of attachmentErrors; track $index) {
                                 <div class="text-danger small mt-1">{{ error }}</div>
@@ -379,7 +379,7 @@
                                     <app-attachment-tiles [files]="attachmentFiles" [disabled]="sending" (removeFile)="removeAttachment($event)"
                                                           [annotatable]="true" [annotatedFiles]="annotations" (annotateFile)="openAnnotator($event)" />
                                     @if (hasAnnotatableAttachment) {
-                                        <div class="reply-hint"><i class="fa-solid fa-pen me-1"></i>Resmin üzerine çizip işaretlemek için kalem simgesine dokunun.</div>
+                                        <div class="reply-hint"><i class="fa-solid fa-pen me-1"></i>{{ 'Resmin üzerine çizip işaretlemek için kalem simgesine dokunun.' | t }}</div>
                                     }
                                 </div>
                             }
@@ -389,47 +389,47 @@
                                     <input #messageFileInput type="file" class="d-none" multiple [accept]="attachmentAccept" (change)="onAttachmentSelected($event)" />
                                     <button type="button" class="btn btn-light" [disabled]="sending || attachmentFiles.length >= maxAttachments"
                                             (click)="messageFileInput.click()">
-                                        <i class="fa-solid fa-paperclip me-1"></i>Dosya Ekle
+                                        <i class="fa-solid fa-paperclip me-1"></i>{{ 'Dosya Ekle' | t }}
                                     </button>
                                     <span class="reply-hint d-none d-md-inline">
-                                        Enter gönderir, Shift+Enter yeni satır. &#64; ile kişi anabilirsiniz. Dosyayı buraya sürükleyebilirsiniz.
+                                        {{ 'Enter gönderir, Shift+Enter yeni satır. @ ile kişi anabilirsiniz. Dosyayı buraya sürükleyebilirsiniz.' | t }}
                                     </span>
                                 </div>
                                 <button type="button" class="btn btn-primary" [disabled]="sending || messageCooldown.active" (click)="sendMessage()">
                                     @if (sending) {
-                                        <span class="spinner-border spinner-border-sm me-1" role="status"></span>Gönderiliyor...
+                                        <span class="spinner-border spinner-border-sm me-1" role="status"></span>{{ 'Gönderiliyor...' | t }}
                                     } @else {
-                                        <i class="fa-solid me-1" [class.fa-paper-plane]="!composeInternal" [class.fa-lock]="composeInternal"></i>{{ composeInternal ? 'İç Not Ekle' : 'Gönder' }}
+                                        <i class="fa-solid me-1" [class.fa-paper-plane]="!composeInternal" [class.fa-lock]="composeInternal"></i>{{ (composeInternal ? 'İç Not Ekle' : 'Gönder') | t }}
                                     }
                                 </button>
                             </div>
                             @if (messageCooldown.active) {
                                 <div class="reply-hint mt-1">
-                                    <i class="fa-regular fa-clock me-1"></i>Yeni mesajı {{ messageCooldown.remainingSeconds }} sn sonra gönderebilirsiniz.
+                                    <i class="fa-regular fa-clock me-1"></i>{{ 'Yeni mesajı {seconds} sn sonra gönderebilirsiniz.' | t: { seconds: messageCooldown.remainingSeconds } }}
                                 </div>
                             }
-                            <div class="reply-hint mt-1">{{ attachmentRulesText }}</div>
+                            <div class="reply-hint mt-1">{{ attachmentRulesText | t }}</div>
 
                             @if (dragActive) {
-                                <div class="td-drop-hint"><i class="fa-solid fa-file-arrow-up me-2"></i>Dosyayı bırakın</div>
+                                <div class="td-drop-hint"><i class="fa-solid fa-file-arrow-up me-2"></i>{{ 'Dosyayı bırakın' | t }}</div>
                             }
                         </div>
                     } @else if (isRequestCompleted()) {
                         @if (canRateClosedRequest) {
                             <div class="td-resolution">
-                                <span><i class="fa-regular fa-star me-2"></i>Talebiniz kapandı. Aldığınız desteği değerlendirir misiniz?</span>
+                                <span><i class="fa-regular fa-star me-2"></i>{{ 'Talebiniz kapandı. Aldığınız desteği değerlendirir misiniz?' | t }}</span>
                                 <div class="td-resolution-actions">
-                                    <button type="button" class="btn btn-sm btn-primary" (click)="openRatingModal()">Değerlendir</button>
+                                    <button type="button" class="btn btn-sm btn-primary" (click)="openRatingModal()">{{ 'Değerlendir' | t }}</button>
                                 </div>
                             </div>
                         }
                         <div class="td-closed-notice">
-                            <i class="fa-solid fa-circle-check me-2"></i>Bu talep kapandığı için yanıt gönderilemez.
+                            <i class="fa-solid fa-circle-check me-2"></i>{{ 'Bu talep kapandığı için yanıt gönderilemez.' | t }}
                             @if (canReopenRequest) {
-                                <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline fw-medium" (click)="openReopenModal()">Yeniden açın</button>
-                                ya da
+                                <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline fw-medium" (click)="openReopenModal()">{{ 'Yeniden açın' | t }}</button>
+                                {{ 'ya da' | t }}
                             }
-                            <a class="fw-medium ms-1" [routerLink]="['/admin/user-requests']" [queryParams]="similarRequestQuery">benzer yeni talep açın</a>.
+                            <a class="fw-medium ms-1" [routerLink]="['/admin/user-requests']" [queryParams]="similarRequestQuery">{{ 'benzer yeni talep açın' | t }}</a>.
                         </div>
                     }
                 </div>
@@ -438,15 +438,15 @@
             <div class="col-12 col-xl-4 td-side">
                 <div class="sa-panel">
                     <div class="sa-panel-head">
-                        <h2 class="sa-panel-title">Talep Bilgileri</h2>
+                        <h2 class="sa-panel-title">{{ 'Talep Bilgileri' | t }}</h2>
                     </div>
                     <dl class="sa-info">
                         <div>
-                            <dt>Talep No</dt>
+                            <dt>{{ 'Talep No' | t }}</dt>
                             <dd class="sa-mono">{{ request.requestNo || '-' }}</dd>
                         </div>
                         <div>
-                            <dt>Talep Sahibi</dt>
+                            <dt>{{ 'Talep Sahibi' | t }}</dt>
                             <dd>
                                 {{ ownerName }}
                                 <!-- Talep sahibinin etiketleri (Kullanıcı Etiketleri; yalnız yöneticiye gelir) -->
@@ -457,7 +457,7 @@
                         </div>
                         @if (hasAdminRole && request.companyDescription) {
                             <div>
-                                <dt>Şirket</dt>
+                                <dt>{{ 'Şirket' | t }}</dt>
                                 <dd>
                                     @if (request.companyId) {
                                         <a [routerLink]="['/admin/companies', request.companyId]">{{ request.companyDescription }}</a>
@@ -465,7 +465,7 @@
                                         {{ request.companyDescription }}
                                     }
                                     @if (request.companyPriorityName) {
-                                        <span class="td-company-priority" title="Öncelikli şirket">
+                                        <span class="td-company-priority" [title]="'Öncelikli şirket' | t">
                                             <i class="fa-solid fa-star me-1" aria-hidden="true"></i>{{ request.companyPriorityName }}
                                         </span>
                                     }
@@ -473,29 +473,29 @@
                             </div>
                         }
                         <div>
-                            <dt>Uygulama</dt>
+                            <dt>{{ 'Uygulama' | t }}</dt>
                             <dd>{{ request.applicationName || '-' }}</dd>
                         </div>
                         @if (request.applicationAreaName) {
                             <div>
-                                <dt>Hata Alanı</dt>
+                                <dt>{{ 'Hata Alanı' | t }}</dt>
                                 <dd>{{ request.applicationAreaName }}</dd>
                             </div>
                         }
                         <div>
-                            <dt>Kategori</dt>
+                            <dt>{{ 'Kategori' | t }}</dt>
                             <dd>{{ request.categoryName || getCategoryName(request.categoryId) }}</dd>
                         </div>
                         @if (pageUrlHref) {
                             <div>
-                                <dt>Sorunun Yaşandığı Sayfa</dt>
+                                <dt>{{ 'Sorunun Yaşandığı Sayfa' | t }}</dt>
                                 <dd>
                                     <div class="td-contact">
                                         <a [href]="pageUrlHref" target="_blank" rel="noopener noreferrer" [title]="pageUrlHref">
                                             {{ pageUrlLabel }}<i class="fa-solid fa-arrow-up-right-from-square ms-1 small text-muted" aria-hidden="true"></i>
                                         </a>
                                         <button type="button" class="td-icon-btn" (click)="copyPageUrl()"
-                                                title="Sayfa adresini kopyala" aria-label="Sayfa adresini kopyala">
+                                                [title]="'Sayfa adresini kopyala' | t" [attr.aria-label]="'Sayfa adresini kopyala' | t">
                                             <i class="fa-regular fa-copy"></i>
                                         </button>
                                     </div>
@@ -504,9 +504,9 @@
                         }
                         @if (contactMethodInfo) {
                             <div>
-                                <dt>İletişim Tercihi</dt>
+                                <dt>{{ 'İletişim Tercihi' | t }}</dt>
                                 <dd>
-                                    <div><i [class]="contactMethodInfo.icon + ' me-1 text-muted'" aria-hidden="true"></i>{{ contactMethodInfo.choiceLabel }}</div>
+                                    <div><i [class]="contactMethodInfo.icon + ' me-1 text-muted'" aria-hidden="true"></i>{{ contactMethodInfo.choiceLabel | t }}</div>
                                     @if (request.contactValue) {
                                         <div class="td-contact">
                                             <span class="text-muted fw-normal">{{ request.contactTypeName }}:</span>
@@ -516,8 +516,8 @@
                                                 <span>{{ request.contactValue }}</span>
                                             }
                                             <button type="button" class="td-icon-btn" (click)="copyContactValue()"
-                                                    [title]="(request.contactTypeName || 'Bilgi') + ' kopyala'"
-                                                    [attr.aria-label]="(request.contactTypeName || 'Bilgi') + ' kopyala'">
+                                                    [title]="'{name} kopyala' | t: { name: request.contactTypeName || ('Bilgi' | t) }"
+                                                    [attr.aria-label]="'{name} kopyala' | t: { name: request.contactTypeName || ('Bilgi' | t) }">
                                                 <i class="fa-regular fa-copy"></i>
                                             </button>
                                         </div>
@@ -528,7 +528,7 @@
 
                         @if (hasAdminRole) {
                             <div class="td-quick-row">
-                                <dt><label for="quickStatus">Durum</label></dt>
+                                <dt><label for="quickStatus">{{ 'Durum' | t }}</label></dt>
                                 <dd>
                                     <select id="quickStatus" class="form-select form-select-sm td-quick-select"
                                             [ngModel]="quickForm.statusId" (ngModelChange)="saveQuickField('statusId', $event)"
@@ -540,7 +540,7 @@
                                 </dd>
                             </div>
                             <div class="td-quick-row">
-                                <dt><label for="quickPriority">Öncelik</label></dt>
+                                <dt><label for="quickPriority">{{ 'Öncelik' | t }}</label></dt>
                                 <dd>
                                     <select id="quickPriority" class="form-select form-select-sm td-quick-select"
                                             [ngModel]="quickForm.priorityId" (ngModelChange)="saveQuickField('priorityId', $event)"
@@ -552,12 +552,12 @@
                                 </dd>
                             </div>
                             <div class="td-quick-row">
-                                <dt><label for="quickAssignee">Atanan Kişi</label></dt>
+                                <dt><label for="quickAssignee">{{ 'Atanan Kişi' | t }}</label></dt>
                                 <dd>
                                     <select id="quickAssignee" class="form-select form-select-sm td-quick-select"
                                             [ngModel]="quickForm.assignedUserId" (ngModelChange)="saveQuickField('assignedUserId', $event)"
                                             [disabled]="!!quickSaving">
-                                        <option value="">Atanmadı</option>
+                                        <option value="">{{ 'Atanmadı' | t }}</option>
                                         @if (isAssigneeMissingFromOptions) {
                                             <option [value]="request.assignedUserId">{{ assignedName }}</option>
                                         }
@@ -567,41 +567,41 @@
                                     </select>
                                     @if (!isAssignedToMe) {
                                         <button type="button" class="btn btn-sm btn-light mt-2" [disabled]="!!quickSaving" (click)="assignToMe()">
-                                            <i class="fa-solid fa-hand me-1"></i>Üstlen
+                                            <i class="fa-solid fa-hand me-1"></i>{{ 'Üstlen' | t }}
                                         </button>
                                     }
                                 </dd>
                             </div>
                             @if (quickSaving) {
                                 <div class="td-quick-saving">
-                                    <span class="spinner-border spinner-border-sm text-primary me-2" role="status"></span>Kaydediliyor...
+                                    <span class="spinner-border spinner-border-sm text-primary me-2" role="status"></span>{{ 'Kaydediliyor...' | t }}
                                 </div>
                             }
                         } @else {
                             <div>
-                                <dt>Öncelik</dt>
+                                <dt>{{ 'Öncelik' | t }}</dt>
                                 <dd>{{ request.priorityName || getPriorityName(request.priorityId) }}</dd>
                             </div>
                             <div>
-                                <dt>Atanan Kişi</dt>
+                                <dt>{{ 'Atanan Kişi' | t }}</dt>
                                 <dd>{{ assignedName }}</dd>
                             </div>
                         }
 
                         @if (targetLabel) {
                             <div>
-                                <dt>Hedef Çözüm Süresi</dt>
+                                <dt>{{ 'Hedef Çözüm Süresi' | t }}</dt>
                                 <dd>
                                     {{ targetLabel }}
                                     @if (request.isOverdue) {
-                                        <span class="td-overdue d-block small">Aşıldı</span>
+                                        <span class="td-overdue d-block small">{{ 'Aşıldı' | t }}</span>
                                     }
                                 </dd>
                             </div>
                         }
                         @if (request.satisfactionRating) {
                             <div>
-                                <dt>Değerlendirme</dt>
+                                <dt>{{ 'Değerlendirme' | t }}</dt>
                                 <dd>
                                     <span class="td-stars" [attr.aria-label]="request.satisfactionRating + ' / 5'">
                                         @for (star of ratingOptions; track star) {
@@ -616,7 +616,7 @@
                         }
 
                         <div>
-                            <dt>Son Güncelleme</dt>
+                            <dt>{{ 'Son Güncelleme' | t }}</dt>
                             <dd>{{ request.updatedDate ? getRelativeTimeLabel(request.updatedDate) : '-' }}</dd>
                         </div>
                     </dl>
@@ -639,9 +639,9 @@
 } @else {
     <div class="container-fluid sa-page">
         <div class="sa-panel sa-empty">
-            <p class="mb-3"><i class="fa-solid fa-inbox me-2"></i>Talep bulunamadı.</p>
+            <p class="mb-3"><i class="fa-solid fa-inbox me-2"></i>{{ 'Talep bulunamadı.' | t }}</p>
             <button type="button" class="btn btn-primary btn-sm" (click)="goBack()">
-                <i class="fa-solid fa-arrow-left me-1"></i> Listeye Dön
+                <i class="fa-solid fa-arrow-left me-1"></i> {{ 'Listeye Dön' | t }}
             </button>
         </div>
     </div>
@@ -664,70 +664,70 @@
     <div class="modal-backdrop-modern" (click)="closeEditModal()">
         <div class="modal-modern" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
             <div class="modal-modern-header">
-                <h5><i class="fa-solid fa-pen-to-square"></i> Talep Düzenle</h5>
-                <button class="modal-close-btn" aria-label="Kapat" [disabled]="editSaving" (click)="closeEditModal()">
+                <h5><i class="fa-solid fa-pen-to-square"></i> {{ 'Talep Düzenle' | t }}</h5>
+                <button class="modal-close-btn" [attr.aria-label]="'Kapat' | t" [disabled]="editSaving" (click)="closeEditModal()">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
             <div class="modal-modern-body">
                 <form (ngSubmit)="saveEdit()">
                     <div class="form-group-modern">
-                        <label for="editSubject">Konu</label>
+                        <label for="editSubject">{{ 'Konu' | t }}</label>
                         <input id="editSubject" type="text" class="form-control" [class.is-invalid]="editAttempted && !editForm.subject.trim()"
                                [(ngModel)]="editForm.subject" name="editSubject" required>
                         @if (editAttempted && !editForm.subject.trim()) {
-                            <div class="invalid-feedback d-block">Konu zorunludur.</div>
+                            <div class="invalid-feedback d-block">{{ 'Konu zorunludur.' | t }}</div>
                         }
                     </div>
                     <div class="form-group-modern">
-                        <label for="editDescription">Açıklama</label>
+                        <label for="editDescription">{{ 'Açıklama' | t }}</label>
                         <textarea id="editDescription" class="form-control" [(ngModel)]="editForm.description" name="editDescription" rows="4"></textarea>
                     </div>
                     @if (editAreas.length) {
                         <div class="form-group-modern">
                             <label for="editApplicationAreaId">
-                                Hata Alanı <span class="text-muted fw-normal">(isteğe bağlı)</span>
+                                {{ 'Hata Alanı' | t }} <span class="text-muted fw-normal">{{ '(isteğe bağlı)' | t }}</span>
                             </label>
                             <select id="editApplicationAreaId" class="form-select" [(ngModel)]="editForm.applicationAreaId" name="editApplicationAreaId">
-                                <option value="">Belirtilmedi</option>
+                                <option value="">{{ 'Belirtilmedi' | t }}</option>
                                 @for (area of editAreas; track area.id) {
-                                    <option [value]="area.id">{{ area.name }}{{ area.isBlocked ? ' (pasif)' : '' }}</option>
+                                    <option [value]="area.id">{{ area.name }}{{ area.isBlocked ? (' (pasif)' | t) : '' }}</option>
                                 }
                             </select>
                             @if (request?.applicationName) {
-                                <div class="reply-hint mt-1">{{ request?.applicationName }} uygulamasının hata alanları.</div>
+                                <div class="reply-hint mt-1">{{ '{name} uygulamasının hata alanları.' | t: { name: request?.applicationName } }}</div>
                             }
                         </div>
                     }
                     <div class="form-group-modern">
-                        <label for="editCategoryId">Kategori</label>
+                        <label for="editCategoryId">{{ 'Kategori' | t }}</label>
                         <select id="editCategoryId" class="form-select" [class.is-invalid]="editAttempted && !editForm.categoryId"
                                 [(ngModel)]="editForm.categoryId" name="editCategoryId" required>
-                            <option value="">Seçiniz...</option>
+                            <option value="">{{ 'Seçiniz...' | t }}</option>
                             @for (category of categories; track category.id) {
                                 <option [value]="category.id">{{ category.name }}</option>
                             }
                         </select>
                         @if (editAttempted && !editForm.categoryId) {
-                            <div class="invalid-feedback d-block">Kategori seçimi zorunludur.</div>
+                            <div class="invalid-feedback d-block">{{ 'Kategori seçimi zorunludur.' | t }}</div>
                         }
                     </div>
                     <div class="form-switch-modern">
                         <input class="form-check-input" type="checkbox" [(ngModel)]="editForm.isBlocked" name="editIsBlocked" id="editIsBlockedSwitch">
-                        <label class="form-check-label" for="editIsBlockedSwitch">Pasif (Engelli)</label>
+                        <label class="form-check-label" for="editIsBlockedSwitch">{{ 'Pasif (Engelli)' | t }}</label>
                     </div>
-                    <p class="reply-hint mt-3 mb-0">Durum, öncelik ve atanan kişi sağdaki Talep Bilgileri panelinden değiştirilir.</p>
+                    <p class="reply-hint mt-3 mb-0">{{ 'Durum, öncelik ve atanan kişi sağdaki Talep Bilgileri panelinden değiştirilir.' | t }}</p>
                 </form>
             </div>
             <div class="modal-modern-footer">
-                <button type="button" class="btn btn-light" [disabled]="editSaving" (click)="closeEditModal()">Vazgeç</button>
+                <button type="button" class="btn btn-light" [disabled]="editSaving" (click)="closeEditModal()">{{ 'Vazgeç' | t }}</button>
                 <button type="button" class="btn btn-primary" [disabled]="editSaving" (click)="saveEdit()">
                     @if (editSaving) {
                         <span class="spinner-border spinner-border-sm me-1" role="status"></span>
                     } @else {
                         <i class="fa-solid fa-check me-1"></i>
                     }
-                    Kaydet
+                    {{ 'Kaydet' | t }}
                 </button>
             </div>
         </div>
@@ -736,9 +736,9 @@
 
 @if (showCloseConfirm && request) {
     <app-confirm-modal
-        title="Talebi Kapat"
+        [title]="'Talebi Kapat' | t"
         [message]="closeConfirmMessage"
-        confirmText="Talebi Kapat"
+        [confirmText]="'Talebi Kapat' | t"
         [danger]="true"
         [busy]="closing"
         (confirmed)="confirmCloseRequest()"
@@ -750,39 +750,39 @@
     <div class="modal-backdrop-modern" (click)="closeRatingModal()">
         <div class="modal-modern" role="dialog" aria-modal="true" aria-labelledby="ratingTitle" (click)="$event.stopPropagation()">
             <div class="modal-modern-header">
-                <h5 id="ratingTitle"><i class="fa-regular fa-star"></i> {{ isRequestCompleted() ? 'Desteği Değerlendirin' : 'Sorun Çözüldü' }}</h5>
-                <button class="modal-close-btn" aria-label="Kapat" [disabled]="ratingSaving" (click)="closeRatingModal()">
+                <h5 id="ratingTitle"><i class="fa-regular fa-star"></i> {{ (isRequestCompleted() ? 'Desteği Değerlendirin' : 'Sorun Çözüldü') | t }}</h5>
+                <button class="modal-close-btn" [attr.aria-label]="'Kapat' | t" [disabled]="ratingSaving" (click)="closeRatingModal()">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
             <div class="modal-modern-body">
                 @if (!isRequestCompleted()) {
-                    <p class="mb-3">Talep kapatılacak. Aldığınız desteği 1 ile 5 arasında puanlayın.</p>
+                    <p class="mb-3">{{ 'Talep kapatılacak. Aldığınız desteği 1 ile 5 arasında puanlayın.' | t }}</p>
                 } @else {
-                    <p class="mb-3">Aldığınız desteği 1 ile 5 arasında puanlayın.</p>
+                    <p class="mb-3">{{ 'Aldığınız desteği 1 ile 5 arasında puanlayın.' | t }}</p>
                 }
-                <div class="td-rating" role="radiogroup" aria-label="Puan">
+                <div class="td-rating" role="radiogroup" [attr.aria-label]="'Puan' | t">
                     @for (star of ratingOptions; track star) {
                         <button type="button" class="td-rating-star" role="radio" [attr.aria-checked]="ratingValue === star"
-                                [attr.aria-label]="star + ' puan'" [class.is-active]="star <= ratingValue" (click)="ratingValue = star">
+                                [attr.aria-label]="'{count} puan' | t: { count: star }" [class.is-active]="star <= ratingValue" (click)="ratingValue = star">
                             <i [class]="star <= ratingValue ? 'fa-solid fa-star' : 'fa-regular fa-star'"></i>
                         </button>
                     }
                 </div>
-                <label class="form-label mt-3" for="ratingComment">Yorum <span class="sa-muted fw-normal">(isteğe bağlı)</span></label>
+                <label class="form-label mt-3" for="ratingComment">{{ 'Yorum' | t }} <span class="sa-muted fw-normal">{{ '(isteğe bağlı)' | t }}</span></label>
                 <textarea id="ratingComment" class="form-control" rows="3" [maxLength]="maxRatingCommentLength"
-                          [(ngModel)]="ratingComment" name="ratingComment" placeholder="Görüşünüzü yazabilirsiniz"></textarea>
+                          [(ngModel)]="ratingComment" name="ratingComment" [placeholder]="'Görüşünüzü yazabilirsiniz' | t"></textarea>
                 @if (ratingValue < 1) {
-                    <div class="reply-hint mt-2">Göndermek için bir puan seçin.</div>
+                    <div class="reply-hint mt-2">{{ 'Göndermek için bir puan seçin.' | t }}</div>
                 }
             </div>
             <div class="modal-modern-footer">
-                <button type="button" class="btn btn-light" [disabled]="ratingSaving" (click)="closeRatingModal()">Vazgeç</button>
+                <button type="button" class="btn btn-light" [disabled]="ratingSaving" (click)="closeRatingModal()">{{ 'Vazgeç' | t }}</button>
                 <button type="button" class="btn btn-primary" [disabled]="ratingSaving || ratingValue < 1" (click)="submitRating()">
                     @if (ratingSaving) {
                         <span class="spinner-border spinner-border-sm me-1" role="status"></span>
                     }
-                    {{ isRequestCompleted() ? 'Gönder' : 'Onayla ve Kapat' }}
+                    {{ (isRequestCompleted() ? 'Gönder' : 'Onayla ve Kapat') | t }}
                 </button>
             </div>
         </div>
@@ -794,24 +794,24 @@
     <div class="modal-backdrop-modern" (click)="closeReopenModal()">
         <div class="modal-modern" role="dialog" aria-modal="true" aria-labelledby="reopenTitle" (click)="$event.stopPropagation()">
             <div class="modal-modern-header">
-                <h5 id="reopenTitle"><i class="fa-solid fa-rotate-left"></i> Talebi Yeniden Aç</h5>
-                <button class="modal-close-btn" aria-label="Kapat" [disabled]="reopening" (click)="closeReopenModal()">
+                <h5 id="reopenTitle"><i class="fa-solid fa-rotate-left"></i> {{ 'Talebi Yeniden Aç' | t }}</h5>
+                <button class="modal-close-btn" [attr.aria-label]="'Kapat' | t" [disabled]="reopening" (click)="closeReopenModal()">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
             <div class="modal-modern-body">
-                <p class="mb-3">Talep yeniden açılacak ve yanıt yazılabilecek. Önceki değerlendirme geçmişte kalır.</p>
-                <label class="form-label" for="reopenMessage">Açıklama <span class="sa-muted fw-normal">(isteğe bağlı, talebe mesaj olarak eklenir)</span></label>
+                <p class="mb-3">{{ 'Talep yeniden açılacak ve yanıt yazılabilecek. Önceki değerlendirme geçmişte kalır.' | t }}</p>
+                <label class="form-label" for="reopenMessage">{{ 'Açıklama' | t }} <span class="sa-muted fw-normal">{{ '(isteğe bağlı, talebe mesaj olarak eklenir)' | t }}</span></label>
                 <textarea id="reopenMessage" class="form-control" rows="3" [(ngModel)]="reopenMessage" name="reopenMessage"
-                          placeholder="Sorun neden devam ediyor?"></textarea>
+                          [placeholder]="'Sorun neden devam ediyor?' | t"></textarea>
             </div>
             <div class="modal-modern-footer">
-                <button type="button" class="btn btn-light" [disabled]="reopening" (click)="closeReopenModal()">Vazgeç</button>
+                <button type="button" class="btn btn-light" [disabled]="reopening" (click)="closeReopenModal()">{{ 'Vazgeç' | t }}</button>
                 <button type="button" class="btn btn-primary" [disabled]="reopening" (click)="submitReopen()">
                     @if (reopening) {
                         <span class="spinner-border spinner-border-sm me-1" role="status"></span>
                     }
-                    Yeniden Aç
+                    {{ 'Yeniden Aç' | t }}
                 </button>
             </div>
         </div>
@@ -823,8 +823,8 @@
     <div class="modal-backdrop-modern" (click)="closeMessageEdit()">
         <div class="modal-modern" role="dialog" aria-modal="true" aria-labelledby="messageEditTitle" (click)="$event.stopPropagation()">
             <div class="modal-modern-header">
-                <h5 id="messageEditTitle">Mesajı Düzenle</h5>
-                <button class="modal-close-btn" aria-label="Kapat" [disabled]="messageEditSaving" (click)="closeMessageEdit()">
+                <h5 id="messageEditTitle">{{ 'Mesajı Düzenle' | t }}</h5>
+                <button class="modal-close-btn" [attr.aria-label]="'Kapat' | t" [disabled]="messageEditSaving" (click)="closeMessageEdit()">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -832,19 +832,19 @@
                 <p class="reply-hint mb-2">
                     {{ getMessageSenderLabel(editingMessage) }} · {{ formatDate(editingMessage.createdDate) }}
                 </p>
-                <label class="form-label" for="messageEditText">Mesaj</label>
+                <label class="form-label" for="messageEditText">{{ 'Mesaj' | t }}</label>
                 <textarea id="messageEditText" class="form-control" rows="6" [(ngModel)]="messageEditText" name="messageEditText"
                           [class.is-invalid]="!!messageEditError" [disabled]="messageEditSaving"></textarea>
                 @if (messageEditError) {
                     <div class="invalid-feedback d-block">{{ messageEditError }}</div>
                 }
                 <p class="reply-hint mt-2 mb-0">
-                    <i class="fa-solid fa-circle-info me-1"></i>Mesajın altında "Düzenlendi" bilgisi ve düzenleme zamanı görünür.
-                    Düzenleme için bildirim gönderilmez.
+                    <i class="fa-solid fa-circle-info me-1"></i>{{ 'Mesajın altında "Düzenlendi" bilgisi ve düzenleme zamanı görünür.' | t }}
+                    {{ 'Düzenleme için bildirim gönderilmez.' | t }}
                 </p>
             </div>
             <div class="modal-modern-footer">
-                <button type="button" class="btn btn-light" [disabled]="messageEditSaving" (click)="closeMessageEdit()">Vazgeç</button>
+                <button type="button" class="btn btn-light" [disabled]="messageEditSaving" (click)="closeMessageEdit()">{{ 'Vazgeç' | t }}</button>
                 <button type="button" class="btn btn-primary" [disabled]="messageEditSaving || !!messageEditError || messageEditUnchanged"
                         (click)="saveMessageEdit()">
                     @if (messageEditSaving) {
@@ -852,7 +852,7 @@
                     } @else {
                         <i class="fa-solid fa-check me-1"></i>
                     }
-                    Düzenlemeyi Kaydet
+                    {{ 'Düzenlemeyi Kaydet' | t }}
                 </button>
             </div>
         </div>
@@ -861,9 +861,9 @@
 
 @if (cannedReplyToDelete) {
     <app-confirm-modal
-        title="Hazır Yanıtı Sil"
+        [title]="'Hazır Yanıtı Sil' | t"
         [message]="cannedDeleteMessage"
-        confirmText="Hazır Yanıtı Sil"
+        [confirmText]="'Hazır Yanıtı Sil' | t"
         [danger]="true"
         [busy]="cannedSaving"
         (confirmed)="confirmRemoveCannedReply()"
@@ -873,9 +873,9 @@
 <!-- Durum bağlı hazır yanıt gönderilince: talep o duruma çekilsin mi? -->
 @if (cannedStatusPrompt) {
     <app-confirm-modal
-        title="Talep Durumunu Değiştir"
+        [title]="'Talep Durumunu Değiştir' | t"
         [message]="cannedStatusMessage"
-        confirmText="Durumu Değiştir"
+        [confirmText]="'Durumu Değiştir' | t"
         [busy]="quickSaving === 'statusId'"
         (confirmed)="confirmCannedStatusChange()"
         (cancelled)="cannedStatusPrompt = null" />

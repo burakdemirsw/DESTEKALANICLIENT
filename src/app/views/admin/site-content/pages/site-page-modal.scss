@@ -1,0 +1,132 @@
+// Tanıtım Sitesi > sayfa metni düzenleme penceresi
+
+.spg-backdrop {
+    background: rgba(9, 9, 11, 0.55);
+}
+
+.spg-section,
+.spg-help {
+    padding: 0.75rem 1rem;
+    background: #f7f7f9;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.375rem;
+}
+
+.spg-section-title {
+    margin-bottom: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--bs-secondary-color);
+}
+
+.spg-help dd {
+    margin-bottom: 0.35rem;
+}
+
+// Yazım örnekleri ve yer tutucular: eş aralıklı, gri (Bootstrap'in pembe code rengi kullanılmaz)
+.spg-token {
+    font-family: var(--bs-font-monospace);
+    font-weight: 400;
+    overflow-wrap: anywhere;
+}
+
+.spg-language .btn,
+.spg-help-toggle {
+    min-height: 36px;
+}
+
+.spg-body {
+    font-family: var(--bs-font-monospace);
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+// Önizleme: sitedeki metin düzenine yakın sade yazı stilleri
+.spg-preview {
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.375rem;
+    overflow-wrap: anywhere;
+
+    ::ng-deep {
+        h2 {
+            margin: 1.5rem 0 0.5rem;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        h3 {
+            margin: 1.25rem 0 0.5rem;
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+
+        h2:first-child,
+        h3:first-child {
+            margin-top: 0;
+        }
+
+        p {
+            margin-bottom: 0.75rem;
+            line-height: 1.6;
+        }
+
+        ul {
+            margin-bottom: 0.75rem;
+            padding-left: 1.25rem;
+        }
+
+        li + li {
+            margin-top: 0.3rem;
+        }
+
+        // Önizlemedeki bağlantı tıklanmaz: site içi bağlantı pencereyi kapatıp kaydedilmemiş metni kaybettirmesin
+        a {
+            pointer-events: none;
+        }
+    }
+}
+
+@media (min-width: 992px) {
+    .spg-preview {
+        max-height: 34rem;
+        overflow-y: auto;
+    }
+}
+
+.spg-switch {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 36px;
+    padding-left: 0;
+    margin-bottom: 0;
+
+    .form-check-input {
+        float: none;
+        margin: 0;
+        flex-shrink: 0;
+    }
+
+    .form-check-label {
+        cursor: pointer;
+    }
+}
+
+@media (max-width: 575.98px) {
+    // iPhone Safari odaklanınca sayfayı yakınlaştırmasın
+    .form-control {
+        font-size: 16px;
+    }
+
+    .spg-language,
+    .spg-help-toggle {
+        width: 100%;
+    }
+
+    .modal-footer .btn {
+        flex: 1 1 0;
+    }
+}

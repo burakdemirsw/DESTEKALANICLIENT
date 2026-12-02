@@ -2,14 +2,14 @@
     <div class="sa-panel cl-panel">
         <div class="sa-panel-head cl-head">
             <div class="min-w-0">
-                <h2 class="sa-panel-title"><i class="fa-regular fa-square-check me-2 text-muted" aria-hidden="true"></i>Kontrol Listesi</h2>
+                <h2 class="sa-panel-title"><i class="fa-regular fa-square-check me-2 text-muted" aria-hidden="true"></i>{{ 'Kontrol Listesi' | t }}</h2>
                 @if (items.length > 0) {
-                    <span class="sa-panel-note">{{ completedCount }} / {{ items.length }} tamamlandı</span>
+                    <span class="sa-panel-note">{{ '{completed} / {total} tamamlandı' | t: { completed: completedCount, total: items.length } }}</span>
                 }
             </div>
             @if (canAddMore && !adding && !loadError) {
                 <button type="button" class="btn btn-sm btn-light cl-add-btn" (click)="openAdd()">
-                    <i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Madde Ekle
+                    <i class="fa-solid fa-plus me-1" aria-hidden="true"></i>{{ 'Madde Ekle' | t }}
                 </button>
             }
         </div>
@@ -17,13 +17,13 @@
         @if (loadError) {
             <div class="sa-empty">
                 <p class="mb-2 text-break">{{ loadError }}</p>
-                <button type="button" class="btn btn-sm btn-light" [disabled]="loading" (click)="load()">Tekrar Dene</button>
+                <button type="button" class="btn btn-sm btn-light" [disabled]="loading" (click)="load()">{{ 'Tekrar Dene' | t }}</button>
             </div>
         } @else {
             @if (items.length > 0) {
                 <div class="cl-progress">
                     <span class="cl-progress-label">%{{ progress }}</span>
-                    <div class="progress cl-progress-bar" role="progressbar" aria-label="Tamamlanan maddeler"
+                    <div class="progress cl-progress-bar" role="progressbar" [attr.aria-label]="'Tamamlanan maddeler' | t"
                          [attr.aria-valuenow]="progress" aria-valuemin="0" aria-valuemax="100">
                         <div class="progress-bar" [style.width.%]="progress"></div>
                     </div>
@@ -34,22 +34,22 @@
                 @for (item of items; track item.id) {
                     <li class="cl-item" [class.is-done]="item.isCompleted">
                         @if (canComplete) {
-                            <label class="cl-check" [title]="item.isCompleted ? 'Tamamlanmadı yap' : 'Tamamlandı işaretle'">
+                            <label class="cl-check" [title]="(item.isCompleted ? 'Tamamlanmadı yap' : 'Tamamlandı işaretle') | t">
                                 <input class="form-check-input" type="checkbox" [checked]="item.isCompleted"
                                        [disabled]="togglingIds.has(item.id)" (change)="toggle(item)"
-                                       [attr.aria-label]="item.text + (item.isCompleted ? ' (tamamlandı)' : '')" />
+                                       [attr.aria-label]="item.isCompleted ? ('{text} (tamamlandı)' | t: { text: item.text }) : item.text" />
                             </label>
                         } @else {
-                            <span class="cl-check" [title]="item.isCompleted ? 'Tamamlandı' : 'Bekliyor'">
+                            <span class="cl-check" [title]="(item.isCompleted ? 'Tamamlandı' : 'Bekliyor') | t">
                                 <i [class]="item.isCompleted ? 'fa-solid fa-circle-check text-primary' : 'fa-regular fa-circle text-muted'"
                                    aria-hidden="true"></i>
-                                <span class="visually-hidden">{{ item.isCompleted ? 'Tamamlandı' : 'Bekliyor' }}</span>
+                                <span class="visually-hidden">{{ (item.isCompleted ? 'Tamamlandı' : 'Bekliyor') | t }}</span>
                             </span>
                         }
 
                         <div class="cl-main">
                             @if (editingId === item.id) {
-                                <textarea #editInput class="form-control cl-input" rows="2" aria-label="Madde metni"
+                                <textarea #editInput class="form-control cl-input" rows="2" [attr.aria-label]="'Madde metni' | t"
                                           [maxLength]="maxTextLength" [(ngModel)]="editText" name="editText"
                                           [disabled]="editSaving" (keydown)="onEditKeydown($event)"></textarea>
                                 <div class="cl-form-actions">
@@ -57,9 +57,9 @@
                                         @if (editSaving) {
                                             <span class="spinner-border spinner-border-sm me-1" role="status"></span>
                                         }
-                                        Kaydet
+                                        {{ 'Kaydet' | t }}
                                     </button>
-                                    <button type="button" class="btn btn-sm btn-light" [disabled]="editSaving" (click)="cancelEdit()">Vazgeç</button>
+                                    <button type="button" class="btn btn-sm btn-light" [disabled]="editSaving" (click)="cancelEdit()">{{ 'Vazgeç' | t }}</button>
                                 </div>
                             } @else {
                                 <div class="cl-text" [title]="createdNote(item)"><app-linked-text [text]="item.text" /></div>
@@ -72,13 +72,13 @@
                         </div>
 
                         @if (item.canEdit && editingId !== item.id) {
-                            <app-row-actions label="Madde işlemleri">
+                            <app-row-actions [label]="'Madde işlemleri' | t">
                                 <button type="button" class="dropdown-item" (click)="startEdit(item)">
-                                    <i class="fa-regular fa-pen-to-square me-2 text-muted" aria-hidden="true"></i>Düzenle
+                                    <i class="fa-regular fa-pen-to-square me-2 text-muted" aria-hidden="true"></i>{{ 'Düzenle' | t }}
                                 </button>
                                 <div class="dropdown-divider"></div>
                                 <button type="button" class="dropdown-item text-danger" (click)="askDelete(item)">
-                                    <i class="fa-regular fa-trash-can me-2" aria-hidden="true"></i>Sil
+                                    <i class="fa-regular fa-trash-can me-2" aria-hidden="true"></i>{{ 'Sil' | t }}
                                 </button>
                             </app-row-actions>
                         }
@@ -86,9 +86,9 @@
                 } @empty {
                     @if (!adding) {
                         <li class="cl-empty">
-                            {{ canComplete
+                            {{ (canComplete
                                 ? 'Talepte birden çok iş varsa her birini ayrı madde olarak ekleyin; yaptıkça işaretleyin.'
-                                : 'Talebinizde birden çok iş varsa her birini ayrı madde olarak ekleyin; destek ekibi yaptıkça işaretler.' }}
+                                : 'Talebinizde birden çok iş varsa her birini ayrı madde olarak ekleyin; destek ekibi yaptıkça işaretler.') | t }}
                         </li>
                     }
                 }
@@ -96,8 +96,8 @@
 
             @if (adding) {
                 <div class="cl-add">
-                    <textarea #addInput class="form-control cl-input" rows="2" aria-label="Yeni madde"
-                              placeholder="Madde yazın... Enter ekler, Esc kapatır."
+                    <textarea #addInput class="form-control cl-input" rows="2" [attr.aria-label]="'Yeni madde' | t"
+                              [placeholder]="'Madde yazın... Enter ekler, Esc kapatır.' | t"
                               [maxLength]="maxTextLength" [(ngModel)]="newText" name="newText"
                               [disabled]="addSaving" (keydown)="onAddKeydown($event)"></textarea>
                     <div class="cl-form-actions">
@@ -105,15 +105,15 @@
                             @if (addSaving) {
                                 <span class="spinner-border spinner-border-sm me-1" role="status"></span>
                             }
-                            Ekle
+                            {{ 'Ekle' | t }}
                         </button>
-                        <button type="button" class="btn btn-sm btn-light" [disabled]="addSaving" (click)="cancelAdd()">Vazgeç</button>
+                        <button type="button" class="btn btn-sm btn-light" [disabled]="addSaving" (click)="cancelAdd()">{{ 'Vazgeç' | t }}</button>
                     </div>
                 </div>
             }
 
             @if (canAdd && items.length >= maxItems) {
-                <div class="cl-meta cl-limit">Bir talebe en çok {{ maxItems }} madde eklenebilir.</div>
+                <div class="cl-meta cl-limit">{{ 'Bir talebe en çok {count} madde eklenebilir.' | t: { count: maxItems } }}</div>
             }
         }
     </div>
@@ -121,9 +121,9 @@
 
 @if (itemToDelete) {
     <app-confirm-modal
-        title="Maddeyi Sil"
+        [title]="'Maddeyi Sil' | t"
         [message]="deleteMessage"
-        confirmText="Maddeyi Sil"
+        [confirmText]="'Maddeyi Sil' | t"
         [danger]="true"
         [busy]="deleting"
         (confirmed)="confirmDelete()"

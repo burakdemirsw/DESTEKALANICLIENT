@@ -10,6 +10,8 @@ import { ContactTypeResponse, RequestContactMethod } from '@core/models/contact-
 import { PagedResult } from '@core/models/pagination.model';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
 import { findContactMethod, REQUEST_CONTACT_METHODS } from '@/app/utils/request-contact-method';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 
 interface ContactTypeForm {
     name: string;
@@ -32,7 +34,7 @@ function emptyForm(order: number): ContactTypeForm {
 // İletişim tipleri (AnyDesk No, Telefon No vb.): şirketlerden istenen iletişim bilgisinin türleri. Yalnız yönetici.
 @Component({
     selector: 'app-contact-types-page',
-    imports: [CommonModule, FormsModule, RowActions, ConfirmModal],
+    imports: [CommonModule, FormsModule, RowActions, ConfirmModal, TranslatePipe],
     templateUrl: './contact-types.html',
     styleUrl: './contact-types.scss',
 })
@@ -87,18 +89,18 @@ export class ContactTypesPage implements OnInit, OnDestroy {
 
     get nameError(): string {
         const length = this.form.name.trim().length;
-        if (!length) return 'Tip adı zorunludur.';
-        if (length > MAX_NAME_LENGTH) return `En çok ${MAX_NAME_LENGTH} karakter olabilir.`;
+        if (!length) return t('Tip adı zorunludur.');
+        if (length > MAX_NAME_LENGTH) return t('En çok {max} karakter olabilir.', { max: MAX_NAME_LENGTH });
         return '';
     }
 
     get descriptionError(): string {
-        return this.form.description.trim().length > MAX_DESCRIPTION_LENGTH ? `En çok ${MAX_DESCRIPTION_LENGTH} karakter olabilir.` : '';
+        return this.form.description.trim().length > MAX_DESCRIPTION_LENGTH ? t('En çok {max} karakter olabilir.', { max: MAX_DESCRIPTION_LENGTH }) : '';
     }
 
     get orderError(): string {
         return this.form.order === null || !Number.isInteger(this.form.order) || this.form.order < 0
-            ? 'Sıra 0 ya da daha büyük bir tam sayı olmalıdır.'
+            ? t('Sıra 0 ya da daha büyük bir tam sayı olmalıdır.')
             : '';
     }
 
@@ -135,7 +137,7 @@ export class ContactTypesPage implements OnInit, OnDestroy {
             this.totalCount = 0;
             this.totalPages = 1;
             this.totalPagesArray = [];
-            this.loadError = describeHttpError(err) || 'İletişim tipleri yüklenemedi.';
+            this.loadError = describeHttpError(err) || t('İletişim tipleri yüklenemedi.');
         } finally {
             this.loading = false;
         }
@@ -179,7 +181,8 @@ export class ContactTypesPage implements OnInit, OnDestroy {
     }
 
     contactMethodLabel(item: ContactTypeResponse): string {
-        return findContactMethod(item.contactMethod)?.label ?? '';
+        const label = findContactMethod(item.contactMethod)?.label;
+        return label ? t(label) : '';
     }
 
     closeModal(): void {
@@ -201,10 +204,10 @@ export class ContactTypesPage implements OnInit, OnDestroy {
                 await this.service.create({ name, description, order, contactMethod });
             }
             this.showModal = false;
-            showToast('success', this.isEdit ? 'İletişim tipi güncellendi.' : 'İletişim tipi eklendi.');
+            showToast('success', this.isEdit ? t('İletişim tipi güncellendi.') : t('İletişim tipi eklendi.'));
             await this.applyFilterAndPaging();
         } catch (err) {
-            this.modalError = describeHttpError(err) || 'İletişim tipi kaydedilemedi.';
+            this.modalError = describeHttpError(err) || t('İletişim tipi kaydedilemedi.');
         } finally {
             this.saving = false;
         }
@@ -225,10 +228,10 @@ export class ContactTypesPage implements OnInit, OnDestroy {
         try {
             await this.service.delete(target.id);
             this.deleteTarget = null;
-            showToast('success', 'İletişim tipi silindi.');
+            showToast('success', t('İletişim tipi silindi.'));
             await this.applyFilterAndPaging();
         } catch (err) {
-            showToast('error', describeHttpError(err) || 'İletişim tipi silinemedi.');
+            showToast('error', describeHttpError(err) || t('İletişim tipi silinemedi.'));
         } finally {
             this.deleting = false;
         }

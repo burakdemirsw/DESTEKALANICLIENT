@@ -24,6 +24,9 @@ import {
     withinTargetPercent,
 } from '@/app/utils/request-reports';
 import { RequestReportPage } from '../request-report-page';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
+import { appLocale } from '@core/i18n/language';
 
 interface ColumnBar {
     key: string;
@@ -76,12 +79,12 @@ const pad = (value: number) => String(value).padStart(2, '0');
 // dönem içinde açılan ve tamamlanan sayısı nasıl değişiyor; karşılaştırma açıksa önceki dönemle farklar (yalnız yönetici).
 @Component({
     selector: 'app-time-report',
-    imports: [NgTemplateOutlet, ReportFilters, ReportStatus, ReportMatrix, ReportDeltaLabel],
+    imports: [NgTemplateOutlet, ReportFilters, ReportStatus, ReportMatrix, ReportDeltaLabel, TranslatePipe],
     templateUrl: './time-report.html',
 })
 export class TimeReportPage extends RequestReportPage {
     readonly heatColumns: MatrixAxisItem[] = HOURS.map(hour => ({ key: String(hour), label: pad(hour), title: hourRangeLabel(hour) }));
-    readonly heatRows: MatrixAxisItem[] = REPORT_WEEKDAYS.map(day => ({ key: String(day.day), label: day.label }));
+    readonly heatRows: MatrixAxisItem[] = REPORT_WEEKDAYS.map(day => ({ key: String(day.day), label: t(day.label) }));
 
     heatValues: number[][] = [];
     kpis: TimeKpi[] = [];
@@ -121,7 +124,7 @@ export class TimeReportPage extends RequestReportPage {
             return {
                 key: String(row.hour),
                 label: pad(row.hour),
-                title: `${row.label} · Bu dönem: ${row.metrics.opened}${previous === undefined ? '' : ` · Önceki dönem: ${previous}`}`,
+                title: `${row.label} · ${t('Bu dönem: {value}', { value: row.metrics.opened })}${previous === undefined ? '' : ` · ${t('Önceki dönem: {value}', { value: previous })}`}`,
                 showLabel: row.hour % 3 === 0,
                 values: previous === undefined ? [row.metrics.opened] : [row.metrics.opened, previous],
             };
@@ -142,7 +145,7 @@ export class TimeReportPage extends RequestReportPage {
         const total = this.items.length;
         this.weekdays = REPORT_WEEKDAYS.map((day, index) => {
             const count = matrix[index].reduce((sum, value) => sum + value, 0);
-            return { label: day.label, count, percent: percentOf(count, total) ?? 0 };
+            return { label: t(day.label), count, percent: percentOf(count, total) ?? 0 };
         });
     }
 
@@ -158,12 +161,12 @@ export class TimeReportPage extends RequestReportPage {
         this.trendBars = axis.buckets.map((bucket, index) => ({
             key: bucket.key,
             label: bucket.label,
-            title: `${bucket.title} · Açılan: ${opened[index]} · Tamamlanan: ${completed[index]}`,
+            title: `${bucket.title} · ${t('Açılan: {count}', { count: opened[index] })} · ${t('Tamamlanan: {count}', { count: completed[index] })}`,
             showLabel: index % labelEvery === 0 || index === axis.buckets.length - 1,
             values: [opened[index], completed[index]],
         }));
         this.trendMax = Math.max(1, ...opened, ...completed);
-        this.trendNote = TREND_GRANULARITY_LABELS[axis.granularity];
+        this.trendNote = t(TREND_GRANULARITY_LABELS[axis.granularity]);
     }
 
     private statsOf(items: UserRequestResponse[], range: ReportDateRange): TimeStats {
@@ -179,7 +182,7 @@ export class TimeReportPage extends RequestReportPage {
             days: Math.max(1, reportRangeDays(range)),
             busiestHour: items.length ? busiestHour : null,
             busiestHourCount: items.length ? hourTotals[busiestHour] : 0,
-            busiestDay: items.length ? REPORT_WEEKDAYS[busiestDay].label : null,
+            busiestDay: items.length ? t(REPORT_WEEKDAYS[busiestDay].label) : null,
             busiestDayCount: items.length ? dayTotals[busiestDay] : 0,
             // Cumartesi ve Pazar (REPORT_WEEKDAYS'in son iki günü)
             weekend: dayTotals[5] + dayTotals[6],
@@ -199,54 +202,56 @@ export class TimeReportPage extends RequestReportPage {
         }
         const current = this.statsOf(this.items, this.filter);
         const previous = this.previousItems && this.previousRange ? this.statsOf(this.previousItems, this.previousRange) : null;
-        const previousTitle = (value: string) => `Önceki dönem (${this.previousText}): ${value}`;
+        const previousTitle = (value: string) => t('Önceki dönem ({range}): {value}', { range: this.previousText, value });
         const hourText = (hour: number | null) => (hour === null ? '-' : `${pad(hour)}:00`);
         const average = (stats: TimeStats) => stats.total / stats.days;
-        const formatAverage = (value: number) => value.toLocaleString('tr-TR', { maximumFractionDigits: 1 });
+        const formatAverage = (value: number) => value.toLocaleString(appLocale(), { maximumFractionDigits: 1 });
 
         this.kpis = [
             {
-                label: 'Açılan Talep',
+                label: t('Açılan Talep'),
                 value: String(current.total),
                 note: this.periodText,
                 delta: previous && compareCount(current.total, previous.total),
-                deltaTitle: previous ? previousTitle(`${previous.total} talep`) : '',
+                deltaTitle: previous ? previousTitle(t('{count} talep', { count: previous.total })) : '',
             },
             {
-                label: 'Günlük Ortalama',
+                label: t('Günlük Ortalama'),
                 value: formatAverage(average(current)),
-                note: `${current.days} gün`,
+                note: t('{count} gün', { count: current.days }),
                 delta: previous && compareDecimal(average(current), average(previous), 'neutral'),
-                deltaTitle: previous ? previousTitle(`${formatAverage(average(previous))} talep / gün`) : '',
+                deltaTitle: previous ? previousTitle(t('{count} talep / gün', { count: formatAverage(average(previous)) })) : '',
             },
             {
-                label: 'En Yoğun Saat',
+                label: t('En Yoğun Saat'),
                 value: hourText(current.busiestHour),
-                note: current.busiestHour === null ? '' : `${hourRangeLabel(current.busiestHour)} · ${current.busiestHourCount} talep`,
-                previousNote: previous ? `Önceki dönem: ${hourText(previous.busiestHour)}` : '',
+                note: current.busiestHour === null ? '' : `${hourRangeLabel(current.busiestHour)} · ${t('{count} talep', { count: current.busiestHourCount })}`,
+                previousNote: previous ? t('Önceki dönem: {value}', { value: hourText(previous.busiestHour) }) : '',
             },
             {
-                label: 'En Yoğun Gün',
+                label: t('En Yoğun Gün'),
                 value: current.busiestDay ?? '-',
-                note: current.busiestDay ? `${current.busiestDayCount} talep · %${percentOf(current.busiestDayCount, current.total) ?? 0}` : '',
-                previousNote: previous ? `Önceki dönem: ${previous.busiestDay ?? '-'}` : '',
+                note: current.busiestDay
+                    ? `${t('{count} talep', { count: current.busiestDayCount })} · ${this.formatPercent(percentOf(current.busiestDayCount, current.total) ?? 0)}`
+                    : '',
+                previousNote: previous ? t('Önceki dönem: {value}', { value: previous.busiestDay ?? '-' }) : '',
             },
             {
-                label: 'Hafta Sonu Açılan',
+                label: t('Hafta Sonu Açılan'),
                 value: String(current.weekend),
-                note: `%${percentOf(current.weekend, current.total) ?? 0}`,
+                note: this.formatPercent(percentOf(current.weekend, current.total) ?? 0),
                 delta: previous && compareCount(current.weekend, previous.weekend),
-                deltaTitle: previous ? previousTitle(`${previous.weekend} talep`) : '',
+                deltaTitle: previous ? previousTitle(t('{count} talep', { count: previous.weekend })) : '',
             },
         ];
 
         if (current.outside !== null) {
             this.kpis.push({
-                label: 'Mesai Dışında Açılan',
+                label: t('Mesai Dışında Açılan'),
                 value: String(current.outside),
-                note: `%${percentOf(current.outside, current.total) ?? 0} · Mesai Saatleri'ne göre`,
+                note: `${this.formatPercent(percentOf(current.outside, current.total) ?? 0)} · ${t('Mesai Saatleri\'ne göre')}`,
                 delta: previous && compareCount(current.outside, previous.outside),
-                deltaTitle: previous ? previousTitle(`${previous.outside} talep`) : '',
+                deltaTitle: previous ? previousTitle(t('{count} talep', { count: previous.outside })) : '',
             });
         }
     }
@@ -265,7 +270,7 @@ export class TimeReportPage extends RequestReportPage {
         if (!this.items.length) return;
         const previousByHour = this.previousItems ? this.splitByHour(this.previousItems).map(items => items.length) : null;
         const heatRows = REPORT_WEEKDAYS.map((day, index) => [
-            day.label,
+            t(day.label),
             ...this.heatValues[index],
             this.heatValues[index].reduce((sum, value) => sum + value, 0),
         ]);
@@ -276,21 +281,21 @@ export class TimeReportPage extends RequestReportPage {
             row.metrics.completed,
             row.metrics.avgResolutionMinutes === null
                 ? ''
-                : (row.metrics.avgResolutionMinutes / 60).toLocaleString('tr-TR', { maximumFractionDigits: 1, useGrouping: false }),
+                : (row.metrics.avgResolutionMinutes / 60).toLocaleString(appLocale(), { maximumFractionDigits: 1, useGrouping: false }),
             withinTargetPercent(row.metrics) ?? '',
             ...(previousByHour ? [previousByHour[row.hour]] : []),
         ]);
-        downloadCsv(this.exportFileName('saat-gun-raporu'), ['Gün', ...HOURS.map(hour => `${pad(hour)}:00`), 'Toplam'], [
+        downloadCsv(this.exportFileName('saat-gun-raporu'), [t('Gün'), ...HOURS.map(hour => `${pad(hour)}:00`), t('Toplam')], [
             ...heatRows,
             [],
             [
-                'Saat',
-                'Açılan',
-                'Pay (%)',
-                'Tamamlanan',
-                'Ort. Çözüm (saat)',
-                'Hedef Sürede Kapanan (%)',
-                ...(previousByHour ? ['Önceki Dönem Açılan'] : []),
+                t('Saat'),
+                t('Açılan'),
+                t('Pay (%)'),
+                t('Tamamlanan'),
+                t('Ort. Çözüm (saat)'),
+                t('Hedef Sürede Kapanan (%)'),
+                ...(previousByHour ? [t('Önceki Dönem Açılan')] : []),
             ],
             ...hourRows,
         ]);

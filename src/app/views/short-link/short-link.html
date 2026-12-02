@@ -3,23 +3,23 @@
         @switch (state) {
             @case ('loading') {
                 <div class="spinner-border text-primary" aria-hidden="true"></div>
-                <p class="short-link-text">Talep açılıyor...</p>
+                <p class="short-link-text">{{ 'Talep açılıyor...' | t }}</p>
             }
             @case ('not-found') {
                 <i class="fa-regular fa-folder-open short-link-icon" aria-hidden="true"></i>
-                <h1 class="short-link-title">Talep bulunamadı</h1>
-                <p class="short-link-text">Bağlantı hatalı olabilir ya da bu talebi görme yetkiniz yok.</p>
+                <h1 class="short-link-title">{{ 'Talep bulunamadı' | t }}</h1>
+                <p class="short-link-text">{{ 'Bağlantı hatalı olabilir ya da bu talebi görme yetkiniz yok.' | t }}</p>
                 <div class="short-link-actions">
-                    <a class="btn btn-primary" routerLink="/admin/user-requests">Destek Taleplerim</a>
-                    <a class="btn btn-light" routerLink="/dashboard">Anasayfa</a>
+                    <a class="btn btn-primary" routerLink="/admin/user-requests">{{ 'Destek Taleplerim' | t }}</a>
+                    <a class="btn btn-light" routerLink="/dashboard">{{ 'Anasayfa' | t }}</a>
                 </div>
             }
             @case ('error') {
                 <i class="fa-solid fa-triangle-exclamation short-link-icon" aria-hidden="true"></i>
-                <h1 class="short-link-title">Talep açılamadı</h1>
-                <p class="short-link-text">Sunucuya ulaşılamadı. Biraz sonra bağlantıyı yeniden açmayı deneyin.</p>
+                <h1 class="short-link-title">{{ 'Talep açılamadı' | t }}</h1>
+                <p class="short-link-text">{{ 'Sunucuya ulaşılamadı. Biraz sonra bağlantıyı yeniden açmayı deneyin.' | t }}</p>
                 <div class="short-link-actions">
-                    <a class="btn btn-primary" routerLink="/admin/user-requests">Destek Taleplerim</a>
+                    <a class="btn btn-primary" routerLink="/admin/user-requests">{{ 'Destek Taleplerim' | t }}</a>
                 </div>
             }
         }

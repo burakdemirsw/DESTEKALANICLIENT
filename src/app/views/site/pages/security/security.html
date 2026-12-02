@@ -1,58 +1,12 @@
-<app-site-page-head
-  eyebrow="Güvenlik"
-  title="Müşterilerinizin talepleri yalnız ilgilisine açıktır."
-  lead="Aşağıda ürünün bugün uyguladığı önlemler yazıyor; olmayan bir sertifikayı ya da özelliği var gibi göstermiyoruz." />
-
-<section class="s-section s-section--tight-top">
-  <div class="s-wrap">
-    <div class="s-grid s-grid--2">
-      @for (topic of topics; track topic.title) {
-        <article class="s-card">
-          <span class="s-card-icon"><i [class]="topic.icon"></i></span>
-          <h2>{{ topic.title }}</h2>
-          <ul class="s-list">
-            @for (point of topic.points; track point) {
-              <li>{{ point }}</li>
-            }
-          </ul>
-        </article>
-      }
-    </div>
-  </div>
-</section>
-
-<section class="s-section s-section--alt">
-  <div class="s-wrap s-wrap--narrow s-prose">
-    <h2>Sistemde hangi veriler tutulur?</h2>
-    <p>Destek hizmetini verebilmek için şu bilgiler kaydedilir:</p>
+<app-site-text-page key="guvenlik" [eyebrow]="'Güvenlik' | t">
+  @if (legalLinks.length) {
+    <h2>{{ 'Yasal metinler' | t }}</h2>
     <ul>
-      @for (item of storedData; track item) {
-        <li>{{ item }}</li>
+      @for (link of legalLinks; track link.key) {
+        <li><a [routerLink]="['/yasal', link.key]">{{ titleOf(link) }}</a></li>
       }
     </ul>
-
-    <h2>Paylaşılan talep bağlantıları</h2>
-    <p>
-      Bir talebin bağlantısı mesajlaşma uygulamalarında paylaşıldığında önizlemede talebin numarası, konusu, şirketi,
-      durumu, açıklamasının başı ve talepteki ilk resim görünür. Talep sayfasının kendisi yalnız yetkili kullanıcıya
-      açılır; bağlantıyı yalnız ilgili kişilerle paylaşın.
-    </p>
-
-    @if (legalLinks.length) {
-      <h2>Yasal metinler</h2>
-      <ul>
-        @for (link of legalLinks; track link.path) {
-          <li><a [routerLink]="link.path">{{ link.label }}</a></li>
-        }
-      </ul>
-    }
-
-    <h2>Sorunuz mu var?</h2>
-    <p>
-      Güvenlikle ilgili sorularınızı ya da bir açık bildirimini
-      <a routerLink="/iletisim" [queryParams]="{ konu: 'diger' }">iletişim formundan</a> bize yazabilirsiniz.
-    </p>
-  </div>
-</section>
+  }
+</app-site-text-page>
 
 <app-site-cta />

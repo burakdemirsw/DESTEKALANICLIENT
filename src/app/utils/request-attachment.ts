@@ -38,10 +38,10 @@ export function prepareAttachment(file: File): AttachmentCheck {
     }
     if (isMediaAttachmentName(sanitizedName)) {
         if (file.size > MAX_MEDIA_ATTACHMENT_SIZE_BYTES) {
-            return { file: null, error: t('{name}: video / ses dosyası 50 MB'ı geçemez.', { name: sanitizedName }) };
+            return { file: null, error: t('{name}: video / ses dosyası 50 MB\'ı geçemez.',{ name: sanitizedName }) };
         }
     } else if (file.size > MAX_ATTACHMENT_SIZE_BYTES) {
-        return { file: null, error: t('{name}: dosya boyutu 5 MB'ı geçemez.', { name: sanitizedName }) };
+        return { file: null, error: t('{name}: dosya boyutu 5 MB\'ı geçemez.',{ name: sanitizedName }) };
     }
 
     return {
@@ -75,7 +75,7 @@ export function mergeAttachments(current: File[], incoming: File[]): { files: Fi
 
         const totalSize = files.reduce((sum, f) => sum + f.size, 0);
         if (totalSize + prepared.size > MAX_TOTAL_ATTACHMENT_BYTES) {
-            errors.push(t('{name}: birlikte gönderilen dosyaların toplamı 100 MB'ı geçemez.', { name: prepared.name }));
+            errors.push(t('{name}: birlikte gönderilen dosyaların toplamı 100 MB\'ı geçemez.',{ name: prepared.name }));
             continue;
         }
 
@@ -95,7 +95,7 @@ export function replaceAttachment(current: File[], index: number, file: File): {
     const others = current.filter((_, i) => i !== index);
     const totalSize = others.reduce((sum, f) => sum + f.size, 0);
     if (totalSize + result.file.size > MAX_TOTAL_ATTACHMENT_BYTES) {
-        return { files: current, error: t('{name}: birlikte gönderilen dosyaların toplamı 100 MB'ı geçemez.', { name: result.file.name }) };
+        return { files: current, error: t('{name}: birlikte gönderilen dosyaların toplamı 100 MB\'ı geçemez.',{ name: result.file.name }) };
     }
 
     const prepared = result.file;

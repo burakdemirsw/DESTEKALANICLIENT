@@ -6,7 +6,7 @@
     </div>
     <div class="s-actions">
       <a class="s-btn s-btn--primary" [routerLink]="primary.path" [queryParams]="primary.query">
-        {{ primary.label }}<i class="fa-solid fa-arrow-right"></i>
+        {{ primary.label | t }}<i class="fa-solid fa-arrow-right"></i>
       </a>
       <a class="s-btn s-btn--outline-light" [routerLink]="secondary.path" [queryParams]="secondary.query">{{ secondary.label }}</a>
     </div>

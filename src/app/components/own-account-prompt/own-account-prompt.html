@@ -5,29 +5,23 @@
             <form class="modal-content" (ngSubmit)="submit()" novalidate>
                 <div class="modal-header">
                     <h5 class="modal-title" id="ownAccountTitle">
-                        <i class="fa-solid fa-user-plus me-2 text-muted"></i>Kendi Hesabınızı Ekleyin
+                        <i class="fa-solid fa-user-plus me-2 text-muted"></i>{{ 'Kendi Hesabınızı Ekleyin' | t }}
                     </h5>
-                    <button type="button" class="btn-close" aria-label="Kapat" [disabled]="busy" (click)="dismiss()"></button>
+                    <button type="button" class="btn-close" [attr.aria-label]="'Kapat' | t" [disabled]="busy" (click)="dismiss()"></button>
                 </div>
 
                 <div class="modal-body">
                     <div class="step-label text-muted mb-2">
-                        {{ step === 'form' ? 'Adım 1 / 2 · Bilgileriniz' : 'Adım 2 / 2 · E-posta doğrulama' }}
+                        {{ step === 'form' ? ('Adım 1 / 2 · Bilgileriniz' | t) : ('Adım 2 / 2 · E-posta doğrulama' | t) }}
                     </div>
 
                     @if (step === 'form') {
                         <p class="text-muted mb-3">
-                            Şirketinizin ortak e-posta adresiyle
-                            <strong class="text-body text-break">{{ companyEmail }}</strong>
-                            giriş yaptınız. Taleplerinizi kendi adınıza açıp takip edebilmeniz için kendi e-posta adresinizle
-                            şirketinize kullanıcı ekleyin. Adresin size ait olduğunu doğrulamak için bu adrese bir kod
-                            göndereceğiz.
+                            {{ introText.before }}<strong class="text-body text-break">{{ companyEmail }}</strong>{{ introText.after }}
                         </p>
                     } @else {
                         <p class="text-muted mb-3">
-                            <strong class="text-body text-break">{{ codeSentTo }}</strong>
-                            adresine 6 haneli bir doğrulama kodu gönderdik. Kod 10 dakika geçerlidir; gelen kutunuzda
-                            göremezseniz istenmeyen (spam) klasörüne bakın.
+                            {{ codeSentText.before }}<strong class="text-body text-break">{{ codeSentTo }}</strong>{{ codeSentText.after }}
                         </p>
                     }
 
@@ -40,7 +34,7 @@
                     @if (step === 'form') {
                         <div class="row g-3">
                             <div class="col-12 col-sm-6">
-                                <label class="form-label" for="ownAccountName">Ad</label>
+                                <label class="form-label" for="ownAccountName">{{ 'Ad' | t }}</label>
                                 <input type="text" id="ownAccountName" class="form-control" name="name" autocomplete="given-name"
                                        [(ngModel)]="form.name" #nameCtrl="ngModel"
                                        [class.is-invalid]="nameCtrl.touched && nameError">
@@ -49,7 +43,7 @@
                                 }
                             </div>
                             <div class="col-12 col-sm-6">
-                                <label class="form-label" for="ownAccountLastName">Soyad</label>
+                                <label class="form-label" for="ownAccountLastName">{{ 'Soyad' | t }}</label>
                                 <input type="text" id="ownAccountLastName" class="form-control" name="lastName"
                                        autocomplete="family-name" [(ngModel)]="form.lastName" #lastNameCtrl="ngModel"
                                        [class.is-invalid]="lastNameCtrl.touched && lastNameError">
@@ -58,22 +52,22 @@
                                 }
                             </div>
                             <div class="col-12">
-                                <label class="form-label" for="ownAccountEmail">Kendi E-posta Adresiniz</label>
+                                <label class="form-label" for="ownAccountEmail">{{ 'Kendi E-posta Adresiniz' | t }}</label>
                                 <input type="email" id="ownAccountEmail" class="form-control" name="email" autocomplete="email"
-                                       placeholder="ad.soyad&#64;ornek.com" [(ngModel)]="form.email" #emailCtrl="ngModel"
+                                       [placeholder]="'ad.soyad@ornek.com' | t" [(ngModel)]="form.email" #emailCtrl="ngModel"
                                        [class.is-invalid]="emailCtrl.touched && emailError">
                                 @if (emailCtrl.touched && emailError) {
                                     <div class="invalid-feedback">{{ emailError }}</div>
                                 }
                             </div>
                             <div class="col-12 col-sm-6">
-                                <label class="form-label" for="ownAccountPassword">Şifre</label>
+                                <label class="form-label" for="ownAccountPassword">{{ 'Şifre' | t }}</label>
                                 <div class="input-group" [class.has-validation]="passwordCtrl.touched && passwordError">
                                     <input [type]="showPassword ? 'text' : 'password'" id="ownAccountPassword" class="form-control"
                                            name="password" autocomplete="new-password" [(ngModel)]="form.password"
                                            #passwordCtrl="ngModel" [class.is-invalid]="passwordCtrl.touched && passwordError">
                                     <button type="button" class="btn btn-light border password-toggle" (click)="showPassword = !showPassword"
-                                            [attr.aria-label]="showPassword ? 'Şifreyi gizle' : 'Şifreyi göster'">
+                                            [attr.aria-label]="showPassword ? ('Şifreyi gizle' | t) : ('Şifreyi göster' | t)">
                                         <i [class]="showPassword ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye'"></i>
                                     </button>
                                     @if (passwordCtrl.touched && passwordError) {
@@ -82,16 +76,16 @@
                                 </div>
                             </div>
                             <div class="col-12 col-sm-6">
-                                <label class="form-label" for="ownAccountGender">Cinsiyet</label>
+                                <label class="form-label" for="ownAccountGender">{{ 'Cinsiyet' | t }}</label>
                                 <select id="ownAccountGender" class="form-select" name="gender" [(ngModel)]="form.gender">
-                                    <option value="Erkek">Erkek</option>
-                                    <option value="Kadın">Kadın</option>
-                                    <option value="Diğer">Diğer</option>
+                                    <option value="Erkek">{{ 'Erkek' | t }}</option>
+                                    <option value="Kadın">{{ 'Kadın' | t }}</option>
+                                    <option value="Diğer">{{ 'Diğer' | t }}</option>
                                 </select>
                             </div>
                         </div>
                     } @else {
-                        <label class="form-label" for="ownAccountCode">Doğrulama Kodu</label>
+                        <label class="form-label" for="ownAccountCode">{{ 'Doğrulama Kodu' | t }}</label>
                         <input type="text" id="ownAccountCode" class="form-control code-input" name="code"
                                inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"
                                [(ngModel)]="code" #codeCtrl="ngModel" [class.is-invalid]="codeCtrl.touched && codeError">
@@ -101,15 +95,15 @@
 
                         <div class="d-flex flex-wrap gap-2 mt-3">
                             <button type="button" class="btn btn-light" [disabled]="busy" (click)="backToForm()">
-                                <i class="fa-solid fa-pen me-1 text-muted"></i>E-postayı Değiştir
+                                <i class="fa-solid fa-pen me-1 text-muted"></i>{{ 'E-postayı Değiştir' | t }}
                             </button>
                             <button type="button" class="btn btn-light" [disabled]="busy || resendSeconds > 0" (click)="requestCode()">
                                 @if (sending) {
-                                    <span class="spinner-border spinner-border-sm me-1" role="status"></span>Gönderiliyor...
+                                    <span class="spinner-border spinner-border-sm me-1" role="status"></span>{{ 'Gönderiliyor...' | t }}
                                 } @else if (resendSeconds > 0) {
-                                    <i class="fa-solid fa-rotate-right me-1 text-muted"></i>Tekrar Gönder ({{ resendSeconds }} sn)
+                                    <i class="fa-solid fa-rotate-right me-1 text-muted"></i>{{ 'Tekrar Gönder ({seconds} sn)' | t: { seconds: resendSeconds } }}
                                 } @else {
-                                    <i class="fa-solid fa-rotate-right me-1 text-muted"></i>Kodu Tekrar Gönder
+                                    <i class="fa-solid fa-rotate-right me-1 text-muted"></i>{{ 'Kodu Tekrar Gönder' | t }}
                                 }
                             </button>
                         </div>
@@ -117,21 +111,21 @@
                 </div>
 
                 <div class="modal-footer flex-wrap">
-                    <button type="button" class="btn btn-light" [disabled]="busy" (click)="dismiss()">Daha Sonra</button>
+                    <button type="button" class="btn btn-light" [disabled]="busy" (click)="dismiss()">{{ 'Daha Sonra' | t }}</button>
                     @if (step === 'form') {
                         <button type="submit" class="btn btn-primary" [disabled]="busy || !isFormValid">
                             @if (sending) {
-                                <span class="spinner-border spinner-border-sm me-1" role="status"></span>Gönderiliyor...
+                                <span class="spinner-border spinner-border-sm me-1" role="status"></span>{{ 'Gönderiliyor...' | t }}
                             } @else {
-                                <i class="fa-solid fa-envelope me-1"></i>Doğrulama Kodu Gönder
+                                <i class="fa-solid fa-envelope me-1"></i>{{ 'Doğrulama Kodu Gönder' | t }}
                             }
                         </button>
                     } @else {
                         <button type="submit" class="btn btn-primary" [disabled]="busy || !!codeError">
                             @if (saving) {
-                                <span class="spinner-border spinner-border-sm me-1" role="status"></span>Ekleniyor...
+                                <span class="spinner-border spinner-border-sm me-1" role="status"></span>{{ 'Ekleniyor...' | t }}
                             } @else {
-                                <i class="fa-solid fa-user-plus me-1"></i>Hesabımı Ekle
+                                <i class="fa-solid fa-user-plus me-1"></i>{{ 'Hesabımı Ekle' | t }}
                             }
                         </button>
                     }

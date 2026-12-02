@@ -4,13 +4,15 @@ import { PasswordStrengthBar } from '@app/components/password-strength-bar';
 import { UserService } from '@core/services/user.service';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, describeNewPasswordError } from '@/app/utils/password-policy';
+import { t } from '@core/i18n/translate';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 // Profildeki "Şifre" sekmesi: giriş yapan kullanıcı mevcut şifresini doğrulayarak şifresini değiştirir. Kullanıcı
 // token'dan alınır; mevcut şifreyi API doğrular. Bu oturum açık kalır (servis yeni token'ı kaydeder), kullanıcının
 // diğer cihazlardaki oturumları kapanır.
 @Component({
     selector: 'app-change-password',
-    imports: [FormsModule, PasswordStrengthBar],
+    imports: [FormsModule, PasswordStrengthBar, TranslatePipe],
     templateUrl: './change-password.html',
     styleUrl: './change-password.scss',
 })
@@ -31,7 +33,7 @@ export class ChangePassword {
     constructor(private userService: UserService) {}
 
     get currentPasswordError(): string {
-        return this.currentPassword ? '' : 'Mevcut şifre zorunludur.';
+        return this.currentPassword ? '' : t('Mevcut şifre zorunludur.');
     }
 
     get newPasswordError(): string {
@@ -39,8 +41,8 @@ export class ChangePassword {
     }
 
     get confirmPasswordError(): string {
-        if (!this.confirmPassword) return 'Yeni şifreyi tekrar girin.';
-        return this.confirmPassword === this.newPassword ? '' : 'Şifreler birbiriyle aynı değil.';
+        if (!this.confirmPassword) return t('Yeni şifreyi tekrar girin.');
+        return this.confirmPassword === this.newPassword ? '' : t('Şifreler birbiriyle aynı değil.');
     }
 
     get isValid(): boolean {
@@ -57,9 +59,9 @@ export class ChangePassword {
                 newPassword: this.newPassword,
             });
             this.reset();
-            showToast('success', 'Şifreniz değiştirildi. Diğer cihazlardaki oturumlarınız kapatıldı.');
+            showToast('success', t('Şifreniz değiştirildi. Diğer cihazlardaki oturumlarınız kapatıldı.'));
         } catch (err) {
-            this.errorMessage = describeHttpError(err) || 'Şifre değiştirilemedi. Lütfen tekrar deneyin.';
+            this.errorMessage = describeHttpError(err) || t('Şifre değiştirilemedi. Lütfen tekrar deneyin.');
         } finally {
             this.saving = false;
         }

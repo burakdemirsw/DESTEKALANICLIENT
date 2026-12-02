@@ -1,26 +1,26 @@
 @if (open) {
     <div class="rqa">
-        <label class="form-label rqa-label" for="quickAddAreaName">Yeni hata alanı</label>
+        <label class="form-label rqa-label" for="quickAddAreaName">{{ 'Yeni hata alanı' | t }}</label>
         <div class="rqa-row">
             <input id="quickAddAreaName" type="text" class="form-control" autocomplete="off"
                    [maxlength]="maxNameLength" [class.is-invalid]="!!nameError || !!saveError" [disabled]="saving || disabled"
-                   [(ngModel)]="name" (ngModelChange)="saveError = ''" placeholder="Örn. Sipariş Toplama"
+                   [(ngModel)]="name" (ngModelChange)="saveError = ''" [placeholder]="'Örn. Sipariş Toplama' | t"
                    (keydown.enter)="save($event)" (keydown.escape)="onEscape($event)">
             <button type="button" class="btn btn-primary" [disabled]="!canSave" (click)="save()">
                 @if (saving) {
                     <span class="spinner-border spinner-border-sm me-1" role="status"></span>
                 }
-                Ekle
+                {{ 'Ekle' | t }}
             </button>
-            <button type="button" class="btn btn-light" [disabled]="saving" (click)="close()">Vazgeç</button>
+            <button type="button" class="btn btn-light" [disabled]="saving" (click)="close()">{{ 'Vazgeç' | t }}</button>
         </div>
         @if (nameError || saveError) {
             <div class="invalid-feedback d-block">{{ nameError || saveError }}</div>
         }
-        <div class="rqa-hint">Alan bu uygulamaya eklenir ve talepte seçilir; açıklamasını Hata Alanları ekranından yazabilirsiniz.</div>
+        <div class="rqa-hint">{{ 'Alan bu uygulamaya eklenir ve talepte seçilir; açıklamasını Hata Alanları ekranından yazabilirsiniz.' | t }}</div>
     </div>
 } @else {
     <button type="button" class="btn btn-link rqa-trigger" [disabled]="disabled" (click)="start()">
-        <i class="fa-solid fa-plus me-1"></i>Yeni hata alanı ekle
+        <i class="fa-solid fa-plus me-1"></i>{{ 'Yeni hata alanı ekle' | t }}
     </button>
 }

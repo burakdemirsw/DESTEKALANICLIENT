@@ -1,15 +1,15 @@
 <!-- Başlık -->
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
     <div class="min-w-0">
-        <h4 class="mb-0 fw-bold">Profilim</h4>
-        <small class="text-muted">Hesap bilgileriniz ve şifreniz</small>
+        <h4 class="mb-0 fw-bold">{{ 'Profilim' | t }}</h4>
+        <small class="text-muted">{{ 'Hesap bilgileriniz ve şifreniz' | t }}</small>
     </div>
 </div>
 
 @if (loading) {
     <div class="text-center py-5">
         <div class="spinner-border text-primary" role="status"></div>
-        <p class="mt-2 text-muted">Yükleniyor...</p>
+        <p class="mt-2 text-muted">{{ 'Yükleniyor...' | t }}</p>
     </div>
 } @else if (user) {
 
@@ -17,12 +17,12 @@
     @if (!user.isMailConfirmed) {
         <div class="warning-note profile-mail-note mb-3" role="alert">
             <i class="fa-solid fa-triangle-exclamation"></i>
-            <span>E-posta adresiniz henüz onaylanmadı. Gelen kutunuzu kontrol edin ya da yeni bir onay maili isteyin.</span>
+            <span>{{ 'E-posta adresiniz henüz onaylanmadı. Gelen kutunuzu kontrol edin ya da yeni bir onay maili isteyin.' | t }}</span>
             <button type="button" class="btn btn-sm btn-outline-danger" (click)="sendConfirmMail()" [disabled]="sendingMail">
                 @if (sendingMail) {
-                    <span class="spinner-border spinner-border-sm me-1" role="status"></span>Gönderiliyor...
+                    <span class="spinner-border spinner-border-sm me-1" role="status"></span>{{ 'Gönderiliyor...' | t }}
                 } @else {
-                    <i class="fa-solid fa-envelope me-1"></i>Onay Maili Gönder
+                    <i class="fa-solid fa-envelope me-1"></i>{{ 'Onay Maili Gönder' | t }}
                 }
             </button>
         </div>
@@ -39,7 +39,7 @@
 } @else {
     <div class="alert alert-danger d-flex flex-wrap align-items-center gap-2" role="alert">
         <i class="fa-solid fa-circle-exclamation"></i>
-        <span class="flex-grow-1">Profil bilgileri alınamadı.</span>
-        <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadProfile()">Tekrar Dene</button>
+        <span class="flex-grow-1">{{ 'Profil bilgileri alınamadı.' | t }}</span>
+        <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadProfile()">{{ 'Tekrar Dene' | t }}</button>
     </div>
 }

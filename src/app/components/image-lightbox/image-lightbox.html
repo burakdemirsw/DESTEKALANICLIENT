@@ -1,4 +1,4 @@
-<div #dialog class="lb" tabindex="-1" role="dialog" aria-modal="true" aria-label="Resim önizleme"
+<div #dialog class="lb" tabindex="-1" role="dialog" aria-modal="true" [attr.aria-label]="'Resim önizleme' | t"
      (click)="onBackdropClick()"
      (touchstart)="onTouchStart($event)" (touchmove)="onTouchMove($event)"
      (touchend)="onTouchEnd()" (touchcancel)="onTouchEnd()">
@@ -7,7 +7,7 @@
             <span class="lb-counter">{{ index + 1 }} / {{ images.length }}</span>
         }
         <span class="lb-name" [title]="current?.name ?? ''">{{ current?.name }}</span>
-        <button type="button" class="lb-btn" aria-label="Kapat" (click)="closed.emit(); $event.stopPropagation()">
+        <button type="button" class="lb-btn" [attr.aria-label]="'Kapat' | t" (click)="closed.emit(); $event.stopPropagation()">
             <i class="fa-solid fa-xmark"></i>
         </button>
     </div>
@@ -19,13 +19,13 @@
                  (click)="$event.stopPropagation()" />
         }
         @if (hasPrev) {
-            <button type="button" class="lb-btn lb-nav lb-nav--prev" aria-label="Önceki resim" title="Önceki resim (←)"
+            <button type="button" class="lb-btn lb-nav lb-nav--prev" [attr.aria-label]="'Önceki resim' | t" [title]="'Önceki resim (←)' | t"
                     (click)="prev(); $event.stopPropagation()">
                 <i class="fa-solid fa-chevron-left"></i>
             </button>
         }
         @if (hasNext) {
-            <button type="button" class="lb-btn lb-nav lb-nav--next" aria-label="Sonraki resim" title="Sonraki resim (→)"
+            <button type="button" class="lb-btn lb-nav lb-nav--next" [attr.aria-label]="'Sonraki resim' | t" [title]="'Sonraki resim (→)' | t"
                     (click)="next(); $event.stopPropagation()">
                 <i class="fa-solid fa-chevron-right"></i>
             </button>

@@ -3,6 +3,7 @@ import { Settings } from '@/app/views/apps/users/profile/components/settings';
 import { ChangePassword } from '@/app/views/apps/users/profile/components/change-password';
 import { NgbNav, NgbNavContent, NgbNavItem, NgbNavLink, NgbNavOutlet } from '@ng-bootstrap/ng-bootstrap';
 import { UserResponse } from '@core/models/user/user.models';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 // Profilim sağ kartı: bilgileri düzenleme ve şifre değiştirme sekmeleri
 @Component({
@@ -14,7 +15,8 @@ import { UserResponse } from '@core/models/user/user.models';
         NgbNavItem,
         NgbNavLink,
         NgbNavContent,
-        NgbNavOutlet
+        NgbNavOutlet,
+        TranslatePipe
     ],
   template: `
       <div class="card">
@@ -22,7 +24,7 @@ import { UserResponse } from '@core/models/user/user.models';
               <ul ngbNav #nav="ngbNav" [(activeId)]="activeId" class="nav nav-tabs card-header-tabs nav-bordered">
                   <li ngbNavItem="settings">
                       <a href="javascript:void(0);" ngbNavLink>
-                          <i class="fa-solid fa-user-pen me-2"></i>Profil Bilgileri
+                          <i class="fa-solid fa-user-pen me-2"></i>{{ 'Profil Bilgileri' | t }}
                       </a>
                       <ng-template ngbNavContent>
                           <app-settings [user]="user" (profileUpdated)="profileUpdated.emit()"/>
@@ -30,7 +32,7 @@ import { UserResponse } from '@core/models/user/user.models';
                   </li>
                   <li ngbNavItem="password">
                       <a href="javascript:void(0);" ngbNavLink>
-                          <i class="fa-solid fa-key me-2"></i>Şifre
+                          <i class="fa-solid fa-key me-2"></i>{{ 'Şifre' | t }}
                       </a>
                       <ng-template ngbNavContent>
                           <app-change-password/>

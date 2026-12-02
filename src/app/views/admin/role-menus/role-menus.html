@@ -3,9 +3,9 @@
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <div class="d-flex align-items-center gap-3">
-                    <h4 class="card-title mb-0"><i class="fa-solid fa-shield-halved me-2"></i>Menü İzinleri</h4>
+                    <h4 class="card-title mb-0"><i class="fa-solid fa-shield-halved me-2"></i>{{ 'Menü İzinleri' | t }}</h4>
                     <select class="form-select form-select-sm" style="width: 250px" [(ngModel)]="selectedRoleId" (ngModelChange)="onRoleChange()">
-                        <option value="">Rol seçin...</option>
+                        <option value="">{{ 'Rol seçin...' | t }}</option>
                         @for (role of roles; track role.id) {
                             <option [value]="role.id">{{ role.roleDescription }}</option>
                         }
@@ -14,10 +14,10 @@
                 <div class="d-flex gap-2">
                     @if (selectedRoleId && fullTree.length > 0) {
                         <button class="btn btn-outline-secondary btn-sm" (click)="expandAll()">
-                            <i class="fa-solid fa-angles-down me-1"></i>Tümünü Aç
+                            <i class="fa-solid fa-angles-down me-1"></i>{{ 'Tümünü Aç' | t }}
                         </button>
                         <button class="btn btn-outline-secondary btn-sm" (click)="collapseAll()">
-                            <i class="fa-solid fa-angles-up me-1"></i>Tümünü Kapat
+                            <i class="fa-solid fa-angles-up me-1"></i>{{ 'Tümünü Kapat' | t }}
                         </button>
                     }
                 </div>
@@ -26,31 +26,31 @@
                 @if (loading) {
                     <div class="text-center py-4">
                         <div class="spinner-border text-primary" role="status"></div>
-                        <p class="mt-2 text-muted">Yükleniyor...</p>
+                        <p class="mt-2 text-muted">{{ 'Yükleniyor...' | t }}</p>
                     </div>
                 } @else if (!selectedRoleId) {
                     <div class="text-center py-5 text-muted">
                         <i class="fa-solid fa-shield-halved fa-3x mb-3 opacity-25"></i>
-                        <p class="mb-0">Menü izinlerini görmek için bir rol seçin.</p>
+                        <p class="mb-0">{{ 'Menü izinlerini görmek için bir rol seçin.' | t }}</p>
                     </div>
                 } @else if (loadingMenus) {
                     <div class="text-center py-4">
                         <div class="spinner-border text-primary spinner-border-sm" role="status"></div>
-                        <p class="mt-2 text-muted">Menüler yükleniyor...</p>
+                        <p class="mt-2 text-muted">{{ 'Menüler yükleniyor...' | t }}</p>
                     </div>
                 } @else {
                     <div class="row g-0" style="min-height: 450px">
                         <!-- SOL: Tüm Menüler (checkbox ile ata/kaldır) -->
                         <div class="col-md-7 border-end">
                             <div class="p-2 border-bottom bg-light">
-                                <input type="text" class="form-control form-control-sm" placeholder="Menü ara..."
+                                <input type="text" class="form-control form-control-sm" [placeholder]="'Menü ara...' | t"
                                        [(ngModel)]="treeFilterText" (ngModelChange)="onTreeFilterChange()">
                                 <div class="d-flex justify-content-between align-items-center mt-1">
                                     <small class="text-muted">
-                                        <i class="fa-solid fa-check-double me-1"></i>{{ getAssignedCount() }} / {{ menus.length }} atanmış
+                                        <i class="fa-solid fa-check-double me-1"></i>{{ '{assigned} / {total} atanmış' | t: { assigned: getAssignedCount(), total: menus.length } }}
                                     </small>
                                     <small class="text-muted">
-                                        <i class="fa-solid fa-check-square me-1"></i>Checkbox ile ata/kaldır
+                                        <i class="fa-solid fa-check-square me-1"></i>{{ 'Checkbox ile ata/kaldır' | t }}
                                     </small>
                                 </div>
                             </div>
@@ -58,7 +58,7 @@
                                 @if (fullTree.length === 0) {
                                     <div class="text-center py-5 text-muted">
                                         <i class="fa-solid fa-search fa-2x mb-2 opacity-25"></i>
-                                        <p class="mb-0 small">Sonuç bulunamadı.</p>
+                                        <p class="mb-0 small">{{ 'Sonuç bulunamadı.' | t }}</p>
                                     </div>
                                 } @else {
                                     <div class="p-2">
@@ -81,10 +81,10 @@
                                         </h5>
                                         @if (selectedNode.assigned && selectedNode.roleMenu) {
                                             <span class="badge" [class]="selectedNode.roleMenu.isBlocked ? 'bg-danger-subtle text-danger' : 'bg-success-subtle text-success'">
-                                                {{ selectedNode.roleMenu.isBlocked ? 'Engelli' : 'Aktif' }}
+                                                {{ selectedNode.roleMenu.isBlocked ? ('Engelli' | t) : ('Aktif' | t) }}
                                             </span>
                                         } @else {
-                                            <span class="badge bg-secondary-subtle text-secondary">Atanmamış</span>
+                                            <span class="badge bg-secondary-subtle text-secondary">{{ 'Atanmamış' | t }}</span>
                                         }
                                     </div>
 
@@ -101,11 +101,11 @@
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <td class="text-muted fw-semibold">Açıklama</td>
+                                                <td class="text-muted fw-semibold">{{ 'Açıklama' | t }}</td>
                                                 <td>{{ selectedNode.menu.description || '—' }}</td>
                                             </tr>
                                             <tr>
-                                                <td class="text-muted fw-semibold">İkon</td>
+                                                <td class="text-muted fw-semibold">{{ 'İkon' | t }}</td>
                                                 <td>
                                                     @if (selectedNode.menu.icon) {
                                                         <i [class]="selectedNode.menu.icon + ' me-1'"></i>
@@ -116,7 +116,7 @@
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <td class="text-muted fw-semibold">Renk</td>
+                                                <td class="text-muted fw-semibold">{{ 'Renk' | t }}</td>
                                                 <td>
                                                     @if (selectedNode.menu.colorCode) {
                                                         <span class="d-inline-block rounded-circle me-1" [style.background]="selectedNode.menu.colorCode" style="width:14px;height:14px;vertical-align:middle"></span>
@@ -127,33 +127,33 @@
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <td class="text-muted fw-semibold">Sıra</td>
+                                                <td class="text-muted fw-semibold">{{ 'Sıra' | t }}</td>
                                                 <td>{{ selectedNode.menu.orderIndex }}</td>
                                             </tr>
                                             <tr>
-                                                <td class="text-muted fw-semibold">Üst Menü</td>
+                                                <td class="text-muted fw-semibold">{{ 'Üst Menü' | t }}</td>
                                                 <td>{{ getParentName(selectedNode.menu.parentId) }}</td>
                                             </tr>
                                             <tr>
-                                                <td class="text-muted fw-semibold">Alt Menü</td>
-                                                <td>{{ selectedNode.children.length }} adet</td>
+                                                <td class="text-muted fw-semibold">{{ 'Alt Menü' | t }}</td>
+                                                <td>{{ '{count} adet' | t: { count: selectedNode.children.length } }}</td>
                                             </tr>
                                             <tr>
-                                                <td class="text-muted fw-semibold">Görünürlük</td>
+                                                <td class="text-muted fw-semibold">{{ 'Görünürlük' | t }}</td>
                                                 <td>
                                                     <span class="badge" [class]="selectedNode.menu.isInvisible ? 'bg-warning-subtle text-warning' : 'bg-success-subtle text-success'">
-                                                        {{ selectedNode.menu.isInvisible ? 'Gizli' : 'Görünür' }}
+                                                        {{ selectedNode.menu.isInvisible ? ('Gizli' | t) : ('Görünür' | t) }}
                                                     </span>
                                                 </td>
                                             </tr>
                                             @if (selectedNode.assigned && selectedNode.roleMenu) {
                                                 <tr>
-                                                    <td class="text-muted fw-semibold">Durum</td>
+                                                    <td class="text-muted fw-semibold">{{ 'Durum' | t }}</td>
                                                     <td>
                                                         @if (selectedNode.roleMenu.isBlocked) {
-                                                            <span class="badge bg-danger-subtle text-danger">Engelli</span>
+                                                            <span class="badge bg-danger-subtle text-danger">{{ 'Engelli' | t }}</span>
                                                         } @else {
-                                                            <span class="badge bg-success-subtle text-success">Aktif</span>
+                                                            <span class="badge bg-success-subtle text-success">{{ 'Aktif' | t }}</span>
                                                         }
                                                     </td>
                                                 </tr>
@@ -164,10 +164,10 @@
                                     @if (selectedNode.assigned && selectedNode.roleMenu) {
                                         <div class="d-flex gap-2">
                                             <button class="btn btn-soft-primary btn-sm" (click)="openEditModal(selectedNode.roleMenu!)">
-                                                <i class="fa-solid fa-pen me-1"></i>Düzenle
+                                                <i class="fa-solid fa-pen me-1"></i>{{ 'Düzenle' | t }}
                                             </button>
                                             <button class="btn btn-soft-danger btn-sm" (click)="removeMenu(selectedNode.roleMenu!)">
-                                                <i class="fa-solid fa-trash me-1"></i>Kaldır
+                                                <i class="fa-solid fa-trash me-1"></i>{{ 'Kaldır' | t }}
                                             </button>
                                         </div>
                                     }
@@ -175,7 +175,7 @@
                             } @else {
                                 <div class="d-flex flex-column align-items-center justify-content-center h-100 text-muted py-5">
                                     <i class="fa-solid fa-arrow-left fa-2x mb-3 opacity-25"></i>
-                                    <p class="mb-0">Detayları görmek için soldan bir menü seçin.</p>
+                                    <p class="mb-0">{{ 'Detayları görmek için soldan bir menü seçin.' | t }}</p>
                                 </div>
                             }
                         </div>
@@ -226,14 +226,14 @@
 
                 <!-- Görünürlük badge -->
                 @if (node.menu.isInvisible) {
-                    <span class="badge bg-warning-subtle text-warning ms-1" style="font-size: 0.6rem">Gizli</span>
+                    <span class="badge bg-warning-subtle text-warning ms-1" style="font-size: 0.6rem">{{ 'Gizli' | t }}</span>
                 }
 
                 <!-- Durum badge (sadece atanmış ise) -->
                 @if (node.assigned && node.roleMenu) {
                     <span class="badge ms-1" style="font-size: 0.6rem"
                           [class]="node.roleMenu.isBlocked ? 'bg-danger-subtle text-danger' : 'bg-success-subtle text-success'">
-                        {{ node.roleMenu.isBlocked ? 'Pasif' : 'Aktif' }}
+                        {{ node.roleMenu.isBlocked ? ('Pasif' | t) : ('Aktif' | t) }}
                     </span>
                 }
             </div>
@@ -251,20 +251,20 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">İzinleri Düzenle — {{ getMenuName(editingRoleMenu.menuId) }}</h5>
-                    <button type="button" class="btn-close" (click)="closeEditModal()"></button>
+                    <h5 class="modal-title">{{ 'İzinleri Düzenle' | t }} — {{ getMenuName(editingRoleMenu.menuId) }}</h5>
+                    <button type="button" class="btn-close" [attr.aria-label]="'Kapat' | t" (click)="closeEditModal()"></button>
                 </div>
                 <div class="modal-body">
                     <form>
                         <div class="form-check mb-2">
                             <input class="form-check-input" type="checkbox" [(ngModel)]="editForm.isBlocked" name="editIsBlocked" id="editIsBlocked">
-                            <label class="form-check-label text-danger" for="editIsBlocked">Engelli</label>
+                            <label class="form-check-label text-danger" for="editIsBlocked">{{ 'Engelli' | t }}</label>
                         </div>
                     </form>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-light" (click)="closeEditModal()">İptal</button>
-                    <button type="button" class="btn btn-primary" (click)="saveEdit()">Güncelle</button>
+                    <button type="button" class="btn btn-light" (click)="closeEditModal()">{{ 'İptal' | t }}</button>
+                    <button type="button" class="btn btn-primary" (click)="saveEdit()">{{ 'Güncelle' | t }}</button>
                 </div>
             </div>
         </div>

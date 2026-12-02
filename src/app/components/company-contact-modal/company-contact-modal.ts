@@ -4,6 +4,8 @@ import { CompanyContactsService } from '@core/services/company-contacts.service'
 import { CompanyContactResponse } from '@core/models/company-contact/company-contact.models';
 import { ContactTypeOptionResponse } from '@core/models/contact-type/contact-type.models';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
+import { t } from '@core/i18n/translate';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 export interface CompanyOption {
     id: string;
@@ -22,7 +24,7 @@ const MAX_DESCRIPTION_LENGTH = 500;
 // [companies] listesinden seçilen şirkete. Kaydedince toast gösterir ve (saved) yayar; X / Esc / Vazgeç kapatır.
 @Component({
     selector: 'app-company-contact-modal',
-    imports: [FormsModule],
+    imports: [FormsModule, TranslatePipe],
     templateUrl: './company-contact-modal.html',
     styleUrl: './company-contact-modal.scss',
 })
@@ -83,13 +85,13 @@ export class CompanyContactModal implements OnInit {
 
     get valueError(): string {
         const length = this.value.trim().length;
-        if (!length) return 'Bilgi zorunludur.';
-        if (length > MAX_VALUE_LENGTH) return `En çok ${MAX_VALUE_LENGTH} karakter olabilir.`;
+        if (!length) return t('Bilgi zorunludur.');
+        if (length > MAX_VALUE_LENGTH) return t('En çok {count} karakter olabilir.', { count: MAX_VALUE_LENGTH });
         return '';
     }
 
     get descriptionError(): string {
-        return this.description.trim().length > MAX_DESCRIPTION_LENGTH ? `En çok ${MAX_DESCRIPTION_LENGTH} karakter olabilir.` : '';
+        return this.description.trim().length > MAX_DESCRIPTION_LENGTH ? t('En çok {count} karakter olabilir.', { count: MAX_DESCRIPTION_LENGTH }) : '';
     }
 
     get canSave(): boolean {
@@ -111,10 +113,10 @@ export class CompanyContactModal implements OnInit {
             } else {
                 await this.service.create(this.selectedCompanyId, body);
             }
-            showToast('success', this.isEdit ? 'İletişim bilgisi güncellendi.' : 'İletişim bilgisi eklendi.');
+            showToast('success', this.isEdit ? t('İletişim bilgisi güncellendi.') : t('İletişim bilgisi eklendi.'));
             this.saved.emit();
         } catch (err) {
-            this.error = describeHttpError(err) || 'İletişim bilgisi kaydedilemedi.';
+            this.error = describeHttpError(err) || t('İletişim bilgisi kaydedilemedi.');
         } finally {
             this.saving = false;
         }

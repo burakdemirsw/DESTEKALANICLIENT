@@ -12,6 +12,8 @@ import {
 import { RowActions } from '@app/components/row-actions/row-actions';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
 import { ConfirmModal } from '@app/components/confirm-modal';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 
 interface RequestApplicationForm {
   applicationName: string;
@@ -22,7 +24,7 @@ interface RequestApplicationForm {
 
 @Component({
   selector: 'app-request-applications-page',
-  imports: [CommonModule, FormsModule, PageTitle, RowActions, ConfirmModal],
+  imports: [CommonModule, FormsModule, PageTitle, RowActions, ConfirmModal, TranslatePipe],
   templateUrl: './request-applications.html',
 })
 export class RequestApplicationsPage implements OnInit {
@@ -175,11 +177,11 @@ export class RequestApplicationsPage implements OnInit {
     try {
       await this.requestApplicationsService.delete(item.id);
       this.pendingDelete = null;
-      showToast('success', 'Uygulama silindi.');
+      showToast('success', t('Uygulama silindi.'));
       await this.loadItems();
     } catch (err) {
       console.error('Delete error:', err);
-      showToast('error', describeHttpError(err) || 'Uygulama silinemedi.');
+      showToast('error', describeHttpError(err) || t('Uygulama silinemedi.'));
     } finally {
       this.deleting = false;
     }

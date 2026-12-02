@@ -21,6 +21,9 @@ import { CustomerSummaryService } from '@core/services/customer-summary.service'
 import { TenantSettingsService } from '@core/services/tenant-settings.service';
 import { CustomerSummaryResponse } from '@core/models/customer-summary/customer-summary.models';
 import { Subscription } from 'rxjs';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
+import { appLocale } from '@core/i18n/language';
 import { UserRequestResponse } from '@core/models/user-request/user-request.models';
 import { RequestStatusResponse } from '@core/models/request-status/request-status.models';
 import { RequestApplicationResponse } from '@core/models/request-application/request-application.models';
@@ -92,7 +95,7 @@ const ONBOARDING_OFFERED_KEY = 'da-onboarding-offered';
 
 @Component({
     selector: 'app-dashboard-1',
-    imports: [CommonModule, FormsModule, RouterLink, WelcomeSplash, GuidedTourStart],
+    imports: [CommonModule, FormsModule, RouterLink, WelcomeSplash, GuidedTourStart, TranslatePipe],
     templateUrl: './dashboard-1.html',
     styleUrl: './dashboard-1.scss',
 })
@@ -220,7 +223,7 @@ export class Dashboard1 implements OnInit, OnDestroy {
     }
 
     get pageTitle(): string {
-        return this.isAdmin ? 'Destek Yönetimi' : 'Destek Merkezi';
+        return this.isAdmin ? t('Destek Yönetimi') : t('Destek Merkezi');
     }
 
     get allLoaded(): boolean {
@@ -276,7 +279,7 @@ export class Dashboard1 implements OnInit, OnDestroy {
         const end = parseDateKey(this.customEnd);
         const range = start && end ? customRange(start, end) : null;
         if (!range) {
-            this.customRangeError = `Geçerli bir aralık seçin: başlangıç bitişten önce, bitiş en geç bugün, en çok ${MAX_CUSTOM_RANGE_DAYS} gün.`;
+            this.customRangeError = t('Geçerli bir aralık seçin: başlangıç bitişten önce, bitiş en geç bugün, en çok {days} gün.', { days: MAX_CUSTOM_RANGE_DAYS });
             return;
         }
         this.customRangeError = '';
@@ -292,10 +295,10 @@ export class Dashboard1 implements OnInit, OnDestroy {
 
     get rangeLabel(): string {
         if (this.range.key === 'ozel') {
-            const format = (date: Date) => date.toLocaleDateString('tr-TR');
+            const format = (date: Date) => date.toLocaleDateString(appLocale());
             return `${format(this.range.start)} - ${format(this.range.end)}`;
         }
-        return this.range.key === 'bugun' ? 'Bugün' : `Son ${this.range.days} gün`;
+        return this.range.key === 'bugun' ? t('Bugün') : t('Son {days} gün', { days: this.range.days });
     }
 
     // ── Veri yükleme ──
@@ -473,17 +476,17 @@ export class Dashboard1 implements OnInit, OnDestroy {
 
         this.breakdownPanels = [
             {
-                title: 'Önceliğe Göre',
+                title: t('Önceliğe Göre'),
                 items: buildBreakdown(inRange, item => item.priorityId, item => item.priorityName),
                 queryKey: 'oncelik',
             },
             {
-                title: 'Uygulamaya Göre',
+                title: t('Uygulamaya Göre'),
                 items: buildBreakdown(inRange, item => item.applicationId, item => item.applicationName),
                 queryKey: 'uygulama',
             },
             {
-                title: 'Kategoriye Göre',
+                title: t('Kategoriye Göre'),
                 items: buildBreakdown(inRange, item => item.categoryId, item => item.categoryName),
                 queryKey: 'kategori',
             },
@@ -493,15 +496,15 @@ export class Dashboard1 implements OnInit, OnDestroy {
         this.adminPanels = this.isAdmin
             ? [
                 {
-                    title: 'Şirkete Göre (dönemde açılan)',
+                    title: t('Şirkete Göre (dönemde açılan)'),
                     items: buildBreakdown(inRange, item => item.companyDescription, item => item.companyDescription, 8),
                 },
                 {
-                    title: 'Temsilci Yükü (açık talepler)',
+                    title: t('Temsilci Yükü (açık talepler)'),
                     items: buildBreakdown(
                         open,
                         item => item.assignedUserId,
-                        item => (item.assignedUserId ? fullName(item.assignedUserName, item.assignedUserLastName) : 'Atanmadı'),
+                        item => (item.assignedUserId ? fullName(item.assignedUserName, item.assignedUserLastName) : t('Atanmadı')),
                         8,
                     ),
                 },
@@ -563,21 +566,21 @@ export class Dashboard1 implements OnInit, OnDestroy {
 
         if (this.isAdmin) {
             this.workCards = [
-                ...(hasReplyInfo ? [{ label: 'Yanıt bekleyen talep', value: awaitingManager, note: 'Son mesaj müşteriden' }] : []),
-                { label: 'Atanmamış açık talep', value: open.filter(item => !item.assignedUserId).length },
-                { label: 'Bana atanan açık talep', value: this.myAssignedOpenCount },
-                { label: 'Bugün açılan', value: openedToday },
-                { label: 'Bugün kapanan', value: closedToday },
+                ...(hasReplyInfo ? [{ label: t('Yanıt bekleyen talep'), value: awaitingManager, note: t('Son mesaj müşteriden') }] : []),
+                { label: t('Atanmamış açık talep'), value: open.filter(item => !item.assignedUserId).length },
+                { label: t('Bana atanan açık talep'), value: this.myAssignedOpenCount },
+                { label: t('Bugün açılan'), value: openedToday },
+                { label: t('Bugün kapanan'), value: closedToday },
                 ...this.customerCards(),
             ];
             return;
         }
 
         this.workCards = [
-            ...(hasReplyInfo ? [{ label: 'Sizden yanıt bekleyen', value: awaitingCustomer, note: 'Destek ekibi yanıtladı' }] : []),
-            { label: 'Açık taleplerim', value: open.length },
-            { label: 'Bu dönemde açılan', value: this.items.filter(item => isInRange(item.createdDate, this.range)).length, note: this.rangeLabel },
-            { label: 'Bu dönemde kapanan', value: this.items.filter(item => isInRange(requestCompletedDate(item), this.range)).length, note: this.rangeLabel },
+            ...(hasReplyInfo ? [{ label: t('Sizden yanıt bekleyen'), value: awaitingCustomer, note: t('Destek ekibi yanıtladı') }] : []),
+            { label: t('Açık taleplerim'), value: open.length },
+            { label: t('Bu dönemde açılan'), value: this.items.filter(item => isInRange(item.createdDate, this.range)).length, note: this.rangeLabel },
+            { label: t('Bu dönemde kapanan'), value: this.items.filter(item => isInRange(requestCompletedDate(item), this.range)).length, note: this.rangeLabel },
             ...this.dailyQuotaCards(),
         ];
     }
@@ -588,9 +591,9 @@ export class Dashboard1 implements OnInit, OnDestroy {
         if (!quota || quota.limit === null || quota.remaining === null) return [];
         const exhausted = quota.remaining <= 0;
         return [{
-            label: 'Bugün kalan talep hakkı',
+            label: t('Bugün kalan talep hakkı'),
             value: quota.remaining,
-            note: exhausted ? 'Hak doldu; yeni talep yarın açılabilir' : `Günlük sınır ${quota.limit} talep`,
+            note: exhausted ? t('Hak doldu; yeni talep yarın açılabilir') : t('Günlük sınır {limit} talep', { limit: quota.limit }),
             danger: exhausted,
         }];
     }
@@ -601,9 +604,9 @@ export class Dashboard1 implements OnInit, OnDestroy {
         if (!summary) return [];
         const passive = summary.customerCount - summary.activeCustomerCount;
         return [{
-            label: 'Müşteri sayısı',
+            label: t('Müşteri sayısı'),
             value: summary.activeCustomerCount,
-            note: `${summary.customerUserCount} kullanıcı` + (passive > 0 ? ` · ${passive} pasif şirket` : ''),
+            note: t('{count} kullanıcı', { count: summary.customerUserCount }) + (passive > 0 ? ` · ${t('{count} pasif şirket', { count: passive })}` : ''),
             link: CUSTOMERS_URL,
         }];
     }
@@ -612,14 +615,14 @@ export class Dashboard1 implements OnInit, OnDestroy {
     // Dakika cinsinden süreyi okunur yazar: "45 dk", "3,5 saat", "2,1 gün"
     formatMinutes(minutes?: number | null): string {
         if (minutes === null || minutes === undefined) return '-';
-        if (minutes < 60) return `${Math.max(1, Math.round(minutes))} dk`;
+        if (minutes < 60) return t('{count} dk', { count: Math.max(1, Math.round(minutes)) });
         const hours = minutes / 60;
-        if (hours < 24) return `${hours.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} saat`;
-        return `${(hours / 24).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} gün`;
+        if (hours < 24) return t('{count} saat', { count: hours.toLocaleString(appLocale(), { maximumFractionDigits: 1 }) });
+        return t('{count} gün', { count: (hours / 24).toLocaleString(appLocale(), { maximumFractionDigits: 1 }) });
     }
 
     formatRating(value?: number | null): string {
-        return value === null || value === undefined ? '-' : value.toLocaleString('tr-TR', { maximumFractionDigits: 1 });
+        return value === null || value === undefined ? '-' : value.toLocaleString(appLocale(), { maximumFractionDigits: 1 });
     }
 
     get withinTargetPercent(): number | null {
@@ -647,7 +650,7 @@ export class Dashboard1 implements OnInit, OnDestroy {
     private normalizeText(value: string | null | undefined): string {
         return (value || '')
             .trim()
-            .toLocaleLowerCase('tr-TR')
+            .toLocaleLowerCase(appLocale())
             .replaceAll('ı', 'i')
             .replaceAll('ş', 's')
             .replaceAll('ğ', 'g')
@@ -696,19 +699,19 @@ export class Dashboard1 implements OnInit, OnDestroy {
 
     age(value?: string | null): string {
         const duration = getDurationLabel(value);
-        return duration === 'az' ? 'şimdi' : duration;
+        return duration === 'az' ? t('şimdi') : duration;
     }
 
     get lastUpdatedText(): string {
         return this.lastUpdated
-            ? this.lastUpdated.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+            ? this.lastUpdated.toLocaleTimeString(appLocale(), { hour: '2-digit', minute: '2-digit' })
             : '';
     }
 
     private buildGreeting(): void {
         const profile = this.authStateService.profile;
         const name = (profile?.name ?? '').trim();
-        const firstName = name ? name.charAt(0).toLocaleUpperCase('tr-TR') + name.slice(1).toLocaleLowerCase('tr-TR') : '';
+        const firstName = name ? name.charAt(0).toLocaleUpperCase(appLocale()) + name.slice(1).toLocaleLowerCase(appLocale()) : '';
         this.greeting = firstName ? `${greetingFor()}, ${firstName}` : greetingFor();
         this.lastLoginText = profile?.lastLoginDate ? formatDateTime(profile.lastLoginDate) : '';
     }

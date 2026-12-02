@@ -2,35 +2,35 @@
     <div class="col-12">
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <h4 class="card-title mb-0">Menü Listesi</h4>
+                <h4 class="card-title mb-0">{{ 'Menü Listesi' | t }}</h4>
                 <button class="btn btn-primary btn-sm" (click)="openCreate()">
-                    + Yeni Menü
+                    + {{ 'Yeni Menü' | t }}
                 </button>
             </div>
             <div class="card-body">
                 <div class="d-flex mb-3 gap-2">
-                    <input type="text" class="form-control form-control-sm w-auto" placeholder="Menü adı veya açıklama ara" [(ngModel)]="filterText" (ngModelChange)="onFilterChange()">
+                    <input type="text" class="form-control form-control-sm w-auto" [placeholder]="'Menü adı veya açıklama ara' | t" [(ngModel)]="filterText" (ngModelChange)="onFilterChange()">
                 </div>
                 @if (loading) {
                     <div class="text-center py-4">
                         <div class="spinner-border text-primary" role="status"></div>
-                        <p class="mt-2 text-muted">Yükleniyor...</p>
+                        <p class="mt-2 text-muted">{{ 'Yükleniyor...' | t }}</p>
                     </div>
                 } @else {
                     <div class="table-responsive">
                         <table class="table table-centered table-hover mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th class="actions-col">İşlemler</th>
-                                    <th>Ad</th>
-                                    <th class="text-center">İkon</th>
-                                    <th>Açıklama</th>
+                                    <th class="actions-col">{{ 'İşlemler' | t }}</th>
+                                    <th>{{ 'Ad' | t }}</th>
+                                    <th class="text-center">{{ 'İkon' | t }}</th>
+                                    <th>{{ 'Açıklama' | t }}</th>
                                     <th>URL</th>
-                                    <th>Renk Kodu</th>
-                                    <th>Üst Menü</th>
-                                    <th>Sıra</th>
-                                    <th>Durum</th>
-                                    <th>Görünürlük</th>
+                                    <th>{{ 'Renk Kodu' | t }}</th>
+                                    <th>{{ 'Üst Menü' | t }}</th>
+                                    <th>{{ 'Sıra' | t }}</th>
+                                    <th>{{ 'Durum' | t }}</th>
+                                    <th>{{ 'Görünürlük' | t }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -39,11 +39,11 @@
                                         <td class="actions-col">
                                             <app-row-actions>
                                                 <button type="button" class="dropdown-item" (click)="openEdit(menu)">
-                                                    <i class="fa-regular fa-pen-to-square me-2 text-muted"></i>Düzenle
+                                                    <i class="fa-regular fa-pen-to-square me-2 text-muted"></i>{{ 'Düzenle' | t }}
                                                 </button>
                                                 <div class="dropdown-divider"></div>
                                                 <button type="button" class="dropdown-item text-danger" (click)="deleteMenu(menu)">
-                                                    <i class="fa-regular fa-trash-can me-2"></i>Sil
+                                                    <i class="fa-regular fa-trash-can me-2"></i>{{ 'Sil' | t }}
                                                 </button>
                                             </app-row-actions>
                                         </td>
@@ -70,24 +70,24 @@
                                         <td>{{ menu.orderIndex }}</td>
                                         <td>
                                             <span class="badge" [class]="menu.isBlocked ? 'bg-danger-subtle text-danger' : 'bg-success-subtle text-success'">
-                                                {{ menu.isBlocked ? 'Engelli' : 'Aktif' }}
+                                                {{ menu.isBlocked ? ('Engelli' | t) : ('Aktif' | t) }}
                                             </span>
                                         </td>
                                         <td>
                                             <span class="badge" [class]="menu.isInvisible ? 'bg-warning-subtle text-warning' : 'bg-success-subtle text-success'">
-                                                {{ menu.isInvisible ? 'Gizli' : 'Görünür' }}
+                                                {{ menu.isInvisible ? ('Gizli' | t) : ('Görünür' | t) }}
                                             </span>
                                         </td>
                                     </tr>
                                 } @empty {
-                                    <tr><td colspan="10" class="text-center text-muted">Menü bulunamadı.</td></tr>
+                                    <tr><td colspan="10" class="text-center text-muted">{{ 'Menü bulunamadı.' | t }}</td></tr>
                                 }
                             </tbody>
                         </table>
                     </div>
                     <div class="d-flex justify-content-between align-items-center mt-2">
                         <div class="small text-muted">
-                            Toplam: {{ filteredMenus.length }} kayıt
+                            {{ 'Toplam: {count} kayıt' | t: { count: filteredMenus.length } }}
                         </div>
                         <nav>
                             <ul class="pagination pagination-sm mb-0">
@@ -116,17 +116,17 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">{{ editMode ? 'Menü Düzenle' : 'Yeni Menü' }}</h5>
-                    <button type="button" class="btn-close" (click)="closeModal()"></button>
+                    <h5 class="modal-title">{{ editMode ? ('Menü Düzenle' | t) : ('Yeni Menü' | t) }}</h5>
+                    <button type="button" class="btn-close" [attr.aria-label]="'Kapat' | t" (click)="closeModal()"></button>
                 </div>
                 <div class="modal-body">
                     <form>
                         <div class="mb-3">
-                            <label class="form-label">Ad</label>
+                            <label class="form-label">{{ 'Ad' | t }}</label>
                             <input type="text" class="form-control" [(ngModel)]="form.name" name="name" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Açıklama</label>
+                            <label class="form-label">{{ 'Açıklama' | t }}</label>
                             <input type="text" class="form-control" [(ngModel)]="form.description" name="description">
                         </div>
                         <div class="mb-3">
@@ -134,7 +134,7 @@
                             <input type="text" class="form-control" [(ngModel)]="form.url" name="url">
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">İkon</label>
+                            <label class="form-label">{{ 'İkon' | t }}</label>
                             <!-- Seçili ikon önizleme -->
                             @if (form.icon) {
                                 <div class="d-flex align-items-center gap-2 mb-2 p-2 border rounded bg-light">
@@ -150,7 +150,7 @@
                                 <div class="input-group">
                                     <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
                                     <input type="text" class="form-control" [(ngModel)]="iconSearchText" name="iconSearch"
-                                           placeholder="İkon ara... (ör: kullanıcı, ayar, grafik)"
+                                           [placeholder]="'İkon ara... (ör: kullanıcı, ayar, grafik)' | t"
                                            (input)="onIconSearch()" (focus)="showIconDropdown = true">
                                     <button type="button" class="btn btn-outline-secondary" (click)="toggleIconDropdown()">
                                         <i class="fa-solid fa-chevron-down"></i>
@@ -167,47 +167,47 @@
                                                 <code class="ms-auto small text-muted">{{ icon.class }}</code>
                                             </button>
                                         } @empty {
-                                            <div class="text-center text-muted py-3">İkon bulunamadı</div>
+                                            <div class="text-center text-muted py-3">{{ 'İkon bulunamadı' | t }}</div>
                                         }
                                     </div>
                                 }
                             </div>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Renk Kodu</label>
+                            <label class="form-label">{{ 'Renk Kodu' | t }}</label>
                             <div class="d-flex align-items-center gap-2">
-                                <input type="color" class="form-control form-control-color" [(ngModel)]="form.colorCode" name="colorCode" title="Renk seçin">
+                                <input type="color" class="form-control form-control-color" [(ngModel)]="form.colorCode" name="colorCode" [title]="'Renk seçin' | t">
                                 <input type="text" class="form-control" [(ngModel)]="form.colorCode" name="colorCodeText" placeholder="#000000">
                             </div>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Üst Menü</label>
+                            <label class="form-label">{{ 'Üst Menü' | t }}</label>
                             <select class="form-select" [(ngModel)]="form.parentId" name="parentId">
-                                <option [ngValue]="null">— Ana Menü —</option>
+                                <option [ngValue]="null">— {{ 'Ana Menü' | t }} —</option>
                                 @for (m of menus; track $index) {
                                     <option [ngValue]="m.id">{{ m.name }}</option>
                                 }
                             </select>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Sıra</label>
+                            <label class="form-label">{{ 'Sıra' | t }}</label>
                             <input type="number" class="form-control" [(ngModel)]="form.orderIndex" name="orderIndex">
                         </div>
                         @if (editMode) {
                             <div class="form-check mb-3">
                                 <input class="form-check-input" type="checkbox" [(ngModel)]="form.isBlocked" name="isBlocked" id="menuBlocked">
-                                <label class="form-check-label" for="menuBlocked">Engelli</label>
+                                <label class="form-check-label" for="menuBlocked">{{ 'Engelli' | t }}</label>
                             </div>
                         }
                         <div class="form-check mb-3">
                             <input class="form-check-input" type="checkbox" [(ngModel)]="form.isInvisible" name="isInvisible" id="menuInvisible">
-                            <label class="form-check-label" for="menuInvisible">Gizli (Menüde görünmez)</label>
+                            <label class="form-check-label" for="menuInvisible">{{ 'Gizli (Menüde görünmez)' | t }}</label>
                         </div>
                     </form>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-light" (click)="closeModal()">İptal</button>
-                    <button type="button" class="btn btn-primary" (click)="save()">{{ editMode ? 'Güncelle' : 'Kaydet' }}</button>
+                    <button type="button" class="btn btn-light" (click)="closeModal()">{{ 'İptal' | t }}</button>
+                    <button type="button" class="btn btn-primary" (click)="save()">{{ editMode ? ('Güncelle' | t) : ('Kaydet' | t) }}</button>
                 </div>
             </div>
         </div>
@@ -216,9 +216,9 @@
 
 @if (pendingDelete) {
     <app-confirm-modal
-        title="Menüyü Sil"
-        [message]="'“' + pendingDelete.name + '” menüsü silinecek. Bu işlem geri alınamaz.'"
-        confirmText="Menüyü Sil"
+        [title]="'Menüyü Sil' | t"
+        [message]="'“{name}” menüsü silinecek. Bu işlem geri alınamaz.' | t: { name: pendingDelete.name }"
+        [confirmText]="'Menüyü Sil' | t"
         [danger]="true"
         [busy]="deleting"
         (confirmed)="confirmDelete()"

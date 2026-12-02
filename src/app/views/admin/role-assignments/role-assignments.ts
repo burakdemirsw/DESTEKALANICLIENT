@@ -9,10 +9,12 @@ import { User } from '@/app/core/models/user/user.models';
 import { Role } from '@/app/core/models/role/role.models';
 import { RoleUser } from '@/app/core/models/role/role.models';
 import { RowActions } from '@app/components/row-actions/row-actions';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 
 @Component({
     selector: 'app-role-assignments-page',
-    imports: [CommonModule, FormsModule, ConfirmModal, RowActions],
+    imports: [CommonModule, FormsModule, ConfirmModal, RowActions, TranslatePipe],
     templateUrl: './role-assignments.html',
 })
 export class RoleAssignmentsPage implements OnInit {
@@ -66,7 +68,7 @@ export class RoleAssignmentsPage implements OnInit {
             this.applyFilterAndPaging();
         } catch (err) {
             console.error('LoadData error:', err);
-            this.toast('error', this.describeError(err) || 'Kullanıcılar ve roller yüklenemedi.');
+            this.toast('error', this.describeError(err) || t('Kullanıcılar ve roller yüklenemedi.'));
         } finally {
             this.loading = false;
         }
@@ -169,10 +171,10 @@ export class RoleAssignmentsPage implements OnInit {
             });
             this.selectedRoleIds = [];
             await this.refreshRoleUsers();
-            this.toast('success', 'Roller atandı.');
+            this.toast('success', t('Roller atandı.'));
         } catch (err) {
             console.error('Assign error:', err);
-            this.toast('error', this.describeError(err) || 'Rol atanamadı.');
+            this.toast('error', this.describeError(err) || t('Rol atanamadı.'));
         } finally {
             this.assigning = false;
         }
@@ -195,10 +197,10 @@ export class RoleAssignmentsPage implements OnInit {
             await this.rolesService.removeRoleUser(roleUser.id);
             await this.refreshRoleUsers();
             this.pendingRemoval = null;
-            this.toast('success', 'Rol kaldırıldı.');
+            this.toast('success', t('Rol kaldırıldı.'));
         } catch (err) {
             console.error('Remove error:', err);
-            this.toast('error', this.describeError(err) || 'Rol kaldırılamadı.');
+            this.toast('error', this.describeError(err) || t('Rol kaldırılamadı.'));
         } finally {
             this.removing = false;
         }
@@ -208,7 +210,10 @@ export class RoleAssignmentsPage implements OnInit {
     get removalMessage(): string {
         if (!this.pendingRemoval || !this.selectedUser) return '';
         const name = `${this.selectedUser.name ?? ''} ${this.selectedUser.lastName ?? ''}`.trim();
-        return `${name} kullanıcısından "${this.getRoleName(this.pendingRemoval.roleId)}" rolü kaldırılacak; bu role bağlı menüleri göremeyecek.`;
+        return t('{name} kullanıcısından "{role}" rolü kaldırılacak; bu role bağlı menüleri göremeyecek.', {
+            name,
+            role: this.getRoleName(this.pendingRemoval.roleId),
+        });
     }
 
     private async refreshRoleUsers(): Promise<void> {
@@ -234,7 +239,7 @@ export class RoleAssignmentsPage implements OnInit {
 
     private describeError(err: unknown): string {
         const httpError = err as { status?: number; error?: { message?: string; title?: string } } | null;
-        if (httpError?.status === 0) return 'Sunucuya bağlanılamadı.';
+        if (httpError?.status === 0) return t('Sunucuya bağlanılamadı.');
         return httpError?.error?.message || httpError?.error?.title || '';
     }
 }

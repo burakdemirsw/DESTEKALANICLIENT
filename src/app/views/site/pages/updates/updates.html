@@ -1,7 +1,7 @@
 <app-site-page-head
-  eyebrow="Yenilikler"
-  title="Ürün sürekli gelişiyor."
-  lead="Destek ekiplerinden gelen ihtiyaçlarla eklenen özelliklerden seçtiklerimiz." />
+  [eyebrow]="'Yenilikler' | t"
+  [title]="'Ürün sürekli gelişiyor.' | t"
+  [lead]="'Destek ekiplerinden gelen ihtiyaçlarla eklenen özelliklerden seçtiklerimiz.' | t" />
 
 <section class="s-section s-section--tight-top">
   <div class="s-wrap s-wrap--narrow">
@@ -10,22 +10,22 @@
         <li class="s-timeline-item">
           <time [attr.datetime]="update.date">{{ update.dateText }}</time>
           <div class="s-timeline-body">
-            <h2>{{ update.title }}</h2>
+            <h2>{{ update.title | t }}</h2>
             <ul class="s-list">
               @for (item of update.items; track item) {
-                <li>{{ item }}</li>
+                <li>{{ item | t }}</li>
               }
             </ul>
           </div>
         </li>
       } @empty {
-        <li class="s-text">Henüz yenilik eklenmedi.</li>
+        <li class="s-text">{{ 'Henüz yenilik eklenmedi.' | t }}</li>
       }
     </ol>
   </div>
 </section>
 
 <app-site-cta
-  title="Yeni özellikleri kendi gözünüzle görün."
-  text="Demo isteyin; ürünün son hâlini kendi senaryonuzla birlikte inceleyelim."
-  [secondary]="{ label: 'Özellikleri inceleyin', path: '/ozellikler' }" />
+  [title]="'Yeni özellikleri kendi gözünüzle görün.' | t"
+  [text]="'Demo isteyin; ürünün son hâlini kendi senaryonuzla birlikte inceleyelim.' | t"
+  [secondary]="{ label: ('Özellikleri inceleyin' | t), path: '/ozellikler' }" />

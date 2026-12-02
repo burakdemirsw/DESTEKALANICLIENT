@@ -8,13 +8,15 @@ import { LinkedText } from '@app/components/linked-text/linked-text';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
 import { formatDateTime } from '@/app/utils/support-request.utils';
 import { CHECKLIST_MAX_ITEMS, CHECKLIST_MAX_TEXT_LENGTH, checklistProgress } from '@/app/utils/request-checklist';
+import { t } from '@core/i18n/translate';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 // Talebin kontrol listesi paneli (talep detayının ana kolonu, yanıtların üstü): talepteki birden çok iş / sorun ayrı
 // madde olarak yazılır, destek yöneticisi yaptıkça işaretler. Yetkiyi API verir; panel yalnız izin verilen düğmeleri
 // gösterir (madde ekleme [canAdd], işaretleme [canComplete], düzenleme / silme maddenin canEdit'i).
 @Component({
     selector: 'app-request-checklist-panel',
-    imports: [FormsModule, ConfirmModal, RowActions, LinkedText],
+    imports: [FormsModule, ConfirmModal, RowActions, LinkedText, TranslatePipe],
     templateUrl: './request-checklist-panel.html',
     styleUrl: './request-checklist-panel.scss',
 })
@@ -84,7 +86,7 @@ export class RequestChecklistPanel implements OnChanges {
     }
 
     get deleteMessage(): string {
-        return this.itemToDelete ? `"${this.itemToDelete.text}" maddesi silinecek.` : '';
+        return this.itemToDelete ? t('"{text}" maddesi silinecek.', { text: this.itemToDelete.text }) : '';
     }
 
     completedNote(item: UserRequestChecklistItemResponse): string {
@@ -92,7 +94,7 @@ export class RequestChecklistPanel implements OnChanges {
     }
 
     createdNote(item: UserRequestChecklistItemResponse): string {
-        const by = item.createdByName ? `Ekleyen: ${item.createdByName}` : '';
+        const by = item.createdByName ? t('Ekleyen: {name}', { name: item.createdByName }) : '';
         return [by, formatDateTime(item.createdDate)].filter(Boolean).join(' · ');
     }
 
@@ -111,7 +113,7 @@ export class RequestChecklistPanel implements OnChanges {
             // Uç henüz yayınlanmamışsa (eski API) panel sessizce gizlenir
             const status = (err as { status?: number } | null)?.status;
             this.loaded = status === 404;
-            this.loadError = status === 404 ? '' : describeHttpError(err) || 'Kontrol listesi yüklenemedi.';
+            this.loadError = status === 404 ? '' : describeHttpError(err) || t('Kontrol listesi yüklenemedi.');
         } finally {
             if (version === this.loadVersion) this.loading = false;
         }
@@ -142,7 +144,7 @@ export class RequestChecklistPanel implements OnChanges {
             if (!this.canAddMore) this.adding = false;
             else this.focus(() => this.addInput);
         } catch (err) {
-            showToast('error', describeHttpError(err) || 'Madde eklenemedi.');
+            showToast('error', describeHttpError(err) || t('Madde eklenemedi.'));
         } finally {
             this.addSaving = false;
         }
@@ -168,7 +170,7 @@ export class RequestChecklistPanel implements OnChanges {
             if (response?.data) this.replaceItem(response.data);
         } catch (err) {
             this.replaceItem(item);
-            showToast('error', describeHttpError(err) || 'Madde işaretlenemedi.');
+            showToast('error', describeHttpError(err) || t('Madde işaretlenemedi.'));
         } finally {
             this.togglingIds.delete(item.id);
         }
@@ -199,7 +201,7 @@ export class RequestChecklistPanel implements OnChanges {
             this.editSaving = false;
             this.cancelEdit();
         } catch (err) {
-            showToast('error', describeHttpError(err) || 'Madde kaydedilemedi.');
+            showToast('error', describeHttpError(err) || t('Madde kaydedilemedi.'));
         } finally {
             this.editSaving = false;
         }
@@ -229,7 +231,7 @@ export class RequestChecklistPanel implements OnChanges {
             if (this.editingId === item.id) this.cancelEdit();
             this.itemToDelete = null;
         } catch (err) {
-            showToast('error', describeHttpError(err) || 'Madde silinemedi.');
+            showToast('error', describeHttpError(err) || t('Madde silinemedi.'));
         } finally {
             this.deleting = false;
         }

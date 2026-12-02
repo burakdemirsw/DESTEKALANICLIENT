@@ -6,6 +6,7 @@ import {userDropdownItems} from '@layouts/components/data';
 import {AuthStateService} from '@/app/core/services/auth-state.service';
 import {UserService} from '@/app/core/services/user.service';
 import {NotificationBell} from '@app/components/notification-bell/notification-bell';
+import {TranslatePipe} from '@core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-user-profile',
@@ -16,7 +17,8 @@ import {NotificationBell} from '@app/components/notification-bell/notification-b
     NgbDropdownToggle,
     NgbDropdownMenu,
     NgIcon,
-    NotificationBell
+    NotificationBell,
+    TranslatePipe
   ],
 
   templateUrl: './user-profile.html',

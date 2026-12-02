@@ -8,10 +8,12 @@ import { UserMenuService } from '@/app/core/services/user-menu.service';
 import { RowActions } from '@app/components/row-actions/row-actions';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
 import { ConfirmModal } from '@app/components/confirm-modal';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 
 @Component({
     selector: 'app-menus-page',
-    imports: [CommonModule, FormsModule, RowActions, ConfirmModal],
+    imports: [CommonModule, FormsModule, RowActions, ConfirmModal, TranslatePipe],
     templateUrl: './menus.html',
 })
 export class MenusPage implements OnInit {
@@ -188,12 +190,12 @@ export class MenusPage implements OnInit {
         try {
             await this.menusService.delete(menu.id);
             this.pendingDelete = null;
-            showToast('success', 'Menü silindi.');
+            showToast('success', t('Menü silindi.'));
             await this.loadMenus();
             await this.userMenuService.loadUserMenus();
         } catch (err) {
             console.error('Delete error:', err);
-            showToast('error', describeHttpError(err) || 'Menü silinemedi.');
+            showToast('error', describeHttpError(err) || t('Menü silinemedi.'));
         } finally {
             this.deleting = false;
         }

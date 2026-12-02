@@ -1,24 +1,24 @@
 <div class="sa-panel cc-panel">
     <div class="sa-panel-head cc-panel-head">
         <div class="min-w-0">
-            <h2 class="sa-panel-title">İletişim Bilgileri</h2>
+            <h2 class="sa-panel-title">{{ 'İletişim Bilgileri' | t }}</h2>
             @if (companyName) {
                 <a class="sa-panel-note text-break" [routerLink]="companyLink">{{ companyName }}</a>
             }
         </div>
         <button type="button" class="btn btn-light btn-sm cc-add" [disabled]="loading" (click)="openCreate()">
-            <i class="fa-solid fa-plus me-1"></i>Ekle
+            <i class="fa-solid fa-plus me-1"></i>{{ 'Ekle' | t }}
         </button>
     </div>
 
     @if (loading && !contacts.length) {
         <div class="sa-empty">
-            <span class="spinner-border spinner-border-sm text-primary me-2" role="status"></span>Yükleniyor...
+            <span class="spinner-border spinner-border-sm text-primary me-2" role="status"></span>{{ 'Yükleniyor...' | t }}
         </div>
     } @else if (loadError) {
         <div class="sa-empty">
             <p class="mb-2 text-break">{{ loadError }}</p>
-            <button type="button" class="btn btn-sm btn-light" (click)="load()">Tekrar Dene</button>
+            <button type="button" class="btn btn-sm btn-light" (click)="load()">{{ 'Tekrar Dene' | t }}</button>
         </div>
     } @else {
         <ul class="cc-list">
@@ -26,13 +26,13 @@
                 <li class="cc-item">
                     <!-- Düzenleme / silme yalnız destek yöneticisi (API de yalnız ona açıktır) -->
                     @if (canManage) {
-                        <app-row-actions label="İletişim bilgisi işlemleri">
+                        <app-row-actions [label]="'İletişim bilgisi işlemleri' | t">
                             <button type="button" class="dropdown-item" (click)="openEdit(contact)">
-                                <i class="fa-regular fa-pen-to-square me-2 text-muted"></i>Düzenle
+                                <i class="fa-regular fa-pen-to-square me-2 text-muted"></i>{{ 'Düzenle' | t }}
                             </button>
                             <div class="dropdown-divider"></div>
                             <button type="button" class="dropdown-item text-danger" (click)="askDelete(contact)">
-                                <i class="fa-regular fa-trash-can me-2"></i>Sil
+                                <i class="fa-regular fa-trash-can me-2"></i>{{ 'Sil' | t }}
                             </button>
                         </app-row-actions>
                     }
@@ -64,9 +64,9 @@
 
 @if (deleteTarget) {
     <app-confirm-modal
-        title="İletişim Bilgisini Sil"
-        [message]="deleteTarget.contactTypeName + ': ' + deleteTarget.value + ' silinecek. Bu işlem geri alınamaz.'"
-        confirmText="Sil"
+        [title]="'İletişim Bilgisini Sil' | t"
+        [message]="'{type}: {value} silinecek. Bu işlem geri alınamaz.' | t: { type: deleteTarget.contactTypeName, value: deleteTarget.value }"
+        [confirmText]="'Sil' | t"
         [danger]="true"
         [busy]="deleting"
         (confirmed)="confirmDelete()"

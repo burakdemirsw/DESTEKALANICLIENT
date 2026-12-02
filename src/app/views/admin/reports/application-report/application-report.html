@@ -1,12 +1,12 @@
 <div class="container-fluid sa-page">
   <div class="sa-page-head">
     <div>
-      <h1 class="sa-title">Uygulama Bazlı Rapor</h1>
-      <p class="sa-subtitle">Seçilen dönemde açılan talepler: uygulamalara ve hata alanlarına göre sayı ve çözüm performansı</p>
+      <h1 class="sa-title">{{ 'Uygulama Bazlı Rapor' | t }}</h1>
+      <p class="sa-subtitle">{{ 'Seçilen dönemde açılan talepler: uygulamalara ve hata alanlarına göre sayı ve çözüm performansı' | t }}</p>
     </div>
     <div class="sa-head-actions">
       <button type="button" class="btn btn-light" [disabled]="loading || !table.filteredItems.length" (click)="exportCsv()">
-        <i class="fa-solid fa-file-excel me-2"></i>Excel'e Aktar
+        <i class="fa-solid fa-file-excel me-2"></i>{{ 'Excel\'e Aktar' | t }}
       </button>
     </div>
   </div>
@@ -22,28 +22,28 @@
 
       <div class="sa-panel mb-3">
         <div class="sa-panel-head">
-          <h2 class="sa-panel-title">Uygulamalara Göre <span class="sa-panel-note ms-1">{{ periodText }}</span></h2>
-          <input type="search" class="form-control form-control-sm rp-search" placeholder="Uygulama ya da hata alanı ara..."
-                 aria-label="Uygulama ya da hata alanı ara" [(ngModel)]="table.filterText" (ngModelChange)="table.onFilterChange()">
+          <h2 class="sa-panel-title">{{ 'Uygulamalara Göre' | t }} <span class="sa-panel-note ms-1">{{ periodText }}</span></h2>
+          <input type="search" class="form-control form-control-sm rp-search" [placeholder]="'Uygulama ya da hata alanı ara...' | t"
+                 [attr.aria-label]="'Uygulama ya da hata alanı ara' | t" [(ngModel)]="table.filterText" (ngModelChange)="table.onFilterChange()">
         </div>
         <div class="table-responsive">
           <table class="table table-centered sa-table">
             <thead>
               <tr>
-                <th class="actions-col">İşlemler</th>
-                <th appReportSort="label" [table]="table">Uygulama</th>
-                <th appReportSort="opened" [table]="table" class="text-end">Açılan</th>
+                <th class="actions-col">{{ 'İşlemler' | t }}</th>
+                <th appReportSort="label" [table]="table">{{ 'Uygulama' | t }}</th>
+                <th appReportSort="opened" [table]="table" class="text-end">{{ 'Açılan' | t }}</th>
                 @if (comparing) {
-                  <th appReportSort="change" [table]="table" class="text-end d-none d-sm-table-cell">Önceki Döneme Göre</th>
+                  <th appReportSort="change" [table]="table" class="text-end d-none d-sm-table-cell">{{ 'Önceki Döneme Göre' | t }}</th>
                 }
-                <th class="d-none d-lg-table-cell">Pay</th>
-                <th appReportSort="completed" [table]="table" class="text-end">Tamamlanan</th>
-                <th appReportSort="open" [table]="table" class="text-end d-none d-md-table-cell">Açık</th>
-                <th appReportSort="overdue" [table]="table" class="text-end d-none d-xl-table-cell">Hedefi Aşan</th>
-                <th appReportSort="resolution" [table]="table" class="text-end d-none d-md-table-cell">Ort. Çözüm</th>
-                <th appReportSort="target" [table]="table" class="text-end d-none d-xl-table-cell">Hedef Sürede</th>
-                <th appReportSort="satisfaction" [table]="table" class="text-end d-none d-lg-table-cell">Memnuniyet</th>
-                <th class="d-none d-xxl-table-cell">En Sık Kategori</th>
+                <th class="d-none d-lg-table-cell">{{ 'Pay' | t }}</th>
+                <th appReportSort="completed" [table]="table" class="text-end">{{ 'Tamamlanan' | t }}</th>
+                <th appReportSort="open" [table]="table" class="text-end d-none d-md-table-cell">{{ 'Açık' | t }}</th>
+                <th appReportSort="overdue" [table]="table" class="text-end d-none d-xl-table-cell">{{ 'Hedefi Aşan' | t }}</th>
+                <th appReportSort="resolution" [table]="table" class="text-end d-none d-md-table-cell">{{ 'Ort. Çözüm' | t }}</th>
+                <th appReportSort="target" [table]="table" class="text-end d-none d-xl-table-cell">{{ 'Hedef Sürede' | t }}</th>
+                <th appReportSort="satisfaction" [table]="table" class="text-end d-none d-lg-table-cell">{{ 'Memnuniyet' | t }}</th>
+                <th class="d-none d-xxl-table-cell">{{ 'En Sık Kategori' | t }}</th>
               </tr>
             </thead>
             <tbody>
@@ -53,7 +53,7 @@
                     @if (row.applicationId) {
                       <app-row-actions>
                         <a class="dropdown-item" [routerLink]="listUrl" [queryParams]="listQuery({ uygulama: row.applicationId })">
-                          <i class="fa-regular fa-rectangle-list me-2 text-muted"></i>Talepleri Listele
+                          <i class="fa-regular fa-rectangle-list me-2 text-muted"></i>{{ 'Talepleri Listele' | t }}
                         </a>
                       </app-row-actions>
                     }
@@ -61,7 +61,7 @@
                   <td>
                     @if (row.areas.length) {
                       <button type="button" class="rp-expand" [attr.aria-expanded]="isExpanded(row)"
-                              [attr.aria-label]="row.label + ' hata alanlarını ' + (isExpanded(row) ? 'gizle' : 'göster')"
+                              [attr.aria-label]="isExpanded(row) ? ('{name} hata alanlarını gizle' | t: { name: row.label }) : ('{name} hata alanlarını göster' | t: { name: row.label })"
                               (click)="toggleAreas(row)">
                         <i class="fa-solid fa-chevron-right"></i>
                       </button>
@@ -75,7 +75,7 @@
                     </td>
                   }
                   <td class="rp-share d-none d-lg-table-cell">
-                    <span>%{{ row.share }}</span>
+                    <span>{{ formatPercent(row.share) }}</span>
                     <div class="sa-meter"><span [style.width.%]="row.share"></span></div>
                   </td>
                   <td class="text-end text-nowrap">
@@ -102,7 +102,7 @@
                         @if (row.applicationId && area.areaId) {
                           <app-row-actions>
                             <a class="dropdown-item" [routerLink]="listUrl" [queryParams]="listQuery({ uygulama: row.applicationId, alan: area.areaId })">
-                              <i class="fa-regular fa-rectangle-list me-2 text-muted"></i>Talepleri Listele
+                              <i class="fa-regular fa-rectangle-list me-2 text-muted"></i>{{ 'Talepleri Listele' | t }}
                             </a>
                           </app-row-actions>
                         }
@@ -113,7 +113,7 @@
                         <td class="d-none d-sm-table-cell"></td>
                       }
                       <td class="rp-share d-none d-lg-table-cell">
-                        <span title="Uygulamanın talepleri içindeki payı">%{{ area.share }}</span>
+                        <span [title]="'Uygulamanın talepleri içindeki payı' | t">{{ formatPercent(area.share) }}</span>
                         <div class="sa-meter"><span [style.width.%]="area.share"></span></div>
                       </td>
                       <td class="text-end text-nowrap">
@@ -131,7 +131,7 @@
                 }
               } @empty {
                 <tr>
-                  <td [attr.colspan]="comparing ? 12 : 11" class="text-center sa-muted py-4">Kayıt bulunamadı.</td>
+                  <td [attr.colspan]="comparing ? 12 : 11" class="text-center sa-muted py-4">{{ 'Kayıt bulunamadı.' | t }}</td>
                 </tr>
               }
             </tbody>
@@ -142,20 +142,20 @@
 
       <div class="sa-panel mb-3">
         <div class="sa-panel-head">
-          <h2 class="sa-panel-title">Uygulama ve Kategori</h2>
-          <span class="sa-panel-note">Hangi uygulamada hangi tür talep açılıyor</span>
+          <h2 class="sa-panel-title">{{ 'Uygulama ve Kategori' | t }}</h2>
+          <span class="sa-panel-note">{{ 'Hangi uygulamada hangi tür talep açılıyor' | t }}</span>
         </div>
-        <app-report-matrix rowHeader="Uygulama" caption="Uygulamalara ve kategorilere göre açılan talep sayısı"
+        <app-report-matrix [rowHeader]="'Uygulama' | t" [caption]="'Uygulamalara ve kategorilere göre açılan talep sayısı' | t"
                            [rows]="categoryRows" [columns]="categoryColumns" [values]="categoryValues" />
       </div>
 
       @if (trendRows.length) {
         <div class="sa-panel">
           <div class="sa-panel-head">
-            <h2 class="sa-panel-title">Dönem İçinde Uygulamaların Talep Sayısı</h2>
+            <h2 class="sa-panel-title">{{ 'Dönem İçinde Uygulamaların Talep Sayısı' | t }}</h2>
             <span class="sa-panel-note">{{ trendNote }}</span>
           </div>
-          <app-report-matrix rowHeader="Uygulama" caption="Uygulamaların dönem dilimlerine göre talep sayısı"
+          <app-report-matrix [rowHeader]="'Uygulama' | t" [caption]="'Uygulamaların dönem dilimlerine göre talep sayısı' | t"
                              [rows]="trendRows" [columns]="trendColumns" [values]="trendValues" />
         </div>
       }

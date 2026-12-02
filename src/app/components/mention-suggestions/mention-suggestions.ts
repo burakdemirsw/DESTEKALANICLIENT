@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { UserRequestMentionCandidate } from '@/app/core/models/user-request/user-request-mention.models';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 /**
  * Yanıt kutusunda "@" yazılınca açılan kişi önerileri. Konumlandırılmış (position: relative) bir kabın içine, yazı
@@ -11,6 +12,7 @@ import { UserRequestMentionCandidate } from '@/app/core/models/user-request/user
  */
 @Component({
     selector: 'app-mention-suggestions',
+    imports: [TranslatePipe],
     templateUrl: './mention-suggestions.html',
     styleUrl: './mention-suggestions.scss',
 })

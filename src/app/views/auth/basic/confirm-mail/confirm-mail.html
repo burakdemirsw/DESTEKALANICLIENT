@@ -20,12 +20,7 @@
                     </div>
 
                     <div class="auth-brand text-center mb-3">
-                        <a routerLink="/" class="logo-dark">
-                            <img src="assets/images/logo-black.png" alt="dark logo" height="28">
-                        </a>
-                        <a routerLink="/" class="logo-light">
-                            <img src="assets/images/logos/logo.png" alt="logo" height="28">
-                        </a>
+                        <app-logo></app-logo>
                     </div>
 
                     <div class="mb-4">
@@ -43,41 +38,41 @@
                     </div>
 
                     @if (status === 'loading') {
-                        <h4 class="fw-bold text-center mb-2">E-posta Onaylanıyor...</h4>
-                        <p class="text-muted text-center mb-4">Lütfen bekleyin, e-posta adresiniz doğrulanıyor.</p>
+                        <h4 class="fw-bold text-center mb-2">{{ 'E-posta Onaylanıyor...' | t }}</h4>
+                        <p class="text-muted text-center mb-4">{{ 'Lütfen bekleyin, e-posta adresiniz doğrulanıyor.' | t }}</p>
                     } @else if (status === 'success' || status === 'already') {
                         @if (status === 'success') {
-                            <h4 class="fw-bold text-center text-success mb-2">E-posta Başarıyla Onaylandı!</h4>
+                            <h4 class="fw-bold text-center text-success mb-2">{{ 'E-posta Başarıyla Onaylandı!' | t }}</h4>
                             <p class="text-muted text-center mb-4">
-                                E-posta adresiniz doğrulandı.
-                                {{ signedIn ? 'Profilinize yönlendiriliyorsunuz...' : 'Giriş sayfasına yönlendiriliyorsunuz...' }}
+                                {{ 'E-posta adresiniz doğrulandı.' | t }}
+                                {{ signedIn ? ('Profilinize yönlendiriliyorsunuz...' | t) : ('Giriş sayfasına yönlendiriliyorsunuz...' | t) }}
                             </p>
                         } @else {
-                            <h4 class="fw-bold text-center text-success mb-2">E-posta Adresiniz Zaten Onaylı</h4>
-                            <p class="text-muted text-center mb-4">Bu adres daha önce doğrulanmış; yapmanız gereken bir şey yok.</p>
+                            <h4 class="fw-bold text-center text-success mb-2">{{ 'E-posta Adresiniz Zaten Onaylı' | t }}</h4>
+                            <p class="text-muted text-center mb-4">{{ 'Bu adres daha önce doğrulanmış; yapmanız gereken bir şey yok.' | t }}</p>
                         }
                         <div class="d-grid">
                             <a [routerLink]="nextLink" class="btn btn-primary fw-semibold py-2">
                                 @if (signedIn) {
-                                    <i class="fa-solid fa-user me-1"></i> Profile Git
+                                    <i class="fa-solid fa-user me-1"></i> {{ 'Profile Git' | t }}
                                 } @else {
-                                    <i class="fa-solid fa-right-to-bracket me-1"></i> Giriş Yap
+                                    <i class="fa-solid fa-right-to-bracket me-1"></i> {{ 'Giriş Yap' | t }}
                                 }
                             </a>
                         </div>
                     } @else {
-                        <h4 class="fw-bold text-center text-danger mb-2">Onaylama Başarısız</h4>
+                        <h4 class="fw-bold text-center text-danger mb-2">{{ 'Onaylama Başarısız' | t }}</h4>
                         <p class="text-muted text-center mb-4">{{ errorMessage }}</p>
                         <div class="d-grid gap-2">
                             <a [routerLink]="nextLink" class="btn btn-primary fw-semibold py-2">
                                 @if (signedIn) {
-                                    <i class="fa-solid fa-user me-1"></i> Profile Git
+                                    <i class="fa-solid fa-user me-1"></i> {{ 'Profile Git' | t }}
                                 } @else {
-                                    <i class="fa-solid fa-right-to-bracket me-1"></i> Giriş Yap
+                                    <i class="fa-solid fa-right-to-bracket me-1"></i> {{ 'Giriş Yap' | t }}
                                 }
                             </a>
                             <a routerLink="/" class="btn btn-outline-secondary fw-semibold py-2">
-                                <i class="fa-solid fa-house me-1"></i> Ana Sayfaya Dön
+                                <i class="fa-solid fa-house me-1"></i> {{ 'Ana Sayfaya Dön' | t }}
                             </a>
                         </div>
                     }

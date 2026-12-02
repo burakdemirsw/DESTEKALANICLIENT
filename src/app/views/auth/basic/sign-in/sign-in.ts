@@ -19,12 +19,14 @@ import {
     loginStepFromError,
 } from '@/app/utils/login-steps';
 import { adoptAccountLanguage } from '@/app/core/i18n/language';
+import { t } from '@core/i18n/translate';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 // Giriş üç adımlıdır (bkz. utils/login-steps.ts): e-posta + şifre; e-postası doğrulanmamışsa e-postaya gelen kod;
 // şifresi kurala uymuyorsa yeni şifre. Her adımda aynı giriş isteği eksik alan eklenerek tekrarlanır.
 @Component({
     selector: 'app-sign-in',
-    imports: [RouterLink, FormsModule, PasswordStrengthBar],
+    imports: [RouterLink, FormsModule, PasswordStrengthBar, TranslatePipe],
     templateUrl: './sign-in.html',
     styleUrls: ['./sign-in.scss', '../reset-pw/reset-pw.scss']
 })
@@ -55,7 +57,9 @@ export class SignIn implements OnDestroy {
         const state = (history.state ?? {}) as SignInNavigationState;
         if (state.registeredEmail) {
             this.email = state.registeredEmail;
-            this.infoMessage = 'Hesabınız oluşturuldu. Şifrenizle giriş yapın; e-postanıza gelecek kodla adresinizi doğrulayacaksınız.';
+            this.infoMessage = state.mailVerified
+                ? t('Hesabınız oluşturuldu. Şifrenizle giriş yapın.')
+                : t('Hesabınız oluşturuldu. Şifrenizle giriş yapın; e-postanıza gelecek kodla adresinizi doğrulayacaksınız.');
         }
     }
 
@@ -65,8 +69,8 @@ export class SignIn implements OnDestroy {
 
     get mailCodeError(): string {
         const code = this.mailCode.trim();
-        if (!code) return 'Doğrulama kodu zorunludur.';
-        return LOGIN_CODE_PATTERN.test(code) ? '' : 'Kod 6 haneli bir sayı olmalıdır.';
+        if (!code) return t('Doğrulama kodu zorunludur.');
+        return LOGIN_CODE_PATTERN.test(code) ? '' : t('Kod 6 haneli bir sayı olmalıdır.');
     }
 
     get newPasswordError(): string {
@@ -74,8 +78,8 @@ export class SignIn implements OnDestroy {
     }
 
     get confirmPasswordError(): string {
-        if (!this.confirmPassword) return 'Yeni şifreyi tekrar girin.';
-        return this.confirmPassword === this.newPassword ? '' : 'Şifreler birbiriyle aynı değil.';
+        if (!this.confirmPassword) return t('Yeni şifreyi tekrar girin.');
+        return this.confirmPassword === this.newPassword ? '' : t('Şifreler birbiriyle aynı değil.');
     }
 
     onSubmit(): void {
@@ -121,7 +125,7 @@ export class SignIn implements OnDestroy {
             const data: AuthResponse | null = apiResponse?.data ?? null;
 
             if (!data || !data.accessToken) {
-                this.errorMessage = 'Giriş başarısız. Geçersiz yanıt.';
+                this.errorMessage = t('Giriş başarısız. Geçersiz yanıt.');
                 return;
             }
 
@@ -155,7 +159,7 @@ export class SignIn implements OnDestroy {
             if (nextStep) {
                 this.enterStep(nextStep, apiErrorMessage(err), resending);
             } else {
-                this.errorMessage = apiErrorMessage(err) || 'Giriş başarısız. Lütfen bilgilerinizi kontrol edin.';
+                this.errorMessage = apiErrorMessage(err) || t('Giriş başarısız. Lütfen bilgilerinizi kontrol edin.');
             }
         } finally {
             this.loading = false;
@@ -172,7 +176,7 @@ export class SignIn implements OnDestroy {
         if (nextStep === 'mail-code' && enteringCodeStep) {
             this.mailCode = '';
             this.startResendTimer();
-            if (resending) showToast('success', 'Yeni doğrulama kodu gönderildi.');
+            if (resending) showToast('success', t('Yeni doğrulama kodu gönderildi.'));
         }
         if (nextStep === 'new-password') {
             this.newPassword = '';

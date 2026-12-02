@@ -3,11 +3,11 @@
 <div class="container-fluid sa-page">
   <div class="sa-page-head">
     <div>
-      <h1 class="sa-title">{{ rolesLoaded ? pageTitle : 'Anasayfa' }}</h1>
+      <h1 class="sa-title">{{ rolesLoaded ? pageTitle : ('Anasayfa' | t) }}</h1>
       <p class="sa-subtitle">
         {{ greeting }}
         @if (lastLoginText) {
-          <span class="d-none d-sm-inline">· Son girişiniz {{ lastLoginText }}</span>
+          <span class="d-none d-sm-inline">· {{ 'Son girişiniz {date}' | t: { date: lastLoginText } }}</span>
         }
       </p>
     </div>
@@ -15,14 +15,14 @@
     <!-- Telefonda Destek Taleplerim ile Talep Nasıl Açılır? yan yana (sa-head-half), Yeni Talep Oluştur altta tam genişlikte -->
     <div class="sa-head-actions">
       <a class="btn btn-light sa-head-half" [routerLink]="listUrl">
-        <i class="fa-regular fa-rectangle-list me-2"></i>Destek Taleplerim
+        <i class="fa-regular fa-rectangle-list me-2"></i>{{ 'Destek Taleplerim' | t }}
       </a>
       <!-- Yardım turu: Destek Taleplerim'e gidip ekranı karartır, talep formunun alanlarını sırayla gösterir -->
       <button type="button" class="btn btn-light sa-head-half" appGuidedTourStart="new-request">
-        <i class="fa-regular fa-circle-question me-2"></i>Talep Nasıl Açılır?
+        <i class="fa-regular fa-circle-question me-2"></i>{{ 'Talep Nasıl Açılır?' | t }}
       </button>
       <a class="btn btn-primary" [routerLink]="listUrl" [queryParams]="{ yeni: 1 }">
-        <i class="fa-solid fa-plus me-2"></i>Yeni Talep Oluştur
+        <i class="fa-solid fa-plus me-2"></i>{{ 'Yeni Talep Oluştur' | t }}
       </a>
     </div>
   </div>
@@ -32,35 +32,35 @@
     <div class="db-onboarding mb-3">
       <i class="fa-solid fa-wand-magic-sparkles db-onboarding-icon"></i>
       <div class="db-onboarding-text">
-        <strong>Kurulumunuzu tamamlayın</strong>
-        <span>Talep durumları, uygulamalar, iletişim ve mesai saatleri birkaç adımda hazır.</span>
+        <strong>{{ 'Kurulumunuzu tamamlayın' | t }}</strong>
+        <span>{{ 'Talep durumları, uygulamalar, iletişim ve mesai saatleri birkaç adımda hazır.' | t }}</span>
       </div>
-      <a class="btn btn-primary btn-sm" routerLink="/admin/onboarding">Kuruluma Devam Et</a>
+      <a class="btn btn-primary btn-sm" routerLink="/admin/onboarding">{{ 'Kuruluma Devam Et' | t }}</a>
     </div>
   }
 
   <!-- Dönem -->
   <div class="db-toolbar mb-3">
-    <div class="sa-segment" role="group" aria-label="Dönem">
+    <div class="sa-segment" role="group" [attr.aria-label]="'Dönem' | t">
       @for (preset of presetRanges; track preset.key) {
         <button type="button" class="sa-segment-btn" [class.active]="range.key === preset.key && !showCustomRange"
                 [attr.aria-pressed]="range.key === preset.key && !showCustomRange" (click)="selectPreset(preset.key)">
-          {{ preset.label }}
+          {{ preset.label | t }}
         </button>
       }
       <button type="button" class="sa-segment-btn" [class.active]="range.key === 'ozel' || showCustomRange"
               [attr.aria-pressed]="range.key === 'ozel'" (click)="toggleCustomRange()">
-        <i class="fa-regular fa-calendar me-1"></i>Özel
+        <i class="fa-regular fa-calendar me-1"></i>{{ 'Özel' | t }}
       </button>
     </div>
 
     <div class="db-toolbar-meta">
       <span class="sa-muted small">{{ rangeLabel }}</span>
       @if (lastUpdatedText) {
-        <span class="sa-muted small d-none d-md-inline">· Son güncelleme {{ lastUpdatedText }}</span>
+        <span class="sa-muted small d-none d-md-inline">· {{ 'Son güncelleme {time}' | t: { time: lastUpdatedText } }}</span>
       }
-      <button type="button" class="btn btn-light btn-sm" [disabled]="loading" (click)="refreshDashboard()" title="Verileri yenile">
-        <i class="fa-solid fa-rotate-right me-1" [class.fa-spin]="loading"></i>Yenile
+      <button type="button" class="btn btn-light btn-sm" [disabled]="loading" (click)="refreshDashboard()" [title]="'Verileri yenile' | t">
+        <i class="fa-solid fa-rotate-right me-1" [class.fa-spin]="loading"></i>{{ 'Yenile' | t }}
       </button>
     </div>
   </div>
@@ -69,15 +69,15 @@
     <div class="sa-panel db-custom-range mb-3">
       <div class="row g-2 align-items-end">
         <div class="col-6 col-md-3">
-          <label class="form-label small mb-1" for="rangeStart">Başlangıç</label>
+          <label class="form-label small mb-1" for="rangeStart">{{ 'Başlangıç' | t }}</label>
           <input id="rangeStart" type="date" class="form-control" [max]="customEnd || todayKey" [(ngModel)]="customStart" (keyup.enter)="applyCustomRange()">
         </div>
         <div class="col-6 col-md-3">
-          <label class="form-label small mb-1" for="rangeEnd">Bitiş</label>
+          <label class="form-label small mb-1" for="rangeEnd">{{ 'Bitiş' | t }}</label>
           <input id="rangeEnd" type="date" class="form-control" [min]="customStart" [max]="todayKey" [(ngModel)]="customEnd" (keyup.enter)="applyCustomRange()">
         </div>
         <div class="col-12 col-md-auto d-grid">
-          <button type="button" class="btn btn-primary" [disabled]="!customStart || !customEnd" (click)="applyCustomRange()">Uygula</button>
+          <button type="button" class="btn btn-primary" [disabled]="!customStart || !customEnd" (click)="applyCustomRange()">{{ 'Uygula' | t }}</button>
         </div>
       </div>
       @if (customRangeError) {
@@ -88,8 +88,7 @@
 
   @if (!loading && !itemsError && !allLoaded) {
     <div class="db-note mb-3">
-      <i class="fa-solid fa-circle-info me-2"></i>Toplam {{ totalRequestCount }} talep var; grafik, dağılımlar ve listeler en yeni
-      {{ items.length }} talep üzerinden hesaplandı.
+      <i class="fa-solid fa-circle-info me-2"></i>{{ 'Toplam {total} talep var; grafik, dağılımlar ve listeler en yeni {count} talep üzerinden hesaplandı.' | t: { total: totalRequestCount, count: items.length } }}
     </div>
   }
 
@@ -98,23 +97,23 @@
     <!-- Talepler alınamadıysa aşağıdaki hata gösterilir -->
   } @else if ((summaryLoading || loading) && !statusCards.length) {
     <div class="sa-panel sa-empty mb-3">
-      <span class="spinner-border spinner-border-sm text-primary me-2" role="status"></span>Durum özeti yükleniyor...
+      <span class="spinner-border spinner-border-sm text-primary me-2" role="status"></span>{{ 'Durum özeti yükleniyor...' | t }}
     </div>
   } @else if (summaryError) {
     <div class="sa-panel sa-empty mb-3">
-      Durum özeti alınamadı.
-      <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline" (click)="refreshDashboard()">Tekrar dene</button>
+      {{ 'Durum özeti alınamadı.' | t }}
+      <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline" (click)="refreshDashboard()">{{ 'Tekrar dene' | t }}</button>
     </div>
   } @else {
     <div class="sa-kpis mb-3">
       <div class="sa-kpi">
-        <div class="sa-kpi-label">Açılan Talep</div>
+        <div class="sa-kpi-label">{{ 'Açılan Talep' | t }}</div>
         <div class="sa-kpi-figures">
           <span class="sa-kpi-value">{{ periodTotal }}</span>
           @if (periodDiff !== null) {
-            <span class="sa-kpi-share" [title]="'Önceki dönem: ' + previousPeriodTotal">
+            <span class="sa-kpi-share" [title]="'Önceki dönem: {value}' | t: { value: previousPeriodTotal }">
               @if (periodDiff > 0) { +{{ periodDiff }} } @else if (periodDiff < 0) { {{ periodDiff }} } @else { ±0 }
-              önceki döneme göre
+              {{ 'önceki döneme göre' | t }}
             </span>
           }
         </div>
@@ -123,7 +122,7 @@
       @for (card of statusCards; track card.title) {
         @let query = statusQuery(card);
         @if (query) {
-          <a class="sa-kpi db-kpi-link" [routerLink]="listUrl" [queryParams]="query" [title]="card.title + ' durumundaki talepleri listele'">
+          <a class="sa-kpi db-kpi-link" [routerLink]="listUrl" [queryParams]="query" [title]="'{status} durumundaki talepleri listele' | t: { status: card.title }">
             <ng-container [ngTemplateOutlet]="statusCardBody" [ngTemplateOutletContext]="{ $implicit: card }" />
           </a>
         } @else {
@@ -144,15 +143,15 @@
     </div>
     <div class="sa-kpi-figures">
       <span class="sa-kpi-value">{{ card.count }}</span>
-      <span class="sa-kpi-share">%{{ card.share }}</span>
+      <span class="sa-kpi-share">{{ '%{value}' | t: { value: card.share } }}</span>
     </div>
     <div class="sa-meter"><span [style.width.%]="card.share"></span></div>
   </ng-template>
 
   @if (itemsError) {
     <div class="sa-panel sa-empty mb-3">
-      Talepler alınamadı.
-      <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline" (click)="refreshDashboard()">Tekrar dene</button>
+      {{ 'Talepler alınamadı.' | t }}
+      <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline" (click)="refreshDashboard()">{{ 'Tekrar dene' | t }}</button>
     </div>
   } @else {
     <!-- İş durumu -->
@@ -180,49 +179,49 @@
     @if (performance; as report) {
       <div class="sa-panel db-performance mb-3">
         <div class="sa-panel-head">
-          <h2 class="sa-panel-title">Destek Performansı</h2>
-          <span class="sa-panel-note">{{ rangeLabel }} · {{ report.openedCount }} talep</span>
+          <h2 class="sa-panel-title">{{ 'Destek Performansı' | t }}</h2>
+          <span class="sa-panel-note">{{ rangeLabel }} · {{ '{count} talep' | t: { count: report.openedCount } }}</span>
         </div>
         <div class="db-perf-grid">
           <div class="db-perf-item">
-            <div class="db-perf-label">İlk yanıt süresi</div>
+            <div class="db-perf-label">{{ 'İlk yanıt süresi' | t }}</div>
             <div class="db-perf-value">{{ formatMinutes(report.averageFirstResponseMinutes) }}</div>
             <div class="db-kpi-note">
-              Ortalama · ortanca {{ formatMinutes(report.medianFirstResponseMinutes) }}{{ report.workingHoursBased ? ' · mesai saatine göre' : '' }}
+              {{ 'Ortalama · ortanca {value}' | t: { value: formatMinutes(report.medianFirstResponseMinutes) } }}{{ report.workingHoursBased ? ' · ' + ('mesai saatine göre' | t) : '' }}
             </div>
           </div>
           <div class="db-perf-item">
-            <div class="db-perf-label">Çözüm süresi</div>
+            <div class="db-perf-label">{{ 'Çözüm süresi' | t }}</div>
             <div class="db-perf-value">{{ formatMinutes(report.averageResolutionMinutes) }}</div>
             <div class="db-kpi-note">
-              Ortalama · {{ report.closedCount }} kapanan talep{{ report.workingHoursBased ? ' · mesai saatine göre' : '' }}
+              {{ 'Ortalama · {count} kapanan talep' | t: { count: report.closedCount } }}{{ report.workingHoursBased ? ' · ' + ('mesai saatine göre' | t) : '' }}
             </div>
           </div>
           <div class="db-perf-item">
-            <div class="db-perf-label">Hedef sürede kapanan</div>
-            <div class="db-perf-value">{{ withinTargetPercent === null ? '-' : '%' + withinTargetPercent }}</div>
+            <div class="db-perf-label">{{ 'Hedef sürede kapanan' | t }}</div>
+            <div class="db-perf-value">{{ withinTargetPercent === null ? '-' : ('%{value}' | t: { value: withinTargetPercent }) }}</div>
             <div class="db-kpi-note">
               @if (report.closedWithTargetCount) {
-                {{ report.closedWithinTargetCount }} / {{ report.closedWithTargetCount }} talep
+                {{ '{done} / {total} talep' | t: { done: report.closedWithinTargetCount, total: report.closedWithTargetCount } }}
               } @else {
-                Önceliklerde hedef süre tanımlı değil
+                {{ 'Önceliklerde hedef süre tanımlı değil' | t }}
               }
             </div>
           </div>
           <div class="db-perf-item">
-            <div class="db-perf-label">Hedef süresi aşan açık talep</div>
+            <div class="db-perf-label">{{ 'Hedef süresi aşan açık talep' | t }}</div>
             <div class="db-perf-value" [class.db-perf-value--alert]="report.overdueOpenCount > 0">{{ report.overdueOpenCount }}</div>
-            <div class="db-kpi-note">{{ report.openCount }} açık talepten</div>
+            <div class="db-kpi-note">{{ '{count} açık talepten' | t: { count: report.openCount } }}</div>
           </div>
           <div class="db-perf-item">
-            <div class="db-perf-label">Memnuniyet</div>
+            <div class="db-perf-label">{{ 'Memnuniyet' | t }}</div>
             <div class="db-perf-value">
               {{ formatRating(report.averageSatisfaction) }}
               @if (report.averageSatisfaction !== null && report.averageSatisfaction !== undefined) {
                 <span class="db-perf-unit">/ 5</span>
               }
             </div>
-            <div class="db-kpi-note">{{ report.ratedCount }} değerlendirme</div>
+            <div class="db-kpi-note">{{ '{count} değerlendirme' | t: { count: report.ratedCount } }}</div>
           </div>
         </div>
       </div>
@@ -234,21 +233,21 @@
         <div class="sa-panel">
           <div class="sa-panel-head">
             <h2 class="sa-panel-title">
-              Açılan ve Kapanan Talepler
+              {{ 'Açılan ve Kapanan Talepler' | t }}
               @if (loading) {
                 <span class="spinner-border spinner-border-sm text-primary ms-2" role="status"></span>
               }
             </h2>
             <div class="db-legend">
-              <span><i class="db-legend-dot db-legend-dot--opened"></i>Açılan</span>
-              <span><i class="db-legend-dot db-legend-dot--closed"></i>Kapanan</span>
+              <span><i class="db-legend-dot db-legend-dot--opened"></i>{{ 'Açılan' | t }}</span>
+              <span><i class="db-legend-dot db-legend-dot--closed"></i>{{ 'Kapanan' | t }}</span>
             </div>
           </div>
           <div class="sa-panel-body">
             @if (hasChartData) {
               <div class="db-chart" [class.is-dense]="chartDense">
                 @for (bucket of chartBuckets; track bucket.title) {
-                  <div class="db-chart-col" [title]="bucket.title + ' · Açılan: ' + bucket.opened + ' · Kapanan: ' + bucket.closed">
+                  <div class="db-chart-col" [title]="bucket.title + ' · ' + ('Açılan: {count}' | t: { count: bucket.opened }) + ' · ' + ('Kapanan: {count}' | t: { count: bucket.closed })">
                     @if (!chartDense) {
                       <span class="db-chart-count">{{ bucket.opened }}<span class="sa-muted">/{{ bucket.closed }}</span></span>
                     }
@@ -265,7 +264,7 @@
                 }
               </div>
             } @else if (!loading) {
-              <div class="sa-muted py-4 text-center">Bu dönemde açılan ya da kapanan talep yok.</div>
+              <div class="sa-muted py-4 text-center">{{ 'Bu dönemde açılan ya da kapanan talep yok.' | t }}</div>
             }
           </div>
         </div>
@@ -276,27 +275,27 @@
         @if (!isAdmin && rolesLoaded) {
           <div class="sa-panel">
             <div class="sa-panel-head">
-              <h2 class="sa-panel-title">Hızlı Talep</h2>
+              <h2 class="sa-panel-title">{{ 'Hızlı Talep' | t }}</h2>
             </div>
             <div class="sa-panel-body">
               <div class="mb-2">
-                <label class="form-label small mb-1" for="quickApplication">Uygulama</label>
+                <label class="form-label small mb-1" for="quickApplication">{{ 'Uygulama' | t }}</label>
                 <select id="quickApplication" class="form-select" [(ngModel)]="quickApplicationId">
-                  <option value="">Seçiniz...</option>
+                  <option value="">{{ 'Seçiniz...' | t }}</option>
                   @for (application of applications; track application.id) {
                     <option [value]="application.id">{{ application.applicationName }}</option>
                   }
                 </select>
               </div>
               <div class="mb-3">
-                <label class="form-label small mb-1" for="quickSubject">Konu</label>
-                <input id="quickSubject" type="text" class="form-control" maxlength="200" placeholder="Kısaca sorununuz"
+                <label class="form-label small mb-1" for="quickSubject">{{ 'Konu' | t }}</label>
+                <input id="quickSubject" type="text" class="form-control" maxlength="200" [placeholder]="'Kısaca sorununuz' | t"
                        [(ngModel)]="quickSubject" (keyup.enter)="startQuickRequest()">
               </div>
               <button type="button" class="btn btn-primary w-100" (click)="startQuickRequest()">
-                <i class="fa-solid fa-arrow-right me-2"></i>Devam Et
+                <i class="fa-solid fa-arrow-right me-2"></i>{{ 'Devam Et' | t }}
               </button>
-              <p class="sa-muted small mt-2 mb-0">Talep formu bu bilgilerle açılır; açıklamayı ve dosyayı orada eklersiniz.</p>
+              <p class="sa-muted small mt-2 mb-0">{{ 'Talep formu bu bilgilerle açılır; açıklamayı ve dosyayı orada eklersiniz.' | t }}</p>
             </div>
           </div>
         } @else {
@@ -321,19 +320,19 @@
         <div class="col-12">
           <div class="sa-panel">
             <div class="sa-panel-head">
-              <h2 class="sa-panel-title">Temsilci Performansı</h2>
-              <span class="sa-panel-note">{{ rangeLabel }} içinde açılan talepler</span>
+              <h2 class="sa-panel-title">{{ 'Temsilci Performansı' | t }}</h2>
+              <span class="sa-panel-note">{{ '{range} içinde açılan talepler' | t: { range: rangeLabel } }}</span>
             </div>
             <div class="table-responsive">
               <table class="table table-centered sa-table">
                 <thead>
                   <tr>
-                    <th>Temsilci</th>
-                    <th class="text-end">Açık</th>
-                    <th class="text-end">Kapanan</th>
+                    <th>{{ 'Temsilci' | t }}</th>
+                    <th class="text-end">{{ 'Açık' | t }}</th>
+                    <th class="text-end">{{ 'Kapanan' | t }}</th>
                     <th class="text-end d-none d-md-table-cell"
-                        [title]="performance!.workingHoursBased ? 'Mesai saatine göre ortalama çözüm süresi' : 'Ortalama çözüm süresi'">Ort. Çözüm</th>
-                    <th class="text-end d-none d-md-table-cell">Memnuniyet</th>
+                        [title]="performance!.workingHoursBased ? ('Mesai saatine göre ortalama çözüm süresi' | t) : ('Ortalama çözüm süresi' | t)">{{ 'Ort. Çözüm' | t }}</th>
+                    <th class="text-end d-none d-md-table-cell">{{ 'Memnuniyet' | t }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -363,26 +362,26 @@
       <div class="col-12" [class.col-xl-8]="!isAdmin || showReleaseNote">
         <div class="sa-panel">
           <div class="sa-panel-head">
-            <h2 class="sa-panel-title">Son Talepler</h2>
-            <a class="fw-medium" [routerLink]="listUrl" [queryParams]="allStatusesQuery">Tümünü gör</a>
+            <h2 class="sa-panel-title">{{ 'Son Talepler' | t }}</h2>
+            <a class="fw-medium" [routerLink]="listUrl" [queryParams]="allStatusesQuery">{{ 'Tümünü gör' | t }}</a>
           </div>
           @if (recentRequests.length > 0) {
             <div class="table-responsive">
               <table class="table table-centered table-hover sa-table">
                 <thead>
                   <tr>
-                    <th>Talep No</th>
-                    <th>Konu</th>
-                    <th class="d-none d-md-table-cell">Öncelik</th>
-                    <th>Durum</th>
-                    <th class="d-none d-md-table-cell">Son Güncelleme</th>
+                    <th>{{ 'Talep No' | t }}</th>
+                    <th>{{ 'Konu' | t }}</th>
+                    <th class="d-none d-md-table-cell">{{ 'Öncelik' | t }}</th>
+                    <th>{{ 'Durum' | t }}</th>
+                    <th class="d-none d-md-table-cell">{{ 'Son Güncelleme' | t }}</th>
                   </tr>
                 </thead>
                 <tbody>
                   @for (request of recentRequests; track request.id) {
                     <tr>
                       <td class="text-nowrap">
-                        <a class="sa-mono" [routerLink]="['/admin/user-requests', request.id]">{{ request.requestNo || 'Talep' }}</a>
+                        <a class="sa-mono" [routerLink]="['/admin/user-requests', request.id]">{{ request.requestNo || ('Talep' | t) }}</a>
                       </td>
                       <td>
                         <a class="sa-cell-main" [routerLink]="['/admin/user-requests', request.id]">{{ request.subject || '-' }}</a>
@@ -404,10 +403,10 @@
             </div>
           } @else if (loading) {
             <div class="sa-empty">
-              <span class="spinner-border spinner-border-sm text-primary me-2" role="status"></span>Talepler yükleniyor...
+              <span class="spinner-border spinner-border-sm text-primary me-2" role="status"></span>{{ 'Talepler yükleniyor...' | t }}
             </div>
           } @else {
-            <div class="sa-empty">Henüz talep yok.</div>
+            <div class="sa-empty">{{ 'Henüz talep yok.' | t }}</div>
           }
         </div>
       </div>
@@ -417,7 +416,7 @@
         <div class="col-12 col-xl-4">
           <div class="sa-panel">
             <div class="sa-panel-head">
-              <h2 class="sa-panel-title">Son Güncellemede Neler Değişti</h2>
+              <h2 class="sa-panel-title">{{ 'Son Güncellemede Neler Değişti' | t }}</h2>
               <span class="sa-panel-note">v{{ latestReleaseNote.version }}</span>
             </div>
             <div class="sa-panel-body">
@@ -426,7 +425,7 @@
                   <li>{{ item }}</li>
                 }
               </ul>
-              <a class="fw-medium" routerLink="/release-notes">Tüm sürüm notları</a>
+              <a class="fw-medium" routerLink="/release-notes">{{ 'Tüm sürüm notları' | t }}</a>
             </div>
           </div>
         </div>
@@ -450,12 +449,12 @@
             } @else {
               <span>{{ item.label }}</span>
             }
-            <span class="sa-muted text-nowrap">{{ item.count }} · %{{ item.percent }}</span>
+            <span class="sa-muted text-nowrap">{{ item.count }} · {{ '%{value}' | t: { value: item.percent } }}</span>
           </div>
           <div class="sa-meter"><span [style.width.%]="item.percent"></span></div>
         </div>
       } @empty {
-        <div class="sa-muted">Kayıt bulunamadı.</div>
+        <div class="sa-muted">{{ 'Kayıt bulunamadı.' | t }}</div>
       }
     </div>
   </div>
@@ -464,27 +463,27 @@
 <ng-template #oldestOpenPanel>
   <div class="sa-panel">
     <div class="sa-panel-head">
-      <h2 class="sa-panel-title">En Uzun Süredir Açık</h2>
-      <span class="sa-panel-note">Bekleme süresi</span>
+      <h2 class="sa-panel-title">{{ 'En Uzun Süredir Açık' | t }}</h2>
+      <span class="sa-panel-note">{{ 'Bekleme süresi' | t }}</span>
     </div>
     @if (oldestOpen.length) {
       <ul class="db-oldest">
         @for (request of oldestOpen; track request.id) {
           <li>
             <div class="db-oldest-main">
-              <a class="sa-cell-main" [routerLink]="['/admin/user-requests', request.id]">{{ request.subject || request.requestNo || 'Talep' }}</a>
+              <a class="sa-cell-main" [routerLink]="['/admin/user-requests', request.id]">{{ request.subject || request.requestNo || ('Talep' | t) }}</a>
               <div class="sa-cell-sub">
                 <span class="sa-mono">{{ request.requestNo }}</span>
                 @if (isAdmin && request.companyDescription) { · {{ request.companyDescription }} }
                 · {{ request.statusName || '-' }}
               </div>
             </div>
-            <span class="db-oldest-age" [title]="'Açılış: ' + formatDate(request.createdDate)">{{ age(request.createdDate) }}</span>
+            <span class="db-oldest-age" [title]="'Açılış: {date}' | t: { date: formatDate(request.createdDate) }">{{ age(request.createdDate) }}</span>
           </li>
         }
       </ul>
     } @else {
-      <div class="sa-empty">{{ loading ? 'Yükleniyor...' : 'Açık talep yok.' }}</div>
+      <div class="sa-empty">{{ loading ? ('Yükleniyor...' | t) : ('Açık talep yok.' | t) }}</div>
     }
   </div>
 </ng-template>

@@ -9,10 +9,12 @@ import {scrollToElement} from '@/app/utils/layout-utils';
 import {LayoutStoreService} from '@core/services/layout-store.service';
 import {UserMenuService} from '@core/services/user-menu.service';
 import {LucideAngularModule} from 'lucide-angular';
+import {TranslatePipe} from '@core/i18n/translate.pipe';
+import {t} from '@core/i18n/translate';
 
 @Component({
     selector: 'app-menu',
-    imports: [NgIcon, NgbCollapse, RouterLink, CommonModule, LucideAngularModule],
+    imports: [NgIcon, NgbCollapse, RouterLink, CommonModule, LucideAngularModule, TranslatePipe],
     templateUrl: './app-menu.html'
 })
 export class AppMenu implements OnInit {
@@ -39,7 +41,8 @@ export class AppMenu implements OnInit {
         const result: MenuItemType[] = [];
         for (const item of items) {
             if (item.isTitle) continue;
-            const labelMatch = item.label?.toLowerCase().includes(query);
+            // Menü adları API'den Türkçe gelir, ekranda seçili dildedir: arama ikisinde de eşleşir
+            const labelMatch = !!item.label && [item.label, t(item.label)].some(label => label.toLowerCase().includes(query));
             if (item.children) {
                 const filteredChildren = this.filterMenuItems(item.children, query);
                 if (labelMatch || filteredChildren.length > 0) {

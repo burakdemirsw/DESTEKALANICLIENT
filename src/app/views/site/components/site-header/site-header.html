@@ -1,33 +1,33 @@
 <header class="s-header" [class.is-open]="menuOpen">
   <div class="s-wrap s-header-row">
 
-    <a class="s-brand" routerLink="/home" [attr.aria-label]="appName + ' anasayfa'">
+    <a class="s-brand" routerLink="/home" [attr.aria-label]="'{app} anasayfa' | t: { app: appName }">
       <img src="assets/images/logos/destek-alani-logo.svg" alt="" width="32" height="32">
       <span>{{ appName }}</span>
     </a>
 
-    <nav id="site-menu" class="s-nav" aria-label="Ana menü">
+    <nav id="site-menu" class="s-nav" [attr.aria-label]="'Ana menü' | t">
       @for (link of nav; track link.path) {
-        <a class="s-nav-link" [routerLink]="link.path" routerLinkActive="is-active">{{ link.label }}</a>
+        <a class="s-nav-link" [routerLink]="link.path" routerLinkActive="is-active">{{ link.label | t }}</a>
       }
       <!-- Telefonda giriş bağlantısı da panelin içindedir -->
       @if (isSignedIn) {
-        <a class="s-nav-link s-nav-link--panel" routerLink="/dashboard">Panele Git</a>
+        <a class="s-nav-link s-nav-link--panel" routerLink="/dashboard">{{ 'Panele Git' | t }}</a>
       } @else {
-        <a class="s-nav-link s-nav-link--panel" routerLink="/auth/sign-in">Giriş Yap</a>
+        <a class="s-nav-link s-nav-link--panel" routerLink="/auth/sign-in">{{ 'Giriş Yap' | t }}</a>
       }
     </nav>
 
     <div class="s-header-actions">
       <app-language-switcher class="s-header-language" />
       @if (isSignedIn) {
-        <a class="s-header-link" routerLink="/dashboard">Panele Git</a>
+        <a class="s-header-link" routerLink="/dashboard">{{ 'Panele Git' | t }}</a>
       } @else {
-        <a class="s-header-link" routerLink="/auth/sign-in">Giriş Yap</a>
+        <a class="s-header-link" routerLink="/auth/sign-in">{{ 'Giriş Yap' | t }}</a>
       }
-      <a class="s-btn s-btn--primary s-btn--sm" [routerLink]="cta.path" [queryParams]="cta.query">{{ cta.label }}</a>
+      <a class="s-btn s-btn--primary s-btn--sm" [routerLink]="cta.path" [queryParams]="cta.query">{{ cta.label | t }}</a>
       <button type="button" class="s-burger" (click)="toggleMenu()" aria-controls="site-menu"
-              [attr.aria-expanded]="menuOpen" [attr.aria-label]="menuOpen ? 'Menüyü kapat' : 'Menüyü aç'">
+              [attr.aria-expanded]="menuOpen" [attr.aria-label]="menuOpen ? ('Menüyü kapat' | t) : ('Menüyü aç' | t)">
         <i class="fa-solid" [class.fa-bars]="!menuOpen" [class.fa-xmark]="menuOpen"></i>
       </button>
     </div>

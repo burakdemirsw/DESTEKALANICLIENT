@@ -1,4 +1,4 @@
 @if (visible) {
 <app-brand-showcase mode="welcome" [fullName]="fullName" [lastLogin]="lastLoginFormatted" [fadingOut]="fadingOut"
-  hint="Geçmek için tıklayın" [progressMs]="autoDismissMs" (click)="skip()" />
+  [hint]="'Geçmek için tıklayın' | t" [progressMs]="autoDismissMs" (click)="skip()" />
 }

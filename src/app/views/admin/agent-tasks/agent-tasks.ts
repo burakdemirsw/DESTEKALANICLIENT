@@ -13,6 +13,8 @@ import {
     AgentTaskDefinition,
     parseAgentRecipients,
 } from '@/app/utils/support-agent-task';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 
 interface AgentTaskForm {
     definition: AgentTaskDefinition;
@@ -33,7 +35,7 @@ interface AgentTaskForm {
  */
 @Component({
     selector: 'app-agent-tasks-page',
-    imports: [FormsModule, RouterModule],
+    imports: [FormsModule, RouterModule, TranslatePipe],
     templateUrl: './agent-tasks.html',
     styleUrl: './agent-tasks.scss',
 })
@@ -70,7 +72,7 @@ export class AgentTasksPage implements OnInit {
                 .map(item => this.toForm(item.definition, item.task));
         } catch (err) {
             this.tasks = [];
-            this.loadError = describeHttpError(err) || 'Otomatik görevler yüklenemedi.';
+            this.loadError = describeHttpError(err) || t('Otomatik görevler yüklenemedi.');
         } finally {
             this.loading = false;
         }
@@ -90,7 +92,7 @@ export class AgentTasksPage implements OnInit {
         if (!wait) return '';
         const value = task.waitValue;
         if (value === null || !Number.isInteger(value) || value < wait.min || value > wait.max) {
-            return `${wait.min} ile ${wait.max} arasında bir sayı girin.`;
+            return t('{min} ile {max} arasında bir sayı girin.', { min: wait.min, max: wait.max });
         }
         return '';
     }
@@ -98,9 +100,9 @@ export class AgentTasksPage implements OnInit {
     recipientsError(task: AgentTaskForm): string {
         if (!task.definition.hasSchedule) return '';
         const { addresses, invalid } = parseAgentRecipients(task.recipients);
-        if (invalid) return `Geçersiz e-posta adresi: ${invalid}`;
-        if (addresses.length > AGENT_MAX_RECIPIENTS) return `En çok ${AGENT_MAX_RECIPIENTS} adres yazılabilir.`;
-        if (task.isEnabled && !addresses.length) return 'Görevi açmak için en az bir e-posta adresi yazın.';
+        if (invalid) return t('Geçersiz e-posta adresi: {address}', { address: invalid });
+        if (addresses.length > AGENT_MAX_RECIPIENTS) return t('En çok {max} adres yazılabilir.', { max: AGENT_MAX_RECIPIENTS });
+        if (task.isEnabled && !addresses.length) return t('Görevi açmak için en az bir e-posta adresi yazın.');
         return '';
     }
 
@@ -125,9 +127,9 @@ export class AgentTasksPage implements OnInit {
             const saved = response?.data;
             // Boş bırakılan konu / metin varsayılana döner; ekranda kaydedilen hâli gösterilir
             if (saved) Object.assign(task, this.toForm(definition, saved));
-            showToast('success', `${definition.title}: kaydedildi.`);
+            showToast('success', t('{title}: kaydedildi.', { title: t(definition.title) }));
         } catch (err) {
-            showToast('error', describeHttpError(err) || 'Görev kaydedilemedi.');
+            showToast('error', describeHttpError(err) || t('Görev kaydedilemedi.'));
         } finally {
             task.saving = false;
         }

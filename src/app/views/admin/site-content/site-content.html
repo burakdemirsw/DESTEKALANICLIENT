@@ -1,0 +1,47 @@
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="card-title mb-0"><i class="fa-solid fa-globe me-2"></i>{{ 'Tanıtım Sitesi' | t }}</h4>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small mb-3">
+                    {{ 'Tanıtım sitesindeki planlar ve fiyatlar, sayfa metinleri ve iletişim formu ayarları. Kaydedilen değişiklikler sitede kısa süre içinde görünür.' | t }}
+                </p>
+
+                <ul class="nav nav-tabs sc-tabs mb-3" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button type="button" class="nav-link" role="tab" [class.active]="activeTab === 'planlar'"
+                                [attr.aria-selected]="activeTab === 'planlar'" (click)="setTab('planlar')">
+                            <i class="fa-solid fa-tags me-1 text-muted"></i>{{ 'Planlar ve Fiyatlar' | t }}
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button type="button" class="nav-link" role="tab" [class.active]="activeTab === 'sayfalar'"
+                                [attr.aria-selected]="activeTab === 'sayfalar'" (click)="setTab('sayfalar')">
+                            <i class="fa-regular fa-file-lines me-1 text-muted"></i>{{ 'Sayfa Metinleri' | t }}
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button type="button" class="nav-link" role="tab" [class.active]="activeTab === 'ayarlar'"
+                                [attr.aria-selected]="activeTab === 'ayarlar'" (click)="setTab('ayarlar')">
+                            <i class="fa-solid fa-sliders me-1 text-muted"></i>{{ 'Ayarlar' | t }}
+                        </button>
+                    </li>
+                </ul>
+
+                @switch (activeTab) {
+                    @case ('planlar') {
+                        <app-site-plans-tab [initialQuery]="initialQuery" [initialPage]="initialPage" (stateChange)="onListState($event)" />
+                    }
+                    @case ('sayfalar') {
+                        <app-site-pages-tab [initialQuery]="initialQuery" [initialPage]="initialPage" (stateChange)="onListState($event)" />
+                    }
+                    @case ('ayarlar') {
+                        <app-site-settings-tab />
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>

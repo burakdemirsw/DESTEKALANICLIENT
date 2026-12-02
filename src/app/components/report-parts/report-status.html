@@ -1,33 +1,31 @@
 @if (loadError) {
   <div class="sa-panel sa-empty mb-3">
-    Rapor hesaplanamadı: talepler alınamadı.
-    <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline" (click)="retry.emit()">Tekrar dene</button>
+    {{ 'Rapor hesaplanamadı: talepler alınamadı.' | t }}
+    <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline" (click)="retry.emit()">{{ 'Tekrar dene' | t }}</button>
   </div>
 } @else if (loading && !loaded) {
   <div class="sa-panel sa-empty mb-3">
-    <span class="spinner-border spinner-border-sm text-primary me-2" role="status"></span>Talepler alınıyor, rapor hesaplanıyor...
+    <span class="spinner-border spinner-border-sm text-primary me-2" role="status"></span>{{ 'Talepler alınıyor, rapor hesaplanıyor...' | t }}
   </div>
 } @else if (loaded && !loading && !count) {
-  <div class="sa-panel sa-empty mb-3">Seçilen dönemde talep bulunamadı. Dönemi ya da süzgeci değiştirip yeniden raporlayın.</div>
+  <div class="sa-panel sa-empty mb-3">{{ 'Seçilen dönemde talep bulunamadı. Dönemi ya da süzgeci değiştirip yeniden raporlayın.' | t }}</div>
 }
 
 @if (loaded && !loadError && count < totalCount) {
   <div class="rp-note mb-3">
-    <i class="fa-solid fa-circle-info me-2"></i>Dönemde {{ totalCount }} talep var; rapor ilk {{ count }} talep üzerinden
-    hesaplandı. Kesin sonuç için aralığı daraltın.
+    <i class="fa-solid fa-circle-info me-2"></i>{{ 'Dönemde {total} talep var; rapor ilk {count} talep üzerinden hesaplandı. Kesin sonuç için aralığı daraltın.' | t: { total: totalCount, count: count } }}
   </div>
 }
 
 @if (loaded && !loadError && count) {
   @if (previousError) {
     <div class="rp-note mb-3">
-      <i class="fa-solid fa-circle-info me-2"></i>Önceki dönemin talepleri alınamadı; karşılaştırma gösterilmiyor.
-      <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline" (click)="retry.emit()">Tekrar dene</button>
+      <i class="fa-solid fa-circle-info me-2"></i>{{ 'Önceki dönemin talepleri alınamadı; karşılaştırma gösterilmiyor.' | t }}
+      <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline" (click)="retry.emit()">{{ 'Tekrar dene' | t }}</button>
     </div>
   } @else if (previousCount < previousTotalCount) {
     <div class="rp-note mb-3">
-      <i class="fa-solid fa-circle-info me-2"></i>Önceki dönemde {{ previousTotalCount }} talep var; karşılaştırma ilk
-      {{ previousCount }} talep üzerinden yapıldı.
+      <i class="fa-solid fa-circle-info me-2"></i>{{ 'Önceki dönemde {total} talep var; karşılaştırma ilk {count} talep üzerinden yapıldı.' | t: { total: previousTotalCount, count: previousCount } }}
     </div>
   }
 }

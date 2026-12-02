@@ -69,12 +69,14 @@ import { TypingEmitter, TypingIndicator } from '@/app/utils/request-typing';
 import { outsideHoursDetailNotice } from '@/app/utils/working-hours';
 import { requestShareUrl } from '@/app/utils/request-short-link';
 import { WorkingHoursService } from '@core/services/working-hours.service';
+import { t } from '@core/i18n/translate';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 // Mesaj ve iç not "ReceiveRequestMessage" ile ayrıca gelir; anlık olaylardan bunlar dışındakiler (durum değişikliği,
 // güncelleme, kapatma, yeniden açma, çözüm onayı) talep detayında ayrıca işlenir.
 const MESSAGE_ACTIVITY_TYPES = new Set(['message', 'note']);
 
-// Sağ panelden doğrudan değiştirilen alanlar (yalnız yönetici)
+// Sağ panelden doğrudan değiştirilen alanlar (yalnız yönetici); adları toast'ta çevrilir
 type QuickField = 'statusId' | 'priorityId' | 'assignedUserId';
 
 const QUICK_FIELD_LABELS: Record<QuickField, string> = {
@@ -101,7 +103,7 @@ const MAX_RATING_COMMENT_LENGTH = 1000;
     selector: 'app-user-request-detail-page',
     imports: [
         CommonModule, FormsModule, RouterModule, ConfirmModal, CompanyContactsPanel, RequestRemindersPanel, RequestChecklistPanel,
-        MentionSuggestions, LinkedText, ImageLightbox, AttachmentTiles, ImageAnnotator, ClaudeSendModal,
+        MentionSuggestions, LinkedText, ImageLightbox, AttachmentTiles, ImageAnnotator, ClaudeSendModal, TranslatePipe,
     ],
     templateUrl: './user-request-detail.html',
     styleUrl: './user-request-detail.scss',
@@ -433,8 +435,8 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     }
 
     seenTitle(message: UserRequestMessageResponse): string {
-        if (!message.isRead) return 'Henüz görülmedi';
-        return message.readDate ? `Görüldü: ${this.formatDate(message.readDate)}` : 'Görüldü';
+        if (!message.isRead) return t('Henüz görülmedi');
+        return message.readDate ? t('Görüldü: {date}', { date: this.formatDate(message.readDate) }) : t('Görüldü');
     }
 
     private markOwnSideMessagesSeen(readDate: string): void {
@@ -472,7 +474,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     }
 
     get messageEditError(): string {
-        if (!this.messageEditText.trim()) return 'Mesaj metni boş olamaz.';
+        if (!this.messageEditText.trim()) return t('Mesaj metni boş olamaz.');
         return '';
     }
 
@@ -486,7 +488,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         // Pencere açıkken talep tamamlandıysa (başka biri kapattı) düzenleme yapılmaz
         if (!this.canEditMessages()) {
             this.editingMessage = null;
-            this.toast('warning', 'Talep tamamlandığı için mesaj düzenlenemez.');
+            this.toast('warning', t('Talep tamamlandığı için mesaj düzenlenemez.'));
             return;
         }
 
@@ -497,9 +499,9 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
             this.editingMessage = null;
             // Talebin açıklaması ilk mesajla aynıysa sunucu onu da günceller
             await this.loadRequest();
-            this.toast('success', 'Mesaj düzenlendi.');
+            this.toast('success', t('Mesaj düzenlendi.'));
         } catch (err) {
-            this.toast('error', 'Mesaj düzenlenemedi. ' + this.describeError(err));
+            this.toast('error', t('Mesaj düzenlenemedi.') + ' ' + this.describeError(err));
         } finally {
             this.messageEditSaving = false;
         }
@@ -537,8 +539,8 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         this.incomingMessageSound.currentTime = 0;
         this.incomingMessageSound.play().catch(() => {});
 
-        const sender = message.senderUserName?.trim() || 'Yeni mesaj';
-        const preview = message.message?.trim() || 'Mesaj içeriği yok';
+        const sender = message.senderUserName?.trim() || t('Yeni mesaj');
+        const preview = message.message?.trim() || t('Mesaj içeriği yok');
         showNotificationToast({
             type: message.isInternal ? 'note' : 'message',
             title: sender,
@@ -625,7 +627,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
             this.shouldScrollToBottom = true;
             if (!document.hidden) this.markMessagesRead();
         } catch {
-            if (!this.messagesLoaded) this.toast('error', 'Mesajlar yüklenemedi.');
+            if (!this.messagesLoaded) this.toast('error', t('Mesajlar yüklenemedi.'));
         } finally {
             this.messagesLoading = false;
         }
@@ -813,7 +815,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     }
 
     get assignedName(): string {
-        if (!this.request?.assignedUserId) return 'Atanmadı';
+        if (!this.request?.assignedUserId) return t('Atanmadı');
         return fullName(this.request.assignedUserName, this.request.assignedUserLastName)
             || this.getUserFullName(this.request.assignedUserId);
     }
@@ -838,8 +840,8 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     }
 
     get closeConfirmMessage(): string {
-        const name = this.request?.subject || this.request?.requestNo || 'Talep';
-        return `"${name}" talebi kapatılacak. Kapanan talebe yanıt yazılamaz.`;
+        const name = this.request?.subject || this.request?.requestNo || t('Talep');
+        return t('"{name}" talebi kapatılacak. Kapanan talebe yanıt yazılamaz.', { name });
     }
 
     // Mesaj destek yöneticisinden mi; eski API isFromManager göndermezse eski "from" alanına bakılır
@@ -860,33 +862,33 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         const value = entry.newValue?.trim();
         switch (entry.fieldName) {
             case 'Status':
-                return `durumu "${value || '-'}" olarak değiştirdi`;
+                return t('durumu "{value}" olarak değiştirdi', { value: value || '-' });
             case 'Priority':
-                return `önceliği "${value || '-'}" olarak değiştirdi`;
+                return t('önceliği "{value}" olarak değiştirdi', { value: value || '-' });
             case 'Category':
-                return `kategoriyi "${value || '-'}" olarak değiştirdi`;
+                return t('kategoriyi "{value}" olarak değiştirdi', { value: value || '-' });
             case 'Application':
-                return value ? `uygulamayı "${value}" olarak değiştirdi` : 'uygulamayı kaldırdı';
+                return value ? t('uygulamayı "{value}" olarak değiştirdi', { value }) : t('uygulamayı kaldırdı');
             case 'AssignedUser':
-                if (!value) return 'atamayı kaldırdı';
-                return value === entry.userName?.trim() ? 'talebi üstlendi' : `talebi ${value} kişisine atadı`;
+                if (!value) return t('atamayı kaldırdı');
+                return value === entry.userName?.trim() ? t('talebi üstlendi') : t('talebi {name} kişisine atadı', { name: value });
             case 'Closed':
-                return 'talebi kapattı';
+                return t('talebi kapattı');
             case 'Reopened':
-                return 'talebi yeniden açtı';
+                return t('talebi yeniden açtı');
             case 'Rated':
-                return `çözümü onayladı ve ${value || ''} puan verdi`;
+                return t('çözümü onayladı ve {value} puan verdi', { value: value || '' });
             // Sistemin yaptıkları (yanıt hatırlatması; newValue: hatırlatmada yazılan tamamlanma tarihi)
             case 'ReminderSent':
                 return value
-                    ? `yanıt hatırlatması gönderdi (yanıt gelmezse ${value} tarihinde otomatik tamamlanacak)`
-                    : 'yanıt hatırlatması gönderdi';
+                    ? t('yanıt hatırlatması gönderdi (yanıt gelmezse {date} tarihinde otomatik tamamlanacak)', { date: value })
+                    : t('yanıt hatırlatması gönderdi');
             case 'AutoClosed':
-                return 'yanıt gelmediği için talebi otomatik tamamladı';
+                return t('yanıt gelmediği için talebi otomatik tamamladı');
             case 'StatusInfoSent':
-                return 'talep sahibine bilgilendirme e-postası gönderdi';
+                return t('talep sahibine bilgilendirme e-postası gönderdi');
             default:
-                return `${entry.fieldName} alanını değiştirdi`;
+                return t('{field} alanını değiştirdi', { field: entry.fieldName });
         }
     }
 
@@ -901,7 +903,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     }
 
     getMessageSenderLabel(message: UserRequestMessageResponse): string {
-        return message.senderUserName?.trim() || this.getUserFullName(message.senderUserId) || 'Kullanıcı';
+        return message.senderUserName?.trim() || this.getUserFullName(message.senderUserId) || t('Kullanıcı');
     }
 
     getInitial(name: string): string {
@@ -923,9 +925,9 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         if (!this.request || !this.messagesLoaded || this.isRequestCompleted()) return '';
         const supportRepliedLast = this.supportRepliedLast;
         if (this.hasAdminRole) {
-            return supportRepliedLast ? 'Müşterinin yanıtı bekleniyor' : 'Yanıtınız bekleniyor';
+            return supportRepliedLast ? t('Müşterinin yanıtı bekleniyor') : t('Yanıtınız bekleniyor');
         }
-        return supportRepliedLast ? 'Yanıtınız bekleniyor' : 'Destek ekibinin yanıtı bekleniyor';
+        return supportRepliedLast ? t('Yanıtınız bekleniyor') : t('Destek ekibinin yanıtı bekleniyor');
     }
 
     // Son (iç not olmayan) mesaj destek yöneticisinden mi
@@ -956,7 +958,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     get targetLabel(): string {
         const hours = this.request?.priorityTargetHours;
         if (!hours) return '';
-        return hours % 24 === 0 ? `${hours / 24} gün` : `${hours} saat`;
+        return hours % 24 === 0 ? t('{count} gün', { count: hours / 24 }) : t('{count} saat', { count: hours });
     }
 
     isRequestCompleted(): boolean {
@@ -992,19 +994,19 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     // ── Kopyalama ──
     async copyRequestNo(): Promise<void> {
         if (!this.request?.requestNo) return;
-        await this.copy(this.request.requestNo, 'Talep numarası kopyalandı.');
+        await this.copy(this.request.requestNo, t('Talep numarası kopyalandı.'));
     }
 
     async copyContactValue(): Promise<void> {
         if (!this.request?.contactValue) return;
-        await this.copy(this.request.contactValue, `${this.request.contactTypeName || 'İletişim bilgisi'} kopyalandı.`);
+        await this.copy(this.request.contactValue, t('{name} kopyalandı.', { name: this.request.contactTypeName || t('İletişim bilgisi') }));
     }
 
     // Kısaltılmış bağlantı metni değil, adresin tamamı kopyalanır
     async copyPageUrl(): Promise<void> {
         const url = this.pageUrlHref;
         if (!url) return;
-        await this.copy(url, 'Sayfa adresi kopyalandı.');
+        await this.copy(url, t('Sayfa adresi kopyalandı.'));
     }
 
     // Eşleştirme okunamazsa düğme gizli kalır (talep sayfası etkilenmez)
@@ -1035,7 +1037,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     // Kısa bağlantı (/t/{kod}); talebin kodu yoksa detayın adresi
     async copyRequestLink(): Promise<void> {
         const url = requestShareUrl(window.location.origin, this.requestId, this.request?.shortCode);
-        await this.copy(url, 'Talep bağlantısı kopyalandı.');
+        await this.copy(url, t('Talep bağlantısı kopyalandı.'));
     }
 
     private async copy(value: string, successText: string): Promise<void> {
@@ -1043,7 +1045,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
             await this.clipboardService.copyText(value);
             this.toast('success', successText);
         } catch {
-            this.toast('error', 'Kopyalanamadı.');
+            this.toast('error', t('Kopyalanamadı.'));
         }
     }
 
@@ -1248,7 +1250,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         if (!this.hasMinReplyMessageLength()) return;
 
         if (!this.currentUserId) {
-            this.toast('error', 'Kullanıcı bilgisi alınamadı. Lütfen tekrar giriş yapın.');
+            this.toast('error', t('Kullanıcı bilgisi alınamadı. Lütfen tekrar giriş yapın.'));
             return;
         }
 
@@ -1290,7 +1292,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
             if (isMessageTooSoonError(err)) {
                 this.messageCooldown.start();
             } else {
-                this.toast('error', 'Mesaj gönderilemedi. ' + this.describeError(err));
+                this.toast('error', t('Mesaj gönderilemedi.') + ' ' + this.describeError(err));
             }
         } finally {
             this.sending = false;
@@ -1339,9 +1341,10 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     get cannedStatusMessage(): string {
         const prompt = this.cannedStatusPrompt;
         if (!prompt) return '';
-        const name = prompt.name ? `"${prompt.name}"` : 'hazır yanıta bağlı';
-        const mail = prompt.notifyRequester ? ' Talep sahibine durum e-postası gider.' : '';
-        return `Talep ${name} durumuna çekilecektir. Onaylıyor musunuz?${mail}`;
+        const question = prompt.name
+            ? t('Talep "{status}" durumuna çekilecektir. Onaylıyor musunuz?', { status: prompt.name })
+            : t('Talep hazır yanıta bağlı durumuna çekilecektir. Onaylıyor musunuz?');
+        return prompt.notifyRequester ? `${question} ${t('Talep sahibine durum e-postası gider.')}` : question;
     }
 
     // Hata olursa saveQuickField bildirir; pencere iki durumda da kapanır (durum sağ panelden de değiştirilebilir)
@@ -1358,9 +1361,9 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         this.cannedSaving = true;
         try {
             this.cannedReplies = await this.cannedRepliesService.add(this.newMessage, this.cannedReplies.length + 1);
-            this.toast('success', 'Hazır yanıt kaydedildi.');
+            this.toast('success', t('Hazır yanıt kaydedildi.'));
         } catch (err) {
-            this.toast('error', 'Hazır yanıt kaydedilemedi. ' + this.describeError(err));
+            this.toast('error', t('Hazır yanıt kaydedilemedi.') + ' ' + this.describeError(err));
         } finally {
             this.cannedSaving = false;
         }
@@ -1378,16 +1381,16 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         try {
             this.cannedReplies = await this.cannedRepliesService.remove(reply.id);
             this.cannedReplyToDelete = null;
-            this.toast('success', 'Hazır yanıt silindi.');
+            this.toast('success', t('Hazır yanıt silindi.'));
         } catch (err) {
-            this.toast('error', 'Hazır yanıt silinemedi. ' + this.describeError(err));
+            this.toast('error', t('Hazır yanıt silinemedi.') + ' ' + this.describeError(err));
         } finally {
             this.cannedSaving = false;
         }
     }
 
     get cannedDeleteMessage(): string {
-        return `"${this.cannedReplyToDelete?.title ?? ''}" hazır yanıtı ekipteki herkes için silinecek.`;
+        return t('"{title}" hazır yanıtı ekipteki herkes için silinecek.', { title: this.cannedReplyToDelete?.title ?? '' });
     }
 
     // ── Çözüm onayı ve puan ──
@@ -1411,9 +1414,9 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
             });
             this.showRatingModal = false;
             await Promise.all([this.loadRequest(), this.loadHistory()]);
-            this.toast('success', 'Değerlendirmeniz için teşekkürler.');
+            this.toast('success', t('Değerlendirmeniz için teşekkürler.'));
         } catch (err) {
-            this.toast('error', 'Değerlendirme gönderilemedi. ' + this.describeError(err));
+            this.toast('error', t('Değerlendirme gönderilemedi.') + ' ' + this.describeError(err));
         } finally {
             this.ratingSaving = false;
         }
@@ -1436,9 +1439,9 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
             await this.requestService.reopen(this.requestId, { message: this.reopenMessage.trim() || null });
             this.showReopenModal = false;
             await Promise.all([this.loadRequest(), this.loadMessages(), this.loadHistory()]);
-            this.toast('success', 'Talep yeniden açıldı.');
+            this.toast('success', t('Talep yeniden açıldı.'));
         } catch (err) {
-            this.toast('error', 'Talep yeniden açılamadı. ' + this.describeError(err));
+            this.toast('error', t('Talep yeniden açılamadı.') + ' ' + this.describeError(err));
         } finally {
             this.reopening = false;
         }
@@ -1469,10 +1472,10 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
                 : { [field]: value };
             await this.requestService.update(this.request.id, this.buildUpdateBody(override));
             await Promise.all([this.loadRequest(), this.loadHistory()]);
-            this.toast('success', `${QUICK_FIELD_LABELS[field]} güncellendi.`);
+            this.toast('success', t('{field} güncellendi.', { field: t(QUICK_FIELD_LABELS[field]) }));
         } catch (err) {
             this.quickForm[field] = previous;
-            this.toast('error', `${QUICK_FIELD_LABELS[field]} güncellenemedi. ${this.describeError(err)}`);
+            this.toast('error', `${t('{field} güncellenemedi.', { field: t(QUICK_FIELD_LABELS[field]) })} ${this.describeError(err)}`);
         } finally {
             this.quickSaving = null;
         }
@@ -1539,7 +1542,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     // Dosya adı FileUrl'in son parçasıdır (yeni eklerde dosyanın asıl adı, eski eklerde sunucunun verdiği ad).
     getAttachmentFileName(message: UserRequestMessageResponse): string {
         const fileUrl = message.fileUrl || '';
-        if (!fileUrl) return 'Ek dosya';
+        if (!fileUrl) return t('Ek dosya');
 
         const normalized = fileUrl.replace(/\\/g, '/').split(/[?#]/)[0];
         const rawName = normalized.slice(normalized.lastIndexOf('/') + 1);
@@ -1549,7 +1552,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         } catch {
             // Kodlaması bozuk adda olduğu gibi kullanılır.
         }
-        return sanitizeAttachmentFileName(decoded || 'Ek dosya');
+        return sanitizeAttachmentFileName(decoded || t('Ek dosya'));
     }
 
     // Henüz yüklenmemiş resim eklerini indirir; hata alan ek dosya satırı olarak gösterilir (İndir ile nedeni görülür).
@@ -1611,16 +1614,16 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
 
     getAttachmentTypeLabel(message: UserRequestMessageResponse): string {
         const fileType = (message.fileType || '').toLowerCase();
-        if (fileType.startsWith('image/')) return 'Görsel';
-        if (fileType.startsWith('video/')) return 'Video';
-        if (fileType.startsWith('audio/')) return 'Ses kaydı';
+        if (fileType.startsWith('image/')) return t('Görsel');
+        if (fileType.startsWith('video/')) return t('Video');
+        if (fileType.startsWith('audio/')) return t('Ses kaydı');
         if (fileType.includes('pdf')) return 'PDF';
         if (fileType.includes('word') || fileType.includes('officedocument.word')) return 'Word';
         if (fileType.includes('excel') || fileType.includes('spreadsheet')) return 'Excel';
         if (fileType.includes('presentation') || fileType.includes('powerpoint')) return 'PowerPoint';
-        if (fileType.includes('zip') || fileType.includes('rar') || fileType.includes('7z')) return 'Arşiv';
-        if (fileType.startsWith('text/')) return 'Metin';
-        return 'Dosya';
+        if (fileType.includes('zip') || fileType.includes('rar') || fileType.includes('7z')) return t('Arşiv');
+        if (fileType.startsWith('text/')) return t('Metin');
+        return t('Dosya');
     }
 
     // ── Düzenleme (konu, açıklama, hata alanı, kategori, aktiflik) ──
@@ -1667,9 +1670,9 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
             }));
             this.showEditModal = false;
             await Promise.all([this.loadRequest(), this.loadHistory()]);
-            this.toast('success', 'Talep güncellendi.');
+            this.toast('success', t('Talep güncellendi.'));
         } catch (err) {
-            this.toast('error', 'Talep güncellenemedi. ' + this.describeError(err));
+            this.toast('error', t('Talep güncellenemedi.') + ' ' + this.describeError(err));
         } finally {
             this.editSaving = false;
         }
@@ -1687,9 +1690,9 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
             await this.requestService.close(this.requestId);
             this.showCloseConfirm = false;
             await Promise.all([this.loadRequest(), this.loadHistory()]);
-            this.toast('success', 'Talep kapatıldı.');
+            this.toast('success', t('Talep kapatıldı.'));
         } catch (err) {
-            this.toast('error', 'Talep kapatılamadı. ' + this.describeError(err));
+            this.toast('error', t('Talep kapatılamadı.') + ' ' + this.describeError(err));
         } finally {
             this.closing = false;
         }
@@ -1705,7 +1708,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
 
     private describeError(err: unknown): string {
         const httpError = err as { status?: number; error?: { message?: string; title?: string } } | null;
-        if (httpError?.status === 0) return 'Sunucuya bağlanılamadı.';
+        if (httpError?.status === 0) return t('Sunucuya bağlanılamadı.');
         return httpError?.error?.message || httpError?.error?.title || '';
     }
 }

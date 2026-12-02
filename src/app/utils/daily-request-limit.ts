@@ -1,6 +1,7 @@
 // Şirketin günlük talep sınırı (Şirket Talep Ayarları). Sınırlar API'deki DailyRequestLimitPolicy ile birlikte değişir;
 // sınırı API uygular (dolunca 429, COMPANY_REQUEST_LIMIT_001).
 import { DailyRequestQuotaResponse } from '@core/models/company-request-setting/company-request-setting.models';
+import { t } from '@core/i18n/translate';
 
 export const DAILY_REQUEST_LIMIT_MIN = 1;
 export const DAILY_REQUEST_LIMIT_MAX = 1000;
@@ -15,6 +16,6 @@ export function isValidDailyRequestLimit(value: number | null | undefined): bool
 export function remainingQuotaNotice(quota: DailyRequestQuotaResponse | null): string {
     if (!quota || quota.limit === null || quota.remaining === null) return '';
     return quota.remaining > 0
-        ? `Bugün kalan talep hakkınız: ${quota.remaining} (günlük sınır ${quota.limit}).`
-        : `Bugünkü talep hakkınız doldu (${quota.limit} talep). Yeni talebi yarın açabilirsiniz.`;
+        ? t('Bugün kalan talep hakkınız: {remaining} (günlük sınır {limit}).', { remaining: quota.remaining, limit: quota.limit })
+        : t('Bugünkü talep hakkınız doldu ({limit} talep). Yeni talebi yarın açabilirsiniz.', { limit: quota.limit });
 }

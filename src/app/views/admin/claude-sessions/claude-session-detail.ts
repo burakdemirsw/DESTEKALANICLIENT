@@ -31,6 +31,9 @@ import {
     splitClaudeText,
 } from '@/app/utils/claude-session';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
+import { appLocale } from '@core/i18n/language';
 
 // Canlı bağlantı kaçırırsa diye kayıtlı olaylar bu aralıkla da okunur; köprünün durumu daha seyrek
 const EVENTS_POLL_MS = 5000;
@@ -65,7 +68,7 @@ interface FeedItem {
 // değiştirilir. Claude yöneticinin bilgisayarındaki köprüde çalışır; köprü kapalıyken yazılan mesaj sırada bekler.
 @Component({
     selector: 'app-claude-session-detail-page',
-    imports: [FormsModule, RouterModule],
+    imports: [FormsModule, RouterModule, TranslatePipe],
     templateUrl: './claude-session-detail.html',
 })
 export class ClaudeSessionDetailPage implements OnInit, OnDestroy {
@@ -157,7 +160,10 @@ export class ClaudeSessionDetailPage implements OnInit, OnDestroy {
 
     get totals(): string {
         if (!this.session?.totalTokens) return '';
-        return `${formatClaudeTokens(this.session.totalTokens)} token · ${formatClaudeDuration(this.session.totalDurationMs)}`;
+        return t('{tokens} token · {duration}', {
+            tokens: formatClaudeTokens(this.session.totalTokens),
+            duration: formatClaudeDuration(this.session.totalDurationMs),
+        });
     }
 
     onFeedScroll(): void {
@@ -194,7 +200,7 @@ export class ClaudeSessionDetailPage implements OnInit, OnDestroy {
             }
             await this.signalR.joinClaudeSession(this.sessionId);
         } catch (err) {
-            this.loadError = describeHttpError(err) || 'Oturum yüklenemedi.';
+            this.loadError = describeHttpError(err) || t('Oturum yüklenemedi.');
         } finally {
             this.loading = false;
             this.scrollToBottom();
@@ -282,8 +288,8 @@ export class ClaudeSessionDetailPage implements OnInit, OnDestroy {
                 this.setLive('');
                 this.closeDangling();
                 this.items.push(payload.isError
-                    ? { type: 'note', key, text: `Claude hata verdi: ${payload.text ?? ''}`, error: true }
-                    : { type: 'note', key, text: `${formatClaudeDuration(payload.durationMs ?? 0)} · ${formatClaudeTokens(payload.tokens ?? 0)} token` });
+                    ? { type: 'note', key, text: t('Claude hata verdi: {text}', { text: payload.text ?? '' }), error: true }
+                    : { type: 'note', key, text: t('{duration} · {tokens} token', { duration: formatClaudeDuration(payload.durationMs ?? 0), tokens: formatClaudeTokens(payload.tokens ?? 0) }) });
                 break;
             case 'info':
                 this.items.push({ type: 'note', key, text: payload.text ?? '' });
@@ -291,7 +297,7 @@ export class ClaudeSessionDetailPage implements OnInit, OnDestroy {
             case 'error':
                 this.setLive('');
                 this.closeDangling();
-                this.items.push({ type: 'note', key, text: payload.text ?? 'Bilinmeyen hata.', error: true });
+                this.items.push({ type: 'note', key, text: payload.text ?? t('Bilinmeyen hata.'), error: true });
                 break;
             case 'status':
                 this.applyStatus(payload);
@@ -382,11 +388,11 @@ export class ClaudeSessionDetailPage implements OnInit, OnDestroy {
     private applyRate(payload: ClaudeEventPayload): void {
         const window = payload.info?.unifiedWindows?.five_hour;
         if (!window) return;
-        const reset = new Date(window.resetsAt * 1000).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-        this.rateInfo = `Abonelik kullanımı (5 saat): %${Math.round(window.utilization * 100)} · ${reset}'de sıfırlanır`;
+        const reset = new Date(window.resetsAt * 1000).toLocaleTimeString(appLocale(), { hour: '2-digit', minute: '2-digit' });
+        this.rateInfo = t('Abonelik kullanımı (5 saat): %{percent} · {time}\'de sıfırlanır', { percent: Math.round(window.utilization * 100), time: reset });
         const blocked = !!payload.info?.status && payload.info.status !== 'allowed';
         if (blocked && !this.rateWarned) {
-            this.items.push({ type: 'note', key: '', text: `Abonelik kullanım sınırı doldu; ${reset}'de açılır.`, error: true });
+            this.items.push({ type: 'note', key: '', text: t('Abonelik kullanım sınırı doldu; {time}\'de açılır.', { time: reset }), error: true });
         }
         this.rateWarned = blocked;
     }
@@ -419,12 +425,12 @@ export class ClaudeSessionDetailPage implements OnInit, OnDestroy {
         try {
             await this.claudeSessionsService.sendMessage(this.sessionId, trimmed);
             if (text === this.messageText) this.messageText = '';
-            if (this.workerOnline === false) showToast('info', 'Claude bilgisayarı çevrimdışı; mesaj sırada bekliyor.');
+            if (this.workerOnline === false) showToast('info', t('Claude bilgisayarı çevrimdışı; mesaj sırada bekliyor.'));
             // Canlı bağlantı yoksa mesaj listeden okunur
             this.loadEvents();
             return true;
         } catch (err) {
-            showToast('error', describeHttpError(err) || 'Mesaj gönderilemedi.');
+            showToast('error', describeHttpError(err) || t('Mesaj gönderilemedi.'));
             return false;
         } finally {
             this.sending = false;
@@ -445,7 +451,7 @@ export class ClaudeSessionDetailPage implements OnInit, OnDestroy {
             await this.claudeSessionsService.answerPermission(this.sessionId, item.requestId, behavior);
         } catch (err) {
             item.busy = false;
-            showToast('error', describeHttpError(err) || 'Cevap gönderilemedi.');
+            showToast('error', describeHttpError(err) || t('Cevap gönderilemedi.'));
         }
     }
 
@@ -456,7 +462,7 @@ export class ClaudeSessionDetailPage implements OnInit, OnDestroy {
             await this.claudeSessionsService.interrupt(this.sessionId);
         } catch (err) {
             this.stopping = false;
-            showToast('error', describeHttpError(err) || 'Durdurulamadı.');
+            showToast('error', describeHttpError(err) || t('Durdurulamadı.'));
         }
     }
 
@@ -483,7 +489,7 @@ export class ClaudeSessionDetailPage implements OnInit, OnDestroy {
         } catch (err) {
             this.settingsSaving = false;
             this.applySession(this.session);
-            showToast('error', describeHttpError(err) || 'Ayar değiştirilemedi.');
+            showToast('error', describeHttpError(err) || t('Ayar değiştirilemedi.'));
             return false;
         }
     }

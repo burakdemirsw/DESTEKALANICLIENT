@@ -6,10 +6,12 @@ import { CloudinarySettingResponse, CreateCloudinarySettingRequest, UpdateCloudi
 import { RowActions } from '@app/components/row-actions/row-actions';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
 import { ConfirmModal } from '@app/components/confirm-modal';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 
 @Component({
     selector: 'app-cloudinary-settings-page',
-    imports: [CommonModule, FormsModule, RowActions, ConfirmModal],
+    imports: [CommonModule, FormsModule, RowActions, ConfirmModal, TranslatePipe],
     templateUrl: './cloudinary-settings.html',
 })
 export class CloudinarySettingsPage implements OnInit {
@@ -154,11 +156,11 @@ export class CloudinarySettingsPage implements OnInit {
         try {
             await this.cloudinaryService.delete(setting.id);
             this.pendingDelete = null;
-            showToast('success', 'Cloudinary ayarı silindi.');
+            showToast('success', t('Cloudinary ayarı silindi.'));
             await this.loadSettings();
         } catch (err) {
             console.error('Delete error:', err);
-            showToast('error', describeHttpError(err) || 'Cloudinary ayarı silinemedi.');
+            showToast('error', describeHttpError(err) || t('Cloudinary ayarı silinemedi.'));
         } finally {
             this.deleting = false;
         }

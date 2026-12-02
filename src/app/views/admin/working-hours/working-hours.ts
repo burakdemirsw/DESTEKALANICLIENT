@@ -4,6 +4,8 @@ import { WorkingHoursService } from '@core/services/working-hours.service';
 import { WorkingHourDay } from '@core/models/working-hour/working-hour.models';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
 import { workingDayName } from '@/app/utils/working-hours';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 
 interface WorkingDayForm extends WorkingHourDay {
     name: string;
@@ -19,7 +21,7 @@ const FALLBACK_END = '18:00';
  */
 @Component({
     selector: 'app-working-hours-page',
-    imports: [FormsModule],
+    imports: [FormsModule, TranslatePipe],
     templateUrl: './working-hours.html',
     styleUrl: './working-hours.scss',
 })
@@ -45,7 +47,7 @@ export class WorkingHoursPage implements OnInit {
             this.apply(response?.data ?? null);
         } catch (err) {
             this.days = [];
-            this.loadError = describeHttpError(err) || 'Mesai saatleri yüklenemedi.';
+            this.loadError = describeHttpError(err) || t('Mesai saatleri yüklenemedi.');
         } finally {
             this.loading = false;
         }
@@ -54,8 +56,8 @@ export class WorkingHoursPage implements OnInit {
     // Açık günde iki saat de dolu ve bitiş başlangıçtan sonra olmalı ("HH:mm" metin olarak karşılaştırılabilir)
     dayError(day: WorkingDayForm): string {
         if (!day.isOpen) return '';
-        if (!day.startTime || !day.endTime) return 'Başlangıç ve bitiş saatini girin.';
-        if (day.startTime >= day.endTime) return 'Bitiş saati başlangıç saatinden sonra olmalıdır.';
+        if (!day.startTime || !day.endTime) return t('Başlangıç ve bitiş saatini girin.');
+        if (day.startTime >= day.endTime) return t('Bitiş saati başlangıç saatinden sonra olmalıdır.');
         return '';
     }
 
@@ -81,9 +83,9 @@ export class WorkingHoursPage implements OnInit {
                 })),
             });
             this.apply(response?.data ?? null);
-            showToast('success', 'Mesai saatleri kaydedildi.');
+            showToast('success', t('Mesai saatleri kaydedildi.'));
         } catch (err) {
-            showToast('error', describeHttpError(err) || 'Mesai saatleri kaydedilemedi.');
+            showToast('error', describeHttpError(err) || t('Mesai saatleri kaydedilemedi.'));
         } finally {
             this.saving = false;
         }

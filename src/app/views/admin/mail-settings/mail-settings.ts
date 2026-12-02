@@ -7,11 +7,16 @@ import {
     CreateMailSettingRequest,
     UpdateMailSettingRequest,
     MailInboundSettings,
+    InboundConnectionTestResult,
 } from '@/app/core/models/mail/mail.models';
 import { RowActions } from '@app/components/row-actions/row-actions';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
 import { ConfirmModal } from '@app/components/confirm-modal';
 import { DEFAULT_IMAP_PORT, deriveImapAddress, describeImapError } from '@/app/utils/mail-inbound';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
+import { appLocale } from '@core/i18n/language';
+import { InboundMailsModal } from './inbound-mails-modal/inbound-mails-modal';
 
 interface MailSettingForm extends MailInboundSettings {
     userName: string;
@@ -38,8 +43,9 @@ const emptyForm = (): MailSettingForm => ({
 
 @Component({
     selector: 'app-mail-settings-page',
-    imports: [CommonModule, FormsModule, RowActions, ConfirmModal],
+    imports: [CommonModule, FormsModule, RowActions, ConfirmModal, TranslatePipe, InboundMailsModal],
     templateUrl: './mail-settings.html',
+    styleUrl: './mail-settings.scss',
 })
 export class MailSettingsPage implements OnInit {
     readonly defaultImapPort = DEFAULT_IMAP_PORT;
@@ -53,19 +59,58 @@ export class MailSettingsPage implements OnInit {
 
     form: MailSettingForm = emptyForm();
 
+    // Gelen yanıtlar: "Bağlantıyı Dene" (formdaki bilgilerle; mail okunmaz, ayar kaydedilmez) ve yanıt listesi
+    testingInbound = false;
+    inboundTest: InboundConnectionTestResult | null = null;
+    showInboundMails = false;
+
     constructor(private mailService: MailSettingsService) {}
 
     // Gelen yanıtlar: IMAP sunucusu boş bırakılırsa SMTP adresinden tahmin edilen
     get imapPlaceholder(): string {
-        return deriveImapAddress(this.form.smtpAddress) ?? 'imap.ornek.com';
+        return deriveImapAddress(this.form.smtpAddress) ?? t('imap.ornek.com');
     }
 
     get imapError(): string | null {
         if (!this.form.inboundEnabled) return null;
         if (!this.form.imapAddress?.trim() && !deriveImapAddress(this.form.smtpAddress)) {
-            return 'SMTP adresinden tahmin edilemiyor; IMAP sunucusunu yazın.';
+            return t('SMTP adresinden tahmin edilemiyor; IMAP sunucusunu yazın.');
         }
         return describeImapError(this.form.imapAddress, this.form.imapPort);
+    }
+
+    get canTestInbound(): boolean {
+        return !!this.form.userName?.trim() && !!(this.form.password || this.form.applicationPassword) && !this.imapError;
+    }
+
+    get inboundTestSummary(): string {
+        const result = this.inboundTest;
+        if (!result) return '';
+        const params = { host: result.host, port: result.port, count: (result.messageCount ?? 0).toLocaleString(appLocale()) };
+        return result.isConnected
+            ? t('Bağlantı başarılı: {host}:{port}, gelen kutusunda {count} mail var.', params)
+            : t('{host}:{port} sunucusuna bağlanılamadı: {error}', { ...params, error: result.error ?? '' });
+    }
+
+    async testInbound(): Promise<void> {
+        if (this.testingInbound || !this.canTestInbound) return;
+        this.testingInbound = true;
+        this.inboundTest = null;
+        try {
+            const response = await this.mailService.testInbound({
+                userName: this.form.userName.trim(),
+                password: this.form.password || null,
+                applicationPassword: this.form.applicationPassword || null,
+                smtpAddress: this.form.smtpAddress?.trim() || null,
+                imapAddress: this.form.imapAddress?.trim() || null,
+                imapPort: this.form.imapPort ?? null,
+            });
+            this.inboundTest = response.data ?? null;
+        } catch (err) {
+            showToast('error', describeHttpError(err) || t('Bağlantı denenemedi.'));
+        } finally {
+            this.testingInbound = false;
+        }
     }
 
     private inboundFields(): MailInboundSettings {
@@ -89,21 +134,27 @@ export class MailSettingsPage implements OnInit {
         this.loading = true;
         try {
             const response = await this.mailService.getAll();
-            //console.log('MailSettings response:', response);
             this.settings = this.extractArray(response);
         } catch (err) {
-            console.error('MailSettings error:', err);
+            showToast('error', describeHttpError(err) || t('Mail ayarları alınamadı.'));
         } finally {
             this.loading = false;
         }
     }
 
-    private extractArray(response: any): any[] {
-        if (Array.isArray(response)) return response;
-        if (response?.$values) return response.$values;
-        if (response?.data) return Array.isArray(response.data) ? response.data : [response.data];
-        if (response?.items) return response.items;
-        if (response?.result) return Array.isArray(response.result) ? response.result : [response.result];
+    private extractArray(response: unknown): MailSetting[] {
+        if (Array.isArray(response)) return response as MailSetting[];
+
+        if (response && typeof response === 'object') {
+            const r = response as { $values?: unknown; data?: unknown; items?: unknown; result?: unknown };
+            if (Array.isArray(r.$values)) return r.$values as MailSetting[];
+            if (Array.isArray(r.data)) return r.data as MailSetting[];
+            if (r.data !== undefined && r.data !== null) return [r.data as MailSetting];
+            if (Array.isArray(r.items)) return r.items as MailSetting[];
+            if (Array.isArray(r.result)) return r.result as MailSetting[];
+            if (r.result !== undefined && r.result !== null) return [r.result as MailSetting];
+        }
+
         return [];
     }
 
@@ -111,6 +162,7 @@ export class MailSettingsPage implements OnInit {
         this.editMode = false;
         this.selectedSetting = null;
         this.form = emptyForm();
+        this.inboundTest = null;
         this.showModal = true;
     }
 
@@ -129,6 +181,7 @@ export class MailSettingsPage implements OnInit {
             imapAddress: setting.imapAddress ?? null,
             imapPort: setting.imapPort ?? null,
         };
+        this.inboundTest = null;
         this.showModal = true;
     }
 
@@ -161,10 +214,10 @@ export class MailSettingsPage implements OnInit {
                 await this.mailService.create(req);
             }
             this.showModal = false;
-            showToast('success', 'Mail ayarı kaydedildi.');
+            showToast('success', t('Mail ayarı kaydedildi.'));
             await this.loadSettings();
         } catch (err) {
-            showToast('error', describeHttpError(err) || 'Mail ayarı kaydedilemedi.');
+            showToast('error', describeHttpError(err) || t('Mail ayarı kaydedilemedi.'));
         } finally {
             this.saving = false;
         }
@@ -190,11 +243,10 @@ export class MailSettingsPage implements OnInit {
         try {
             await this.mailService.delete(setting.id);
             this.pendingDelete = null;
-            showToast('success', 'Mail ayarı silindi.');
+            showToast('success', t('Mail ayarı silindi.'));
             await this.loadSettings();
         } catch (err) {
-            console.error('Delete error:', err);
-            showToast('error', describeHttpError(err) || 'Mail ayarı silinemedi.');
+            showToast('error', describeHttpError(err) || t('Mail ayarı silinemedi.'));
         } finally {
             this.deleting = false;
         }

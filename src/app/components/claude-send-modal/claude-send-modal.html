@@ -2,30 +2,30 @@
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down" (click)="$event.stopPropagation()">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Claude'a Gönder</h5>
-                <button type="button" class="btn-close" aria-label="Kapat" [disabled]="saving" (click)="close()"></button>
+                <h5 class="modal-title">{{ 'Claude\'a Gönder' | t }}</h5>
+                <button type="button" class="btn-close" [attr.aria-label]="'Kapat' | t" [disabled]="saving" (click)="close()"></button>
             </div>
             <div class="modal-body">
                 @if (loading) {
                     <div class="text-center py-4">
                         <div class="spinner-border text-primary" role="status"></div>
-                        <p class="mt-2 text-muted mb-0">Yükleniyor...</p>
+                        <p class="mt-2 text-muted mb-0">{{ 'Yükleniyor...' | t }}</p>
                     </div>
                 } @else {
                     @if (!online) {
                         <div class="warning-note mb-3" role="alert">
                             <i class="fa-solid fa-circle-exclamation"></i>
-                            <span>Claude'un çalıştığı bilgisayar çevrimdışı. Bilgisayarda köprü programı açılınca gönderebilirsiniz.</span>
+                            <span>{{ 'Claude\'un çalıştığı bilgisayar çevrimdışı. Bilgisayarda köprü programı açılınca gönderebilirsiniz.' | t }}</span>
                         </div>
                         <button type="button" class="btn btn-light btn-sm mb-3" (click)="loadWorker()">
-                            <i class="fa-solid fa-rotate me-1"></i>Yeniden Kontrol Et
+                            <i class="fa-solid fa-rotate me-1"></i>{{ 'Yeniden Kontrol Et' | t }}
                         </button>
                     }
                     <div class="row g-3">
                         <div class="col-12 col-md-5">
-                            <label class="form-label" for="claudeProject">Proje</label>
+                            <label class="form-label" for="claudeProject">{{ 'Proje' | t }}</label>
                             <select id="claudeProject" class="form-select" [(ngModel)]="projectKey" [disabled]="saving || !!fixedProjectKey">
-                                <option value="">Seçin</option>
+                                <option value="">{{ 'Seçin' | t }}</option>
                                 @for (project of projects; track project.id) {
                                     <option [value]="project.id">{{ project.name }}</option>
                                 }
@@ -40,24 +40,24 @@
                             </select>
                         </div>
                         <div class="col-6 col-md-3">
-                            <label class="form-label" for="claudeEffort">Çaba</label>
+                            <label class="form-label" for="claudeEffort">{{ 'Çaba' | t }}</label>
                             <select id="claudeEffort" class="form-select" [(ngModel)]="effort" [disabled]="saving">
                                 @for (option of effortOptions; track option.value) {
-                                    <option [value]="option.value">{{ option.label }}</option>
+                                    <option [value]="option.value">{{ option.label | t }}</option>
                                 }
                             </select>
                         </div>
                         <div class="col-12">
-                            <label class="form-label" for="claudeTitle">Başlık</label>
+                            <label class="form-label" for="claudeTitle">{{ 'Başlık' | t }}</label>
                             <input id="claudeTitle" type="text" class="form-control" [(ngModel)]="title" [maxlength]="titleMaxLength"
-                                   [disabled]="saving" placeholder="Boş bırakılırsa metnin başı kullanılır">
+                                   [disabled]="saving" [placeholder]="'Boş bırakılırsa metnin başı kullanılır' | t">
                         </div>
                         <div class="col-12">
-                            <label class="form-label" for="claudeText">Claude'a gidecek metin</label>
+                            <label class="form-label" for="claudeText">{{ 'Claude\'a gidecek metin' | t }}</label>
                             <textarea id="claudeText" class="form-control" rows="12" [(ngModel)]="text" [disabled]="saving"
-                                      placeholder="Sorunu ve bildiklerinizi yazın."></textarea>
+                                      [placeholder]="'Sorunu ve bildiklerinizi yazın.' | t"></textarea>
                             <div class="form-text">
-                                Oturum Plan modunda başlar: Claude kodu inceler, nedeni ve çözüm önerisini yazar, hiçbir dosyayı değiştirmez.
+                                {{ 'Oturum Plan modunda başlar: Claude kodu inceler, nedeni ve çözüm önerisini yazar, hiçbir dosyayı değiştirmez.' | t }}
                             </div>
                         </div>
                     </div>
@@ -67,12 +67,12 @@
                 }
             </div>
             <div class="modal-footer flex-wrap">
-                <button type="button" class="btn btn-light" [disabled]="saving" (click)="close()">Vazgeç</button>
+                <button type="button" class="btn btn-light" [disabled]="saving" (click)="close()">{{ 'Vazgeç' | t }}</button>
                 <button type="button" class="btn btn-primary" [disabled]="!canSubmit" (click)="submit()">
                     @if (saving) {
                         <span class="spinner-border spinner-border-sm me-1" role="status"></span>
                     }
-                    Claude'a Gönder
+                    {{ 'Claude\'a Gönder' | t }}
                 </button>
             </div>
         </div>

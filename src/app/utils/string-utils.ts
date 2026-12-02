@@ -24,6 +24,17 @@ export function splitArray<T>(array: T[], chunkSize: number): T[][] {
     return result;
 }
 
+/**
+ * Çevrilmiş cümleyi yer tutucusunun (örn. `{email}`) önü ve arkası olarak böler: değer şablonda arada biçimli
+ * (<strong>) basılır, cümle tek çeviri anahtarı kalır (dillerde sözcük sırası değişir). Yer tutucu yoksa metnin tamamı
+ * öndedir.
+ */
+export function splitAtPlaceholder(text: string, placeholder: string): { before: string; after: string } {
+    const index = text.indexOf(placeholder);
+    if (index < 0) return { before: text, after: '' };
+    return { before: text.slice(0, index), after: text.slice(index + placeholder.length) };
+}
+
 export function generateInitials(name: string): string {
     const names = name.split(' ');
     return names.map(n => n.charAt(0)).join('').toUpperCase();

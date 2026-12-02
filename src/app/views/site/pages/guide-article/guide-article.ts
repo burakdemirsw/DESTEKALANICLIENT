@@ -2,6 +2,8 @@ import { Component, OnDestroy, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { articleJsonLd, breadcrumbJsonLd, formatSiteDate } from '@/app/utils/site-seo';
+import { t } from '@core/i18n/translate';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { GuideArticle } from '@core/models/site/site.models';
 import { SeoService } from '@core/services/seo.service';
 import { SiteCta } from '../../components/site-cta/site-cta';
@@ -10,7 +12,7 @@ import { findGuide } from '../../content/guides.content';
 /** Rehber yazısı (/rehber/:slug). İçerik guides.content.ts'tedir; bilinmeyen adres 404 sayfasına düşer. */
 @Component({
   selector: 'app-site-guide-article',
-  imports: [RouterLink, SiteCta],
+  imports: [RouterLink, SiteCta, TranslatePipe],
   templateUrl: './guide-article.html',
 })
 export class GuideArticlePage implements OnDestroy {
@@ -39,17 +41,19 @@ export class GuideArticlePage implements OnDestroy {
     this.article = article;
     this.publishedText = formatSiteDate(article.published);
     const path = `/rehber/${article.slug}`;
+    const title = t(article.title);
+    const description = t(article.description);
     this.seo.apply({
-      title: article.title,
-      description: article.description,
+      title,
+      description,
       type: 'article',
       jsonLd: [
-        articleJsonLd(article.title, article.description, article.published, this.seo.absoluteUrl(path)),
+        articleJsonLd(title, description, article.published, this.seo.absoluteUrl(path)),
         breadcrumbJsonLd(
           [
-            { label: 'Anasayfa', path: '/home' },
-            { label: 'Rehber', path: '/rehber' },
-            { label: article.title, path },
+            { label: t('Anasayfa'), path: '/home' },
+            { label: t('Rehber'), path: '/rehber' },
+            { label: title, path },
           ],
           crumbPath => this.seo.absoluteUrl(crumbPath),
         ),

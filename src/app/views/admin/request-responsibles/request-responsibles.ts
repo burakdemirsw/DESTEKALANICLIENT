@@ -12,6 +12,8 @@ import {
     RequestResponsibleUser,
 } from '@core/models/request-responsible/request-responsible.models';
 import { RowActions } from '@app/components/row-actions/row-actions';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 
 type ResponsibleTab = RequestResponsibleTargetType | 'manager';
 
@@ -43,7 +45,7 @@ const LOOKUP_PAGE_SIZE = 500;
  */
 @Component({
     selector: 'app-request-responsibles-page',
-    imports: [FormsModule, PageTitle, RequestResponsiblesModal, RowActions],
+    imports: [FormsModule, PageTitle, RequestResponsiblesModal, RowActions, TranslatePipe],
     templateUrl: './request-responsibles.html',
     styleUrl: './request-responsibles.scss',
 })
@@ -131,7 +133,7 @@ export class RequestResponsiblesPage implements OnInit {
 
             this.applyFilterAndPaging();
         } catch (err) {
-            this.loadError = this.describeError(err) || 'Eşleştirmeler yüklenemedi.';
+            this.loadError = this.describeError(err) || t('Eşleştirmeler yüklenemedi.');
         } finally {
             this.loading = false;
         }
@@ -227,8 +229,8 @@ export class RequestResponsiblesPage implements OnInit {
 
     private describeError(err: unknown): string {
         const httpError = err as { status?: number; error?: { message?: string; title?: string } } | null;
-        if (httpError?.status === 0) return 'Sunucuya bağlanılamadı.';
-        if (httpError?.status === 403) return 'Bu sayfa yalnız destek yöneticileri içindir.';
+        if (httpError?.status === 0) return t('Sunucuya bağlanılamadı.');
+        if (httpError?.status === 403) return t('Bu sayfa yalnız destek yöneticileri içindir.');
         return httpError?.error?.message || httpError?.error?.title || '';
     }
 }

@@ -4,13 +4,15 @@ import { RequestApplicationAreasService } from '@core/services/request-applicati
 import { RequestApplicationAreaResponse } from '@core/models/request-application-area/request-application-area.models';
 import { findAreaByName, nextAreaOrder, REQUEST_AREA_NAME_MAX_LENGTH } from '@/app/utils/request-application-area';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
+import { t } from '@core/i18n/translate';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 // Yeni talep formunda yöneticinin, seçili uygulamada olmayan hata alanını yerinde eklemesi ("Yeni hata alanı ekle").
 // Yalnız ad sorulur; alan uygulamanın sonuna eklenir, açıklama / sıra Hata Alanları ekranından değiştirilir. Eklenen
 // alan (created) ile bildirilir, çağıran listesine katıp seçer. Yalnız yöneticiye gösterilir; yetkiyi API verir.
 @Component({
     selector: 'app-request-area-quick-add',
-    imports: [FormsModule],
+    imports: [FormsModule, TranslatePipe],
     templateUrl: './request-area-quick-add.html',
     styleUrl: './request-area-quick-add.scss',
 })
@@ -38,12 +40,12 @@ export class RequestAreaQuickAdd implements OnChanges {
 
     get nameError(): string {
         const name = this.name.trim();
-        if (name.length > REQUEST_AREA_NAME_MAX_LENGTH) return `En çok ${REQUEST_AREA_NAME_MAX_LENGTH} karakter olabilir.`;
+        if (name.length > REQUEST_AREA_NAME_MAX_LENGTH) return t('En çok {count} karakter olabilir.', { count: REQUEST_AREA_NAME_MAX_LENGTH });
         const existing = findAreaByName(this.areas, this.applicationId, name);
         if (!existing) return '';
         return existing.isBlocked
-            ? 'Bu adla pasif bir hata alanı var; Hata Alanları ekranından aktif yapabilirsiniz.'
-            : 'Bu adla bir hata alanı zaten var; listeden seçebilirsiniz.';
+            ? t('Bu adla pasif bir hata alanı var; Hata Alanları ekranından aktif yapabilirsiniz.')
+            : t('Bu adla bir hata alanı zaten var; listeden seçebilirsiniz.');
     }
 
     get canSave(): boolean {
@@ -91,10 +93,10 @@ export class RequestAreaQuickAdd implements OnChanges {
                 : findAreaByName(await this.areasService.getAll(), applicationId, name);
             this.saving = false;
             this.close();
-            showToast('success', 'Hata alanı eklendi.');
+            showToast('success', t('Hata alanı eklendi.'));
             if (area) this.created.emit(area);
         } catch (err) {
-            this.saveError = describeHttpError(err) || 'Hata alanı eklenemedi.';
+            this.saveError = describeHttpError(err) || t('Hata alanı eklenemedi.');
         } finally {
             this.saving = false;
         }

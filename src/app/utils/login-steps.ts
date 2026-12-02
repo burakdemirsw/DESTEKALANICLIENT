@@ -31,4 +31,6 @@ export function apiErrorMessage(err: unknown): string {
 /** Kayıttan giriş sayfasına geçerken verilen gezinme bilgisi (history.state). */
 export interface SignInNavigationState {
     registeredEmail?: string;
+    /** Davetle kayıt: adres davetle doğrulandı, girişte kod sorulmaz. */
+    mailVerified?: boolean;
 }

@@ -1,0 +1,58 @@
+// Tanıtım Sitesi > plan düzenleme penceresi
+
+.spm-backdrop {
+    background: rgba(9, 9, 11, 0.55);
+}
+
+// Bölümler ince gri çerçeveli, kırık beyaz zeminli; renkli zemin yok
+.spm-section {
+    padding: 1rem;
+    background: #f7f7f9;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.375rem;
+}
+
+.spm-section-title {
+    margin-bottom: 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--bs-secondary-color);
+}
+
+// Anahtarın dokunma alanı en az ~36px
+.spm-switch {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 36px;
+    padding-left: 0;
+    margin-bottom: 0;
+
+    .form-check-input {
+        float: none;
+        margin: 0;
+        flex-shrink: 0;
+    }
+
+    .form-check-label {
+        cursor: pointer;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .spm-section {
+        padding: 0.75rem;
+    }
+
+    // iPhone Safari odaklanınca sayfayı yakınlaştırmasın
+    .form-control,
+    .form-select {
+        font-size: 16px;
+    }
+
+    .modal-footer .btn {
+        flex: 1 1 0;
+    }
+}

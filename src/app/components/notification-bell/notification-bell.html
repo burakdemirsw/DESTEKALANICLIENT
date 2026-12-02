@@ -6,7 +6,7 @@
             [class.text-muted]="variant === 'sidenav'"
             [class.sidenav-action-btn]="variant === 'sidenav'"
             [class.topbar-link]="variant === 'topbar'"
-            title="Bildirimler" aria-label="Bildirimler">
+            [title]="'Bildirimler' | t" [attr.aria-label]="'Bildirimler' | t">
         <ng-icon name="tablerBell" [size]="variant === 'topbar' ? '22' : '20'" class="align-middle"/>
         @if (unreadCount > 0) {
             <span class="position-absolute translate-middle badge rounded-pill bg-danger"
@@ -20,10 +20,10 @@
     <div ngbDropdownMenu class="dropdown-menu p-0 notification-panel">
         <div class="notification-header">
             <div class="d-flex align-items-center gap-2">
-                <h6 class="m-0 fw-semibold">Bildirimler</h6>
+                <h6 class="m-0 fw-semibold">{{ 'Bildirimler' | t }}</h6>
                 @if (unreadCount > 0) {
                     <span class="badge rounded-pill bg-primary-subtle text-primary unread-count">
-                        {{ unreadCount > 99 ? '99+' : unreadCount }} yeni
+                        {{ '{count} yeni' | t: { count: unreadCount > 99 ? '99+' : unreadCount } }}
                     </span>
                 }
             </div>
@@ -35,7 +35,7 @@
                     } @else {
                         <i class="fa-solid fa-check-double me-1" aria-hidden="true"></i>
                     }
-                    Tümünü okundu yap
+                    {{ 'Tümünü okundu yap' | t }}
                 </button>
             }
         </div>
@@ -43,7 +43,7 @@
         <div class="notification-list">
             @if (loading && !items.length) {
                 <div class="placeholder-glow" aria-busy="true">
-                    <span class="visually-hidden">Bildirimler yükleniyor…</span>
+                    <span class="visually-hidden">{{ 'Bildirimler yükleniyor…' | t }}</span>
                     @for (row of skeletonRows; track row) {
                         <div class="notification-item" aria-hidden="true">
                             <span class="placeholder rounded-circle skeleton-icon"></span>
@@ -60,15 +60,15 @@
                     <span class="notification-state-icon">
                         <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
                     </span>
-                    <div class="fw-semibold">Bildirimler yüklenemedi.</div>
-                    <div class="text-muted small">Bağlantınızı kontrol edip tekrar deneyin.</div>
+                    <div class="fw-semibold">{{ 'Bildirimler yüklenemedi.' | t }}</div>
+                    <div class="text-muted small">{{ 'Bağlantınızı kontrol edip tekrar deneyin.' | t }}</div>
                     <button type="button" class="btn btn-light btn-sm mt-2 retry-btn" (click)="load()">
-                        <i class="fa-solid fa-rotate-right me-1" aria-hidden="true"></i>Tekrar dene
+                        <i class="fa-solid fa-rotate-right me-1" aria-hidden="true"></i>{{ 'Tekrar dene' | t }}
                     </button>
                 </div>
             } @else {
                 @for (group of groups; track group.label) {
-                    <div class="notification-group-title">{{ group.label }}</div>
+                    <div class="notification-group-title">{{ group.label | t }}</div>
                     @for (row of group.rows; track row.notification.id) {
                         <a class="notification-item text-reset text-decoration-none"
                            [class.unread]="!row.notification.isRead"
@@ -86,8 +86,8 @@
                                       [title]="row.fullDate">{{ row.timeLabel }}</time>
                             </div>
                             @if (!row.notification.isRead) {
-                                <span class="unread-dot" title="Okunmadı">
-                                    <span class="visually-hidden">Okunmadı</span>
+                                <span class="unread-dot" [title]="'Okunmadı' | t">
+                                    <span class="visually-hidden">{{ 'Okunmadı' | t }}</span>
                                 </span>
                             }
                         </a>
@@ -97,8 +97,8 @@
                         <span class="notification-state-icon">
                             <i class="fa-solid fa-bell-slash" aria-hidden="true"></i>
                         </span>
-                        <div class="fw-semibold">Bildirim yok</div>
-                        <div class="text-muted small">Taleplerdeki yeni yanıtlar ve değişiklikler burada görünür.</div>
+                        <div class="fw-semibold">{{ 'Bildirim yok' | t }}</div>
+                        <div class="text-muted small">{{ 'Taleplerdeki yeni yanıtlar ve değişiklikler burada görünür.' | t }}</div>
                     </div>
                 }
             }

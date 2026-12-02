@@ -2,12 +2,13 @@ import { Component, OnDestroy, OnInit, effect, inject, signal } from '@angular/c
 import { IdleService } from '@core/services/idle.service';
 import { BrandShowcase } from '@app/components/brand-showcase/brand-showcase';
 import { BRAND_SCREEN_FADE_MS, IDLE_SCREENSAVER_MS } from '@/app/utils/brand-showcase';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 // Ekran bir süre hareketsiz kalınca marka ekranını ekran koruyucu olarak açar; ilk harekette (fare, tuş, dokunma)
 // kapanır. Ana yerleşimde (MainLayout) durur: yalnız oturum açıkken çalışır.
 @Component({
   selector: 'app-idle-screensaver',
-  imports: [BrandShowcase],
+  imports: [BrandShowcase, TranslatePipe],
   templateUrl: './idle-screensaver.html',
 })
 export class IdleScreensaver implements OnInit, OnDestroy {

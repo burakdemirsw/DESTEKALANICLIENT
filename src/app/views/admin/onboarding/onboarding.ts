@@ -13,6 +13,8 @@ import { RequestCategoryResponse } from '@core/models/request-category/request-c
 import { TenantRequestFormSettings } from '@core/models/tenant-setting/tenant-setting.models';
 import { REQUEST_CONTACT_METHODS } from '@/app/utils/request-contact-method';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 import {
     ONBOARDING_DEFAULT_COLOR,
     ONBOARDING_NAME_MAX_LENGTH,
@@ -36,7 +38,7 @@ const listPage = () => buildPaginationRequest({ pageNumber: 1, pageSize: 200 });
  */
 @Component({
     selector: 'app-onboarding-page',
-    imports: [FormsModule, RouterLink],
+    imports: [FormsModule, RouterLink, TranslatePipe],
     templateUrl: './onboarding.html',
     styleUrl: './onboarding.scss',
 })
@@ -88,9 +90,10 @@ export class OnboardingPage implements OnInit {
         return this.steps[this.stepIndex].key;
     }
 
+    // Öneriler kullanıcının dilinde gösterilir ve o adla eklenir (kategori adı firmanın verisidir)
     get suggestions(): string[] {
         const existing = this.categories.map(category => category.name);
-        return SUGGESTED_CATEGORIES.filter(name => !hasName(existing, name));
+        return SUGGESTED_CATEGORIES.map(name => t(name)).filter(name => !hasName(existing, name));
     }
 
     contactKey(value: number): keyof TenantRequestFormSettings {
@@ -120,7 +123,7 @@ export class OnboardingPage implements OnInit {
             this.workingHoursDefined = !!hoursRes?.data?.isDefined;
             if (this.workingHoursDefined) this.workingPreset = 'none';
         } catch (err) {
-            this.loadError = describeHttpError(err) || 'Kurulum bilgileri yüklenemedi.';
+            this.loadError = describeHttpError(err) || t('Kurulum bilgileri yüklenemedi.');
         } finally {
             this.loading = false;
         }
@@ -138,7 +141,7 @@ export class OnboardingPage implements OnInit {
             await this.saveStep(this.step);
             if (this.stepIndex < this.steps.length - 1) this.stepIndex++;
         } catch (err) {
-            showToast('error', describeHttpError(err) || 'Kaydedilemedi. Tekrar deneyin.');
+            showToast('error', describeHttpError(err) || t('Kaydedilemedi. Tekrar deneyin.'));
         } finally {
             this.saving = false;
         }
@@ -152,7 +155,7 @@ export class OnboardingPage implements OnInit {
             await this.tenantSettingsService.completeOnboarding();
             this.router.navigateByUrl(target);
         } catch (err) {
-            showToast('error', describeHttpError(err) || 'Kurulum kaydedilemedi.');
+            showToast('error', describeHttpError(err) || t('Kurulum kaydedilemedi.'));
         } finally {
             this.saving = false;
         }
@@ -173,7 +176,7 @@ export class OnboardingPage implements OnInit {
                 }
                 this.newStatusName = '';
             })
-            .catch(err => showToast('error', describeHttpError(err) || 'Durum eklenemedi.'))
+            .catch(err => showToast('error', describeHttpError(err) || t('Durum eklenemedi.')))
             .finally(() => (this.saving = false));
     }
 

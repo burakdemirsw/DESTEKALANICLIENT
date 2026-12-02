@@ -6,12 +6,12 @@
             <div class="card-body">
                 <div class="d-flex flex-wrap align-items-center gap-3">
                     <div class="flex-grow-1">
-                        <h4 class="card-title mb-1"><i class="fa-solid fa-code-branch me-2"></i>Sürüm Notları</h4>
-                        <p class="text-muted mb-0">Her güncellemede eklenen yenilikler ve düzeltmeler</p>
+                        <h4 class="card-title mb-1"><i class="fa-solid fa-code-branch me-2"></i>{{ 'Sürüm Notları' | t }}</h4>
+                        <p class="text-muted mb-0">{{ 'Her güncellemede eklenen yenilikler ve düzeltmeler' | t }}</p>
                     </div>
-                    <button type="button" class="btn btn-soft-primary release-current" title="Sürüm numarasını kopyala"
+                    <button type="button" class="btn btn-soft-primary release-current" [title]="'Sürüm numarasını kopyala' | t"
                             (click)="copyVersion()">
-                        <span class="release-current-label">Kullandığınız sürüm</span>
+                        <span class="release-current-label">{{ 'Kullandığınız sürüm' | t }}</span>
                         <span class="fw-semibold">{{ appVersion }}</span>
                         <i class="fa-solid" [class.fa-check]="copiedKey === 'version'" [class.fa-copy]="copiedKey !== 'version'"></i>
                     </button>
@@ -20,11 +20,11 @@
                 <div class="d-flex flex-wrap align-items-center gap-3 mt-3">
                     <div class="release-search">
                         <i class="fa-solid fa-magnifying-glass"></i>
-                        <input type="text" class="form-control" placeholder="Notlarda ara: ekran adı, kelime, sürüm no, tarih..."
+                        <input type="text" class="form-control" [placeholder]="'Notlarda ara: ekran adı, kelime, sürüm no, tarih...' | t"
                                autocomplete="off" [ngModel]="searchText" (ngModelChange)="onSearchChange($event)"
                                (keydown.escape)="clearSearch()">
                         @if (searchText) {
-                            <button type="button" class="release-search-clear" title="Aramayı temizle" (click)="clearSearch()">
+                            <button type="button" class="release-search-clear" [title]="'Aramayı temizle' | t" (click)="clearSearch()">
                                 <i class="fa-solid fa-xmark"></i>
                             </button>
                         }
@@ -32,9 +32,9 @@
                     @if (versions) {
                         <span class="small text-muted">
                             @if (isSearching) {
-                                {{ visibleNotes.length }} sürümde {{ visibleItemCount }} not bulundu
+                                {{ '{versions} sürümde {notes} not bulundu' | t: { versions: visibleNotes.length, notes: visibleItemCount } }}
                             } @else {
-                                {{ versions.length }} sürüm
+                                {{ '{count} sürüm' | t: { count: versions.length } }}
                             }
                         </span>
                     }
@@ -47,7 +47,7 @@
             <div class="card">
                 <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
                     <h5 class="card-title mb-0">
-                        <i class="fa-solid fa-code-branch text-muted me-2"></i>Sürüm
+                        <i class="fa-solid fa-code-branch text-muted me-2"></i>{{ 'Sürüm' | t }}
                         <ng-container [ngTemplateOutlet]="highlighted" [ngTemplateOutletContext]="{ $implicit: note.version }"></ng-container>
                     </h5>
                     <div class="d-flex align-items-center gap-2">
@@ -55,12 +55,12 @@
                             <ng-container [ngTemplateOutlet]="highlighted" [ngTemplateOutletContext]="{ $implicit: note.date }"></ng-container>
                         </span>
                         <button type="button" class="btn btn-light btn-sm"
-                                [title]="isSearching ? 'Bu sürümün görünen notlarını kopyala' : 'Bu sürümün notlarını kopyala'"
+                                [title]="isSearching ? ('Bu sürümün görünen notlarını kopyala' | t) : ('Bu sürümün notlarını kopyala' | t)"
                                 (click)="copyNote(note)">
                             @if (copiedKey === note.version.text) {
-                                <i class="fa-solid fa-check me-1"></i>Kopyalandı
+                                <i class="fa-solid fa-check me-1"></i>{{ 'Kopyalandı' | t }}
                             } @else {
-                                <i class="fa-regular fa-copy me-1"></i>Kopyala
+                                <i class="fa-regular fa-copy me-1"></i>{{ 'Kopyala' | t }}
                             }
                         </button>
                     </div>
@@ -71,7 +71,7 @@
                             @if (section.title.text) {
                                 <h6 class="release-note-title">
                                     <ng-container [ngTemplateOutlet]="highlighted" [ngTemplateOutletContext]="{ $implicit: section.title }"></ng-container>
-                                    <button type="button" class="release-section-copy" title="Bu ekranın maddelerini kopyala"
+                                    <button type="button" class="release-section-copy" [title]="'Bu ekranın maddelerini kopyala' | t"
                                             (click)="copySection(note, section, s)">
                                         <i [class]="copiedKey === note.version.text + '#' + s ? 'fa-solid fa-check' : 'fa-regular fa-copy'"></i>
                                     </button>
@@ -98,20 +98,20 @@
         } @else if (isLoading && visibleNotes.length === 0) {
             <div class="text-center py-4">
                 <div class="spinner-border text-primary" role="status"></div>
-                <p class="mt-2 text-muted">Sürüm notları yükleniyor...</p>
+                <p class="mt-2 text-muted">{{ 'Sürüm notları yükleniyor...' | t }}</p>
             </div>
         } @else if (isSearching && visibleNotes.length === 0) {
             <div class="card">
                 <div class="card-body release-empty">
                     <i class="fa-solid fa-magnifying-glass"></i>
-                    <p class="mb-0">"{{ searchText.trim() }}" ile eşleşen not bulunamadı.</p>
+                    <p class="mb-0">{{ '"{term}" ile eşleşen not bulunamadı.' | t: { term: searchText.trim() } }}</p>
                 </div>
             </div>
         } @else if (notes.length === 0) {
             <div class="card">
                 <div class="card-body release-empty">
                     <i class="fa-solid fa-clock-rotate-left"></i>
-                    <p class="mb-0">Henüz yayınlanmış sürüm notu yok.</p>
+                    <p class="mb-0">{{ 'Henüz yayınlanmış sürüm notu yok.' | t }}</p>
                 </div>
             </div>
         }
@@ -120,7 +120,7 @@
             <div class="text-center mb-3">
                 <button type="button" class="btn btn-light release-more" [disabled]="isLoading" (click)="loadMore()">
                     <i class="fa-solid me-1" [class.fa-angles-down]="!isLoading" [class.fa-spinner]="isLoading" [class.fa-spin]="isLoading"></i>
-                    Daha Eski Sürümler
+                    {{ 'Daha Eski Sürümler' | t }}
                 </button>
             </div>
         }

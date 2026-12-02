@@ -6,6 +6,7 @@ import {SimplebarAngularModule} from 'simplebar-angular';
 import {LayoutStoreService} from '@core/services/layout-store.service';
 import {NgIcon} from '@ng-icons/core';
 import {LogoComponent} from '@/app/components/logo/logo.component';
+import {TranslatePipe} from '@core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-sidenav',
@@ -15,7 +16,8 @@ import {LogoComponent} from '@/app/components/logo/logo.component';
         SimplebarAngularModule,
         NgIcon,
         LogoComponent,
-        FormsModule
+        FormsModule,
+        TranslatePipe
     ],
   templateUrl: './sidenav.html',
 })

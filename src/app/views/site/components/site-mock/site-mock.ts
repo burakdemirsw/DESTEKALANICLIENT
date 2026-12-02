@@ -1,4 +1,6 @@
 import { Component, Input } from '@angular/core';
+import { t } from '@core/i18n/translate';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { SiteMockKind } from '@core/models/site/site.models';
 
 interface MockTab {
@@ -25,6 +27,8 @@ interface MockRoute {
 }
 
 interface MockEvent {
+  /** Gün kısaltması (Pzt); gösterilirken çevrilir */
+  day: string;
   time: string;
   text: string;
   by: string;
@@ -48,17 +52,18 @@ const LABELS: Record<SiteMockKind, string> = {
 /**
  * Temsili ürün ekranı. Gerçek ekran görüntüsü yerine HTML ile çizilir: müşteri verisi içermez, her genişlikte
  * nettir. İçindeki şirket, kişi ve rakamlar ÖRNEKTİR; gerçek müşteri adı yazılmaz. Ekran okuyucuya tek resim
- * olarak sunulur (role="img").
+ * olarak sunulur (role="img"). Örnek metinler Türkçe anahtardır, şablonda çevrilir.
  */
 @Component({
   selector: 'app-site-mock',
+  imports: [TranslatePipe],
   templateUrl: './site-mock.html',
 })
 export class SiteMock {
   @Input({ required: true }) kind: SiteMockKind = 'list';
 
   get label(): string {
-    return LABELS[this.kind];
+    return t(LABELS[this.kind]);
   }
 
   readonly tabs: MockTab[] = [
@@ -101,11 +106,11 @@ export class SiteMock {
   ];
 
   readonly events: MockEvent[] = [
-    { time: 'Pzt 09:12', text: 'Talep açıldı', by: 'Mehmet D.', icon: 'fa-solid fa-plus' },
-    { time: 'Pzt 09:22', text: '"Talebiniz alındı" mesajı gönderildi', by: 'Destek Asistanı', icon: 'fa-solid fa-robot' },
-    { time: 'Pzt 11:40', text: 'Durum: Cevaplandı', by: 'Ayşe K.', icon: 'fa-solid fa-reply' },
-    { time: 'Per 11:40', text: 'Yanıt hatırlatması gönderildi', by: 'Sistem', icon: 'fa-solid fa-bell' },
-    { time: 'Cmt 11:40', text: 'Talep otomatik tamamlandı', by: 'Sistem', icon: 'fa-solid fa-circle-check' },
+    { day: 'Pzt', time: '09:12', text: 'Talep açıldı', by: 'Mehmet D.', icon: 'fa-solid fa-plus' },
+    { day: 'Pzt', time: '09:22', text: '"Talebiniz alındı" mesajı gönderildi', by: 'Destek Asistanı', icon: 'fa-solid fa-robot' },
+    { day: 'Pzt', time: '11:40', text: 'Durum: Cevaplandı', by: 'Ayşe K.', icon: 'fa-solid fa-reply' },
+    { day: 'Per', time: '11:40', text: 'Yanıt hatırlatması gönderildi', by: 'Sistem', icon: 'fa-solid fa-bell' },
+    { day: 'Cmt', time: '11:40', text: 'Talep otomatik tamamlandı', by: 'Sistem', icon: 'fa-solid fa-circle-check' },
   ];
 
   readonly kpis = [

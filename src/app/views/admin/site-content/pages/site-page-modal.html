@@ -1,0 +1,117 @@
+@let error = formError;
+<div class="modal fade show d-block spg-backdrop" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="spgTitle">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-break" id="spgTitle">{{ 'Sayfa Metnini Düzenle: {name}' | t: { name: page.title } }}</h5>
+                <button type="button" class="btn-close" [attr.aria-label]="'Kapat' | t" [disabled]="saving" (click)="close()"></button>
+            </div>
+            <div class="modal-body">
+                <form id="sitePageForm" (ngSubmit)="save()">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div class="btn-group spg-language" role="group" [attr.aria-label]="'Dil' | t">
+                            <button type="button" class="btn btn-sm btn-outline-primary" [class.active]="language === 'tr'"
+                                    [attr.aria-pressed]="language === 'tr'" (click)="setLanguage('tr')">{{ 'Türkçe' | t }}</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary" [class.active]="language === 'en'"
+                                    [attr.aria-pressed]="language === 'en'" (click)="setLanguage('en')">{{ 'İngilizce' | t }}</button>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-light spg-help-toggle" aria-controls="spgHelp"
+                                [attr.aria-expanded]="showHelp" (click)="showHelp = !showHelp">
+                            <i class="fa-regular fa-circle-question me-1 text-muted"></i>{{ 'Yazım kuralları' | t }}
+                            <i class="fa-solid ms-1 text-muted" [class.fa-chevron-down]="!showHelp" [class.fa-chevron-up]="showHelp"></i>
+                        </button>
+                    </div>
+
+                    @if (showHelp) {
+                        <div class="spg-help mb-3" id="spgHelp">
+                            <h6 class="spg-section-title">{{ 'Yazım kuralları' | t }}</h6>
+                            <dl class="row mb-2">
+                                @for (rule of markupRules; track rule.syntax) {
+                                    <dt class="col-12 col-sm-4 spg-token">{{ rule.syntax }}</dt>
+                                    <dd class="col-12 col-sm-8">{{ rule.meaning }}</dd>
+                                }
+                            </dl>
+                            <h6 class="spg-section-title">{{ 'Yer tutucular' | t }}</h6>
+                            <dl class="row mb-2">
+                                @for (item of placeholders; track item.key) {
+                                    <dt class="col-12 col-sm-4 spg-token">{{ item.key }}</dt>
+                                    <dd class="col-12 col-sm-8">{{ item.description | t }}: {{ item.value }}</dd>
+                                }
+                            </dl>
+                            <p class="small text-muted mb-0">{{ 'Metin HTML olarak işlenmez; yalnız bu kurallar uygulanır.' | t }}</p>
+                        </div>
+                    }
+
+                    <div class="row g-3">
+                        <div class="col-12 col-lg-6">
+                            <div class="mb-3">
+                                <label class="form-label" for="spgPageTitle">{{ 'Başlık' | t }}</label>
+                                <input id="spgPageTitle" type="text" class="form-control" name="title" autocomplete="off"
+                                       [attr.lang]="language" [maxlength]="limits.pageTitleMax"
+                                       [placeholder]="language === 'en' ? form.tr.title : ''" [(ngModel)]="form[language].title">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="spgDescription">{{ 'Açıklama' | t }}</label>
+                                <textarea id="spgDescription" class="form-control" rows="3" name="description"
+                                          [attr.lang]="language" [maxlength]="limits.pageDescriptionMax"
+                                          [(ngModel)]="form[language].description"></textarea>
+                                <div class="form-text">
+                                    {{ 'Başlığın altında ve arama motoru sonuçlarında görünür ({count} / {max}).' | t: { count: form[language].description.length, max: limits.pageDescriptionMax } }}
+                                </div>
+                            </div>
+                            <div>
+                                <label class="form-label" for="spgBody">{{ 'Metin' | t }}</label>
+                                <textarea id="spgBody" class="form-control spg-body" rows="18" name="body" spellcheck="true"
+                                          [attr.lang]="language" [maxlength]="limits.pageBodyMax"
+                                          [(ngModel)]="form[language].body"></textarea>
+                            </div>
+                            @if (language === 'en') {
+                                <div class="form-text">{{ 'Boş bırakılan İngilizce alan sitede Türkçesiyle gösterilir.' | t }}</div>
+                            }
+                        </div>
+                        <div class="col-12 col-lg-6">
+                            <div class="form-label">{{ 'Önizleme' | t }}</div>
+                            @if (previewFallsBack) {
+                                <div class="form-text mt-0 mb-2">{{ 'İngilizce metin boş; sitede Türkçe metin gösterilir.' | t }}</div>
+                            }
+                            <div class="spg-preview" [attr.lang]="previewFallsBack ? 'tr' : language">
+                                @if (previewText.trim()) {
+                                    <app-site-markup [text]="previewText" />
+                                } @else {
+                                    <p class="text-muted mb-0">{{ 'Önizlenecek metin yok.' | t }}</p>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <section class="spg-section mt-3">
+                        <div class="form-check form-switch spg-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="spgPublished" name="isPublished"
+                                   [(ngModel)]="form.isPublished">
+                            <label class="form-check-label" for="spgPublished">{{ 'Sitede yayında' | t }}</label>
+                        </div>
+                        @if (page.kind === 'legal') {
+                            <div class="form-text mt-0">{{ 'Yasal metin yayında değilse sayfa "hazırlanıyor" yazar ve arama motoruna kapalıdır.' | t }}</div>
+                        }
+                    </section>
+
+                    @if (error) {
+                        <div class="text-danger small mt-3" role="alert">
+                            <i class="fa-solid fa-circle-exclamation me-1"></i>{{ error }}
+                        </div>
+                    }
+                </form>
+            </div>
+            <div class="modal-footer flex-wrap">
+                <button type="button" class="btn btn-light" [disabled]="saving" (click)="close()">{{ 'Vazgeç' | t }}</button>
+                <button type="submit" form="sitePageForm" class="btn btn-primary" [disabled]="saving || !!error">
+                    @if (saving) {
+                        <span class="spinner-border spinner-border-sm me-1" role="status"></span>{{ 'Kaydediliyor...' | t }}
+                    } @else {
+                        {{ 'Kaydet' | t }}
+                    }
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

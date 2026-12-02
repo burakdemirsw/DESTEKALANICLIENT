@@ -1,0 +1,11 @@
+// Mail Ayarları > Gelen Yanıtlar listesi
+
+.inbound-mails-backdrop {
+    background: rgba(9, 9, 11, 0.55);
+}
+
+// Konu tek satırda kısalır (tam hâli title'da); hücre tabloyu genişletmez
+.inbound-sender {
+    max-width: 320px;
+    min-width: 180px;
+}

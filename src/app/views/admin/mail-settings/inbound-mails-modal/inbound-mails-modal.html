@@ -1,0 +1,120 @@
+<div class="modal fade show d-block inbound-mails-backdrop" tabindex="-1" role="dialog" aria-modal="true"
+     aria-labelledby="inboundMailsTitle">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="inboundMailsTitle">{{ 'Gelen Yanıtlar' | t }}</h5>
+                <button type="button" class="btn-close" (click)="close()" [attr.aria-label]="'Kapat' | t"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted small mb-3">
+                    {{ 'Posta kutusundan okunan, talep koduyla eşleşen yanıt mailleri. Talebe eklenmeyenlerin nedeni "Sonuç" kolonunda yazar; kayıtlar 90 gün tutulur.' | t }}
+                </p>
+
+                <div class="row g-2 align-items-center mb-3">
+                    <div class="col-12 col-md-6">
+                        <input type="search" class="form-control" [(ngModel)]="filterText" (ngModelChange)="onFilterChange()"
+                               [placeholder]="'Gönderen, konu, talep ya da sonuçta ara...' | t" [attr.aria-label]="'Ara' | t">
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <select class="form-select" [(ngModel)]="resultFilter" (ngModelChange)="onFilterChange()"
+                                [attr.aria-label]="'Sonuç' | t">
+                            <option value="not-added">{{ 'Yalnız eklenmeyenler' | t }}</option>
+                            <option value="all">{{ 'Tümü' | t }}</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-2">
+                        <button type="button" class="btn btn-light w-100" (click)="load()" [disabled]="loading">
+                            <i class="fa-solid fa-rotate me-1"></i>{{ 'Yenile' | t }}
+                        </button>
+                    </div>
+                </div>
+
+                @if (loading) {
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status"></div>
+                        <p class="mt-2 text-muted">{{ 'Yükleniyor...' | t }}</p>
+                    </div>
+                } @else if (error) {
+                    <div class="warning-note" role="alert">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span>{{ 'Liste alınamadı: {error}' | t: { error: error } }}</span>
+                    </div>
+                } @else {
+                    <div class="table-responsive">
+                        <table class="table table-centered table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>{{ 'Tarih' | t }}</th>
+                                    <th>{{ 'Gönderen' | t }}</th>
+                                    <th>{{ 'Talep' | t }}</th>
+                                    <th>{{ 'Sonuç' | t }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (item of pagedItems; track item.id) {
+                                    <tr>
+                                        <td class="text-nowrap">{{ item.receivedDate | date: 'dd.MM.yyyy HH:mm' }}</td>
+                                        <td class="inbound-sender">
+                                            <div class="text-break">{{ item.fromAddress }}</div>
+                                            @if (item.subject) {
+                                                <small class="text-muted d-block text-truncate" [title]="item.subject">{{ item.subject }}</small>
+                                            }
+                                        </td>
+                                        <td class="text-nowrap">
+                                            @if (item.requestId && item.requestNo) {
+                                                <a [routerLink]="['/admin/user-requests', item.requestId]">{{ item.requestNo }}</a>
+                                            } @else {
+                                                <span class="text-muted">[#{{ item.requestCode }}]</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <div [class.text-muted]="isAdded(item.result)">
+                                                @if (!isAdded(item.result)) {
+                                                    <i class="fa-solid fa-circle-xmark text-danger me-1"></i>
+                                                }
+                                                {{ resultLabel(item.result) }}
+                                            </div>
+                                            @if (item.note) {
+                                                <small class="text-muted d-block text-break">{{ item.note }}</small>
+                                            }
+                                        </td>
+                                    </tr>
+                                } @empty {
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted py-4">
+                                            {{ (resultFilter === 'not-added' && !filterText ? 'Talebe eklenmeyen yanıt yok.' : 'Kayıt bulunamadı.') | t }}
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
+                        <div class="small text-muted">{{ 'Toplam: {count} kayıt | Sayfa {page} / {pages}' | t: { count: filteredItems.length, page: currentPage, pages: totalPages } }}</div>
+                        @if (totalPages > 1) {
+                            <nav [attr.aria-label]="'Sayfalama' | t">
+                                <ul class="pagination pagination-sm mb-0 flex-wrap">
+                                    <li class="page-item" [class.disabled]="currentPage === 1">
+                                        <button class="page-link" (click)="setPage(currentPage - 1)" [attr.aria-label]="'Önceki sayfa' | t">&laquo;</button>
+                                    </li>
+                                    @for (page of totalPagesArray; track page) {
+                                        <li class="page-item" [class.active]="page === currentPage">
+                                            <button class="page-link" (click)="setPage(page)">{{ page }}</button>
+                                        </li>
+                                    }
+                                    <li class="page-item" [class.disabled]="currentPage === totalPages">
+                                        <button class="page-link" (click)="setPage(currentPage + 1)" [attr.aria-label]="'Sonraki sayfa' | t">&raquo;</button>
+                                    </li>
+                                </ul>
+                            </nav>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" (click)="close()">{{ 'Kapat' | t }}</button>
+            </div>
+        </div>
+    </div>
+</div>

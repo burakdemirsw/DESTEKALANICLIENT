@@ -1,27 +1,30 @@
 <div class="row">
     <div class="col-12">
         <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h4 class="card-title mb-0">Mail Ayarları Listesi</h4>
-                <button class="btn btn-primary btn-sm" (click)="openCreate()">
-                    + Yeni Mail Ayarı
-                </button>
+            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <h4 class="card-title mb-0">{{ 'Mail Ayarları Listesi' | t }}</h4>
+                <div class="d-flex flex-wrap gap-2">
+                    <!-- Müşterilerin e-posta yanıtları: talebe eklenenler ve eklenmeyenlerin nedeni -->
+                    <button type="button" class="btn btn-light btn-sm" (click)="showInboundMails = true">
+                        <i class="fa-solid fa-inbox me-1"></i>{{ 'Gelen Yanıtlar' | t }}
+                    </button>
+                    <button type="button" class="btn btn-primary btn-sm" (click)="openCreate()">
+                        {{ '+ Yeni Mail Ayarı' | t }}
+                    </button>
+                </div>
             </div>
             <div class="card-body">
                 @if (loading) {
                     <div class="text-center py-4">
                         <div class="spinner-border text-primary" role="status"></div>
-                        <p class="mt-2 text-muted">Yükleniyor...</p>
+                        <p class="mt-2 text-muted">{{ 'Yükleniyor...' | t }}</p>
                     </div>
                 } @else {
                     @if (!hasActiveDefault) {
                         <div class="alert alert-warning d-flex align-items-start gap-2 mb-3" role="alert">
                             <i class="fa-solid fa-triangle-exclamation mt-1"></i>
                             <div>
-                                Varsayılan ve aktif bir mail ayarı yok; talep bildirim e-postaları gönderilemiyor.
-                                Bir ayarı düzenleyip "Varsayılan" yapın ve aktif olduğundan emin olun.
-                                Bu sırada oluşan e-postalar yaklaşık bir buçuk saat boyunca yeniden denenir, sonra
-                                gönderilmez.
+                                {{ 'Varsayılan ve aktif bir mail ayarı yok; talep bildirim e-postaları gönderilemiyor. Bir ayarı düzenleyip "Varsayılan" yapın ve aktif olduğundan emin olun. Bu sırada oluşan e-postalar yaklaşık bir buçuk saat boyunca yeniden denenir, sonra gönderilmez.' | t }}
                             </div>
                         </div>
                     }
@@ -29,65 +32,65 @@
                         <table class="table table-centered table-hover mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th class="actions-col">İşlemler</th>
-                                    <th>Kullanıcı Adı</th>
-                                    <th>SMTP Adresi</th>
-                                    <th>SMTP Port</th>
-                                    <th>Varsayılan</th>
-                                    <th>Durum</th>
-                                    <th>Gelen Yanıtlar</th>
+                                    <th class="actions-col">{{ 'İşlemler' | t }}</th>
+                                    <th>{{ 'Kullanıcı Adı' | t }}</th>
+                                    <th>{{ 'SMTP Adresi' | t }}</th>
+                                    <th>{{ 'SMTP Port' | t }}</th>
+                                    <th>{{ 'Varsayılan' | t }}</th>
+                                    <th>{{ 'Durum' | t }}</th>
+                                    <th>{{ 'Gelen Yanıtlar' | t }}</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                @for (setting of settings; track $index) {
+                                @for (setting of settings; track setting.id) {
                                     <tr>
                                         <td class="actions-col">
                                             <app-row-actions>
                                                 <button type="button" class="dropdown-item" (click)="openEdit(setting)">
-                                                    <i class="fa-regular fa-pen-to-square me-2 text-muted"></i>Düzenle
+                                                    <i class="fa-regular fa-pen-to-square me-2 text-muted"></i>{{ 'Düzenle' | t }}
                                                 </button>
                                                 <div class="dropdown-divider"></div>
                                                 <button type="button" class="dropdown-item text-danger" (click)="deleteSetting(setting)">
-                                                    <i class="fa-regular fa-trash-can me-2"></i>Sil
+                                                    <i class="fa-regular fa-trash-can me-2"></i>{{ 'Sil' | t }}
                                                 </button>
                                             </app-row-actions>
                                         </td>
-                                        <td>{{ setting.userName }}</td>
+                                        <td class="text-break">{{ setting.userName }}</td>
                                         <td>{{ setting.smtpAddress }}</td>
                                         <td>{{ setting.smtpPort }}</td>
                                         <td>
                                             <span class="badge" [class]="setting.isFirst ? 'bg-primary-subtle text-primary' : 'bg-light text-muted'">
-                                                {{ setting.isFirst ? 'Evet' : 'Hayır' }}
+                                                {{ (setting.isFirst ? 'Evet' : 'Hayır') | t }}
                                             </span>
                                         </td>
                                         <td>
                                             <span class="badge" [class]="setting.isBlocked ? 'bg-danger-subtle text-danger' : 'bg-success-subtle text-success'">
-                                                {{ setting.isBlocked ? 'Engelli' : 'Aktif' }}
+                                                {{ (setting.isBlocked ? 'Engelli' : 'Aktif') | t }}
                                             </span>
                                         </td>
                                         <td>
                                             <!-- Müşterinin e-posta yanıtları talebe ekleniyor mu; yalnız varsayılan ve aktif ayarda çalışır -->
                                             @if (setting.inboundEnabled) {
-                                                <div>Açık</div>
+                                                <div>{{ 'Açık' | t }}</div>
                                                 @if (setting.inboundLastError) {
                                                     <small class="text-danger d-block text-break">
                                                         <i class="fa-solid fa-triangle-exclamation me-1"></i>{{ setting.inboundLastError }}
                                                     </small>
                                                 } @else if (setting.inboundLastCheckDate) {
-                                                    <small class="text-muted">Son kontrol: {{ setting.inboundLastCheckDate | date: 'dd.MM.yyyy HH:mm' }}</small>
+                                                    <small class="text-muted">{{ 'Son kontrol: {date}' | t: { date: (setting.inboundLastCheckDate | date: 'dd.MM.yyyy HH:mm') } }}</small>
                                                 } @else if (setting.isFirst && !setting.isBlocked) {
-                                                    <small class="text-muted">Bir dakika içinde okunmaya başlar.</small>
+                                                    <small class="text-muted">{{ 'Bir dakika içinde okunmaya başlar.' | t }}</small>
                                                 }
                                                 @if (!setting.isFirst || setting.isBlocked) {
-                                                    <small class="text-muted d-block">Yalnız varsayılan ve aktif ayarda çalışır.</small>
+                                                    <small class="text-muted d-block">{{ 'Yalnız varsayılan ve aktif ayarda çalışır.' | t }}</small>
                                                 }
                                             } @else {
-                                                <span class="text-muted">Kapalı</span>
+                                                <span class="text-muted">{{ 'Kapalı' | t }}</span>
                                             }
                                         </td>
                                     </tr>
                                 } @empty {
-                                    <tr><td colspan="7" class="text-center text-muted">Mail ayarı bulunamadı.</td></tr>
+                                    <tr><td colspan="7" class="text-center text-muted">{{ 'Mail ayarı bulunamadı.' | t }}</td></tr>
                                 }
                             </tbody>
                         </table>
@@ -99,43 +102,43 @@
 </div>
 
 @if (showModal) {
-    <div class="modal fade show d-block" tabindex="-1" style="background: rgba(0,0,0,0.5)">
-        <div class="modal-dialog modal-dialog-scrollable">
+    <div class="modal fade show d-block mail-settings-backdrop" tabindex="-1" role="dialog" aria-modal="true">
+        <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">{{ editMode ? 'Mail Ayarı Düzenle' : 'Yeni Mail Ayarı' }}</h5>
-                    <button type="button" class="btn-close" (click)="closeModal()"></button>
+                    <h5 class="modal-title">{{ (editMode ? 'Mail Ayarı Düzenle' : 'Yeni Mail Ayarı') | t }}</h5>
+                    <button type="button" class="btn-close" (click)="closeModal()" [attr.aria-label]="'Kapat' | t"></button>
                 </div>
                 <div class="modal-body">
                     <form>
                         <div class="mb-3">
-                            <label class="form-label">Kullanıcı Adı (E-posta)</label>
-                            <input type="email" class="form-control" [(ngModel)]="form.userName" name="userName" required>
+                            <label class="form-label" for="mailUserName">{{ 'Kullanıcı Adı (E-posta)' | t }}</label>
+                            <input type="email" class="form-control" id="mailUserName" [(ngModel)]="form.userName" name="userName" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Şifre</label>
-                            <input type="password" class="form-control" [(ngModel)]="form.password" name="password" required>
+                            <label class="form-label" for="mailPassword">{{ 'Şifre' | t }}</label>
+                            <input type="password" class="form-control" id="mailPassword" [(ngModel)]="form.password" name="password" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Uygulama Şifresi</label>
-                            <input type="password" class="form-control" [(ngModel)]="form.applicationPassword" name="applicationPassword">
+                            <label class="form-label" for="mailAppPassword">{{ 'Uygulama Şifresi' | t }}</label>
+                            <input type="password" class="form-control" id="mailAppPassword" [(ngModel)]="form.applicationPassword" name="applicationPassword">
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">SMTP Adresi</label>
-                            <input type="text" class="form-control" [(ngModel)]="form.smtpAddress" name="smtpAddress" placeholder="smtp.gmail.com" required>
+                            <label class="form-label" for="mailSmtpAddress">{{ 'SMTP Adresi' | t }}</label>
+                            <input type="text" class="form-control" id="mailSmtpAddress" [(ngModel)]="form.smtpAddress" name="smtpAddress" placeholder="smtp.gmail.com" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">SMTP Port</label>
-                            <input type="number" class="form-control" [(ngModel)]="form.smtpPort" name="smtpPort" required>
+                            <label class="form-label" for="mailSmtpPort">{{ 'SMTP Port' | t }}</label>
+                            <input type="number" class="form-control" id="mailSmtpPort" [(ngModel)]="form.smtpPort" name="smtpPort" required>
                         </div>
                         <div class="form-check mb-3">
                             <input class="form-check-input" type="checkbox" [(ngModel)]="form.isFirst" name="isFirst" id="mailIsFirst">
-                            <label class="form-check-label" for="mailIsFirst">Varsayılan Ayar</label>
+                            <label class="form-check-label" for="mailIsFirst">{{ 'Varsayılan Ayar' | t }}</label>
                         </div>
                         @if (editMode) {
                             <div class="form-check mb-3">
                                 <input class="form-check-input" type="checkbox" [(ngModel)]="form.isBlocked" name="isBlocked" id="mailBlocked">
-                                <label class="form-check-label" for="mailBlocked">Engelli</label>
+                                <label class="form-check-label" for="mailBlocked">{{ 'Engelli' | t }}</label>
                             </div>
                         }
 
@@ -144,42 +147,65 @@
                             <div class="form-check form-switch mb-1">
                                 <input class="form-check-input" type="checkbox" role="switch" [(ngModel)]="form.inboundEnabled"
                                        name="inboundEnabled" id="mailInbound">
-                                <label class="form-check-label" for="mailInbound">Müşterinin e-postayla verdiği yanıtları talebe ekle</label>
+                                <label class="form-check-label" for="mailInbound">{{ 'Müşterinin e-postayla verdiği yanıtları talebe ekle' | t }}</label>
                             </div>
                             <p class="text-muted small mb-3">
-                                Talep sahibine giden maillerin konusuna talep kodu (ör. [#Ab3dEf7h]) eklenir. Müşteri maili
-                                yanıtlayınca yanıtı dakikada bir bu hesabın gelen kutusundan okunur ve talebe mesaj olarak
-                                eklenir; kutudaki mailler silinmez, taşınmaz. Yalnız varsayılan ve aktif ayarda çalışır.
-                                Gmail'de uygulama şifresi gerekir.
+                                {{ "Talep sahibine giden maillerin konusuna talep kodu (ör. [#Ab3dEf7h]) eklenir. Müşteri maili yanıtlayınca yanıtı dakikada bir bu hesabın gelen kutusundan okunur ve talebe mesaj olarak eklenir; kutudaki mailler silinmez, taşınmaz. Yalnız varsayılan ve aktif ayarda çalışır. Gmail'de uygulama şifresi gerekir." | t }}
                             </p>
                             @if (form.inboundEnabled) {
                                 <div class="row g-3">
                                     <div class="col-12 col-sm-8">
-                                        <label class="form-label" for="mailImapAddress">IMAP Sunucusu</label>
+                                        <label class="form-label" for="mailImapAddress">{{ 'IMAP Sunucusu' | t }}</label>
                                         <input type="text" class="form-control" id="mailImapAddress" name="imapAddress"
                                                [(ngModel)]="form.imapAddress" [placeholder]="imapPlaceholder" maxlength="200">
                                     </div>
                                     <div class="col-12 col-sm-4">
-                                        <label class="form-label" for="mailImapPort">IMAP Port</label>
+                                        <label class="form-label" for="mailImapPort">{{ 'IMAP Port' | t }}</label>
                                         <input type="number" class="form-control" id="mailImapPort" name="imapPort"
                                                [(ngModel)]="form.imapPort" [placeholder]="defaultImapPort" min="1" max="65535">
                                     </div>
                                 </div>
-                                <small class="text-muted d-block mt-1">Boş bırakılırsa sunucu SMTP adresinden tahmin edilir, port {{ defaultImapPort }} olur.</small>
+                                <small class="text-muted d-block mt-1">{{ 'Boş bırakılırsa sunucu SMTP adresinden tahmin edilir, port {port} olur.' | t: { port: defaultImapPort } }}</small>
                                 @if (imapError) {
                                     <small class="text-danger d-block mt-1">{{ imapError }}</small>
+                                }
+
+                                <!-- Formdaki bilgilerle (kaydetmeden) posta kutusuna bağlanmayı dener; mail okunmaz -->
+                                <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+                                    <button type="button" class="btn btn-soft-primary btn-sm" (click)="testInbound()"
+                                            [disabled]="testingInbound || !canTestInbound">
+                                        @if (testingInbound) {
+                                            <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                                        } @else {
+                                            <i class="fa-solid fa-plug me-1"></i>
+                                        }
+                                        {{ 'Bağlantıyı Dene' | t }}
+                                    </button>
+                                    <small class="text-muted">{{ 'Formdaki bilgilerle bağlanılır; mail okunmaz, ayar kaydedilmez.' | t }}</small>
+                                </div>
+                                @if (inboundTest) {
+                                    @if (inboundTest.isConnected) {
+                                        <div class="small mt-2 text-break" role="status">
+                                            <i class="fa-solid fa-circle-check text-success me-1"></i>{{ inboundTestSummary }}
+                                        </div>
+                                    } @else {
+                                        <div class="warning-note mt-2" role="alert">
+                                            <i class="fa-solid fa-triangle-exclamation"></i>
+                                            <span class="text-break">{{ inboundTestSummary }}</span>
+                                        </div>
+                                    }
                                 }
                             }
                         </div>
                     </form>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-light" (click)="closeModal()">Vazgeç</button>
+                    <button type="button" class="btn btn-light" (click)="closeModal()">{{ 'Vazgeç' | t }}</button>
                     <button type="button" class="btn btn-primary" [disabled]="saving || !!imapError" (click)="save()">
                         @if (saving) {
                             <span class="spinner-border spinner-border-sm me-1" role="status"></span>
                         }
-                        {{ editMode ? 'Güncelle' : 'Kaydet' }}
+                        {{ (editMode ? 'Güncelle' : 'Kaydet') | t }}
                     </button>
                 </div>
             </div>
@@ -187,11 +213,15 @@
     </div>
 }
 
+@if (showInboundMails) {
+    <app-inbound-mails-modal (closed)="showInboundMails = false" />
+}
+
 @if (pendingDelete) {
     <app-confirm-modal
-        title="Mail Ayarını Sil"
-        [message]="'“' + pendingDelete.userName + '” mail ayarı silinecek. Bu işlem geri alınamaz.'"
-        confirmText="Mail Ayarını Sil"
+        [title]="'Mail Ayarını Sil' | t"
+        [message]="'“{name}” mail ayarı silinecek. Bu işlem geri alınamaz.' | t: { name: pendingDelete.userName }"
+        [confirmText]="'Mail Ayarını Sil' | t"
         [danger]="true"
         [busy]="deleting"
         (confirmed)="confirmDelete()"

@@ -16,7 +16,7 @@
     <div class="sidenav-search">
         <div class="sidenav-search-box">
             <i class="fa-solid fa-magnifying-glass sidenav-search-icon"></i>
-            <input type="text" class="sidenav-search-input" placeholder="Ara..." [(ngModel)]="searchQuery">
+            <input type="text" class="sidenav-search-input" [placeholder]="'Ara...' | t" [(ngModel)]="searchQuery">
             @if (searchQuery) {
                 <button class="sidenav-search-clear" (click)="searchQuery = ''">
                     <i class="fa-solid fa-xmark"></i>

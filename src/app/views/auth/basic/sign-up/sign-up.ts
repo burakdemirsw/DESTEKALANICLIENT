@@ -7,12 +7,14 @@ import { UserService } from '@/app/core/services/user.service';
 import { RegisterRequest } from '@/app/core/models/auth/auth.models';
 import { describeNewPasswordError } from '@/app/utils/password-policy';
 import { SignInNavigationState, apiErrorMessage } from '@/app/utils/login-steps';
+import { t } from '@core/i18n/translate';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 // Müşteri kaydı (açık kayıt; kullanıcının şirketi açılır). Firma kaydı ayrıdır (/auth/firm-sign-up). Kayıt token vermez: kullanıcı giriş sayfasına geçer,
 // ilk girişte e-postasına gelen kodla adresini doğrular (bkz. utils/login-steps.ts).
 @Component({
     selector: 'app-sign-up',
-    imports: [RouterLink, PasswordStrengthBar, FormsModule],
+    imports: [RouterLink, PasswordStrengthBar, FormsModule, TranslatePipe],
     templateUrl: './sign-up.html',
     styleUrl: './sign-up.scss'
 })
@@ -68,7 +70,7 @@ export class SignUp {
             const state: SignInNavigationState = { registeredEmail: registerRequest.email };
             this.router.navigate(['/auth/sign-in'], { state });
         } catch (err) {
-            this.errorMessage = apiErrorMessage(err) || 'Kayıt başarısız. Lütfen bilgilerinizi kontrol edin.';
+            this.errorMessage = apiErrorMessage(err) || t('Kayıt başarısız. Lütfen bilgilerinizi kontrol edin.');
         } finally {
             this.loading = false;
         }

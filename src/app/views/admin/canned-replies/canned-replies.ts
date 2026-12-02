@@ -11,6 +11,8 @@ import { AuthStateService } from '@core/services/auth-state.service';
 import { CannedReplyResponse } from '@core/models/canned-reply/canned-reply.models';
 import { RequestStatusResponse } from '@core/models/request-status/request-status.models';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 
 interface CannedReplyForm {
     title: string;
@@ -33,7 +35,7 @@ function emptyForm(order: number): CannedReplyForm {
 // Liste ucu sayfalı değil; arama ve sayfalama tarayıcıda yapılır. Yalnız yönetici.
 @Component({
     selector: 'app-canned-replies-page',
-    imports: [CommonModule, FormsModule, RowActions, ConfirmModal],
+    imports: [CommonModule, FormsModule, RowActions, ConfirmModal, TranslatePipe],
     templateUrl: './canned-replies.html',
     styleUrl: './canned-replies.scss',
 })
@@ -92,18 +94,18 @@ export class CannedRepliesPage implements OnInit, OnDestroy {
 
     get titleError(): string {
         const length = this.form.title.trim().length;
-        if (!length) return 'Başlık zorunludur.';
-        if (length > MAX_TITLE_LENGTH) return `En çok ${MAX_TITLE_LENGTH} karakter olabilir.`;
+        if (!length) return t('Başlık zorunludur.');
+        if (length > MAX_TITLE_LENGTH) return t('En çok {max} karakter olabilir.', { max: MAX_TITLE_LENGTH });
         return '';
     }
 
     get textError(): string {
-        return this.form.text.trim() ? '' : 'Yanıt metni zorunludur.';
+        return this.form.text.trim() ? '' : t('Yanıt metni zorunludur.');
     }
 
     get orderError(): string {
         return this.form.order === null || !Number.isInteger(this.form.order) || this.form.order < 0
-            ? 'Sıra 0 ya da daha büyük bir tam sayı olmalıdır.'
+            ? t('Sıra 0 ya da daha büyük bir tam sayı olmalıdır.')
             : '';
     }
 
@@ -126,7 +128,7 @@ export class CannedRepliesPage implements OnInit, OnDestroy {
                 .sort((a, b) => a.order - b.order || (a.title ?? '').localeCompare(b.title ?? '', 'tr'));
         } catch (err) {
             this.items = [];
-            this.loadError = describeHttpError(err) || 'Hazır yanıtlar yüklenemedi.';
+            this.loadError = describeHttpError(err) || t('Hazır yanıtlar yüklenemedi.');
         } finally {
             this.loading = false;
         }
@@ -229,10 +231,10 @@ export class CannedRepliesPage implements OnInit, OnDestroy {
                 await this.service.create({ title, text, order, requestStatusId });
             }
             this.showModal = false;
-            showToast('success', wasEdit ? 'Hazır yanıt güncellendi.' : 'Hazır yanıt eklendi.');
+            showToast('success', wasEdit ? t('Hazır yanıt güncellendi.') : t('Hazır yanıt eklendi.'));
             await this.loadItems();
         } catch (err) {
-            this.modalError = describeHttpError(err) || 'Hazır yanıt kaydedilemedi.';
+            this.modalError = describeHttpError(err) || t('Hazır yanıt kaydedilemedi.');
         } finally {
             this.saving = false;
         }
@@ -253,10 +255,10 @@ export class CannedRepliesPage implements OnInit, OnDestroy {
         try {
             await this.service.delete(target.id);
             this.deleteTarget = null;
-            showToast('success', 'Hazır yanıt silindi.');
+            showToast('success', t('Hazır yanıt silindi.'));
             await this.loadItems();
         } catch (err) {
-            showToast('error', describeHttpError(err) || 'Hazır yanıt silinemedi.');
+            showToast('error', describeHttpError(err) || t('Hazır yanıt silinemedi.'));
         } finally {
             this.deleting = false;
         }

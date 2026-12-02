@@ -1,6 +1,7 @@
 import { Component, Input, OnChanges } from '@angular/core';
 import { splitLinks } from '@/app/utils/text-links';
 import { splitMentions } from '@/app/utils/request-mention.utils';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 interface LinkedTextPart {
     text: string;
@@ -19,6 +20,7 @@ const NO_HANDLES: ReadonlySet<string> = new Set<string>();
  */
 @Component({
     selector: 'app-linked-text',
+    imports: [TranslatePipe],
     templateUrl: './linked-text.html',
     styleUrl: './linked-text.scss',
 })

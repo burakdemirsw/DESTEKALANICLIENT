@@ -5,6 +5,7 @@ import {RouterLink} from '@angular/router';
 import {NgIcon} from '@ng-icons/core';
 import {UserService} from '@/app/core/services/user.service';
 import {AuthStateService} from '@/app/core/services/auth-state.service';
+import {TranslatePipe} from '@core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-user-profile-topbar',
@@ -13,7 +14,8 @@ import {AuthStateService} from '@/app/core/services/auth-state.service';
     NgbDropdownMenu,
     NgbDropdownToggle,
     RouterLink,
-    NgIcon
+    NgIcon,
+    TranslatePipe
   ],
   templateUrl: './user-profile.html'
 })

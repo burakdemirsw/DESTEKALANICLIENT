@@ -7,6 +7,8 @@ import {
 } from '@core/models/claude-session/claude-session.models';
 import { CLAUDE_EFFORT_OPTIONS } from '@/app/utils/claude-session';
 import { describeHttpError } from '@/app/utils/feedback';
+import { t } from '@core/i18n/translate';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 // "Claude'a Gönder" penceresi: proje, model ve çaba seçilir, Claude'a gidecek metin gözden geçirilir. Talep
 // detayından açılınca metin talepten dolu gelir ([userRequestId], [text]) ve proje uygulamanın eşleştirmesidir
@@ -14,7 +16,7 @@ import { describeHttpError } from '@/app/utils/feedback';
 // Oturum Plan modunda (yalnız okur) başlar. Köprü çevrimdışıysa gönderilemez.
 @Component({
     selector: 'app-claude-send-modal',
-    imports: [FormsModule],
+    imports: [FormsModule, TranslatePipe],
     templateUrl: './claude-send-modal.html',
 })
 export class ClaudeSendModal implements OnInit {
@@ -61,7 +63,7 @@ export class ClaudeSendModal implements OnInit {
             if (this.fixedProjectKey) this.projectKey = this.fixedProjectKey;
             else if (this.projects.length === 1) this.projectKey = this.projects[0].id;
         } catch (err) {
-            this.error = describeHttpError(err) || 'Claude bilgisayarının durumu okunamadı.';
+            this.error = describeHttpError(err) || t('Claude bilgisayarının durumu okunamadı.');
         } finally {
             this.loading = false;
         }
@@ -82,7 +84,7 @@ export class ClaudeSendModal implements OnInit {
             });
             if (response.data) this.created.emit(response.data);
         } catch (err) {
-            this.error = describeHttpError(err) || 'Oturum açılamadı.';
+            this.error = describeHttpError(err) || t('Oturum açılamadı.');
         } finally {
             this.saving = false;
         }

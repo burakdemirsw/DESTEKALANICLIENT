@@ -10,10 +10,12 @@ import { RequestApplicationResponse } from '@/app/core/models/request-applicatio
 import { RowActions } from '@app/components/row-actions/row-actions';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
 import { ConfirmModal } from '@app/components/confirm-modal';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 
 @Component({
     selector: 'app-request-categories-page',
-    imports: [CommonModule, FormsModule, PageTitle, RowActions, ConfirmModal],
+    imports: [CommonModule, FormsModule, PageTitle, RowActions, ConfirmModal, TranslatePipe],
     templateUrl: './request-categories.html',
 })
 export class RequestCategoriesPage implements OnInit {
@@ -68,7 +70,7 @@ export class RequestCategoriesPage implements OnInit {
 
     // Listede uygulama adı: API'den gelmezse yüklenen uygulamalardan bulunur
     getApplicationName(category: RequestCategoryResponse): string {
-        if (!category.applicationId) return 'Tüm uygulamalar';
+        if (!category.applicationId) return t('Tüm uygulamalar');
         return category.applicationName
             || this.applications.find(application => application.id === category.applicationId)?.applicationName
             || '-';
@@ -162,7 +164,7 @@ export class RequestCategoriesPage implements OnInit {
                 await this.loadCategories();
                 return;
             }
-            showToast('error', describeHttpError(err) || 'Kaydedilemedi.');
+            showToast('error', describeHttpError(err) || t('Kaydedilemedi.'));
         }
     }
 
@@ -186,11 +188,11 @@ export class RequestCategoriesPage implements OnInit {
         try {
             await this.categoryService.delete(category.id);
             this.pendingDelete = null;
-            showToast('success', 'Kategori silindi.');
+            showToast('success', t('Kategori silindi.'));
             await this.loadCategories();
         } catch (err) {
             console.error('Delete error:', err);
-            showToast('error', describeHttpError(err) || 'Kategori silinemedi.');
+            showToast('error', describeHttpError(err) || t('Kategori silinemedi.'));
         } finally {
             this.deleting = false;
         }

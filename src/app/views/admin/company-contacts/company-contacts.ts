@@ -15,6 +15,8 @@ import { ContactTypeResponse } from '@core/models/contact-type/contact-type.mode
 import { Company } from '@core/models/customer/company.models';
 import { PagedResult } from '@core/models/pagination.model';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 
 const SEARCH_DEBOUNCE_MS = 400;
 
@@ -22,7 +24,7 @@ const SEARCH_DEBOUNCE_MS = 400;
 // silinir. Aynı bilgiler talep detayındaki İletişim Bilgileri panelinden de girilir. Yalnız yönetici.
 @Component({
     selector: 'app-company-contacts-page',
-    imports: [CommonModule, FormsModule, RouterModule, RowActions, ConfirmModal, CompanyContactModal],
+    imports: [CommonModule, FormsModule, RouterModule, RowActions, ConfirmModal, CompanyContactModal, TranslatePipe],
     templateUrl: './company-contacts.html',
     styleUrl: './company-contacts.scss',
 })
@@ -125,7 +127,7 @@ export class CompanyContactsPage implements OnInit, OnDestroy {
             this.totalCount = 0;
             this.totalPages = 1;
             this.totalPagesArray = [];
-            this.loadError = describeHttpError(err) || 'İletişim bilgileri yüklenemedi.';
+            this.loadError = describeHttpError(err) || t('İletişim bilgileri yüklenemedi.');
         } finally {
             this.loading = false;
         }
@@ -195,10 +197,10 @@ export class CompanyContactsPage implements OnInit, OnDestroy {
         try {
             await this.service.delete(target.id);
             this.deleteTarget = null;
-            showToast('success', 'İletişim bilgisi silindi.');
+            showToast('success', t('İletişim bilgisi silindi.'));
             await this.applyFilterAndPaging();
         } catch (err) {
-            showToast('error', describeHttpError(err) || 'İletişim bilgisi silinemedi.');
+            showToast('error', describeHttpError(err) || t('İletişim bilgisi silinemedi.'));
         } finally {
             this.deleting = false;
         }

@@ -12,6 +12,8 @@ import {
     ReportSummary,
 } from '@app/components/report-parts/report-parts';
 import { RowActions } from '@app/components/row-actions/row-actions';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 import { ReportTable } from '@/app/utils/report-table';
 import { downloadCsv } from '@/app/utils/csv-export';
 import {
@@ -61,6 +63,7 @@ const TREND_TOP_COMPANIES = 10;
         ReportMatrix,
         ReportDeltaLabel,
         RowActions,
+        TranslatePipe,
     ],
     templateUrl: './company-report.html',
 })
@@ -90,7 +93,7 @@ export class CompanyReportPage extends RequestReportPage {
         const groups = this.groupWithPrevious(
             item => item.companyId || item.companyDescription,
             item => item.companyDescription,
-            'Şirketi belirtilmemiş',
+            t('Şirketi belirtilmemiş'),
         );
         this.table.setRows(
             groups.map(group => ({
@@ -127,10 +130,10 @@ export class CompanyReportPage extends RequestReportPage {
         });
         this.trendValues = top.map(group => openedPerBucket(group.items, axis));
         if (rest.length) {
-            this.trendRows.push({ key: '__diger', label: `Diğer ${rest.length} şirket`, muted: true });
+            this.trendRows.push({ key: '__diger', label: t('Diğer {count} şirket', { count: rest.length }), muted: true });
             this.trendValues.push(openedPerBucket(rest.flatMap(group => group.items), axis));
         }
-        this.trendNote = `${TREND_GRANULARITY_LABELS[axis.granularity]} · en çok talep açan ${top.length} şirket`;
+        this.trendNote = `${t(TREND_GRANULARITY_LABELS[axis.granularity])} · ${t('en çok talep açan {count} şirket', { count: top.length })}`;
     }
 
     exportCsv(): void {
@@ -138,7 +141,7 @@ export class CompanyReportPage extends RequestReportPage {
         if (!rows.length) return;
         downloadCsv(
             this.exportFileName('sirket-raporu'),
-            ['Şirket', ...METRICS_CSV_HEADERS, ...this.changeCsvHeaders, 'En Çok Talep Açılan Uygulama'],
+            [t('Şirket'), ...METRICS_CSV_HEADERS.map(header => t(header)), ...this.changeCsvHeaders, t('En Çok Talep Açılan Uygulama')],
             rows.map(row => [
                 row.label,
                 ...metricsCsvCells(row.metrics, row.share),

@@ -1,0 +1,172 @@
+@let error = formError;
+<div class="modal fade show d-block spm-backdrop" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="spmTitle">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-break" id="spmTitle">{{ 'Planı Düzenle: {name}' | t: { name: plan.name } }}</h5>
+                <button type="button" class="btn-close" [attr.aria-label]="'Kapat' | t" [disabled]="saving" (click)="close()"></button>
+            </div>
+            <div class="modal-body">
+                <form id="sitePlanForm" (ngSubmit)="save()">
+                    <!-- Ad, kısa açıklama ve özellikler: Türkçe / İngilizce yan yana (telefonda alt alta) -->
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <section class="spm-section h-100">
+                                <h6 class="spm-section-title">{{ 'Türkçe' | t }}</h6>
+                                <div class="mb-3">
+                                    <label class="form-label" for="spmName">{{ 'Plan adı' | t }}</label>
+                                    <input id="spmName" type="text" class="form-control" name="name" autocomplete="off"
+                                           [maxlength]="limits.planNameMax" [(ngModel)]="form.name">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label" for="spmTagline">{{ 'Kısa açıklama' | t }}</label>
+                                    <textarea id="spmTagline" class="form-control" rows="2" name="tagline"
+                                              [maxlength]="limits.planTaglineMax" [(ngModel)]="form.tagline"></textarea>
+                                </div>
+                                <div>
+                                    <label class="form-label" for="spmFeatures">{{ 'Özellikler' | t }}</label>
+                                    <textarea id="spmFeatures" class="form-control" rows="6" name="featuresText"
+                                              [(ngModel)]="form.featuresText"></textarea>
+                                    <div class="form-text">
+                                        {{ 'Her satıra bir özellik yazın ({count} / {max} madde).' | t: { count: featureCount(form.featuresText), max: limits.planFeatureCountMax } }}
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <section class="spm-section h-100">
+                                <h6 class="spm-section-title">{{ 'İngilizce' | t }}</h6>
+                                <div class="mb-3">
+                                    <label class="form-label" for="spmNameEn">{{ 'Plan adı' | t }}</label>
+                                    <input id="spmNameEn" type="text" class="form-control" name="nameEn" autocomplete="off" lang="en"
+                                           [maxlength]="limits.planNameMax" [placeholder]="form.name" [(ngModel)]="form.nameEn">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label" for="spmTaglineEn">{{ 'Kısa açıklama' | t }}</label>
+                                    <textarea id="spmTaglineEn" class="form-control" rows="2" name="taglineEn" lang="en"
+                                              [maxlength]="limits.planTaglineMax" [(ngModel)]="form.taglineEn"></textarea>
+                                </div>
+                                <div>
+                                    <label class="form-label" for="spmFeaturesEn">{{ 'Özellikler' | t }}</label>
+                                    <textarea id="spmFeaturesEn" class="form-control" rows="6" name="featuresEnText" lang="en"
+                                              [(ngModel)]="form.featuresEnText"></textarea>
+                                    <div class="form-text">
+                                        {{ 'Her satıra bir özellik yazın ({count} / {max} madde).' | t: { count: featureCount(form.featuresEnText), max: limits.planFeatureCountMax } }}
+                                    </div>
+                                </div>
+                                <div class="form-text mt-2">{{ 'Boş bırakılan İngilizce alan sitede Türkçesiyle gösterilir.' | t }}</div>
+                            </section>
+                        </div>
+                    </div>
+
+                    <!-- Fiyat -->
+                    <section class="spm-section mt-3">
+                        <h6 class="spm-section-title">{{ 'Fiyat (TL, KDV hariç)' | t }}</h6>
+                        <div class="form-check form-switch spm-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="spmFree" name="isFree"
+                                   [(ngModel)]="form.isFree" (ngModelChange)="onFreeChange($event)">
+                            <label class="form-check-label" for="spmFree">{{ 'Ücretsiz plan' | t }}</label>
+                        </div>
+                        <div class="row g-3 mt-0">
+                            <div class="col-12 col-sm-6">
+                                <label class="form-label" for="spmMonthly">{{ 'Aylık fiyat' | t }}</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">₺</span>
+                                    <input id="spmMonthly" type="number" class="form-control" name="monthlyPrice" inputmode="decimal"
+                                           min="0" [max]="limits.priceMax" step="0.01" [disabled]="form.isFree"
+                                           [placeholder]="'Açıklanmadı' | t" [(ngModel)]="form.monthlyPrice">
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <label class="form-label" for="spmYearly">{{ 'Yıllık ödemede aylık fiyat' | t }}</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">₺</span>
+                                    <input id="spmYearly" type="number" class="form-control" name="yearlyMonthlyPrice" inputmode="decimal"
+                                           min="0" [max]="limits.priceMax" step="0.01" [disabled]="form.isFree"
+                                           [placeholder]="'Açıklanmadı' | t" [(ngModel)]="form.yearlyMonthlyPrice">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-text">
+                            @if (form.isFree) {
+                                {{ 'Ücretsiz planda fiyat girilmez; sitede "Ücretsiz" yazar.' | t }}
+                            } @else {
+                                {{ 'Boş bırakılan fiyat açıklanmamış sayılır.' | t }}
+                            }
+                        </div>
+                    </section>
+
+                    <!-- Sınırlar -->
+                    <section class="spm-section mt-3">
+                        <h6 class="spm-section-title">{{ 'Sınırlar' | t }}</h6>
+                        <div class="row g-3">
+                            @for (field of limitFields; track field.key) {
+                                <div class="col-12 col-md-4">
+                                    <label class="form-label" [for]="'spmLimitMode-' + field.key">{{ field.label }}</label>
+                                    <select class="form-select" [id]="'spmLimitMode-' + field.key" [name]="'limitMode-' + field.key"
+                                            [(ngModel)]="form.limits[field.key].mode" (ngModelChange)="onLimitModeChange(field.key)">
+                                        <option value="none">{{ 'Açıklanmadı' | t }}</option>
+                                        <option value="unlimited">{{ 'Sınırsız' | t }}</option>
+                                        <option value="number">{{ 'Sayı' | t }}</option>
+                                    </select>
+                                    @if (form.limits[field.key].mode === 'number') {
+                                        <input type="number" class="form-control mt-2" inputmode="numeric" min="1" step="1"
+                                               [max]="limits.planLimitMax" [name]="'limitValue-' + field.key"
+                                               [attr.aria-label]="field.label" [(ngModel)]="form.limits[field.key].value">
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </section>
+
+                    <!-- Sitede -->
+                    <section class="spm-section mt-3">
+                        <h6 class="spm-section-title">{{ 'Sitede' | t }}</h6>
+                        <div class="form-check form-switch spm-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="spmPublic" name="isPublic"
+                                   [disabled]="notForSale" [(ngModel)]="form.isPublic">
+                            <label class="form-check-label" for="spmPublic">{{ 'Sitede göster' | t }}</label>
+                        </div>
+                        @if (notForSale) {
+                            <div class="form-text mt-0 mb-2">{{ 'Bu plan satılmaz (yalnız ürün sahibinin firması içindir); sitede gösterilemez.' | t }}</div>
+                        }
+                        <div class="form-check form-switch spm-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="spmFeatured" name="isFeatured"
+                                   [(ngModel)]="form.isFeatured">
+                            <label class="form-check-label" for="spmFeatured">{{ 'Önerilen plan olarak işaretle' | t }}</label>
+                        </div>
+                        @if (form.isFeatured && otherFeaturedName) {
+                            <div class="form-text mt-0 mb-2">
+                                {{ 'Şu an {name} önerilen olarak işaretli; sitede en çok bir plan önerilen olabilir.' | t: { name: otherFeaturedName } }}
+                            </div>
+                        }
+                        <div class="row g-3 mt-0">
+                            <div class="col-6 col-md-3">
+                                <label class="form-label" for="spmOrder">{{ 'Sıra' | t }}</label>
+                                <input id="spmOrder" type="number" class="form-control" name="orderIndex" inputmode="numeric"
+                                       min="0" step="1" [(ngModel)]="form.orderIndex">
+                            </div>
+                        </div>
+                        <div class="form-text">{{ 'Sırası küçük olan plan sitede önce gösterilir.' | t }}</div>
+                    </section>
+
+                    @if (error) {
+                        <div class="text-danger small mt-3" role="alert">
+                            <i class="fa-solid fa-circle-exclamation me-1"></i>{{ error }}
+                        </div>
+                    }
+                </form>
+            </div>
+            <div class="modal-footer flex-wrap">
+                <button type="button" class="btn btn-light" [disabled]="saving" (click)="close()">{{ 'Vazgeç' | t }}</button>
+                <button type="submit" form="sitePlanForm" class="btn btn-primary" [disabled]="saving || !!error">
+                    @if (saving) {
+                        <span class="spinner-border spinner-border-sm me-1" role="status"></span>{{ 'Kaydediliyor...' | t }}
+                    } @else {
+                        {{ 'Kaydet' | t }}
+                    }
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

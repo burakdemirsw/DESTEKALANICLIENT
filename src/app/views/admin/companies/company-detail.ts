@@ -23,7 +23,11 @@ import { PAGE_SIZE_OPTIONS, DEFAULT_PAGE_SIZE } from '@/app/constants';
 import { RowActions } from '@app/components/row-actions/row-actions';
 import { UserPasswordResetModal } from '@app/components/user-password-reset-modal/user-password-reset-modal';
 import { PasswordStrengthBar } from '@app/components/password-strength-bar';
+import { CompanyInvitations } from '@app/components/company-invitations/company-invitations';
 import { describeNewPasswordError } from '@/app/utils/password-policy';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
+import { appLocale } from '@core/i18n/language';
 
 interface AddressOption {
     id: string;
@@ -43,7 +47,7 @@ interface UserFormModel {
 
 @Component({
     selector: 'app-company-detail-page',
-    imports: [CommonModule, RouterModule, FormsModule, RowActions, UserPasswordResetModal, PasswordStrengthBar],
+    imports: [CommonModule, RouterModule, FormsModule, RowActions, UserPasswordResetModal, PasswordStrengthBar, CompanyInvitations, TranslatePipe],
     templateUrl: './company-detail.html',
     styleUrls: ['./company-detail.scss'],
 })
@@ -134,7 +138,8 @@ export class CompanyDetailPage implements OnInit, OnDestroy {
         isTwoFactorAuthEnabled: false,
     };
 
-    private companyId = '';
+    // Davetler paneli de kullanır (şablondan okunur)
+    companyId = '';
     // Adresteki şirket (yalnız /admin/companies/:id); boşsa sayfa kendi şirketini gösterir
     private managedCompanyId = '';
     private routeSub: Subscription | null = null;
@@ -164,7 +169,7 @@ export class CompanyDetailPage implements OnInit, OnDestroy {
                 this.loadUsers();
                 this.loadSettings();
             } else {
-                this.errorMessage = 'Şirket bilgisi bulunamadı.';
+                this.errorMessage = t('Şirket bilgisi bulunamadı.');
             }
         });
     }
@@ -203,11 +208,11 @@ export class CompanyDetailPage implements OnInit, OnDestroy {
             const raw = response?.data ?? response;
             this.company = (raw as Company) ?? null;
             if (!this.company?.id) {
-                this.errorMessage = 'Şirket bilgisi alınamadı.';
+                this.errorMessage = t('Şirket bilgisi alınamadı.');
             }
         } catch (err) {
             console.error('Company detail load error:', err);
-            this.errorMessage = 'Şirket bilgileri yüklenirken bir hata oluştu.';
+            this.errorMessage = t('Şirket bilgileri yüklenirken bir hata oluştu.');
         } finally {
             this.loading = false;
         }
@@ -281,12 +286,12 @@ export class CompanyDetailPage implements OnInit, OnDestroy {
                 isBlocked: this.editForm.isBlocked,
             };
             await this.companiesService.update(this.company.id, body);
-            this.successMessage = 'Şirket bilgileri başarıyla güncellendi.';
+            this.successMessage = t('Şirket bilgileri başarıyla güncellendi.');
             this.editMode = false;
             await this.loadCompany(this.company.id);
         } catch (err) {
             console.error('Company update error:', err);
-            this.errorMessage = 'Şirket güncellenirken bir hata oluştu.';
+            this.errorMessage = t('Şirket güncellenirken bir hata oluştu.');
         } finally {
             this.saving = false;
         }
@@ -408,7 +413,7 @@ export class CompanyDetailPage implements OnInit, OnDestroy {
     }
 
     get statusText(): string {
-        return this.company?.isBlocked ? 'Pasif' : 'Aktif';
+        return this.company?.isBlocked ? t('Pasif') : t('Aktif');
     }
 
     get statusClass(): string {
@@ -439,7 +444,7 @@ export class CompanyDetailPage implements OnInit, OnDestroy {
     formatDate(date?: string): string {
         if (!date) return '-';
         try {
-            return new Date(date).toLocaleDateString('tr-TR', {
+            return new Date(date).toLocaleDateString(appLocale(), {
                 day: '2-digit',
                 month: '2-digit',
                 year: 'numeric',
@@ -579,12 +584,12 @@ export class CompanyDetailPage implements OnInit, OnDestroy {
 
     async saveUser(): Promise<void> {
         if (!this.userForm.name.trim() || !this.userForm.lastName.trim()) {
-            this.errorMessage = 'Ad ve soyad zorunludur.';
+            this.errorMessage = t('Ad ve soyad zorunludur.');
             return;
         }
 
         if (this.userModalMode === 'create' && (!this.userForm.email.trim() || !this.userForm.password.trim())) {
-            this.errorMessage = 'E-posta ve şifre zorunludur.';
+            this.errorMessage = t('E-posta ve şifre zorunludur.');
             return;
         }
 
@@ -609,7 +614,7 @@ export class CompanyDetailPage implements OnInit, OnDestroy {
                 // Yönetici başka şirketi yönetiyorsa kullanıcı o şirkete eklenir; yoksa kendi şirketine
                 const created = await this.usersService.create(req, this.managedCompanyId || undefined);
                 await this.saveUserLabels(created?.data?.id, []);
-                this.successMessage = 'Kullanıcı başarıyla oluşturuldu.';
+                this.successMessage = t('Kullanıcı başarıyla oluşturuldu.');
             } else {
                 if (!this.selectedUser) return;
                 const req: UpdateUserRequest = {
@@ -620,13 +625,13 @@ export class CompanyDetailPage implements OnInit, OnDestroy {
                 };
                 await this.usersService.update(this.selectedUser.id, req);
                 await this.saveUserLabels(this.selectedUser.id, (this.selectedUser.labels ?? []).map(label => label.id));
-                this.successMessage = 'Kullanıcı başarıyla güncellendi.';
+                this.successMessage = t('Kullanıcı başarıyla güncellendi.');
             }
             this.showUserModal = false;
             await this.loadUsers();
         } catch (err) {
             console.error('Save user error:', err);
-            this.errorMessage = 'Kullanıcı işlemi sırasında bir hata oluştu.';
+            this.errorMessage = t('Kullanıcı işlemi sırasında bir hata oluştu.');
         } finally {
             this.usersSaving = false;
         }
@@ -642,7 +647,7 @@ export class CompanyDetailPage implements OnInit, OnDestroy {
         try {
             await this.userLabelsService.setUserLabels(userId, { labelIds: wanted });
         } catch {
-            this.errorMessage = 'Kullanıcı kaydedildi ama etiketleri kaydedilemedi.';
+            this.errorMessage = t('Kullanıcı kaydedildi ama etiketleri kaydedilemedi.');
         }
     }
 
@@ -658,7 +663,7 @@ export class CompanyDetailPage implements OnInit, OnDestroy {
 
     async loadSettings(): Promise<void> {
         if (!this.companyId) {
-            this.settingsErrorMessage = 'Şirket bilgisi bulunamadı.';
+            this.settingsErrorMessage = t('Şirket bilgisi bulunamadı.');
             return;
         }
 
@@ -692,19 +697,19 @@ export class CompanyDetailPage implements OnInit, OnDestroy {
                     isTwoFactorAuthEnabled: this.settingsForm.isTwoFactorAuthEnabled,
                 };
                 await this.companySettingsService.update(this.setting.id, req);
-                this.settingsSuccessMessage = 'Ayarlar başarıyla güncellendi.';
+                this.settingsSuccessMessage = t('Ayarlar başarıyla güncellendi.');
             } else {
                 const req: CreateCompanySettingRequest = {
                     companyId: this.companyId,
                     isTwoFactorAuthEnabled: this.settingsForm.isTwoFactorAuthEnabled,
                 };
                 await this.companySettingsService.create(req);
-                this.settingsSuccessMessage = 'Ayarlar başarıyla oluşturuldu.';
+                this.settingsSuccessMessage = t('Ayarlar başarıyla oluşturuldu.');
             }
             await this.loadSettings();
         } catch (err: any) {
             console.error('CompanySettings save error:', err);
-            this.settingsErrorMessage = 'Ayarlar kaydedilirken hata oluştu.';
+            this.settingsErrorMessage = t('Ayarlar kaydedilirken hata oluştu.');
         } finally {
             this.settingsSaving = false;
         }

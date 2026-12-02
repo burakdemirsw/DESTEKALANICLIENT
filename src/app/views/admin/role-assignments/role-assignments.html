@@ -2,27 +2,27 @@
     <div class="col-12">
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <h4 class="card-title mb-0">Kullanıcı - Rol Atamaları</h4>
+                <h4 class="card-title mb-0">{{ 'Kullanıcı - Rol Atamaları' | t }}</h4>
                 <div class="w-25">
-                    <input type="text" class="form-control" placeholder="Ad, e-posta ya da şirket ara..." [(ngModel)]="filterText" (ngModelChange)="onFilterChange()">
+                    <input type="text" class="form-control" [placeholder]="'Ad, e-posta ya da şirket ara...' | t" [(ngModel)]="filterText" (ngModelChange)="onFilterChange()">
                 </div>
             </div>
             <div class="card-body">
                 @if (loading) {
                     <div class="text-center py-4">
                         <div class="spinner-border text-primary" role="status"></div>
-                        <p class="mt-2 text-muted">Yükleniyor...</p>
+                        <p class="mt-2 text-muted">{{ 'Yükleniyor...' | t }}</p>
                     </div>
                 } @else {
                     <div class="table-responsive">
                         <table class="table table-centered table-hover mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th class="actions-col">İşlemler</th>
-                                    <th>Ad Soyad</th>
-                                    <th>E-posta</th>
-                                    <th>Şirket</th>
-                                    <th>Atanmış Roller</th>
+                                    <th class="actions-col">{{ 'İşlemler' | t }}</th>
+                                    <th>{{ 'Ad Soyad' | t }}</th>
+                                    <th>{{ 'E-posta' | t }}</th>
+                                    <th>{{ 'Şirket' | t }}</th>
+                                    <th>{{ 'Atanmış Roller' | t }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -31,7 +31,7 @@
                                         <td class="actions-col">
                                             <app-row-actions>
                                                 <button type="button" class="dropdown-item" (click)="openAssignModal(user)">
-                                                    <i class="fa-solid fa-user-shield me-2 text-muted"></i>Rolleri Yönet
+                                                    <i class="fa-solid fa-user-shield me-2 text-muted"></i>{{ 'Rolleri Yönet' | t }}
                                                 </button>
                                             </app-row-actions>
                                         </td>
@@ -42,23 +42,23 @@
                                             @for (ru of getUserRoles(user.id); track $index) {
                                                 <span class="badge bg-primary-subtle text-primary me-1">{{ getRoleName(ru.roleId) }}</span>
                                             } @empty {
-                                                <span class="text-muted fst-italic">Rol atanmamış</span>
+                                                <span class="text-muted fst-italic">{{ 'Rol atanmamış' | t }}</span>
                                             }
                                         </td>
                                     </tr>
                                 } @empty {
-                                    <tr><td colspan="5" class="text-center text-muted">Kullanıcı bulunamadı.</td></tr>
+                                    <tr><td colspan="5" class="text-center text-muted">{{ 'Kullanıcı bulunamadı.' | t }}</td></tr>
                                 }
                             </tbody>
                         </table>
                     </div>
                     
                     <div class="d-flex justify-content-between align-items-center mt-3">
-                        <span class="text-muted">Toplam {{ filteredItems.length }} kullanıcı listeleniyor. (Sayfa {{ currentPage }} / {{ totalPages }})</span>
+                        <span class="text-muted">{{ 'Toplam {count} kullanıcı listeleniyor. (Sayfa {page} / {pages})' | t: { count: filteredItems.length, page: currentPage, pages: totalPages } }}</span>
                         <nav>
                             <ul class="pagination pagination-rounded mb-0">
                                 <li class="page-item" [class.disabled]="currentPage === 1">
-                                    <button class="page-link" (click)="setPage(currentPage - 1)">Önceki</button>
+                                    <button class="page-link" (click)="setPage(currentPage - 1)">{{ 'Önceki' | t }}</button>
                                 </li>
                                 @for (p of totalPagesArray; track $index) {
                                     <li class="page-item" [class.active]="p === currentPage">
@@ -66,7 +66,7 @@
                                     </li>
                                 }
                                 <li class="page-item" [class.disabled]="currentPage === totalPages">
-                                    <button class="page-link" (click)="setPage(currentPage + 1)">Sonraki</button>
+                                    <button class="page-link" (click)="setPage(currentPage + 1)">{{ 'Sonraki' | t }}</button>
                                 </li>
                             </ul>
                         </nav>
@@ -83,21 +83,21 @@
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">{{ selectedUser.name }} {{ selectedUser.lastName }} — Rol Yönetimi</h5>
-                    <button type="button" class="btn-close" (click)="closeModal()"></button>
+                    <h5 class="modal-title">{{ selectedUser.name }} {{ selectedUser.lastName }} — {{ 'Rol Yönetimi' | t }}</h5>
+                    <button type="button" class="btn-close" [attr.aria-label]="'Kapat' | t" (click)="closeModal()"></button>
                 </div>
                 <div class="modal-body">
                     <!-- Mevcut Roller -->
-                    <h6 class="mb-3">Atanmış Roller</h6>
+                    <h6 class="mb-3">{{ 'Atanmış Roller' | t }}</h6>
                     @if (selectedUserRoles.length === 0) {
-                        <p class="text-muted fst-italic">Bu kullanıcıya henüz rol atanmamış.</p>
+                        <p class="text-muted fst-italic">{{ 'Bu kullanıcıya henüz rol atanmamış.' | t }}</p>
                     } @else {
                         <div class="table-responsive mb-4">
                             <table class="table table-sm table-bordered mb-0">
                                 <thead class="table-light">
                                     <tr>
-                                        <th class="actions-col">İşlemler</th>
-                                        <th>Rol</th>
+                                        <th class="actions-col">{{ 'İşlemler' | t }}</th>
+                                        <th>{{ 'Rol' | t }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -106,7 +106,7 @@
                                             <td class="actions-col">
                                                 <app-row-actions>
                                                     <button type="button" class="dropdown-item text-danger" (click)="removeRole(ru)">
-                                                        <i class="fa-solid fa-xmark me-2"></i>Kaldır
+                                                        <i class="fa-solid fa-xmark me-2"></i>{{ 'Kaldır' | t }}
                                                     </button>
                                                 </app-row-actions>
                                             </td>
@@ -121,14 +121,14 @@
                     }
 
                     <!-- Yeni Rol Ata -->
-                    <h6 class="mb-3">Yeni Rol Ata</h6>
+                    <h6 class="mb-3">{{ 'Yeni Rol Ata' | t }}</h6>
                     @if (getAvailableRoles(selectedUser.id).length === 0) {
-                        <p class="text-muted fst-italic">Tüm roller zaten atanmış.</p>
+                        <p class="text-muted fst-italic">{{ 'Tüm roller zaten atanmış.' | t }}</p>
                     } @else {
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="text-muted small">{{ selectedRoleIds.length }} / {{ getAvailableRoles(selectedUser.id).length }} seçili</span>
+                            <span class="text-muted small">{{ '{selected} / {total} seçili' | t: { selected: selectedRoleIds.length, total: getAvailableRoles(selectedUser.id).length } }}</span>
                             <button class="btn btn-outline-secondary btn-sm" (click)="selectAllRoles()">
-                                {{ selectedRoleIds.length === getAvailableRoles(selectedUser.id).length ? 'Tümünü Kaldır' : 'Tümünü Seç' }}
+                                {{ selectedRoleIds.length === getAvailableRoles(selectedUser.id).length ? ('Tümünü Kaldır' | t) : ('Tümünü Seç' | t) }}
                             </button>
                         </div>
                         <div class="list-group mb-3" style="max-height: 250px; overflow-y: auto">
@@ -147,12 +147,12 @@
                             @if (assigning) {
                                 <span class="spinner-border spinner-border-sm me-1" role="status"></span>
                             }
-                            {{ selectedRoleIds.length }} Rol Ata
+                            {{ '{count} Rol Ata' | t: { count: selectedRoleIds.length } }}
                         </button>
                     }
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-light" (click)="closeModal()">Kapat</button>
+                    <button type="button" class="btn btn-light" (click)="closeModal()">{{ 'Kapat' | t }}</button>
                 </div>
             </div>
         </div>
@@ -161,9 +161,9 @@
 
 @if (pendingRemoval) {
     <app-confirm-modal
-        title="Rolü Kaldır"
+        [title]="'Rolü Kaldır' | t"
         [message]="removalMessage"
-        confirmText="Rolü Kaldır"
+        [confirmText]="'Rolü Kaldır' | t"
         [danger]="true"
         [busy]="removing"
         (confirmed)="confirmRemoval()"

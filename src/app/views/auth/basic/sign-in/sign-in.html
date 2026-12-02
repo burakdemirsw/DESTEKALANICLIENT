@@ -7,7 +7,7 @@
                     <i class="fa-solid fa-headset"></i>
                 </div>
                 <h1 class="brand-title">Destek Alanı</h1>
-                <p class="brand-subtitle">Destek taleplerinizi tek yerden açın, takip edin ve hızla çözüme ulaştırın.</p>
+                <p class="brand-subtitle">{{ 'Destek taleplerinizi tek yerden açın, takip edin ve hızla çözüme ulaştırın.' | t }}</p>
             </div>
 
             <div class="features-list">
@@ -16,8 +16,8 @@
                         <i class="fa-solid fa-bolt"></i>
                     </div>
                     <div>
-                        <strong>Hızlı & Güvenilir</strong>
-                        <span>Talebiniz anında destek ekibine ulaşır</span>
+                        <strong>{{ 'Hızlı & Güvenilir' | t }}</strong>
+                        <span>{{ 'Talebiniz anında destek ekibine ulaşır' | t }}</span>
                     </div>
                 </div>
                 <div class="feature-item">
@@ -25,8 +25,8 @@
                         <i class="fa-solid fa-list-check"></i>
                     </div>
                     <div>
-                        <strong>Talep Takibi</strong>
-                        <span>Taleplerinizin durumunu anlık izleyin</span>
+                        <strong>{{ 'Talep Takibi' | t }}</strong>
+                        <span>{{ 'Taleplerinizin durumunu anlık izleyin' | t }}</span>
                     </div>
                 </div>
                 <div class="feature-item">
@@ -34,8 +34,8 @@
                         <i class="fa-solid fa-shield-halved"></i>
                     </div>
                     <div>
-                        <strong>Güvenli Altyapı</strong>
-                        <span>Uçtan uca şifreleme</span>
+                        <strong>{{ 'Güvenli Altyapı' | t }}</strong>
+                        <span>{{ 'Uçtan uca şifreleme' | t }}</span>
                     </div>
                 </div>
             </div>
@@ -56,16 +56,16 @@
                 <div class="login-header">
                     @switch (step) {
                         @case ('mail-code') {
-                            <h2>E-posta Doğrulama</h2>
-                            <p>Giriş yapabilmek için e-posta adresinizi doğrulayın</p>
+                            <h2>{{ 'E-posta Doğrulama' | t }}</h2>
+                            <p>{{ 'Giriş yapabilmek için e-posta adresinizi doğrulayın' | t }}</p>
                         }
                         @case ('new-password') {
-                            <h2>Yeni Şifre Belirleyin</h2>
-                            <p>Güvenliğiniz için şifrenizi güçlendirin</p>
+                            <h2>{{ 'Yeni Şifre Belirleyin' | t }}</h2>
+                            <p>{{ 'Güvenliğiniz için şifrenizi güçlendirin' | t }}</p>
                         }
                         @default {
-                            <h2>Hoş Geldiniz</h2>
-                            <p>Hesabınıza giriş yaparak devam edin</p>
+                            <h2>{{ 'Hoş Geldiniz' | t }}</h2>
+                            <p>{{ 'Hesabınıza giriş yaparak devam edin' | t }}</p>
                         }
                     }
                 </div>
@@ -88,14 +88,14 @@
                     @switch (step) {
                         @case ('mail-code') {
                             <p class="step-note">
-                                <strong class="text-break">{{ email }}</strong> adresine gönderilen 6 haneli kodu girin.
-                                Kod 10 dakika geçerlidir.
+                                <strong class="text-break">{{ email }}</strong> {{ 'adresine gönderilen 6 haneli kodu girin.' | t }}
+                                {{ 'Kod 10 dakika geçerlidir.' | t }}
                             </p>
 
                             <div class="form-floating-group">
                                 <label for="loginMailCode">
                                     <i class="fa-solid fa-key"></i>
-                                    Doğrulama Kodu
+                                    {{ 'Doğrulama Kodu' | t }}
                                 </label>
                                 <div class="input-wrapper">
                                     <input type="text" id="loginMailCode" class="code-input" inputmode="numeric"
@@ -110,22 +110,22 @@
                             <button type="submit" class="login-btn" [disabled]="loading">
                                 @if (loading) {
                                     <span class="spinner"></span>
-                                    <span>Doğrulanıyor...</span>
+                                    <span>{{ 'Doğrulanıyor...' | t }}</span>
                                 } @else {
-                                    <span>Doğrula ve Giriş Yap</span>
+                                    <span>{{ 'Doğrula ve Giriş Yap' | t }}</span>
                                     <i class="fa-solid fa-arrow-right"></i>
                                 }
                             </button>
 
                             <div class="reset-actions">
                                 <button type="button" class="link-btn" [disabled]="loading" (click)="backToCredentials()">
-                                    Geri Dön
+                                    {{ 'Geri Dön' | t }}
                                 </button>
                                 <button type="button" class="link-btn" [disabled]="loading || resendSeconds > 0" (click)="resendCode()">
                                     @if (resendSeconds > 0) {
-                                        Tekrar Gönder ({{ resendSeconds }} sn)
+                                        {{ 'Tekrar Gönder ({seconds} sn)' | t: { seconds: resendSeconds } }}
                                     } @else {
-                                        Kodu Tekrar Gönder
+                                        {{ 'Kodu Tekrar Gönder' | t }}
                                     }
                                 </button>
                             </div>
@@ -134,14 +134,14 @@
                             <div class="form-floating-group">
                                 <label for="loginNewPassword">
                                     <i class="fa-solid fa-lock"></i>
-                                    Yeni Şifre
+                                    {{ 'Yeni Şifre' | t }}
                                 </label>
                                 <div class="input-wrapper">
                                     <input [type]="showPassword ? 'text' : 'password'" id="loginNewPassword"
-                                           placeholder="Yeni şifrenizi girin" [attr.maxlength]="maxLength"
+                                           [placeholder]="'Yeni şifrenizi girin' | t" [attr.maxlength]="maxLength"
                                            [(ngModel)]="newPassword" name="newPassword" autocomplete="new-password">
                                     <button type="button" class="toggle-password" (click)="showPassword = !showPassword"
-                                            [attr.aria-label]="showPassword ? 'Şifreyi gizle' : 'Şifreyi göster'">
+                                            [attr.aria-label]="showPassword ? ('Şifreyi gizle' | t) : ('Şifreyi göster' | t)">
                                         <i [class]="showPassword ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye'"></i>
                                     </button>
                                 </div>
@@ -154,11 +154,11 @@
                             <div class="form-floating-group">
                                 <label for="loginConfirmPassword">
                                     <i class="fa-solid fa-lock"></i>
-                                    Yeni Şifre (Tekrar)
+                                    {{ 'Yeni Şifre (Tekrar)' | t }}
                                 </label>
                                 <div class="input-wrapper">
                                     <input [type]="showPassword ? 'text' : 'password'" id="loginConfirmPassword"
-                                           placeholder="Yeni şifrenizi tekrar girin" [attr.maxlength]="maxLength"
+                                           [placeholder]="'Yeni şifrenizi tekrar girin' | t" [attr.maxlength]="maxLength"
                                            [(ngModel)]="confirmPassword" name="confirmPassword" autocomplete="new-password">
                                 </div>
                                 @if (submitted && confirmPasswordError) {
@@ -169,16 +169,16 @@
                             <button type="submit" class="login-btn" [disabled]="loading">
                                 @if (loading) {
                                     <span class="spinner"></span>
-                                    <span>Kaydediliyor...</span>
+                                    <span>{{ 'Kaydediliyor...' | t }}</span>
                                 } @else {
-                                    <span>Şifreyi Kaydet ve Giriş Yap</span>
+                                    <span>{{ 'Şifreyi Kaydet ve Giriş Yap' | t }}</span>
                                     <i class="fa-solid fa-arrow-right"></i>
                                 }
                             </button>
 
                             <div class="reset-actions">
                                 <button type="button" class="link-btn" [disabled]="loading" (click)="backToCredentials()">
-                                    Geri Dön
+                                    {{ 'Geri Dön' | t }}
                                 </button>
                             </div>
                         }
@@ -186,10 +186,10 @@
                             <div class="form-floating-group">
                                 <label for="userEmail">
                                     <i class="fa-regular fa-envelope"></i>
-                                    E-posta Adresi
+                                    {{ 'E-posta Adresi' | t }}
                                 </label>
                                 <div class="input-wrapper">
-                                    <input type="email" id="userEmail" placeholder="ornek&#64;email.com"
+                                    <input type="email" id="userEmail" [placeholder]="'ornek@email.com' | t"
                                         [(ngModel)]="email" name="email" required autocomplete="email">
                                 </div>
                             </div>
@@ -197,13 +197,13 @@
                             <div class="form-floating-group">
                                 <label for="userPassword">
                                     <i class="fa-solid fa-lock"></i>
-                                    Şifre
+                                    {{ 'Şifre' | t }}
                                 </label>
                                 <div class="input-wrapper">
-                                    <input [type]="showPassword ? 'text' : 'password'" id="userPassword" placeholder="Şifrenizi girin"
+                                    <input [type]="showPassword ? 'text' : 'password'" id="userPassword" [placeholder]="'Şifrenizi girin' | t"
                                         [(ngModel)]="password" name="password" required autocomplete="current-password">
                                     <button type="button" class="toggle-password" (click)="showPassword = !showPassword"
-                                        [attr.aria-label]="showPassword ? 'Şifreyi gizle' : 'Şifreyi göster'">
+                                        [attr.aria-label]="showPassword ? ('Şifreyi gizle' | t) : ('Şifreyi göster' | t)">
                                         <i [class]="showPassword ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye'"></i>
                                     </button>
                                 </div>
@@ -213,17 +213,17 @@
                                 <label class="custom-checkbox">
                                     <input type="checkbox" [(ngModel)]="rememberMe" name="rememberMe">
                                     <span class="checkmark"></span>
-                                    Beni Hatırla
+                                    {{ 'Beni Hatırla' | t }}
                                 </label>
-                                <a routerLink="/auth/reset-pw" class="forgot-link">Şifremi Unuttum</a>
+                                <a routerLink="/auth/reset-pw" class="forgot-link">{{ 'Şifremi Unuttum' | t }}</a>
                             </div>
 
                             <button type="submit" class="login-btn" [disabled]="loading" [class.is-loading]="loading">
                                 @if (loading) {
                                     <span class="spinner"></span>
-                                    <span>Giriş yapılıyor...</span>
+                                    <span>{{ 'Giriş yapılıyor...' | t }}</span>
                                 } @else {
-                                    <span>Giriş Yap</span>
+                                    <span>{{ 'Giriş Yap' | t }}</span>
                                     <i class="fa-solid fa-arrow-right"></i>
                                 }
                             </button>
@@ -234,12 +234,12 @@
                 @if (step === 'credentials') {
                     <div class="signup-options">
                         <p class="signup-text">
-                            Hesabınız yok mu?
-                            <a routerLink="/auth/sign-up">Müşteri olarak kaydolun</a>
+                            {{ 'Hesabınız yok mu?' | t }}
+                            <a routerLink="/auth/sign-up">{{ 'Müşteri olarak kaydolun' | t }}</a>
                         </p>
                         <p class="signup-text signup-text--firm">
-                            Firmanız için kullanmak mı istiyorsunuz?
-                            <a routerLink="/auth/firm-sign-up">Firma hesabı oluşturun</a>
+                            {{ 'Firmanız için kullanmak mı istiyorsunuz?' | t }}
+                            <a routerLink="/auth/firm-sign-up">{{ 'Firma hesabı oluşturun' | t }}</a>
                         </p>
                     </div>
                 }

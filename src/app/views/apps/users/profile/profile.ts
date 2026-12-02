@@ -5,12 +5,15 @@ import { UserService } from '@core/services/user.service';
 import { AuthStateService } from '@core/services/auth-state.service';
 import { UserResponse } from '@core/models/user/user.models';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
+import { t } from '@core/i18n/translate';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-profile',
     imports: [
         ProfileCard,
-        Account
+        Account,
+        TranslatePipe
     ],
   templateUrl: './profile.html',
   styleUrl: './profile.scss'
@@ -41,7 +44,7 @@ export class Profile implements OnInit {
         this.user = response.data;
       }
     } catch (err) {
-      if (!firstLoad) showToast('error', describeHttpError(err) || 'Profil bilgileri yenilenemedi.');
+      if (!firstLoad) showToast('error', describeHttpError(err) || t('Profil bilgileri yenilenemedi.'));
     } finally {
       this.loading = false;
     }
@@ -52,10 +55,10 @@ export class Profile implements OnInit {
     this.sendingMail = true;
     try {
       await this.userService.sendConfirmMail(this.user.id);
-      showToast('success', 'Onay maili gönderildi.');
+      showToast('success', t('Onay maili gönderildi.'));
       await this.loadProfile();
     } catch (err) {
-      showToast('error', describeHttpError(err) || 'Onay maili gönderilemedi.');
+      showToast('error', describeHttpError(err) || t('Onay maili gönderilemedi.'));
     } finally {
       this.sendingMail = false;
     }

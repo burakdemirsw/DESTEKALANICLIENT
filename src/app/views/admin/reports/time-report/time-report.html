@@ -1,12 +1,12 @@
 <div class="container-fluid sa-page">
   <div class="sa-page-head">
     <div>
-      <h1 class="sa-title">Saat ve Gün Yoğunluğu</h1>
-      <p class="sa-subtitle">Seçilen dönemde talepler hangi gün ve saatte açılıyor</p>
+      <h1 class="sa-title">{{ 'Saat ve Gün Yoğunluğu' | t }}</h1>
+      <p class="sa-subtitle">{{ 'Seçilen dönemde talepler hangi gün ve saatte açılıyor' | t }}</p>
     </div>
     <div class="sa-head-actions">
       <button type="button" class="btn btn-light" [disabled]="loading || !hasData" (click)="exportCsv()">
-        <i class="fa-solid fa-file-excel me-2"></i>Excel'e Aktar
+        <i class="fa-solid fa-file-excel me-2"></i>{{ 'Excel\'e Aktar' | t }}
       </button>
     </div>
   </div>
@@ -38,10 +38,10 @@
 
       <div class="sa-panel mb-3">
         <div class="sa-panel-head">
-          <h2 class="sa-panel-title">Gün ve Saate Göre Yoğunluk</h2>
-          <span class="sa-panel-note">Koyu hücre daha çok talep · ayrıntı için hücrenin üzerine gelin</span>
+          <h2 class="sa-panel-title">{{ 'Gün ve Saate Göre Yoğunluk' | t }}</h2>
+          <span class="sa-panel-note">{{ 'Koyu hücre daha çok talep · ayrıntı için hücrenin üzerine gelin' | t }}</span>
         </div>
-        <app-report-matrix rowHeader="Gün" caption="Haftanın günlerine ve saatlere göre açılan talep sayısı" [compact]="true"
+        <app-report-matrix [rowHeader]="'Gün' | t" [caption]="'Haftanın günlerine ve saatlere göre açılan talep sayısı' | t" [compact]="true"
                            [rows]="heatRows" [columns]="heatColumns" [values]="heatValues" />
       </div>
 
@@ -49,32 +49,32 @@
         <div class="col-12 col-xl-8">
           <div class="sa-panel">
             <div class="sa-panel-head">
-              <h2 class="sa-panel-title">Saate Göre Açılan Talepler</h2>
+              <h2 class="sa-panel-title">{{ 'Saate Göre Açılan Talepler' | t }}</h2>
               @if (comparing) {
                 <div class="rp-legend">
-                  <span><i class="rp-legend-dot"></i>Bu dönem</span>
-                  <span [title]="previousText"><i class="rp-legend-dot rp-legend-dot--muted"></i>Önceki dönem</span>
+                  <span><i class="rp-legend-dot"></i>{{ 'Bu dönem' | t }}</span>
+                  <span [title]="previousText"><i class="rp-legend-dot rp-legend-dot--muted"></i>{{ 'Önceki dönem' | t }}</span>
                 </div>
               } @else {
-                <span class="sa-panel-note">Açılış saati</span>
+                <span class="sa-panel-note">{{ 'Açılış saati' | t }}</span>
               }
             </div>
             <div class="sa-panel-body">
-              <ng-container [ngTemplateOutlet]="columnChart" [ngTemplateOutletContext]="{ bars: hourBars, max: hourMax, label: 'Saate göre açılan talepler' }" />
+              <ng-container [ngTemplateOutlet]="columnChart" [ngTemplateOutletContext]="{ bars: hourBars, max: hourMax, label: ('Saate göre açılan talepler' | t) }" />
             </div>
           </div>
         </div>
         <div class="col-12 col-xl-4">
           <div class="sa-panel">
             <div class="sa-panel-head">
-              <h2 class="sa-panel-title">Güne Göre</h2>
+              <h2 class="sa-panel-title">{{ 'Güne Göre' | t }}</h2>
             </div>
             <div class="sa-panel-body">
               @for (day of weekdays; track day.label) {
                 <div class="sa-breakdown-row">
                   <div class="sa-breakdown-line">
                     <span>{{ day.label }}</span>
-                    <span class="sa-muted text-nowrap">{{ day.count }} · %{{ day.percent }}</span>
+                    <span class="sa-muted text-nowrap">{{ day.count }} · {{ formatPercent(day.percent) }}</span>
                   </div>
                   <div class="sa-meter"><span [style.width.%]="day.percent"></span></div>
                 </div>
@@ -86,34 +86,34 @@
 
       <div class="sa-panel mb-3">
         <div class="sa-panel-head">
-          <h2 class="sa-panel-title">Dönem İçinde Açılan ve Tamamlanan</h2>
+          <h2 class="sa-panel-title">{{ 'Dönem İçinde Açılan ve Tamamlanan' | t }}</h2>
           <div class="rp-legend">
-            <span><i class="rp-legend-dot"></i>Açılan</span>
-            <span><i class="rp-legend-dot rp-legend-dot--muted"></i>Tamamlanan</span>
+            <span><i class="rp-legend-dot"></i>{{ 'Açılan' | t }}</span>
+            <span><i class="rp-legend-dot rp-legend-dot--muted"></i>{{ 'Tamamlanan' | t }}</span>
             <span>{{ trendNote }}</span>
           </div>
         </div>
         <div class="sa-panel-body">
-          <ng-container [ngTemplateOutlet]="columnChart" [ngTemplateOutletContext]="{ bars: trendBars, max: trendMax, label: 'Dönem içinde açılan ve tamamlanan talepler' }" />
-          <p class="sa-muted small mt-2 mb-0">Tamamlanan: bu dönemde açılıp dönem içinde tamamlanan talepler.</p>
+          <ng-container [ngTemplateOutlet]="columnChart" [ngTemplateOutletContext]="{ bars: trendBars, max: trendMax, label: ('Dönem içinde açılan ve tamamlanan talepler' | t) }" />
+          <p class="sa-muted small mt-2 mb-0">{{ 'Tamamlanan: bu dönemde açılıp dönem içinde tamamlanan talepler.' | t }}</p>
         </div>
       </div>
 
       <div class="sa-panel">
         <div class="sa-panel-head">
-          <h2 class="sa-panel-title">Saate Göre Ayrıntı</h2>
-          <span class="sa-panel-note">Açılış saatine göre çözüm süresi</span>
+          <h2 class="sa-panel-title">{{ 'Saate Göre Ayrıntı' | t }}</h2>
+          <span class="sa-panel-note">{{ 'Açılış saatine göre çözüm süresi' | t }}</span>
         </div>
         <div class="table-responsive">
           <table class="table table-centered sa-table">
             <thead>
               <tr>
-                <th>Saat</th>
-                <th class="text-end">Açılan</th>
-                <th class="d-none d-md-table-cell">Pay</th>
-                <th class="text-end">Tamamlanan</th>
-                <th class="text-end d-none d-md-table-cell">Ort. Çözüm</th>
-                <th class="text-end d-none d-lg-table-cell">Hedef Sürede</th>
+                <th>{{ 'Saat' | t }}</th>
+                <th class="text-end">{{ 'Açılan' | t }}</th>
+                <th class="d-none d-md-table-cell">{{ 'Pay' | t }}</th>
+                <th class="text-end">{{ 'Tamamlanan' | t }}</th>
+                <th class="text-end d-none d-md-table-cell">{{ 'Ort. Çözüm' | t }}</th>
+                <th class="text-end d-none d-lg-table-cell">{{ 'Hedef Sürede' | t }}</th>
               </tr>
             </thead>
             <tbody>
@@ -122,7 +122,7 @@
                   <td class="sa-mono text-nowrap">{{ row.label }}</td>
                   <td class="text-end sa-mono">{{ row.metrics.opened }}</td>
                   <td class="rp-share d-none d-md-table-cell">
-                    <span>%{{ row.share }}</span>
+                    <span>{{ formatPercent(row.share) }}</span>
                     <div class="sa-meter"><span [style.width.%]="row.share"></span></div>
                   </td>
                   <td class="text-end sa-mono">{{ row.metrics.completed }}</td>

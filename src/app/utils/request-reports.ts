@@ -10,6 +10,8 @@ import {
 import { ReportDateRange, reportRangeDays } from './report-period';
 import { workingMinutesBetween } from './working-hours';
 import { WorkingHourDay } from '@core/models/working-hour/working-hour.models';
+import { t } from '@core/i18n/translate';
+import { appLocale } from '@core/i18n/language';
 
 // Rapor ekranlarının (Şirket, Uygulama, Saat ve Gün, Temsilci) hesapları. Ekrandan bağımsız, saf fonksiyonlardır.
 // Kapsam: seçilen dönemde AÇILAN talepler (API açılış tarihine göre süzer). Tamamlanan = durumu Tamamlandı (anasayfa ile
@@ -134,7 +136,7 @@ export function groupRequests(
     items: readonly UserRequestResponse[],
     keyOf: (item: UserRequestResponse) => string | null | undefined,
     labelOf: (item: UserRequestResponse) => string | null | undefined,
-    emptyLabel = 'Belirtilmemiş',
+    emptyLabel = t('Belirtilmemiş'),
     schedule: WorkingSchedule = null,
 ): ReportGroup[] {
     const groups = new Map<string, { label: string; items: UserRequestResponse[] }>();
@@ -216,18 +218,18 @@ export function mostFrequentLabel(
 // Dakika cinsinden süreyi okunur yazar: "45 dk", "3,5 saat", "2,1 gün"
 export function formatDuration(minutes?: number | null): string {
     if (minutes === null || minutes === undefined) return '-';
-    if (minutes < 60) return `${Math.max(1, Math.round(minutes))} dk`;
+    if (minutes < 60) return t('{count} dk', { count: Math.max(1, Math.round(minutes)) });
     const hours = minutes / 60;
-    if (hours < 24) return `${hours.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} saat`;
-    return `${(hours / 24).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} gün`;
+    if (hours < 24) return t('{count} saat', { count: hours.toLocaleString(appLocale(), { maximumFractionDigits: 1 }) });
+    return t('{count} gün', { count: (hours / 24).toLocaleString(appLocale(), { maximumFractionDigits: 1 }) });
 }
 
 export function formatPercent(value: number | null | undefined): string {
-    return value === null || value === undefined ? '-' : `%${value}`;
+    return value === null || value === undefined ? '-' : t('%{value}', { value });
 }
 
 export function formatRating(value?: number | null): string {
-    return value === null || value === undefined ? '-' : value.toLocaleString('tr-TR', { maximumFractionDigits: 1 });
+    return value === null || value === undefined ? '-' : value.toLocaleString(appLocale(), { maximumFractionDigits: 1 });
 }
 
 // ── Önceki dönemle karşılaştırma ──
@@ -253,15 +255,18 @@ const signed = (value: string, diff: number) => (diff > 0 ? `+${value}` : diff <
 export function compareCount(current: number, previous: number | null | undefined, polarity: DeltaPolarity = 'neutral'): ReportDelta | null {
     if (previous === null || previous === undefined) return null;
     const diff = current - previous;
-    const percent = previous > 0 && diff !== 0 ? ` (%${Math.abs(Math.round((diff / previous) * 100))})` : '';
-    return toDelta(diff, `${signed(String(Math.abs(diff)), diff)}${percent}`, polarity);
+    const change = signed(String(Math.abs(diff)), diff);
+    const label = previous > 0 && diff !== 0
+        ? t('{change} (%{percent})', { change, percent: Math.abs(Math.round((diff / previous) * 100)) })
+        : change;
+    return toDelta(diff, label, polarity);
 }
 
 // Oran farkı yüzde puanı olarak: "+5 puan"
 export function comparePercent(current: number | null, previous: number | null | undefined, polarity: DeltaPolarity): ReportDelta | null {
     if (current === null || previous === null || previous === undefined) return null;
     const diff = current - previous;
-    return toDelta(diff, diff ? `${signed(String(Math.abs(diff)), diff)} puan` : '±0 puan', polarity);
+    return toDelta(diff, t('{change} puan', { change: signed(String(Math.abs(diff)), diff) }), polarity);
 }
 
 // Süre farkı: "-2,5 saat"
@@ -281,7 +286,7 @@ export function compareDecimal(
 ): ReportDelta | null {
     if (current === null || current === undefined || previous === null || previous === undefined) return null;
     const diff = Math.round((current - previous) * 10) / 10;
-    return toDelta(diff, signed(Math.abs(diff).toLocaleString('tr-TR', { maximumFractionDigits: 1 }), diff), polarity);
+    return toDelta(diff, signed(Math.abs(diff).toLocaleString(appLocale(), { maximumFractionDigits: 1 }), diff), polarity);
 }
 
 // Memnuniyet puanı farkı (artması iyi)
@@ -290,7 +295,8 @@ export function compareRating(current: number | null | undefined, previous: numb
 }
 
 // ── Excel (CSV) ──
-// Metrik kolonları; süreler Excel'de hesaplanabilsin diye saat cinsinden sayıdır
+// Metrik kolonları; süreler Excel'de hesaplanabilsin diye saat cinsinden sayıdır. Başlıklar Türkçe tutulur, dosya
+// yazılırken çevrilir (t(header))
 export const METRICS_CSV_HEADERS = [
     'Açılan',
     'Pay (%)',
@@ -308,8 +314,8 @@ export const METRICS_CSV_HEADERS = [
 
 export function metricsCsvCells(metrics: RequestMetrics, share: number | null): (string | number)[] {
     const hours = (minutes: number | null) =>
-        minutes === null ? '' : (minutes / 60).toLocaleString('tr-TR', { maximumFractionDigits: 1, useGrouping: false });
-    const rating = metrics.avgSatisfaction === null ? '' : metrics.avgSatisfaction.toLocaleString('tr-TR', { maximumFractionDigits: 2 });
+        minutes === null ? '' : (minutes / 60).toLocaleString(appLocale(), { maximumFractionDigits: 1, useGrouping: false });
+    const rating = metrics.avgSatisfaction === null ? '' : metrics.avgSatisfaction.toLocaleString(appLocale(), { maximumFractionDigits: 2 });
     return [
         metrics.opened,
         share ?? '',
@@ -327,7 +333,8 @@ export function metricsCsvCells(metrics: RequestMetrics, share: number | null): 
 }
 
 // ── Gün ve saat ──
-// Haftanın günleri Pazartesi'den başlar; day: Date.getDay() değeri (0 = Pazar)
+// Haftanın günleri Pazartesi'den başlar; day: Date.getDay() değeri (0 = Pazar). Adlar Türkçe tutulur, gösterilirken
+// çevrilir (t(day.label))
 export const REPORT_WEEKDAYS: { day: number; label: string; short: string }[] = [
     { day: 1, label: 'Pazartesi', short: 'Pzt' },
     { day: 2, label: 'Salı', short: 'Sal' },
@@ -357,7 +364,8 @@ export function hourRangeLabel(hour: number): string {
 }
 
 // ── Dönem dilimleri (trend) ──
-// Kısa dönem günlük, 3 aya kadar haftalık (Pazartesi başlar), daha uzun dönem aylık dilimlenir.
+// Kısa dönem günlük, 3 aya kadar haftalık (Pazartesi başlar), daha uzun dönem aylık dilimlenir. Etiketler gösterilirken
+// çevrilir (t(TREND_GRANULARITY_LABELS[...]))
 export type TrendGranularity = 'day' | 'week' | 'month';
 
 export const TREND_GRANULARITY_LABELS: Record<TrendGranularity, string> = {
@@ -398,7 +406,7 @@ export function buildTrendAxis(range: ReportDateRange, granularity = trendGranul
     const starts: number[] = [];
     if (!start || !end || end < start) return { granularity, buckets, indexOf: () => -1 };
 
-    const dayLabel = (date: Date) => date.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' });
+    const dayLabel = (date: Date) => date.toLocaleDateString(appLocale(), { day: '2-digit', month: '2-digit' });
     for (let cursor = start; cursor <= end; cursor = NEXT_BOUNDARY[granularity](cursor)) {
         const next = NEXT_BOUNDARY[granularity](cursor);
         const last = new Date(Math.min(end.getTime(), new Date(next.getFullYear(), next.getMonth(), next.getDate() - 1).getTime()));
@@ -407,13 +415,13 @@ export function buildTrendAxis(range: ReportDateRange, granularity = trendGranul
             granularity === 'month'
                 ? {
                     key: toDateKey(cursor),
-                    label: cursor.toLocaleDateString('tr-TR', { month: 'short', year: '2-digit' }),
-                    title: cursor.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }),
+                    label: cursor.toLocaleDateString(appLocale(), { month: 'short', year: '2-digit' }),
+                    title: cursor.toLocaleDateString(appLocale(), { month: 'long', year: 'numeric' }),
                 }
                 : {
                     key: toDateKey(cursor),
                     label: dayLabel(cursor),
-                    title: granularity === 'day' ? cursor.toLocaleDateString('tr-TR') : `${dayLabel(cursor)} - ${dayLabel(last)}`,
+                    title: granularity === 'day' ? cursor.toLocaleDateString(appLocale()) : `${dayLabel(cursor)} - ${dayLabel(last)}`,
                 },
         );
     }

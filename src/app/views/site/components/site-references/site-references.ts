@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { SiteReference } from '@core/models/site/site.models';
 import { SiteReferencesService } from '@core/services/site-references.service';
 
@@ -8,6 +9,7 @@ import { SiteReferencesService } from '@core/services/site-references.service';
  */
 @Component({
   selector: 'app-site-references',
+  imports: [TranslatePipe],
   templateUrl: './site-references.html',
 })
 export class SiteReferences implements OnInit {

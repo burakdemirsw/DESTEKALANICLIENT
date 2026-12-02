@@ -1,8 +1,11 @@
 import { UserRequestResponse } from '@core/models/user-request/user-request.models';
 import { isRequestCompleted, requestCompletedDate, toTime } from '@/app/utils/support-request.utils';
+import { t } from '@core/i18n/translate';
+import { appLocale } from '@core/i18n/language';
 
 // Anasayfa hesapları: dönem, açılan / kapanan grafiği ve dağılımlar. Ekrandan bağımsız, saf fonksiyonlardır.
 // Kapanan = durumu Tamamlandı olan talep (bkz. isRequestCompleted); açık = geri kalanlar.
+// Hazır dönem adları (PRESET_RANGES) Türkçe tutulur, gösterilirken çevrilir.
 
 export type RangeKey = 'bugun' | '7' | '30' | '90' | 'ozel';
 
@@ -82,7 +85,7 @@ export function isInRange(value: string | null | undefined, range: DateRange): b
 // Grafik dilimleri: tek gün → 3 saatlik, 31 güne kadar → günlük, daha uzun → haftalık.
 export function buildChartBuckets(items: UserRequestResponse[], range: DateRange): ChartBucket[] {
     const pad = (value: number) => String(value).padStart(2, '0');
-    const dayLabel = (date: Date) => `${pad(date.getDate())}.${pad(date.getMonth() + 1)}`;
+    const dayLabel = (date: Date) => date.toLocaleDateString(appLocale(), { day: '2-digit', month: '2-digit' });
 
     let stepMs: number;
     let labelOf: (start: Date, end: Date) => { label: string; title: string };
@@ -133,7 +136,7 @@ export function buildBreakdown(
     const groups = new Map<string, { label: string; count: number }>();
     for (const item of items) {
         const key = keyOf(item) || '';
-        const group = groups.get(key) ?? { label: (labelOf(item) || '').trim() || 'Belirtilmemiş', count: 0 };
+        const group = groups.get(key) ?? { label: (labelOf(item) || '').trim() || t('Belirtilmemiş'), count: 0 };
         group.count++;
         groups.set(key, group);
     }
@@ -145,7 +148,7 @@ export function buildBreakdown(
 
     const top = sorted.slice(0, limit);
     const restCount = sorted.slice(limit).reduce((sum, group) => sum + group.count, 0);
-    if (restCount) top.push({ key: '', label: 'Diğer', count: restCount });
+    if (restCount) top.push({ key: '', label: t('Diğer'), count: restCount });
 
     return top.map(group => ({ ...group, percent: Math.round((group.count / total) * 100) }));
 }
@@ -162,7 +165,7 @@ export function oldestOpenRequests(items: UserRequestResponse[], limit = 5): Use
 
 export function greetingFor(date = new Date()): string {
     const hour = date.getHours();
-    if (hour >= 5 && hour < 12) return 'Günaydın';
-    if (hour >= 12 && hour < 18) return 'İyi günler';
-    return 'İyi akşamlar';
+    if (hour >= 5 && hour < 12) return t('Günaydın');
+    if (hour >= 12 && hour < 18) return t('İyi günler');
+    return t('İyi akşamlar');
 }
