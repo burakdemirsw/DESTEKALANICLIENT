@@ -3,8 +3,7 @@
  * metinleri, site ayarları. İçerik kurallarının hata metinleri ve sitedeki plan / sayfa metinleri `site-content.ts`'tedir.
  */
 export const EN_SITE_ADMIN: Record<string, string> = {
-  // Sayfa ve sekmeler (menü adı ve sayfa başlığı da "Tanıtım Sitesi"dir)
-  'Tanıtım Sitesi': 'Marketing Site',
+  // Sayfa ve sekmeler (menü adı ve sayfa başlığı "Tanıtım Sitesi" menu.ts'tedir)
   'Tanıtım sitesindeki planlar ve fiyatlar, sayfa metinleri ve iletişim formu ayarları. Kaydedilen değişiklikler sitede kısa süre içinde görünür.':
     'Plans and prices, page texts and contact form settings of the marketing site. Saved changes appear on the site shortly.',
   'Planlar ve Fiyatlar': 'Plans and Prices',

@@ -39,7 +39,7 @@
                                         <input class="form-check-input" type="checkbox" role="switch"
                                                id="atEnabled{{ task.definition.key }}" name="isEnabled" [(ngModel)]="task.isEnabled">
                                         <label class="form-check-label" for="atEnabled{{ task.definition.key }}">
-                                            {{ task.isEnabled ? ('Açık' | t) : ('Kapalı' | t) }}
+                                            {{ task.isEnabled ? ('Açık@@ayar' | t) : ('Kapalı@@ayar' | t) }}
                                         </label>
                                     </div>
                                 } @else {

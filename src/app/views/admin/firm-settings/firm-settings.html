@@ -62,5 +62,37 @@
                 }
             </div>
         </div>
+
+        <div class="card">
+            <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <h4 class="card-title mb-0"><i class="fa-solid fa-layer-group me-2"></i>{{ 'Plan ve Kullanım' | t }}</h4>
+                @if (plan) {
+                    <span class="fs-plan-name">
+                        {{ planName }}
+                        @if (plan.planEndDate) {
+                            <span class="text-muted small ms-1">· {{ 'Dönem sonu: {date}' | t: { date: (plan.planEndDate | date: 'dd.MM.yyyy') } }}</span>
+                        }
+                    </span>
+                }
+            </div>
+            <div class="card-body">
+                @if (planLoading) {
+                    <div class="text-center py-3">
+                        <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                    </div>
+                } @else if (planError) {
+                    <div class="alert alert-danger d-flex flex-wrap align-items-center gap-2 mb-0" role="alert">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span class="flex-grow-1">{{ planError }}</span>
+                        <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadPlan()">{{ 'Tekrar Dene' | t }}</button>
+                    </div>
+                } @else if (plan) {
+                    <app-plan-usage [usage]="plan" />
+                    <p class="small text-muted mt-3 mb-0">
+                        {{ 'Sınır yalnız yeni kayıtta uygulanır: personel ve müşteri şirketinde engellenmemiş kayıtlar, depolamada talep ekleri sayılır. Planınızı değiştirmek için bizimle iletişime geçin.' | t }}
+                    </p>
+                }
+            </div>
+        </div>
     </div>
 </div>

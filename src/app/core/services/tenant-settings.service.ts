@@ -6,6 +6,7 @@ import {
     TenantRequestFormSettings,
     UpdateTenantRequestFormSettingsRequest,
 } from '../models/tenant-setting/tenant-setting.models';
+import { TenantPlanUsage } from '../models/tenant-plan/tenant-plan.models';
 
 // Firma Ayarları; uçlar yalnız firma yöneticisine açıktır (yetkiyi API verir). Talep formu bu ayarı okumaz:
 // kapatılan yöntem `UserRequests/contact-options`'ta hiç dönmez.
@@ -26,6 +27,12 @@ export class TenantSettingsService {
             { controller: TenantSettingsService.CONTROLLER, action: 'request-form' },
             request,
         );
+    }
+
+    // Plan ve Kullanım: planın sınırları ve firmanın kullanımı (planı platform yöneticisi değiştirir)
+    async getPlan(): Promise<TenantPlanUsage | null> {
+        const response = await this.http.get<TenantPlanUsage>({ controller: TenantSettingsService.CONTROLLER, action: 'plan' });
+        return response?.data ?? null;
     }
 
     // Kurulum sihirbazı (yeni firma). Bitmemişse API firmanın başlangıç kayıtlarını da tamamlar.

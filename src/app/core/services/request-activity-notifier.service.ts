@@ -6,6 +6,7 @@ import { UserMenuService } from './user-menu.service';
 import { UserRequestActivityEvent } from '../models/user-request/user-request-activity.models';
 import { getRequestActivityText, getRequestActivityTitle } from '@/app/utils/request-activity.utils';
 import { showNotificationToast } from '@/app/utils/notification-toast';
+import { t } from '@core/i18n/translate';
 
 // Bağlantı yeniden kurulunca gönderilen yapay olay: bildirim göstermez, yalnız listeleri yeniletir
 function createResyncEvent(): UserRequestActivityEvent {
@@ -90,7 +91,7 @@ export class RequestActivityNotifierService {
             type: activity.type,
             title: getRequestActivityTitle(activity),
             text: getRequestActivityText(activity, 120),
-            actionText: 'Talebi Aç',
+            actionText: t('Talebi Aç'),
             timer: 7000,
         });
         if (confirmed) {

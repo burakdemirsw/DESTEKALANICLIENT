@@ -1,0 +1,40 @@
+// Plan kullanımı çubukları (Firma Ayarları, platform yönetimi > Firmalar)
+
+.pu-meter + .pu-meter {
+    margin-top: 0.75rem;
+}
+
+.pu-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin-bottom: 0.25rem;
+}
+
+.pu-value {
+    font-variant-numeric: tabular-nums;
+    color: #6c757d;
+}
+
+.pu-bar {
+    height: 0.5rem;
+}
+
+.plan-usage--compact {
+    min-width: 12rem;
+    font-size: 0.8rem;
+
+    .pu-meter + .pu-meter {
+        margin-top: 0.4rem;
+    }
+
+    .pu-head {
+        margin-bottom: 0.125rem;
+    }
+
+    .pu-bar {
+        height: 0.3rem;
+    }
+}

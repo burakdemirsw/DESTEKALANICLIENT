@@ -1,8 +1,12 @@
 import { Component, OnInit } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TenantSettingsService } from '@core/services/tenant-settings.service';
 import { TenantRequestFormSettings } from '@core/models/tenant-setting/tenant-setting.models';
+import { TenantPlanUsage } from '@core/models/tenant-plan/tenant-plan.models';
+import { PlanUsage } from '@app/components/plan-usage/plan-usage';
+import { planDisplayName } from '@/app/utils/tenant-plan';
 import { RequestContactMethodInfo, REQUEST_CONTACT_METHODS } from '@/app/utils/request-contact-method';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
@@ -20,12 +24,13 @@ const CONTACT_METHOD_KEYS: Record<number, keyof TenantRequestFormSettings> = {
 };
 
 /**
- * Firma Ayarları: giriş yapan firmanın kendi ayarları (şimdilik talep formu). Yalnız firma yöneticisi (yetkiyi API
- * verir). Kapatılan iletişim yöntemi yeni talep formunda gösterilmez; ikisi de kapalıysa soru hiç sorulmaz.
+ * Firma Ayarları: giriş yapan firmanın kendi ayarları (talep formu) ve planı / kullanımı (salt okunur; planı platform
+ * yöneticisi değiştirir). Yalnız firma yöneticisi (yetkiyi API verir). Kapatılan iletişim yöntemi yeni talep formunda
+ * gösterilmez; ikisi de kapalıysa soru hiç sorulmaz.
  */
 @Component({
     selector: 'app-firm-settings-page',
-    imports: [FormsModule, RouterLink, TranslatePipe],
+    imports: [FormsModule, RouterLink, DatePipe, PlanUsage, TranslatePipe],
     templateUrl: './firm-settings.html',
     styleUrl: './firm-settings.scss',
 })
@@ -34,6 +39,9 @@ export class FirmSettingsPage implements OnInit {
     loadError = '';
     saving = false;
     form: TenantRequestFormSettings = { contactPhoneEnabled: true, contactRemoteEnabled: true };
+    plan: TenantPlanUsage | null = null;
+    planLoading = true;
+    planError = '';
     // Son kaydedilen hâl: değişiklik yoksa Kaydet pasif
     private saved: TenantRequestFormSettings = { ...this.form };
 
@@ -44,7 +52,24 @@ export class FirmSettingsPage implements OnInit {
     constructor(private tenantSettingsService: TenantSettingsService) {}
 
     async ngOnInit(): Promise<void> {
-        await this.load();
+        await Promise.all([this.load(), this.loadPlan()]);
+    }
+
+    get planName(): string {
+        return this.plan ? planDisplayName(this.plan) : '';
+    }
+
+    async loadPlan(): Promise<void> {
+        this.planLoading = true;
+        this.planError = '';
+        try {
+            this.plan = await this.tenantSettingsService.getPlan();
+            if (!this.plan) throw new Error('Boş yanıt');
+        } catch (err) {
+            this.planError = describeHttpError(err) || t('Plan bilgisi yüklenemedi.');
+        } finally {
+            this.planLoading = false;
+        }
     }
 
     async load(): Promise<void> {

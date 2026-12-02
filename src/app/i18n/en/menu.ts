@@ -38,6 +38,7 @@ export const EN_MENU: Record<string, string> = {
   'Amazon S3 Ayarları': 'Amazon S3 Settings',
   'Cloudinary Ayarları': 'Cloudinary Settings',
   'Sistem Logları': 'System Logs',
+  'Tanıtım Sitesi': 'Marketing Site',
   'Sürüm Notları': 'Release Notes',
   'Kullanıcı Profili': 'User Profile',
   'E-posta Doğrulama': 'Email Verification',

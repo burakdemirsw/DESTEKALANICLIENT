@@ -304,7 +304,7 @@ export const METRICS_CSV_HEADERS = [
     'Tamamlanma (%)',
     'Açık',
     'Hedef Süresi Aşan Açık',
-    'İptal',
+    'İptal@@durum',
     'Ort. Çözüm (saat)',
     'Ortanca Çözüm (saat)',
     'Hedef Sürede Kapanan (%)',

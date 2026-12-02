@@ -29,7 +29,7 @@
     }
   </div>
   <div class="sa-kpi">
-    <div class="sa-kpi-label">{{ 'İptal' | t }}</div>
+    <div class="sa-kpi-label">{{ 'İptal@@durum' | t }}</div>
     <div class="sa-kpi-figures"><span class="sa-kpi-value">{{ metrics.cancelled }}</span></div>
     @if (deltas) {
       <div class="rp-kpi-delta"><app-report-delta [delta]="deltas.cancelled.delta" [title]="deltas.cancelled.title" /></div>

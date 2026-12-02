@@ -1,0 +1,23 @@
+<div class="plan-usage" [class.plan-usage--compact]="compact">
+    @for (meter of meters; track meter.key) {
+        <div class="pu-meter">
+            <div class="pu-head">
+                <span class="pu-label"><i class="{{ meter.icon }} me-2 text-muted"></i>{{ meter.label }}</span>
+                <span class="pu-value" [class.text-danger]="meter.full">{{ meter.valueText }}</span>
+            </div>
+            @if (meter.percent !== null) {
+                <div class="progress pu-bar" role="progressbar" [attr.aria-label]="meter.label"
+                     [attr.aria-valuenow]="meter.percent" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-bar" [class.bg-danger]="meter.full" [style.width.%]="meter.percent"></div>
+                </div>
+            }
+        </div>
+    }
+
+    @if (anyFull && !compact) {
+        <div class="warning-note mt-3" role="alert">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span>{{ 'Planınızın bir sınırına ulaşıldı: o alana yeni kayıt eklenemez. Planınızı yükseltmek için bizimle iletişime geçin.' | t }}</span>
+        </div>
+    }
+</div>

@@ -62,10 +62,16 @@ export const EN_SITE_CONTENT: Record<string, string> = {
 
   // Plan sınırı ve içerik kurallarının hata metinleri
   'Sınırsız': 'Unlimited',
+  'Sınırlar bu plandaki firmalara hemen uygulanır; "Açıklanmadı" seçilen sınır uygulanmaz.':
+    'Limits apply immediately to firms on this plan; a limit set to "Not announced" is not enforced.',
+  // Metin yer tutucularının açıklaması (SITE_TEXT_PLACEHOLDERS)
+  'Ürünün adı': 'Product name',
+  'Ürünü geliştiren firma': 'Company that develops the product',
   'Plan adı boş olamaz.': 'Plan name cannot be empty.',
   'Plan adı en çok {max} karakter olabilir.': 'Plan name can be at most {max} characters.',
   'Kısa açıklama en çok {max} karakter olabilir.': 'Short description can be at most {max} characters.',
   'Fiyat 0 ile {max} arasında olmalıdır.': 'Price must be between 0 and {max}.',
+  'Fiyatta virgülden sonra en çok {max} basamak olabilir.': 'A price can have at most {max} decimal places.',
   'Yıllık ödemedeki aylık fiyat, aylık fiyattan yüksek olamaz.':
     'The monthly price on yearly billing cannot be higher than the monthly price.',
   'Sınırlar 0 (sınırsız) ile {max} arasında tam sayı olmalıdır.':

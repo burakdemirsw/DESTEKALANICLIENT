@@ -14,6 +14,7 @@ export const SITE_CONTENT_LIMITS = {
   planFeatureMax: 150,
   planFeatureCountMax: 12,
   priceMax: 1_000_000,
+  priceDecimals: 2,
   planLimitMax: 1_000_000,
   pageTitleMax: 150,
   pageDescriptionMax: 300,
@@ -68,6 +69,13 @@ function isValidPrice(value: number | null): boolean {
   return value === null || (Number.isFinite(value) && value >= 0 && value <= SITE_CONTENT_LIMITS.priceMax);
 }
 
+/** Kuruş hassasiyeti: virgülden sonra en çok 2 basamak (API'deki `PriceDecimals`) */
+function hasValidDecimals(value: number | null): boolean {
+  if (value === null) return true;
+  const scaled = value * 10 ** SITE_CONTENT_LIMITS.priceDecimals;
+  return Math.abs(scaled - Math.round(scaled)) < 1e-6;
+}
+
 function isValidLimit(value: number | null): boolean {
   return value === null || (Number.isInteger(value) && value >= 0 && value <= SITE_CONTENT_LIMITS.planLimitMax);
 }
@@ -84,6 +92,9 @@ export function describePlanError(request: UpdatePlanRequest, key: string): stri
   }
   if (!isValidPrice(request.monthlyPrice) || !isValidPrice(request.yearlyMonthlyPrice)) {
     return t('Fiyat 0 ile {max} arasında olmalıdır.', { max: max.priceMax.toLocaleString(appLocale()) });
+  }
+  if (!hasValidDecimals(request.monthlyPrice) || !hasValidDecimals(request.yearlyMonthlyPrice)) {
+    return t('Fiyatta virgülden sonra en çok {max} basamak olabilir.', { max: max.priceDecimals });
   }
   if (request.monthlyPrice !== null && request.yearlyMonthlyPrice !== null && request.yearlyMonthlyPrice > request.monthlyPrice) {
     return t('Yıllık ödemedeki aylık fiyat, aylık fiyattan yüksek olamaz.');

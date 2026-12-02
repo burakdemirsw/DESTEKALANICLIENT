@@ -14,6 +14,10 @@ export const EN_COMMON: Record<string, string> = {
   'Kaydediliyor...': 'Saving...',
   'Vazgeç': 'Cancel',
   'İptal': 'Cancel',
+  // Aynı Türkçe sözcüğün ikinci anlamı (bkz. core/i18n/translate.ts → @@bağlam)
+  'İptal@@durum': 'Cancelled',
+  'Açık@@ayar': 'On',
+  'Kapalı@@ayar': 'Off',
   'Kapat': 'Close',
   'Sil': 'Delete',
   'Düzenle': 'Edit',

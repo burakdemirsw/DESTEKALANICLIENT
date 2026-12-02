@@ -32,7 +32,7 @@ değiştirilmez.
     (`/admin/company-detail`); Sistem Yönetimi (`/admin/company-contacts`,
     `/admin/contact-types`, `/admin/user-labels`, `/admin/user-types`, `/admin/roles`, `/admin/role-assignments`, `/admin/menus`,
     `/admin/role-menus`, `/admin/mail-settings`, `/admin/aws-s3-settings`, `/admin/cloudinary-settings`,
-    `/admin/app-logs`); profil (`/users/profile`), sürüm notları, kısa talep bağlantısı (`/t/:code`), auth (müşteri
+    `/admin/app-logs`, `/admin/site-content` (Tanıtım Sitesi)); profil (`/users/profile`), sürüm notları, kısa talep bağlantısı (`/t/:code`), auth (müşteri
     kaydı `/auth/sign-up`, firma kaydı `/auth/firm-sign-up`) ve hata sayfaları; oturumsuz tanıtım sitesi
     (`/home`, `/ozellikler` …; bkz. "Tanıtım sitesi").
   - **Şirket iletişim bilgileri** (27.11.2026): müşteriden sürekli istenen bilgiler (AnyDesk No, Telefon No vb.) şirkete
@@ -136,7 +136,13 @@ değiştirilmez.
     dakikada bir okur. Client'ta yalnız iki yer vardır: Mail Ayarları'ndaki "Gelen Yanıtlar" (aç / kapa, IMAP sunucusu /
     portu, son kontrol ve son hata; tahmin `utils/mail-inbound.ts`, API'deki `DeriveImapAddress` ile birlikte değişir)
     ve talep detayında mesajın altında "E-posta ile" (`isFromEmail`). Yalnız talep şirketinin kullanıcısının yanıtı
-    eklenir; tamamlanmış talep yeniden açılır, iptal edilmişe eklenmez.
+    eklenir; tamamlanmış talep yeniden açılır, iptal edilmişe eklenmez (gönderene API "yeni talep açın" maili atar;
+    maildeki düğme yeni talep formunu `NEW_REQUEST_QUERY` parametreleriyle dolu açar, adlar API'yle birlikte değişir).
+    - Mail Ayarları penceresinde "Bağlantıyı Dene" formdaki bilgilerle (kaydetmeden) posta kutusuna bağlanır
+      (`MailSettings/test-inbound`; mail okunmaz). Sayfa başlığındaki "Gelen Yanıtlar" düğmesi işlenen yanıt maillerini
+      listeler (`views/admin/mail-settings/inbound-mails-modal`, `MailSettings/inbound-mails`; varsayılan süzgeç
+      "Yalnız eklenmeyenler", nedeni Sonuç kolonunda). Sonuç etiketleri `utils/mail-inbound.ts`'tedir, API'deki
+      `InboundMailResults` ile birlikte değişir.
   - **Profilde şifre değiştirme** (02.12.2026): profil sayfasındaki "Şifre" sekmesinde
     (`views/apps/users/profile/components/change-password`) kullanıcı mevcut + yeni şifreyle kendi şifresini değiştirir
     (`Users/change-password`; kullanıcı token'dan alınır). Mevcut şifre hatalıysa API 400 döner
@@ -179,6 +185,13 @@ değiştirilmez.
     değişmedi) "Müşterilerim" adıyla Destek Merkezi'ndedir. Kullanıcı, açık talep, son talep kolonları ve Anasayfa'daki
     "Müşteri sayısı" kartı (yalnız `isFirmAdmin`) `CustomerSummary` ucundan gelir (yalnız firma yöneticisi). İçinde
     destek personeli olan şirket firmanın kendi şirketidir: sayılmaz, listede "Kendi firmanız" yazar.
+  - **Müşteri daveti** (02.12.2026, A6): şirket detayı > Kullanıcılar'daki Davetler paneli
+    (`components/company-invitations`) davet gönderir (`Auth/send-register-invitation`: ad, soyad, e-posta), listeler,
+    yeniden gönderir, iptal eder (`RegisterInvitations`; servis `RegisterInvitationService`). Firma yöneticisi her
+    şirkette, şirket kullanıcısı kendi şirketinde kullanır (yetkiyi API verir). Davet edilen e-postadaki
+    `/auth/invite?kod=…` sayfasında (`views/auth/basic/invite`, oturumsuz) adını ve şifresini yazar; kayıt token vermez,
+    giriş sayfasına `history.state` (`registeredEmail`, `mailVerified`) ile geçilir, kod sorulmaz. Token adreste değil
+    istek gövdesinde gider (`Auth/invitation-preview`). E-posta gidemezse yanıtta `mailSent: false` (uyarı toast'ı).
   - **Kısa talep bağlantısı** (02.12.2026, kullanıcı isteği): "Bağlantıyı Kopyala" `/t/{kod}` verir
     (`utils/request-short-link.ts` → `requestShareUrl`; kod yoksa uzun adres). Kod talepte rastgele 8 karakterdir
     (`shortCode`, API `UserRequestShortCode`; sıralı talep no kullanılmaz, önizleme taranamasın). `/t/:code`
@@ -231,14 +244,36 @@ değiştirilmez.
     `/fiyatlandirma`, `/iletisim`, `/hakkimizda`, `/guvenlik`, `/sss`, `/yenilikler`, `/cozumler(/:slug)`,
     `/karsilastirma(/:slug)`, `/rehber(/:slug)`, `/yasal/:slug`. Rotalar `views/site/site.route.ts`'tedir (`SiteLayout`
     altında, `data.site`); guard yoktur, menü kaydı / rol eşleşmesi gerekmez.
-    - **Metinler tek yerdedir:** `views/site/content/*.content.ts` (özellikler, planlar, SSS, çözümler,
-      karşılaştırmalar, rehber yazıları, yenilikler, yasal metinler, menü / alt bilgi). Yeni çözüm, karşılaştırma ya
-      da rehber yazısı içerik dosyasına eklenir (sayfa kodu değişmez) ve `public/sitemap.xml`'e yazılır.
+    - **Metinler tek yerdedir:** `views/site/content/*.content.ts` (özellikler, SSS, çözümler, karşılaştırmalar,
+      rehber yazıları, yenilikler, menü / alt bilgi). Yeni çözüm, karşılaştırma ya da rehber yazısı içerik dosyasına
+      eklenir (sayfa kodu değişmez) ve `public/sitemap.xml`'e yazılır. Planlar ile Hakkımızda, Güvenlik ve yasal sayfa
+      metinleri koda değil veritabanına yazılır (aşağıda).
+    - **Veritabanındaki içerik** (02.12.2026, kullanıcı isteği; Sistem Yönetimi > Tanıtım Sitesi `/admin/site-content`,
+      `views/admin/site-content`, yalnız `Platform Yöneticisi`): planlar / fiyatlar / sınırlar (Fiyatlandırma ve
+      anasayfadaki plan özeti), Hakkımızda, Güvenlik ve yasal sayfaların metinleri, iletişim formunun alıcıları. Site
+      oturumsuz `SiteContent/plans`, `pages/{anahtar}`, `legal-links`'ten okur (API 5 dk önbellekler, ekrandan
+      kaydedince temizlenir); yönetim uçları `SiteContent/admin/...`. Model `core/models/site-content`, servis
+      `SiteContentService`, kurallar `utils/site-content.ts` (API'deki `SiteContentPolicy` ile birlikte değişir).
+      - Planlar sabittir (`ucretsiz`, `standart`, `profesyonel`, `sinirsiz`; anahtarlar firmanın planı işinde de
+        kullanılır, değiştirilmez): ad, fiyat, madde, sınır ve "sitede göster" düzenlenir, yeni plan eklenmez. Sınırsız
+        satılmaz, sitede gösterilemez (API reddeder). Fiyat / sınır boşsa açıklanmamıştır (sayfa "Fiyat açıklanacak"
+        der, karşılaştırma tablosu çizilmez); sınırda 0 = sınırsız. Fiyat rakamı koda yazılmaz.
+      - Her metin Türkçe ve İngilizce ayrı alandadır; İngilizcesi boşsa Türkçesi gösterilir (`pickLanguage`). Bu
+        metinler sözlükten çevrilmez.
+      - Sayfa metni düz yazıdır, `[innerHTML]` ile basılmaz: `## başlık`, `### alt başlık`, `- madde`, boş satır yeni
+        paragraf, `**kalın**`, `[metin](/adres)` (site içi bağlantı; `https://` ve `mailto:` dışarı açılır, başka hedef
+        düz metin kalır), `{urun}` ürün adı, `{firma}` geliştiren firma. Çözümleyen `utils/site-markup.ts`, çizen
+        `components/site-markup`, sayfa çerçevesi `components/site-text-page`.
+      - Yayında olmayan metnin sayfası "hazırlanıyor" notuyla açılır ve `noindex`'tir; yasal sayfa yalnız yayındaysa
+        alt bilgide ve Güvenlik'te listelenir, bilinmeyen `/yasal/:slug` 404'tür. Sitemap statiktir: yasal sayfa yayına
+        alınınca `public/sitemap.xml`'e de yazılır (client yayını gerekir).
+      - Sayfalar tarayıcıda çizildiği için metin değişikliği yayın gerektirmez. Prerender açılırsa metinler build anında
+        donar, ekrandan yapılan değişiklik yeni build'e kadar görünmez; bu yüzden şimdilik prerender yoktur.
     - **Yalnız üründe çalışan özellik yazılır;** müşteri sayısı, logo, yorum, sertifika, fiyat ya da plan içeriği
       uydurulmaz. Tek logo kaynağı "Bizi kullanan firmalar" şerididir (`components/site-references`, oturumsuz
       `SiteReferences`): sahip firmanın Müşterilerim'de "Tanıtım sitesinde göster" işaretlediği gerçek şirketler (izin
-      alınarak); liste boşsa şerit çizilmez. Fiyatlar ve plan sınırları kararlaşana kadar `plans.content.ts`'te boştur (sayfa "Fiyat açıklanacak"
-      der). Ürün ekranları gerçek ekran görüntüsü değil, örnek verili çizimdir (`components/site-mock`).
+      alınarak); liste boşsa şerit çizilmez. Fiyatlar ve plan sınırları kararlaşana kadar Tanıtım Sitesi ekranında boş
+      bırakılır (sayfa "Fiyat açıklanacak" der). Ürün ekranları gerçek ekran görüntüsü değil, örnek verili çizimdir (`components/site-mock`).
       `/yenilikler` elle seçilir (`updates.content.ts`); yalnız yöneticiye açık Sürüm Notları'ndan beslenmez.
     - **Karşılaştırma sayfalarında rakip ürün / marka adı yazılmaz** (Ticari Reklam ve Haksız Ticari Uygulamalar
       Yönetmeliği md. 8: karşılaştırmalı reklamda rakibin adı, markası, logosu kullanılamaz). Karşılaştırma yöntem /
@@ -246,16 +281,17 @@ değiştirilmez.
     - **Çağrı düğmeleri** `site-nav.content.ts`'teki `SITE_PRIMARY_CTA`'dan gelir (şimdilik `/iletisim?konu=demo`;
       firma kaydı `/auth/firm-sign-up`'ta açıldı; sitenin düğmesini oraya çevirmek kullanıcı kararıdır, yalnız bu
       sabit değişir). İletişim formu oturumsuz `SiteContact` ucuna gider, mesaj destek
-      ekibine e-postayla düşer (API: tuzak alan, adres başına bekleme, saatlik tavan). Sınırlar ve konular
-      `utils/site-contact.ts` ile API'deki `SiteContactPolicy`'de birlikte değişir.
+      ekibine e-postayla düşer (API: tuzak alan, adres başına bekleme, saatlik tavan). Alıcılar Tanıtım Sitesi >
+      Ayarlar'dadır; boşsa API'nin `SiteContact:Recipients` ayarına, o da boşsa platform yöneticilerine gider. Sınırlar
+      ve konular `utils/site-contact.ts` ile API'deki `SiteContactPolicy`'de birlikte değişir.
     - **SEO:** her tanıtım sayfası kurucusunda `SeoService.apply` ile başlık, açıklama, canonical, Open Graph ve
       (varsa) JSON-LD yazar; panel, auth ve hata sayfalarında `App`, `SeoService.reset` ile `noindex` basar. Alan adı
       üç yerde sabittir, birlikte değişir: `public/robots.txt`, `public/sitemap.xml`, `index.html`'deki `og:image`
       (`assets/images/site/og-cover.png`; üzerinde ürün adı yazar, ad değişince yeniden çizilir). Sayfalar tarayıcıda
       çizilir (prerender yok): JavaScript çalıştırmayan uygulamalar yalnız `index.html`'deki varsayılan etiketleri
       görür.
-    - Yasal sayfalar (`legal.content.ts`) metni girilene kadar `published: false`'tur: alt bilgide ve sitemap'te
-      görünmez, `noindex` açılır. Metin kullanıcıdan gelir, tahminle yazılmaz.
+    - Yasal sayfalar (Kullanım Koşulları, Gizlilik, KVKK, Çerez) metni girilip yayına alınana kadar alt bilgide ve
+      sitemap'te görünmez, `noindex` açılır. Metin kullanıcıdan gelir, tahminle yazılmaz.
     - Stiller `assets/scss/pages/_site.scss`'tedir (`.site` altında, `s-` / `m-` önekli; açık gri zemin, tek vurgu
       rengi, koyu zemin yalnız sayfa sonu çağrı bandında ve alt bilgide). Dosya `app.scss`'e yeni import ile eklenince
       açık `ng serve` yakalamayabilir: `app.scss` yeniden kaydedilir.
@@ -352,7 +388,7 @@ değiştirilmez.
 - **Yan menü yalnız destek alanını içerir:** Anasayfa, Destek Merkezi (Destek Taleplerim, Talep
   Uygulamaları, Hata Alanları, Talep Kategorileri, Talep Sorumluları, Şirket Talep Ayarları, Talep Durumları, Talep Öncelikleri, Hazır Yanıtlar, Mesai Saatleri, Otomatik Görevler, Claude Oturumları, Müşterilerim, Firma Ayarları), Raporlar
   (Şirket Bazlı, Uygulama Bazlı, Saat ve Gün Yoğunluğu, Temsilci Performansı; yalnız yönetici), Şirket
-  Bilgileri, Sistem Yönetimi (Şirket İletişim Bilgileri, Kullanıcı Etiketleri, İletişim Tipleri, … Sistem Logları, Sürüm Notları;
+  Bilgileri, Sistem Yönetimi (Şirket İletişim Bilgileri, Kullanıcı Etiketleri, İletişim Tipleri, … Sistem Logları, Tanıtım Sitesi, Sürüm Notları;
   platform ekranları yalnız `Platform Yöneticisi` rolünde).
   Yeni sayfa bu gruplardan birine eklenir (bkz. "Yeni Sayfa / Menü"); `Destek Alanı` rolüne yalnız Anasayfa, Destek
   Taleplerim, Şirket Bilgileri ve profil atanmıştır.
