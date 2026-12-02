@@ -17,6 +17,8 @@ const EFFORTS = ['', 'low', 'medium', 'high', 'xhigh', 'max'];
 const MODES = ['plan', 'manual', 'auto'];
 const MODE_TEXT = { plan: 'Mod: Plan (yalnız okur)', manual: 'Mod: Onaylı düzenleme', auto: 'Mod: Otomatik (onay sormaz)' };
 const MAX_RESULT_CHARS = 6000;
+// Oturum kapatılınca durdurulan iş bu sürede bitmezse Claude süreci zorla kapatılır
+const CLOSE_KILL_MS = 10000;
 
 const expandHome = (value) => value.replace(/^~(?=$|[\\/])/, os.homedir());
 const resolveDir = (dir) => path.resolve(__dirname, expandHome(dir));
@@ -161,9 +163,15 @@ function createEngine({ emit, onStatus = () => {}, onChange = () => {} }) {
   }
 
   function ensureProcess(session) {
+    if (session.proc?.stdin.writableEnded) {
+      throw new Error('Oturumun önceki süreci kapanıyor. Birkaç saniye sonra tekrar deneyin.');
+    }
     if (session.proc) return;
-    if (running.size >= CONFIG.maxProcesses) {
-      throw new Error(`Aynı anda en çok ${CONFIG.maxProcesses} oturum çalışabilir. Önce çalışan bir oturumun bitmesini bekleyin.`);
+    if (running.size >= CONFIG.maxProcesses && !closeIdleProcess()) {
+      throw new Error(
+        `Aynı anda en çok ${CONFIG.maxProcesses} oturum çalışabilir ve hepsi şu an çalışıyor ya da onay bekliyor. ` +
+          'Birinde "Durdur"a basın ya da işinin bitmesini bekleyin.',
+      );
     }
     const project = CONFIG.projects.find((item) => item.id === session.projectId);
     if (!project) throw new Error('Oturumun projesi köprünün ayarlarında yok.');
@@ -242,8 +250,24 @@ function createEngine({ emit, onStatus = () => {}, onChange = () => {} }) {
     });
   }
 
+  // Sınır doluysa en uzun süredir boşta duran (işi bitmiş, onay beklemeyen) süreç kapatılıp yer açılır. Oturum diskte
+  // durur, sonraki mesajla kaldığı yerden sürer. Çalışan ya da onay bekleyen süreç kapatılmaz.
+  function closeIdleProcess() {
+    let oldest = null;
+    for (const candidate of running) {
+      if (candidate.status !== 'idle' || candidate.pending.size || !candidate.proc) continue;
+      if (!oldest || candidate.lastActiveAt < oldest.lastActiveAt) oldest = candidate;
+    }
+    if (!oldest) return false;
+    running.delete(oldest);
+    clearTimeout(oldest.idleTimer);
+    oldest.proc.stdin.end();
+    return true;
+  }
+
   // Boşta kalan süreç kapatılır; oturum diskte durur, sonraki mesajla sürer
   function touch(session) {
+    session.lastActiveAt = Date.now();
     clearTimeout(session.idleTimer);
     session.idleTimer = setTimeout(() => {
       if (session.proc && session.status === 'idle') session.proc.stdin.end();
@@ -314,11 +338,35 @@ function createEngine({ emit, onStatus = () => {}, onChange = () => {} }) {
     emit(session, { kind: 'info', text: 'Durduruldu.' }, true);
   }
 
+  // Oturum kapatıldı (Claude Oturumları > Kapat): onay bekleyen istekler reddedilir, çalışan iş durdurulur, süreç
+  // kapanır ve yer açılır. Oturum diskte durur; yeniden açılınca sonraki mesajla kaldığı yerden sürer.
+  function close(session) {
+    const proc = session.proc;
+    if (!proc) return;
+    if (!proc.stdin.writableEnded) {
+      if (session.status !== 'idle') {
+        for (const requestId of [...session.pending.keys()]) {
+          answerPermission(session, { requestId, behavior: 'deny', message: 'Yönetici oturumu kapattı.' });
+        }
+        sendControl(session, { subtype: 'interrupt' });
+        // Durdurulan iş kısa sürede bitmezse süreç zorla kapatılır
+        setTimeout(() => {
+          if (session.proc === proc) proc.kill();
+        }, CLOSE_KILL_MS);
+      }
+      proc.stdin.end();
+    }
+    running.delete(session);
+    clearTimeout(session.idleTimer);
+    // Boşta sayılır: süreç kapanırken "beklenmedik şekilde kapandı" hatası yazılmaz
+    setStatus(session, 'idle');
+  }
+
   function shutdown() {
     for (const session of running) session.proc?.kill();
   }
 
-  return { sendUserMessage, answerPermission, changeSettings, interrupt, shutdown };
+  return { sendUserMessage, answerPermission, changeSettings, interrupt, close, shutdown };
 }
 
 function ensureClaudeInstalled() {

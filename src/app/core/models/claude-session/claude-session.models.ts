@@ -31,6 +31,8 @@ export interface ClaudeSessionResponse {
     totalDurationMs: number;
     createdDate: string;
     updatedDate: string;
+    // Doluysa oturum kapatılmıştır: mesaj yazılamaz, "Yeniden Aç" ile sürer
+    closedDate?: string | null;
 }
 
 export interface CreateClaudeSessionRequest {
@@ -121,6 +123,8 @@ export interface ClaudeEventPayload {
     status?: ClaudeSessionStatus;
     totalTokens?: number;
     totalDurationMs?: number;
+    // Durum olayında: oturum kapatıldıysa tarihi, açıksa null
+    closedDate?: string | null;
     info?: { status?: string; unifiedWindows?: { five_hour?: ClaudeRateWindow } } | null;
 }
 

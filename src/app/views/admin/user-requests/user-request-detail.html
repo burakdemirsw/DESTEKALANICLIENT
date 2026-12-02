@@ -45,7 +45,11 @@
                 <button type="button" class="btn btn-light" (click)="copyRequestLink()">
                     <i class="fa-solid fa-link me-2"></i>{{ 'Bağlantıyı Kopyala' | t }}
                 </button>
-                @if (claudeProjectKey) {
+                @if (claudeSessionId) {
+                    <a class="btn btn-light" [routerLink]="['/admin/claude-sessions', claudeSessionId]">
+                        <i class="fa-solid fa-robot me-2"></i>{{ 'Gönderildi, Sohbete Git' | t }}
+                    </a>
+                } @else if (claudeProjectKey) {
                     <button type="button" class="btn btn-light" (click)="openClaudeModal()">
                         <i class="fa-solid fa-robot me-2"></i>{{ 'Claude\'a Gönder' | t }}
                     </button>

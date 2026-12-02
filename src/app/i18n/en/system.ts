@@ -29,6 +29,20 @@ export const EN_SYSTEM: Record<string, string> = {
   'Otomatik: onay sormaz': 'Auto: no approval prompts',
   'Otomatik mod: Claude dosyaları değiştirir ve komut çalıştırır, onay sormaz. Riskli gördüğü işlemi kendisi durdurur.':
     'Auto mode: Claude edits files and runs commands without asking. It stops actions it considers risky on its own.',
+  // Claude oturumunu kapatma / yeniden açma (Claude Oturumları, sohbet sayfası, talep detayı)
+  'Oturumu Kapat': 'Close Session',
+  'Oturum kapatıldı.': 'Session closed.',
+  'Oturum kapatılamadı.': 'The session could not be closed.',
+  'Oturum yeniden açıldı.': 'Session reopened.',
+  'Oturum yeniden açılamadı.': 'The session could not be reopened.',
+  'Kapalıları göster ({count})': 'Show closed ({count})',
+  'Oturum kapatılacak: Claude çalışıyorsa durdurulur ve bilgisayardaki süreci kapanır. Kapalı oturuma mesaj yazılamaz; gerekirse "Yeniden Aç" ile kaldığı yerden sürer.':
+    'The session will be closed: if Claude is working it is stopped and its process on the computer ends. You can\'t write to a closed session; if needed, "Reopen" continues it where it left off.',
+  'Bu oturum kapatıldı. Mesaj yazmak için yeniden açın; Claude kaldığı yerden sürer.':
+    'This session is closed. Reopen it to write a message; Claude continues where it left off.',
+  'Gönderildi, Sohbete Git': 'Sent, Go to Chat',
+  // Köprünün bilgi satırları (tools/claude-worker/engine.js)
+  'Durduruldu.': 'Stopped.',
   'Okudu': 'Read',
   'Düzenledi': 'Edited',
   'Yazdı': 'Wrote',

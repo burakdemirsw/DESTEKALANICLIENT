@@ -66,6 +66,7 @@ interface FeedItem {
 
 // Claude oturumu (sohbet): Claude'un yaptıkları canlı izlenir, mesaj yazılır, izin verilir, model / çaba / mod
 // değiştirilir. Claude yöneticinin bilgisayarındaki köprüde çalışır; köprü kapalıyken yazılan mesaj sırada bekler.
+// Kapatılmış oturuma yazılmaz (ayarlar da kilitlenir); "Yeniden Aç" ile kaldığı yerden sürer.
 @Component({
     selector: 'app-claude-session-detail-page',
     imports: [FormsModule, RouterModule, TranslatePipe],
@@ -91,6 +92,7 @@ export class ClaudeSessionDetailPage implements OnInit, OnDestroy {
     sending = false;
     stopping = false;
     settingsSaving = false;
+    reopening = false;
     rateInfo = '';
 
     // Seçim kutuları; kaydedilemezse oturumdaki değere döner
@@ -156,6 +158,10 @@ export class ClaudeSessionDetailPage implements OnInit, OnDestroy {
 
     get isIdle(): boolean {
         return this.session?.status === 'idle';
+    }
+
+    get isClosed(): boolean {
+        return !!this.session?.closedDate;
     }
 
     get totals(): string {
@@ -292,7 +298,8 @@ export class ClaudeSessionDetailPage implements OnInit, OnDestroy {
                     : { type: 'note', key, text: t('{duration} · {tokens} token', { duration: formatClaudeDuration(payload.durationMs ?? 0), tokens: formatClaudeTokens(payload.tokens ?? 0) }) });
                 break;
             case 'info':
-                this.items.push({ type: 'note', key, text: payload.text ?? '' });
+                // Köprünün ve API'nin bilgi satırları Türkçe gelir; sözlükte olanı çevrilir
+                this.items.push({ type: 'note', key, text: t(payload.text ?? '') });
                 break;
             case 'error':
                 this.setLive('');
@@ -378,7 +385,10 @@ export class ClaudeSessionDetailPage implements OnInit, OnDestroy {
             status,
             totalTokens: payload.totalTokens ?? this.session.totalTokens,
             totalDurationMs: payload.totalDurationMs ?? this.session.totalDurationMs,
+            closedDate: payload.closedDate !== undefined ? payload.closedDate : this.session.closedDate,
         };
+        // Oturum kapandı: yanıtı gelmemiş adım ve izin kartları geçersizdir
+        if (this.session.closedDate) this.closeDangling();
         if (status === 'idle') {
             this.setLive('');
             this.stopping = false;
@@ -420,7 +430,7 @@ export class ClaudeSessionDetailPage implements OnInit, OnDestroy {
 
     async send(text = this.messageText): Promise<boolean> {
         const trimmed = text.trim();
-        if (!this.session || !trimmed || this.sending) return false;
+        if (!this.session || this.isClosed || !trimmed || this.sending) return false;
         this.sending = true;
         try {
             await this.claudeSessionsService.sendMessage(this.sessionId, trimmed);
@@ -440,7 +450,7 @@ export class ClaudeSessionDetailPage implements OnInit, OnDestroy {
     // Öneriyi uygulatır. Plan modundaysa onaylı düzenlemeye geçer (her dosya değişikliği ve komut onaya düşer);
     // otomatik moddaysa öyle kalır
     async solve(): Promise<void> {
-        if (!this.session || !this.isIdle || this.sending) return;
+        if (!this.session || this.isClosed || !this.isIdle || this.sending) return;
         if (this.session.mode === 'plan' && !(await this.saveSettings({ mode: 'manual' }))) return;
         await this.send(CLAUDE_SOLVE_TEXT);
     }
@@ -464,6 +474,21 @@ export class ClaudeSessionDetailPage implements OnInit, OnDestroy {
         } catch (err) {
             this.stopping = false;
             showToast('error', describeHttpError(err) || t('Durdurulamadı.'));
+        }
+    }
+
+    // Kapatılmış oturumu açar; Claude sonraki mesajla kaldığı yerden sürer
+    async reopen(): Promise<void> {
+        if (!this.session || !this.isClosed || this.reopening) return;
+        this.reopening = true;
+        try {
+            const session = (await this.claudeSessionsService.reopen(this.sessionId)).data;
+            if (session) this.applySession(session);
+            this.loadEvents();
+        } catch (err) {
+            showToast('error', describeHttpError(err) || t('Oturum yeniden açılamadı.'));
+        } finally {
+            this.reopening = false;
         }
     }
 

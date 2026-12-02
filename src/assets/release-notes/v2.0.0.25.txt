@@ -1,0 +1,10 @@
+Sürüm 2.0.0.25 - 02.12.2026 20:10
+
+Claude Oturumları
+- İşi biten oturum listedeki "Oturumu Kapat" ile kapatılır: Claude çalışıyorsa durdurulur, bilgisayardaki süreci
+  kapanır ve yeni oturumlara yer açılır. Kapalı oturumlar listede gizlenir, "Kapalıları göster" ile görünür.
+- Kapatılan oturuma mesaj yazılamaz; listeden ya da sohbet sayfasından "Yeniden Aç" ile kaldığı yerden sürer.
+
+Talep Detayı
+- Claude'a gönderilmiş talepte düğme "Gönderildi, Sohbete Git" olur ve var olan sohbeti açar; aynı talep ikinci kez
+  Claude'a gönderilemez.

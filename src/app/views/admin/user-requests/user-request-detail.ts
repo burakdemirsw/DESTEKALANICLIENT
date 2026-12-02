@@ -154,6 +154,8 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     showClaudeModal = false;
     // Talebin şirketi ve uygulaması Claude'a bağlıysa inceleneceği proje; boşsa düğme görünmez
     claudeProjectKey: string | null = null;
+    // Talep Claude'a gönderildiyse oturumu: talep bir kez gönderilir, düğme "Gönderildi, Sohbete Git" olur
+    claudeSessionId: string | null = null;
     claudeTitle = '';
     claudeText = '';
     isCustomerRole = false;
@@ -1009,16 +1011,24 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         await this.copy(url, t('Sayfa adresi kopyalandı.'));
     }
 
-    // Eşleştirme okunamazsa düğme gizli kalır (talep sayfası etkilenmez)
+    // Eşleştirme ya da oturum okunamazsa düğme gizli kalır (talep sayfası etkilenmez)
     private async loadClaudeAvailability(): Promise<void> {
         this.claudeProjectKey = null;
+        this.claudeSessionId = null;
         const requestId = this.request?.id;
         if (!requestId || !this.hasFirmAdminRole) return;
         try {
-            const availability = (await this.claudeSessionsService.getAvailability(requestId)).data;
-            if (this.request?.id === requestId) this.claudeProjectKey = availability?.enabled ? availability.projectKey ?? null : null;
+            const [availability, sessions] = await Promise.all([
+                this.claudeSessionsService.getAvailability(requestId),
+                this.claudeSessionsService.getSessions(requestId),
+            ]);
+            if (this.request?.id !== requestId) return;
+            // Liste yeniden eskiye gelir: en son kullanılan oturum
+            this.claudeSessionId = Array.isArray(sessions.data) ? sessions.data[0]?.id ?? null : null;
+            this.claudeProjectKey = availability.data?.enabled ? availability.data.projectKey ?? null : null;
         } catch {
             this.claudeProjectKey = null;
+            this.claudeSessionId = null;
         }
     }
 
@@ -1031,6 +1041,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
 
     onClaudeSessionCreated(session: ClaudeSessionResponse): void {
         this.showClaudeModal = false;
+        this.claudeSessionId = session.id;
         this.router.navigate(['/admin/claude-sessions', session.id]);
     }
 

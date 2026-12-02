@@ -83,4 +83,14 @@ export class ClaudeSessionsService {
     interrupt(id: string): Promise<ApiResponse<boolean>> {
         return this.http.post<boolean>({ controller: ClaudeSessionsService.CONTROLLER, action: `${id}/interrupt` }, {});
     }
+
+    // İşi biten oturumu kapatır: Claude çalışıyorsa durdurulur, bilgisayardaki süreci kapanır; mesaj yazılamaz
+    close(id: string): Promise<ApiResponse<ClaudeSessionResponse>> {
+        return this.http.post<ClaudeSessionResponse>({ controller: ClaudeSessionsService.CONTROLLER, action: `${id}/close` }, {});
+    }
+
+    // Kapatılmış oturumu yeniden açar; sonraki mesajla Claude kaldığı yerden sürer
+    reopen(id: string): Promise<ApiResponse<ClaudeSessionResponse>> {
+        return this.http.post<ClaudeSessionResponse>({ controller: ClaudeSessionsService.CONTROLLER, action: `${id}/reopen` }, {});
+    }
 }

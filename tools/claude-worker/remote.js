@@ -1,4 +1,4 @@
-// Köprünün Destek Alanı'na bağlı hâli: API'den komutları (mesaj, izin cevabı, ayar, durdurma) alır, Claude'un
+// Köprünün Destek Alanı'na bağlı hâli: API'den komutları (mesaj, izin cevabı, ayar, durdurma, kapatma) alır, Claude'un
 // olaylarını API'ye yazar; sohbet Destek Alanı'ndaki Claude Oturumları ekranında görünür.
 // Çalıştırma: node tools/claude-worker            (API: environment.prod.ts'teki adres)
 //             node tools/claude-worker --api=http://localhost:8990/api   (yerel API)
@@ -109,6 +109,7 @@ const HANDLERS = {
   permission: (session, payload) => engine.answerPermission(session, payload),
   settings: (session, payload) => engine.changeSettings(session, payload),
   interrupt: (session) => engine.interrupt(session),
+  close: (session) => engine.close(session),
 };
 
 function runCommand(command) {

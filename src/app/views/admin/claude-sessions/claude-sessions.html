@@ -34,9 +34,16 @@
                         <button type="button" class="btn btn-sm btn-outline-danger" (click)="load(true)">{{ 'Tekrar Dene' | t }}</button>
                     </div>
                 } @else {
-                    <div class="d-flex mb-3 gap-2">
+                    <div class="d-flex flex-wrap align-items-center mb-3 gap-2 column-gap-3">
                         <input type="text" class="form-control claude-search" [placeholder]="'Oturum ara...' | t"
                                [(ngModel)]="filterText" (ngModelChange)="onFilterChange()">
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" role="switch" id="claudeShowClosed"
+                                   [(ngModel)]="showClosed" (ngModelChange)="onShowClosedChange()">
+                            <label class="form-check-label" for="claudeShowClosed">
+                                {{ 'Kapalıları göster ({count})' | t: { count: closedCount } }}
+                            </label>
+                        </div>
                     </div>
 
                     <div class="table-responsive">
@@ -54,7 +61,7 @@
                             </thead>
                             <tbody>
                                 @for (item of pagedItems; track item.id) {
-                                    <tr>
+                                    <tr [class.claude-row-closed]="!!item.closedDate">
                                         <td class="actions-col">
                                             <app-row-actions>
                                                 <a class="dropdown-item" [routerLink]="['/admin/claude-sessions', item.id]">
@@ -64,6 +71,16 @@
                                                     <a class="dropdown-item" [routerLink]="['/admin/user-requests', item.userRequestId]">
                                                         <i class="fa-regular fa-file-lines me-2 text-muted"></i>{{ 'Talebi Aç' | t }}
                                                     </a>
+                                                }
+                                                @if (item.closedDate) {
+                                                    <button type="button" class="dropdown-item" [disabled]="reopeningId === item.id" (click)="reopen(item)">
+                                                        <i class="fa-solid fa-lock-open me-2 text-muted"></i>{{ 'Yeniden Aç' | t }}
+                                                    </button>
+                                                } @else {
+                                                    <div class="dropdown-divider"></div>
+                                                    <button type="button" class="dropdown-item text-danger" (click)="openCloseConfirm(item)">
+                                                        <i class="fa-solid fa-lock me-2"></i>{{ 'Oturumu Kapat' | t }}
+                                                    </button>
                                                 }
                                             </app-row-actions>
                                         </td>
@@ -80,9 +97,13 @@
                                         <td class="d-none d-md-table-cell">{{ projectName(item) }}</td>
                                         <td class="d-none d-lg-table-cell">{{ modelName(item) }}</td>
                                         <td>
-                                            <span class="claude-dot" [class.claude-dot-on]="item.status === 'running'"
-                                                  [class.claude-dot-wait]="item.status === 'waiting'"></span>
-                                            {{ statusText[item.status] | t }}
+                                            @if (item.closedDate) {
+                                                <i class="fa-solid fa-lock me-1 text-muted"></i>{{ 'Kapalı' | t }}
+                                            } @else {
+                                                <span class="claude-dot" [class.claude-dot-on]="item.status === 'running'"
+                                                      [class.claude-dot-wait]="item.status === 'waiting'"></span>
+                                                {{ statusText[item.status] | t }}
+                                            }
                                         </td>
                                         <td class="d-none d-md-table-cell text-nowrap">{{ formatDate(item.updatedDate) }}</td>
                                     </tr>
@@ -127,4 +148,31 @@
 
 @if (showSendModal) {
     <app-claude-send-modal (created)="onCreated($event)" (closed)="showSendModal = false" />
+}
+
+<!-- Kapatma onayı -->
+@if (closeTarget) {
+    <div class="modal fade show d-block claude-send-modal" tabindex="-1" role="dialog" aria-modal="true" (click)="cancelClose()">
+        <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">{{ 'Oturumu Kapat' | t }}</h5>
+                    <button type="button" class="btn-close" (click)="cancelClose()" [disabled]="closing" [attr.aria-label]="'Kapat' | t"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-break"><strong>{{ closeTarget.title }}</strong></p>
+                    <p class="mb-0">{{ 'Oturum kapatılacak: Claude çalışıyorsa durdurulur ve bilgisayardaki süreci kapanır. Kapalı oturuma mesaj yazılamaz; gerekirse "Yeniden Aç" ile kaldığı yerden sürer.' | t }}</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" (click)="cancelClose()" [disabled]="closing">{{ 'Vazgeç' | t }}</button>
+                    <button type="button" class="btn btn-danger" (click)="confirmClose()" [disabled]="closing">
+                        @if (closing) {
+                            <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                        }
+                        {{ 'Oturumu Kapat' | t }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 }

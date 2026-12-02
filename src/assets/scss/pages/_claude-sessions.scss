@@ -25,6 +25,11 @@
     max-width: 320px;
 }
 
+// Kapatılmış oturum listede soluk görünür
+.claude-row-closed > td:not(.actions-col) {
+    opacity: 0.6;
+}
+
 .claude-send-modal {
     background: rgba(9, 9, 11, 0.55);
 }
@@ -132,6 +137,21 @@
 
 .claude-chat-banner {
     margin: 0.75rem 1rem 0;
+}
+
+// Kapatılmış oturum: bilgi bandı (gri) ve "Yeniden Aç"
+.claude-closed-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--ins-border-color);
+    border-radius: 8px;
+    background: var(--ins-tertiary-bg, #f7f7f9);
+    color: var(--ins-secondary-color);
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
 }
 
 .claude-feed {
