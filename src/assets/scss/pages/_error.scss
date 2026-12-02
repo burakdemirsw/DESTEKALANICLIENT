@@ -2,10 +2,10 @@
 // _error.scss
 //
 
-// Gradient Text
+// Hata numarası: düz ana renk. Eskiden ana renkten kırmızıya geçişliydi; geçişin ortası mor göründüğü için kaldırıldı.
+// Sayfalardaki text-warning / text-danger sınıfları !important taşıdığı için renk dolgu rengiyle verilir.
 .error-text-alt {
-    background: linear-gradient(90deg, $primary 0%, $danger 100%);
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: var(--#{$prefix}primary);
+    -webkit-text-fill-color: var(--#{$prefix}primary);
     font-weight: $font-weight-bold;
 }

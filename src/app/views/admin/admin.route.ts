@@ -22,6 +22,7 @@ import { UserLabelsPage } from './user-labels/user-labels';
 import { CompanyRequestSettingsPage } from './company-request-settings/company-request-settings';
 import { WorkingHoursPage } from './working-hours/working-hours';
 import { FirmSettingsPage } from './firm-settings/firm-settings';
+import { OnboardingPage } from './onboarding/onboarding';
 import { AgentTasksPage } from './agent-tasks/agent-tasks';
 import { ClaudeSessionsPage } from './claude-sessions/claude-sessions';
 import { ClaudeSessionDetailPage } from './claude-sessions/claude-session-detail';
@@ -181,6 +182,13 @@ export const ADMIN_ROUTES: Routes = [
         path: 'admin/firm-settings',
         component: FirmSettingsPage,
         data: { title: 'Firma Ayarları' },
+        canActivate: [AuthGuard],
+    },
+    {
+        // Yeni firmanın kurulum sihirbazı; menüde gizli kayıtla yalnız firma yöneticisine açık
+        path: 'admin/onboarding',
+        component: OnboardingPage,
+        data: { title: 'Kurulum Sihirbazı' },
         canActivate: [AuthGuard],
     },
     {

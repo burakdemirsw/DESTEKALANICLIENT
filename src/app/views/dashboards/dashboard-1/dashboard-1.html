@@ -27,6 +27,18 @@
     </div>
   </div>
 
+  <!-- Yeni firma: kurulum sihirbazı bitmedi (yalnız firma yöneticisi) -->
+  @if (onboardingPending) {
+    <div class="db-onboarding mb-3">
+      <i class="fa-solid fa-wand-magic-sparkles db-onboarding-icon"></i>
+      <div class="db-onboarding-text">
+        <strong>Kurulumunuzu tamamlayın</strong>
+        <span>Talep durumları, uygulamalar, iletişim ve mesai saatleri birkaç adımda hazır.</span>
+      </div>
+      <a class="btn btn-primary btn-sm" routerLink="/admin/onboarding">Kuruluma Devam Et</a>
+    </div>
+  }
+
   <!-- Dönem -->
   <div class="db-toolbar mb-3">
     <div class="sa-segment" role="group" aria-label="Dönem">

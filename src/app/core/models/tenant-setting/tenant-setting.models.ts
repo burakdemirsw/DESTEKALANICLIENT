@@ -8,3 +8,9 @@ export interface TenantRequestFormSettings {
 
 // İki alan birlikte yazılır
 export type UpdateTenantRequestFormSettingsRequest = TenantRequestFormSettings;
+
+// Kurulum sihirbazının durumu; bitmemişse Anasayfa sihirbazı önerir
+export interface TenantOnboardingResponse {
+    firmName: string;
+    completed: boolean;
+}

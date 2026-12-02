@@ -1,0 +1,243 @@
+<div class="row justify-content-center">
+    <div class="col-12 col-xl-9">
+        <div class="card">
+            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <h4 class="card-title mb-0"><i class="fa-solid fa-wand-magic-sparkles me-2"></i>Kurulum Sihirbazı</h4>
+                @if (!loading && !loadError && step !== 'done') {
+                    <button type="button" class="btn btn-link btn-sm text-muted p-0" (click)="finish()" [disabled]="saving">
+                        Sonra tamamlarım
+                    </button>
+                }
+            </div>
+            <div class="card-body">
+                @if (loading) {
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status"></div>
+                        <p class="mt-2 text-muted">Yükleniyor...</p>
+                    </div>
+                } @else if (loadError) {
+                    <div class="alert alert-danger d-flex flex-wrap align-items-center gap-2 mb-0" role="alert">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span class="flex-grow-1">{{ loadError }}</span>
+                        <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Tekrar Dene</button>
+                    </div>
+                } @else {
+                    <!-- Adımlar -->
+                    <ol class="ob-steps" aria-label="Kurulum adımları">
+                        @for (item of steps; track item.key; let i = $index) {
+                            <li [class.is-active]="i === stepIndex" [class.is-done]="i < stepIndex"
+                                [attr.aria-current]="i === stepIndex ? 'step' : null">
+                                <span class="ob-step-no">
+                                    @if (i < stepIndex) { <i class="fa-solid fa-check"></i> } @else { {{ i + 1 }} }
+                                </span>
+                                <span class="ob-step-title">{{ item.title }}</span>
+                            </li>
+                        }
+                    </ol>
+
+                    <form (ngSubmit)="next()" class="ob-body">
+                        @switch (step) {
+                            @case ('welcome') {
+                                <h5 class="ob-title">{{ firmName ? firmName + ', hoş geldiniz' : 'Hoş geldiniz' }}</h5>
+                                <p class="text-muted">
+                                    Birkaç adımda destek alanınızı hazırlayalım: talep durumlarını seçin, müşterilerinizin talep
+                                    açacağı uygulamaları ve kategorileri ekleyin, iletişim ve mesai tercihlerinizi belirleyin.
+                                    Her şeyi daha sonra ilgili ekranlardan değiştirebilirsiniz.
+                                </p>
+                                <ul class="ob-list text-muted small">
+                                    <li><i class="fa-solid fa-list-check me-2"></i>Talep Durumları</li>
+                                    <li><i class="fa-solid fa-layer-group me-2"></i>Talep Uygulamaları ve Kategorileri</li>
+                                    <li><i class="fa-solid fa-phone me-2"></i>Müşteriyle iletişim yöntemi</li>
+                                    <li><i class="fa-regular fa-clock me-2"></i>Mesai Saatleri</li>
+                                </ul>
+                            }
+
+                            @case ('statuses') {
+                                <h5 class="ob-title">Talep durumları</h5>
+                                <p class="text-muted small">
+                                    Talepleriniz bu durumlardan geçer. Kilitli olanlar talep akışının parçasıdır (tamamlama,
+                                    hatırlatma) ve kapatılamaz; diğerlerini kullanmak istemiyorsanız kapatın ya da yenisini ekleyin.
+                                </p>
+                                <div class="ob-items">
+                                    @for (status of statuses; track status.id) {
+                                        <div class="ob-item">
+                                            @if (status.systemKey) {
+                                                <span><i class="fa-solid fa-lock me-2 text-muted" title="Sistem durumu"></i>{{ status.name }}</span>
+                                                <span class="small text-muted">Her zaman açık</span>
+                                            } @else {
+                                                <div class="form-check form-switch mb-0">
+                                                    <input class="form-check-input" type="checkbox" role="switch"
+                                                           [id]="'ob-st-' + status.id" [name]="'st-' + status.id"
+                                                           [(ngModel)]="statusActive[status.id]">
+                                                    <label class="form-check-label" [for]="'ob-st-' + status.id">{{ status.name }}</label>
+                                                </div>
+                                                <span class="small text-muted">{{ statusActive[status.id] ? 'Kullanılıyor' : 'Kapalı' }}</span>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                                <div class="ob-add">
+                                    <input type="text" class="form-control" placeholder="Yeni durum adı (örn. Test Ediliyor)"
+                                           aria-label="Yeni durum adı" name="newStatusName" [maxlength]="nameMax"
+                                           [(ngModel)]="newStatusName" (keydown.enter)="onEnter($event, addStatus.bind(this))">
+                                    <button type="button" class="btn btn-soft-primary" (click)="addStatus()"
+                                            [disabled]="saving || !newStatusName.trim()">
+                                        <i class="fa-solid fa-plus me-1"></i>Ekle
+                                    </button>
+                                </div>
+                            }
+
+                            @case ('definitions') {
+                                <h5 class="ob-title">Uygulamalar ve kategoriler</h5>
+                                <p class="text-muted small">
+                                    Müşterileriniz talep açarken hangi ürününüz / uygulamanız için açtığını seçer. Kategoriler
+                                    talebin türünü belirtir (Hata, Soru …).
+                                </p>
+
+                                <h6 class="ob-subtitle">Uygulamalar</h6>
+                                <div class="ob-chips">
+                                    @for (app of applications; track app.id) {
+                                        <span class="ob-chip is-saved"><i class="fa-solid fa-check me-1"></i>{{ app.applicationName }}</span>
+                                    }
+                                    @for (name of newApplications; track name) {
+                                        <span class="ob-chip">
+                                            {{ name }}
+                                            <button type="button" class="ob-chip-remove" (click)="removeApplication(name)" [attr.aria-label]="name + ' kaldır'">
+                                                <i class="fa-solid fa-xmark"></i>
+                                            </button>
+                                        </span>
+                                    }
+                                    @if (!applications.length && !newApplications.length) {
+                                        <span class="small text-muted">Henüz uygulama yok.</span>
+                                    }
+                                </div>
+                                <div class="ob-add">
+                                    <input type="text" class="form-control" placeholder="Uygulama / ürün adı" aria-label="Uygulama adı"
+                                           name="applicationInput" [maxlength]="nameMax" [(ngModel)]="applicationInput"
+                                           (keydown.enter)="onEnter($event, addApplication.bind(this))">
+                                    <button type="button" class="btn btn-soft-primary" (click)="addApplication()" [disabled]="!applicationInput.trim()">
+                                        <i class="fa-solid fa-plus me-1"></i>Ekle
+                                    </button>
+                                </div>
+
+                                <h6 class="ob-subtitle mt-4">Kategoriler</h6>
+                                <div class="ob-chips">
+                                    @for (category of categories; track category.id) {
+                                        <span class="ob-chip is-saved"><i class="fa-solid fa-check me-1"></i>{{ category.name }}</span>
+                                    }
+                                    @for (name of suggestions; track name) {
+                                        <label class="ob-chip ob-chip-option" [class.is-selected]="selectedSuggestions[name]">
+                                            <input type="checkbox" class="visually-hidden" [name]="'sg-' + name" [(ngModel)]="selectedSuggestions[name]">
+                                            <i class="fa-solid me-1" [class.fa-check]="selectedSuggestions[name]" [class.fa-plus]="!selectedSuggestions[name]"></i>{{ name }}
+                                        </label>
+                                    }
+                                    @for (name of newCategories; track name) {
+                                        <span class="ob-chip is-selected">
+                                            {{ name }}
+                                            <button type="button" class="ob-chip-remove" (click)="removeCategory(name)" [attr.aria-label]="name + ' kaldır'">
+                                                <i class="fa-solid fa-xmark"></i>
+                                            </button>
+                                        </span>
+                                    }
+                                </div>
+                                <div class="ob-add">
+                                    <input type="text" class="form-control" placeholder="Başka bir kategori" aria-label="Kategori adı"
+                                           name="categoryInput" [maxlength]="nameMax" [(ngModel)]="categoryInput"
+                                           (keydown.enter)="onEnter($event, addCategory.bind(this))">
+                                    <button type="button" class="btn btn-soft-primary" (click)="addCategory()" [disabled]="!categoryInput.trim()">
+                                        <i class="fa-solid fa-plus me-1"></i>Ekle
+                                    </button>
+                                </div>
+                            }
+
+                            @case ('contact') {
+                                <h5 class="ob-title">İletişim ve mesai</h5>
+                                <p class="text-muted small">
+                                    Yeni talep formunda müşteriye "Sizinle nasıl iletişim kuralım?" diye sorulur. Kullanmadığınız
+                                    yöntemi kapatın; ikisini de kapatırsanız soru sorulmaz.
+                                </p>
+                                <div class="ob-items">
+                                    @for (method of contactMethods; track method.value) {
+                                        <div class="ob-item">
+                                            <div class="form-check form-switch mb-0">
+                                                <input class="form-check-input" type="checkbox" role="switch"
+                                                       [id]="'ob-cm-' + method.value" [name]="'cm-' + method.value"
+                                                       [(ngModel)]="contact[contactKey(method.value)]">
+                                                <label class="form-check-label" [for]="'ob-cm-' + method.value">
+                                                    <i class="{{ method.icon }} me-2 text-muted"></i>{{ method.choiceLabel }}
+                                                </label>
+                                            </div>
+                                            <span class="small text-muted">{{ contact[contactKey(method.value)] ? 'Soruluyor' : 'Sorulmuyor' }}</span>
+                                        </div>
+                                    }
+                                </div>
+
+                                <h6 class="ob-subtitle mt-4">Mesai saatleri</h6>
+                                <p class="text-muted small">Mesai dışında açılan taleplerde müşteriye ilk çalışma saati bildirilir.</p>
+                                <div class="ob-items">
+                                    @for (preset of presets; track preset.key) {
+                                        <label class="ob-item ob-radio">
+                                            <span class="form-check mb-0">
+                                                <input class="form-check-input" type="radio" name="workingPreset" [value]="preset.key"
+                                                       [(ngModel)]="workingPreset">
+                                                <span class="form-check-label">
+                                                    {{ preset.key === 'none' && workingHoursDefined ? 'Kayıtlı mesai saatlerini koru' : preset.label }}
+                                                </span>
+                                            </span>
+                                            <span class="small text-muted">{{ preset.key === 'none' && workingHoursDefined ? 'Değişiklik yapılmaz' : preset.note }}</span>
+                                        </label>
+                                    }
+                                </div>
+                            }
+
+                            @case ('done') {
+                                <div class="text-center py-2">
+                                    <div class="ob-done-icon"><i class="fa-solid fa-circle-check"></i></div>
+                                    <h5 class="ob-title">Destek alanınız hazır</h5>
+                                    <p class="text-muted">Sıradaki adımlar:</p>
+                                </div>
+                                <div class="ob-next">
+                                    <a class="ob-next-item" routerLink="/admin/companies" (click)="$event.preventDefault(); finish('/admin/companies')">
+                                        <i class="fa-solid fa-building"></i>
+                                        <span><strong>Müşterilerinizi ekleyin</strong><small>Müşteri şirketi ve kullanıcılarını tanımlayın</small></span>
+                                    </a>
+                                    <a class="ob-next-item" routerLink="/admin/request-responsibles" (click)="$event.preventDefault(); finish('/admin/request-responsibles')">
+                                        <i class="fa-solid fa-user-check"></i>
+                                        <span><strong>Talep sorumlularını seçin</strong><small>Talepler doğru kişiye düşsün</small></span>
+                                    </a>
+                                    <a class="ob-next-item" routerLink="/admin/canned-replies" (click)="$event.preventDefault(); finish('/admin/canned-replies')">
+                                        <i class="fa-regular fa-comment-dots"></i>
+                                        <span><strong>Hazır yanıtlar ekleyin</strong><small>Sık verdiğiniz yanıtları tek tıkla gönderin</small></span>
+                                    </a>
+                                </div>
+                            }
+                        }
+
+                        <div class="ob-actions">
+                            @if (stepIndex > 0 && step !== 'done') {
+                                <button type="button" class="btn btn-light" (click)="back()" [disabled]="saving">
+                                    <i class="fa-solid fa-arrow-left me-1"></i>Geri
+                                </button>
+                            } @else {
+                                <span></span>
+                            }
+                            @if (step === 'done') {
+                                <button type="button" class="btn btn-primary" (click)="finish()" [disabled]="saving">
+                                    Anasayfaya Git
+                                </button>
+                            } @else {
+                                <button type="submit" class="btn btn-primary" [disabled]="saving">
+                                    @if (saving) {
+                                        <span class="spinner-border spinner-border-sm me-1" role="status"></span>Kaydediliyor...
+                                    } @else {
+                                        {{ step === 'welcome' ? 'Başlayalım' : 'Kaydet ve İlerle' }}<i class="fa-solid fa-arrow-right ms-1"></i>
+                                    }
+                                </button>
+                            }
+                        </div>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

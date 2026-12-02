@@ -165,7 +165,8 @@ this.authStateService.profile?.userId;
 
 - JWT token `localStorage.getItem('accessToken')` ile alinir.
 - `authInterceptor` otomatik `Bearer` header ekler.
-- 401 hatasinda token silinir ve `/auth/sign-in` sayfasina yonlendirilir.
+- 401 hatasinda once token yenilenir (`AuthSessionService`, `Auth/refresh-token`) ve istek bir kez tekrarlanir;
+  yenileme de basarisizsa token silinir ve `/auth/sign-in` sayfasina yonlendirilir (bkz. CLAUDE.md "Giris ve oturum").
 
 ## LocalStorage Kullanici Bilgileri
 

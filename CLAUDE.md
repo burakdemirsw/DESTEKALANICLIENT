@@ -134,15 +134,26 @@ değiştirilmez.
     (`USER_012`; 401 değil, çünkü client 401'de oturumu kapatır). Yeni şifre kuralı (8–128 karakter)
     `utils/password-policy.ts` ile API'deki `PasswordPolicy`'de birlikte değişir; kayıt ve kullanıcı ekleme formlarına
     uygulanmaz.
-    - **Şifre değişince diğer oturumlar kapanır:** API eski token'ları reddeder (401 → giriş sayfası). Şifreyi
-      değiştiren oturum açık kalır: uç yeni token döner, `UserService.changePassword` onu hemen kaydeder (yanıttaki
-      token kaydedilmezse sonraki istek 401 olur).
+    - **Şifre değişince diğer oturumlar kapanır:** API kullanıcının tüm oturumlarını siler; diğer cihazların token'ı
+      401 alır, yenileme de geçmez → giriş sayfası. Şifreyi değiştiren cihaz açık kalır: uç yeni token ve yeni oturum
+      döner, `UserService.changePassword` onu hemen kaydeder (kaydedilmezse sonraki yenileme 401 olur).
     - **Şifremi Unuttum** (`/auth/reset-pw`, giriş gerekmez): e-posta → 6 haneli kod (`Auth/forgot-password`; adres
       kayıtlı değilse de başarılı döner, metinler "kayıtlıysa" der) → kod + yeni şifre (`Auth/reset-password`). Sayfa
       giriş sayfasının stillerini kullanır (`sign-in.scss` + `reset-pw.scss`).
     - **Yöneticinin şifre sıfırlaması:** Şirketler > şirket detayı > Kullanıcılar satır menüsünde "Şifre Sıfırla"
       (`components/user-password-reset-modal`, `Users/{id}/reset-password`, yalnız yönetici). Şifre e-postayla gitmez,
       yönetici iletir; kullanıcının oturumları kapanır. Yönetici kendi satırında bu öğeyi görmez (profilini kullanır).
+  - **Giriş ve oturum** (02.12.2026, A12): erişim token'ı 30 dk'dır; oturum cihaz başına API'de tutulur
+    (`UserSessions`; 14 gün kullanılmazsa, her durumda 90 günde biter). Token'ı yalnız `AuthSessionService` yeniler
+    (`Auth/refresh-token`, aynı anda tek istek; yenileme token'ı her çağrıda değişir, yanıttaki iki token birlikte
+    kaydedilir). `authInterceptor` süresi dolmuş token'ı istekten önce yeniler, 401'de bir kez yenileyip yeniden dener;
+    yenileme de geçmezse oturumu kapatıp giriş sayfasına gider. 401'de oturumu kapatan tek yer orasıdır
+    (`httpErrorInterceptor` kapatmaz). Guard'lar ve SignalR (`accessTokenFactory`) token'ı
+    `getValidAccessToken()` ile alır: `localStorage`'daki token doğrudan okunup gönderilmez. Çıkış
+    (`UserService.logout` → `endSession`, `Auth/logout`) yalnız o cihazın oturumunu kapatır.
+    - Hatalı şifrede 5 denemeden sonra hesap 15 dk kilitlenir (429 `AUTH_007`), giriş uçlarında IP başına dakikada 20
+      istek sınırı vardır (429 `RATE_LIMIT_001`); sayfalar API'nin mesajını gösterir. Kurallar API'dedir (API
+      `CLAUDE.md` → "Giriş güvenliği").
   - **Karşılama ekranı / ekran koruyucu** (02.12.2026, kullanıcı isteği): siyah zeminli marka ekranı
     (`components/brand-showcase`; Boğaziçi Soft adı) girişten sonra Anasayfa'da günde bir kez karşılama olarak
     (`components/welcome-splash`), ekran 5 dk hareketsiz kalınca her sayfada ekran koruyucu olarak
@@ -448,6 +459,14 @@ değiştirilmez.
   - Aktif / Pasif durum rozetleri `.github` kurallarındaki gibi kalır. Bunun dışında farklı renk yalnız iptal, silme
     gibi geri alınması zor ya da olumsuz alanlarda kullanılır (silme düğmesi, iptal edilen kayıt); bunlar renk yerine
     farklı biçimde de (soluk satır, küçük kırmızı nokta, çerçeveli düğme) gösterilebilir.
+  - **Ana renk mavidir; mor kullanılmaz** (02.12.2026, kullanıcı isteği: "sistemin ana rengi mor olmasın"). Tek yer
+    `assets/scss/_variables.scss` → `$primary` (`#2563eb`). Mor / çivit tonu vurgu rengi olarak yazılmaz; ana renkten
+    kırmızıya / pembeye geçiş de yazılmaz (ortası mor görünür). Panel teması (`config/_theme-minimal.scss`) ve tanıtım
+    sitesi (`pages/_site.scss`) koyu / açık tonlarını `$primary`'den türetir. Sayfa stillerinde renk kodu yerine
+    `var(--ins-primary)` / `text-primary` kullanılır. Değeri sabit taşıyan yerler renkle birlikte değişir: giriş
+    sayfaları (`views/auth/basic/sign-in/sign-in.scss` → `$accent…`, `reset-pw.scss`, `sign-up.scss`), logo
+    (`assets/images/logos/destek-alani-logo.svg`) ve ondan üretilen `public/favicon.ico` ile API'deki
+    `wwwroot/link-preview/destek-alani-logo.png`, paylaşım görseli (`assets/images/site/og-cover.png`).
   - **Kullanıcıyı uyaran bilgi yazıları kırmızıdır** (30.11.2026, kullanıcı isteği): mesai dışı notu, talep hakkı
     doldu vb. Ortak sınıf `.warning-note` (`src/styles.scss`; kırmızı yazı, ince kırmızı çerçeve, solda simge +
     `<span>` metin, `role="alert"`). Nötr açıklama / yardım metinleri gri kalır.

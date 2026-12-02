@@ -18,6 +18,7 @@ import { SupportPerformanceReportResponse } from '@core/models/support-report/su
 import { CompanyRequestSettingsService } from '@core/services/company-request-settings.service';
 import { DailyRequestQuotaResponse } from '@core/models/company-request-setting/company-request-setting.models';
 import { CustomerSummaryService } from '@core/services/customer-summary.service';
+import { TenantSettingsService } from '@core/services/tenant-settings.service';
 import { CustomerSummaryResponse } from '@core/models/customer-summary/customer-summary.models';
 import { Subscription } from 'rxjs';
 import { UserRequestResponse } from '@core/models/user-request/user-request.models';
@@ -86,6 +87,8 @@ const AUTO_REFRESH_MS = 2 * 60 * 1000;
 const SUMMARY_API_MAX_DAYS = 62;
 const LIST_URL = ['/admin/user-requests'];
 const CUSTOMERS_URL = ['/admin/companies'];
+// Kurulumu bitmemiş yeni firmanın yöneticisi oturum başına bir kez sihirbaza götürülür
+const ONBOARDING_OFFERED_KEY = 'da-onboarding-offered';
 
 @Component({
     selector: 'app-dashboard-1',
@@ -134,6 +137,8 @@ export class Dashboard1 implements OnInit, OnDestroy {
     dailyQuota: DailyRequestQuotaResponse | null = null;
     // Firmanın müşteri sayısı (yalnız firma yöneticisi; şirket kullanıcısı ve temsilci görmez)
     customerSummary: CustomerSummaryResponse | null = null;
+    // Yeni firmanın kurulum sihirbazı bitmedi (yalnız firma yöneticisi)
+    onboardingPending = false;
     loading = false;
     itemsLoaded = false;
     itemsError = false;
@@ -177,6 +182,7 @@ export class Dashboard1 implements OnInit, OnDestroy {
         private readonly activityNotifier: RequestActivityNotifierService,
         private readonly companyRequestSettingsService: CompanyRequestSettingsService,
         private readonly customerSummaryService: CustomerSummaryService,
+        private readonly tenantSettingsService: TenantSettingsService,
     ) {}
 
     async ngOnInit(): Promise<void> {
@@ -189,6 +195,7 @@ export class Dashboard1 implements OnInit, OnDestroy {
         this.isAdmin = roles.isAdmin;
         this.isFirmAdmin = roles.isFirmAdmin;
         this.rolesLoaded = true;
+        if (this.isFirmAdmin) this.checkOnboarding();
 
         await Promise.all([this.loadStatuses(), this.loadApplications(), this.refreshDashboard()]);
         this.refreshTimer = setInterval(() => {
@@ -306,6 +313,21 @@ export class Dashboard1 implements OnInit, OnDestroy {
             this.dailyQuota = null;
         }
         this.buildWorkCards();
+    }
+
+    // Kurulum bitmediyse Anasayfa'da hatırlatma; ilk açılışta (oturum başına bir kez) sihirbaz açılır
+    private async checkOnboarding(): Promise<void> {
+        try {
+            const onboarding = await this.tenantSettingsService.getOnboarding();
+            this.onboardingPending = !!onboarding && !onboarding.completed;
+        } catch {
+            this.onboardingPending = false;
+            return;
+        }
+        if (this.onboardingPending && !sessionStorage.getItem(ONBOARDING_OFFERED_KEY)) {
+            sessionStorage.setItem(ONBOARDING_OFFERED_KEY, '1');
+            this.router.navigate(['/admin/onboarding']);
+        }
     }
 
     // Yalnız firma yöneticisi (uç da yalnız ona açık); gelmezse kart gösterilmez
