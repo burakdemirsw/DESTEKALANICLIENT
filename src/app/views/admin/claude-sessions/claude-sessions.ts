@@ -1,10 +1,11 @@
-import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { PageTitle } from '@app/components/page-title';
 import { RowActions } from '@app/components/row-actions/row-actions';
 import { ClaudeSendModal } from '@app/components/claude-send-modal/claude-send-modal';
 import { ClaudeLinksModal } from '@app/components/claude-links-modal/claude-links-modal';
+import { ClaudeCloseModal } from '@app/components/claude-close-modal/claude-close-modal';
 import { ClaudeSessionsService } from '@core/services/claude-sessions.service';
 import { UrlQueryStateService } from '@core/services/url-query-state.service';
 import { ClaudeOption, ClaudeSessionResponse } from '@core/models/claude-session/claude-session.models';
@@ -25,7 +26,7 @@ const QUERY_WRITE_DELAY_MS = 400;
 // Adreste: ara, kapali=1, sayfa.
 @Component({
     selector: 'app-claude-sessions-page',
-    imports: [FormsModule, RouterModule, PageTitle, RowActions, ClaudeSendModal, ClaudeLinksModal, TranslatePipe],
+    imports: [FormsModule, RouterModule, PageTitle, RowActions, ClaudeSendModal, ClaudeLinksModal, ClaudeCloseModal, TranslatePipe],
     templateUrl: './claude-sessions.html',
 })
 export class ClaudeSessionsPage implements OnInit, OnDestroy {
@@ -42,7 +43,6 @@ export class ClaudeSessionsPage implements OnInit, OnDestroy {
     closedCount = 0;
     // Kapatma onayı bekleyen oturum
     closeTarget: ClaudeSessionResponse | null = null;
-    closing = false;
     reopeningId = '';
 
     filterText = '';
@@ -158,25 +158,9 @@ export class ClaudeSessionsPage implements OnInit, OnDestroy {
         this.closeTarget = item;
     }
 
-    @HostListener('document:keydown.escape')
-    cancelClose(): void {
-        if (!this.closing) this.closeTarget = null;
-    }
-
-    async confirmClose(): Promise<void> {
-        const target = this.closeTarget;
-        if (!target || this.closing) return;
-        this.closing = true;
-        try {
-            const session = (await this.claudeSessionsService.close(target.id)).data;
-            this.closeTarget = null;
-            showToast('success', t('Oturum kapatıldı.'));
-            await this.replaceItem(session);
-        } catch (err) {
-            showToast('error', describeHttpError(err) || t('Oturum kapatılamadı.'));
-        } finally {
-            this.closing = false;
-        }
+    onSessionClosed(session: ClaudeSessionResponse | null): void {
+        this.closeTarget = null;
+        this.replaceItem(session);
     }
 
     async reopen(item: ClaudeSessionResponse): Promise<void> {

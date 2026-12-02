@@ -1,0 +1,4 @@
+Sürüm 2.0.0.26 - 02.12.2026 20:31
+
+Claude Oturumları
+- Sohbet sayfasının üstüne "Oturumu Kapat" düğmesi eklendi: işi biten oturum listeye dönmeden kapatılır.

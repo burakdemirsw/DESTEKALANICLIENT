@@ -71,6 +71,11 @@
                 <button type="button" class="btn btn-outline-danger btn-sm" [disabled]="isIdle || stopping || isClosed" (click)="stop()">
                     <i class="fa-solid fa-stop me-1"></i>{{ 'Durdur' | t }}
                 </button>
+                @if (!isClosed) {
+                    <button type="button" class="btn btn-light btn-sm" (click)="showCloseModal = true">
+                        <i class="fa-solid fa-lock me-1"></i>{{ 'Oturumu Kapat' | t }}
+                    </button>
+                }
             </div>
         </div>
 
@@ -257,4 +262,8 @@
             </div>
         </div>
     </div>
+
+    @if (showCloseModal) {
+        <app-claude-close-modal [session]="session" (sessionClosed)="onSessionClosed($event)" (cancelled)="showCloseModal = false" />
+    }
 }

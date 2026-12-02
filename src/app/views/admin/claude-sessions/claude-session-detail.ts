@@ -1,6 +1,7 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
+import { ClaudeCloseModal } from '@app/components/claude-close-modal/claude-close-modal';
 import { Subscription } from 'rxjs';
 import { ClaudeSessionsService } from '@core/services/claude-sessions.service';
 import { UserRequestSignalRService } from '@core/services/user-request-signalr.service';
@@ -66,10 +67,11 @@ interface FeedItem {
 
 // Claude oturumu (sohbet): Claude'un yaptıkları canlı izlenir, mesaj yazılır, izin verilir, model / çaba / mod
 // değiştirilir. Claude yöneticinin bilgisayarındaki köprüde çalışır; köprü kapalıyken yazılan mesaj sırada bekler.
-// Kapatılmış oturuma yazılmaz (ayarlar da kilitlenir); "Yeniden Aç" ile kaldığı yerden sürer.
+// İşi biten oturum "Oturumu Kapat" ile kapatılır; kapatılmış oturuma yazılmaz (ayarlar da kilitlenir), "Yeniden Aç"
+// ile kaldığı yerden sürer.
 @Component({
     selector: 'app-claude-session-detail-page',
-    imports: [FormsModule, RouterModule, TranslatePipe],
+    imports: [FormsModule, RouterModule, ClaudeCloseModal, TranslatePipe],
     templateUrl: './claude-session-detail.html',
 })
 export class ClaudeSessionDetailPage implements OnInit, OnDestroy {
@@ -93,6 +95,7 @@ export class ClaudeSessionDetailPage implements OnInit, OnDestroy {
     stopping = false;
     settingsSaving = false;
     reopening = false;
+    showCloseModal = false;
     rateInfo = '';
 
     // Seçim kutuları; kaydedilemezse oturumdaki değere döner
@@ -252,6 +255,8 @@ export class ClaudeSessionDetailPage implements OnInit, OnDestroy {
             this.mode = session.mode;
         }
         if (session.status === 'idle') this.setLive('');
+        // Kapalı oturumda yanıtı gelmemiş adım ve izin kartları geçersizdir
+        if (session.closedDate) this.closeDangling();
     }
 
     // ── Olaylar ──
@@ -475,6 +480,15 @@ export class ClaudeSessionDetailPage implements OnInit, OnDestroy {
             this.stopping = false;
             showToast('error', describeHttpError(err) || t('Durdurulamadı.'));
         }
+    }
+
+    onSessionClosed(session: ClaudeSessionResponse | null): void {
+        this.showCloseModal = false;
+        this.stopping = false;
+        if (session) this.applySession(session);
+        else this.load();
+        // "Oturum kapatıldı." satırı canlı bağlantı yoksa listeden okunur
+        this.loadEvents();
     }
 
     // Kapatılmış oturumu açar; Claude sonraki mesajla kaldığı yerden sürer

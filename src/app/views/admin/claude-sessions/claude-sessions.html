@@ -152,27 +152,5 @@
 
 <!-- Kapatma onayı -->
 @if (closeTarget) {
-    <div class="modal fade show d-block claude-send-modal" tabindex="-1" role="dialog" aria-modal="true" (click)="cancelClose()">
-        <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">{{ 'Oturumu Kapat' | t }}</h5>
-                    <button type="button" class="btn-close" (click)="cancelClose()" [disabled]="closing" [attr.aria-label]="'Kapat' | t"></button>
-                </div>
-                <div class="modal-body">
-                    <p class="text-break"><strong>{{ closeTarget.title }}</strong></p>
-                    <p class="mb-0">{{ 'Oturum kapatılacak: Claude çalışıyorsa durdurulur ve bilgisayardaki süreci kapanır. Kapalı oturuma mesaj yazılamaz; gerekirse "Yeniden Aç" ile kaldığı yerden sürer.' | t }}</p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-light" (click)="cancelClose()" [disabled]="closing">{{ 'Vazgeç' | t }}</button>
-                    <button type="button" class="btn btn-danger" (click)="confirmClose()" [disabled]="closing">
-                        @if (closing) {
-                            <span class="spinner-border spinner-border-sm me-1" role="status"></span>
-                        }
-                        {{ 'Oturumu Kapat' | t }}
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
+    <app-claude-close-modal [session]="closeTarget" (sessionClosed)="onSessionClosed($event)" (cancelled)="closeTarget = null" />
 }
