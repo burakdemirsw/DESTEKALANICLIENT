@@ -211,10 +211,12 @@
                                                     <i class="fa-regular fa-circle-check me-2 text-muted"></i>Kapat
                                                 </button>
                                             }
-                                            <div class="dropdown-divider"></div>
-                                            <button type="button" class="dropdown-item text-danger" (click)="deleteRequest(item)">
-                                                <i class="fa-regular fa-trash-can me-2"></i>Sil
-                                            </button>
+                                            @if (isFirmAdmin) {
+                                                <div class="dropdown-divider"></div>
+                                                <button type="button" class="dropdown-item text-danger" (click)="deleteRequest(item)">
+                                                    <i class="fa-regular fa-trash-can me-2"></i>Sil
+                                                </button>
+                                            }
                                         }
                                     </app-row-actions>
                                 </td>
@@ -507,8 +509,8 @@
                                         Sorun uygulamanın hangi bölümündeyse seçin; emin değilseniz boş bırakabilirsiniz.
                                     }
                                 </div>
-                                <!-- Yönetici aradığı alan listede yoksa seçili uygulamaya yerinde ekler -->
-                                @if (isAdmin && form.applicationId) {
+                                <!-- Firma yöneticisi aradığı alan listede yoksa seçili uygulamaya yerinde ekler -->
+                                @if (isFirmAdmin && form.applicationId) {
                                     <app-request-area-quick-add [applicationId]="form.applicationId" [areas]="areas" [disabled]="saving"
                                                                 (created)="onAreaCreated($event)" />
                                 }

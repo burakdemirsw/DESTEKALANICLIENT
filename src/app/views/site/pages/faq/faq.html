@@ -1,0 +1,22 @@
+<app-site-page-head
+  eyebrow="Sık sorulan sorular"
+  title="Merak edilenler."
+  lead="Yanıtını bulamadığınız soruyu bize yazın; kısa sürede dönüş yaparız." />
+
+<section class="s-section s-section--tight-top">
+  <div class="s-wrap s-wrap--narrow">
+    @for (group of groups; track group.title) {
+      <div class="s-faq-group">
+        <h2 class="s-h3">{{ group.title }}</h2>
+        <app-site-faq [items]="group.items" />
+      </div>
+    }
+    <p class="s-after">
+      <a class="s-link" routerLink="/iletisim" [queryParams]="{ konu: 'diger' }">
+        Başka bir sorum var<i class="fa-solid fa-arrow-right"></i>
+      </a>
+    </p>
+  </div>
+</section>
+
+<app-site-cta />

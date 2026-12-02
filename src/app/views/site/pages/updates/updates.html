@@ -1,0 +1,31 @@
+<app-site-page-head
+  eyebrow="Yenilikler"
+  title="Ürün sürekli gelişiyor."
+  lead="Destek ekiplerinden gelen ihtiyaçlarla eklenen özelliklerden seçtiklerimiz." />
+
+<section class="s-section s-section--tight-top">
+  <div class="s-wrap s-wrap--narrow">
+    <ol class="s-timeline">
+      @for (update of updates; track update.date) {
+        <li class="s-timeline-item">
+          <time [attr.datetime]="update.date">{{ update.dateText }}</time>
+          <div class="s-timeline-body">
+            <h2>{{ update.title }}</h2>
+            <ul class="s-list">
+              @for (item of update.items; track item) {
+                <li>{{ item }}</li>
+              }
+            </ul>
+          </div>
+        </li>
+      } @empty {
+        <li class="s-text">Henüz yenilik eklenmedi.</li>
+      }
+    </ol>
+  </div>
+</section>
+
+<app-site-cta
+  title="Yeni özellikleri kendi gözünüzle görün."
+  text="Demo isteyin; ürünün son hâlini kendi senaryonuzla birlikte inceleyelim."
+  [secondary]="{ label: 'Özellikleri inceleyin', path: '/ozellikler' }" />

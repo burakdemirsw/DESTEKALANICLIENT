@@ -1,0 +1,53 @@
+<app-site-page-head
+  eyebrow="Hakkımızda"
+  title="Kendi destek ekibimiz için yazdık."
+  [lead]="appName + ', ' + credits.name + ' tarafından geliştirilen bir destek talebi yönetim sistemidir.'" />
+
+<section class="s-section s-section--tight-top">
+  <div class="s-wrap s-wrap--narrow s-prose">
+    <h2>Nereden çıktı?</h2>
+    <p>
+      Depo yönetim yazılımımız Raf Takip'i kullanan şirketlere her gün destek veriyoruz. İstekler e-postayla,
+      telefonla ve mesajla geliyordu; müşteri sayısı arttıkça hangi isteğin kimde olduğunu, hangisinin yanıt
+      beklediğini izlemek zorlaştı.
+    </p>
+    <p>
+      Hazır ürünlere baktık: çoğu, ihtiyacımız olmayan pek çok modülle geliyordu ve müşteriyi tek kişi olarak
+      tanıyordu. Bizim müşterilerimiz ise şirketlerdi; aynı şirketten firma sahibi de, depo sorumlusu da yazıyordu.
+    </p>
+    <p>
+      Biz de kendi sistemimizi yazdık. {{ appName }} bugün kendi destek ekibimizin her gün kullandığı araçtır; içindeki
+      her özellik gerçek bir destek gününde ortaya çıkan bir ihtiyaçtan doğdu.
+    </p>
+  </div>
+</section>
+
+<section class="s-section s-section--alt">
+  <div class="s-wrap">
+    <div class="s-section-head">
+      <p class="s-eyebrow">İlkelerimiz</p>
+      <h2 class="s-h2">Ürünü neye göre geliştiriyoruz?</h2>
+    </div>
+    <div class="s-grid s-grid--4">
+      @for (principle of principles; track principle.title) {
+        <article class="s-card">
+          <span class="s-card-icon"><i [class]="principle.icon"></i></span>
+          <h3>{{ principle.title }}</h3>
+          <p>{{ principle.text }}</p>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="s-section">
+  <div class="s-wrap s-wrap--narrow s-prose">
+    <h2>{{ credits.name }}</h2>
+    <p>
+      Ürünü {{ credits.name }} geliştirir ve işletir.
+      <a [href]="credits.website" target="_blank" rel="noopener">{{ credits.name }} web sitesi</a>
+    </p>
+  </div>
+</section>
+
+<app-site-cta />

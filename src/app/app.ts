@@ -7,6 +7,7 @@ import {Title} from '@angular/platform-browser';
 import {filter, map, mergeMap} from 'rxjs/operators';
 import {provideFlatpickrDefaults} from 'angularx-flatpickr';
 import { NgxSpinnerComponent } from 'ngx-spinner';
+import { SeoService } from '@core/services/seo.service';
 
 @Component({
     selector: 'app-root',
@@ -20,6 +21,7 @@ export class App implements OnInit {
     private titleService = inject(Title)
     private router = inject(Router)
     private activatedRoute = inject(ActivatedRoute)
+    private seo = inject(SeoService)
 
     ngOnInit(): void {
         this.router.events
@@ -38,6 +40,11 @@ export class App implements OnInit {
                 if (data['title']) {
                     this.titleService.setTitle(data['title'] +
                         ' | Destek Alanı');
+                }
+                // Tanıtım sayfaları (site: true) başlık ve açıklamayı kendisi verir; panel, giriş ve hata sayfaları
+                // arama motoruna kapatılır
+                if (!data['site']) {
+                    this.seo.reset();
                 }
             });
     }

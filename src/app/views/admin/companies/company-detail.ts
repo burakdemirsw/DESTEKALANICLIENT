@@ -516,10 +516,11 @@ export class CompanyDetailPage implements OnInit, OnDestroy {
         return [];
     }
 
-    // Yalnız yönetici: etiket listesi (kullanıcı penceresinde seçilir)
+    // Yalnız firma yöneticisi: etiket listesi (kullanıcı penceresinde seçilir), şifre sıfırlama. Kullanıcı yönetimi
+    // temsilciye açık değildir (API'de etiket uçları ve şifre sıfırlama firma yöneticisine açık).
     private async loadLabels(): Promise<void> {
         try {
-            this.isAdmin = (await this.supportRoleService.getCurrentRoles()).isAdmin;
+            this.isAdmin = (await this.supportRoleService.getCurrentRoles()).isFirmAdmin;
             if (!this.isAdmin) return;
             const response = await this.userLabelsService.getAll();
             this.labels = Array.isArray(response?.data) ? response.data : [];

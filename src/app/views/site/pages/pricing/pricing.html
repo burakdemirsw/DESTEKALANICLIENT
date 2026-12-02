@@ -1,0 +1,125 @@
+<app-site-page-head
+  eyebrow="Fiyatlandırma"
+  title="Ekibinizin büyüklüğüne göre üç plan."
+  lead="Ücretsiz planla başlayın, ihtiyacınız arttıkça yükseltin. Ödeme havale ile yapılır, kredi kartı istenmez.">
+  @if (hasPrices) {
+    <div class="s-toggle" role="group" aria-label="Ödeme dönemi">
+      <button type="button" [class.is-active]="yearly" [attr.aria-pressed]="yearly" (click)="yearly = true">Yıllık</button>
+      <button type="button" [class.is-active]="!yearly" [attr.aria-pressed]="!yearly" (click)="yearly = false">Aylık</button>
+    </div>
+  }
+</app-site-page-head>
+
+<section class="s-section s-section--tight-top">
+  <div class="s-wrap">
+    <div class="s-grid s-grid--3 s-plans">
+      @for (plan of plans; track plan.key) {
+        <article class="s-plan" [class.is-featured]="plan.featured">
+          @if (plan.featured) {
+            <span class="s-plan-flag">Önerilen</span>
+          }
+          <h2>{{ plan.name }}</h2>
+          <p class="s-plan-tagline">{{ plan.tagline }}</p>
+
+          <div class="s-plan-price">
+            @if (plan.isFree) {
+              <b>Ücretsiz</b>
+            } @else {
+              @if (priceOf(plan); as price) {
+                <b>{{ price | number: '1.0-0' }} ₺</b>
+                <span>/ ay · KDV hariç{{ yearly ? ' · yıllık ödemede' : '' }}</span>
+              } @else {
+                <b class="is-pending">Fiyat açıklanacak</b>
+                <span>Ekibinize uygun teklif için bize yazın.</span>
+              }
+            }
+          </div>
+
+          @if (plan.highlights.length) {
+            <ul class="s-list">
+              @for (highlight of plan.highlights; track highlight) {
+                <li>{{ highlight }}</li>
+              }
+            </ul>
+          }
+
+          <a class="s-btn" [class.s-btn--primary]="plan.featured" [class.s-btn--ghost]="!plan.featured"
+             [routerLink]="priceCta.path" [queryParams]="priceCta.query">
+            {{ plan.isFree ? 'Başlamak için yazın' : priceCta.label }}
+          </a>
+        </article>
+      }
+    </div>
+
+    @if (!hasPrices) {
+      <p class="s-note s-note--center">
+        Planların fiyatları ve sınırları açıklandığında bu sayfada yer alacak.
+      </p>
+    }
+  </div>
+</section>
+
+@if (hasLimits) {
+  <section class="s-section s-section--alt">
+    <div class="s-wrap">
+      <div class="s-section-head">
+        <h2 class="s-h2">Planları karşılaştırın.</h2>
+      </div>
+      <div class="s-table-wrap">
+        <table class="s-table">
+          <thead>
+            <tr>
+              <th scope="col">Sınır</th>
+              @for (plan of plans; track plan.key) {
+                <th scope="col">{{ plan.name }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (label of limitLabels; track label) {
+              <tr>
+                <th scope="row">{{ label }}</th>
+                @for (plan of plans; track plan.key) {
+                  <td>{{ limitOf(plan, label) }}</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+}
+
+<section class="s-section s-section--alt">
+  <div class="s-wrap">
+    <div class="s-section-head">
+      <p class="s-eyebrow">Ödeme</p>
+      <h2 class="s-h2">Sürpriz yok.</h2>
+    </div>
+    <div class="s-grid s-grid--3">
+      @for (term of terms; track term.title) {
+        <article class="s-card">
+          <span class="s-card-icon"><i [class]="term.icon"></i></span>
+          <h3>{{ term.title }}</h3>
+          <p>{{ term.text }}</p>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="s-section">
+  <div class="s-wrap s-wrap--narrow">
+    <div class="s-section-head">
+      <p class="s-eyebrow">Sık sorulanlar</p>
+      <h2 class="s-h2">Fiyat ve ödeme hakkında.</h2>
+    </div>
+    <app-site-faq [items]="faq" />
+  </div>
+</section>
+
+<app-site-cta
+  title="Ekibinize uygun planı birlikte belirleyelim."
+  text="Kaç kişilik bir ekiple, kaç müşteriye destek verdiğinizi yazın; size uygun planı ve teklifi iletelim."
+  [secondary]="{ label: 'Özellikleri inceleyin', path: '/ozellikler' }" />

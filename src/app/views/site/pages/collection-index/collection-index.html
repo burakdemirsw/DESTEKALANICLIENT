@@ -1,0 +1,24 @@
+<app-site-page-head [eyebrow]="collection.eyebrow" [title]="collection.title" [lead]="collection.lead" />
+
+<section class="s-section s-section--tight-top">
+  <div class="s-wrap">
+    <div class="s-grid s-grid--2">
+      @for (item of collection.items; track item.path) {
+        <a class="s-card s-card--link" [routerLink]="item.path">
+          <h2>{{ item.title }}</h2>
+          <p>{{ item.text }}</p>
+          <span class="s-card-foot">
+            <span class="s-link">Oku<i class="fa-solid fa-arrow-right"></i></span>
+            @if (item.note) {
+              <small>{{ item.note }}</small>
+            }
+          </span>
+        </a>
+      } @empty {
+        <p class="s-text">Henüz içerik eklenmedi.</p>
+      }
+    </div>
+  </div>
+</section>
+
+<app-site-cta />

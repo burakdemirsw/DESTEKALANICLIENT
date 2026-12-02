@@ -142,9 +142,12 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     statuses: RequestStatusResponse[] = [];
     users: User[] = [];
     assigneeOptions: User[] = [];
+    // Destek personeli (firma yöneticisi ya da temsilci): yanıtlama, düzenleme, iç not, hazır yanıt
     hasAdminRole = false;
+    // Firma yöneticisi: Claude'a Gönder (Claude Oturumları temsilciye açık değil); yetkiyi API verir
+    hasFirmAdminRole = false;
 
-    // Claude'a Gönder (yalnız yönetici): talebin metniyle Claude oturumu açılır, sohbet Claude Oturumları'ndadır
+    // Claude'a Gönder (yalnız firma yöneticisi): talebin metniyle Claude oturumu açılır, sohbet Claude Oturumları'ndadır
     showClaudeModal = false;
     // Talebin şirketi ve uygulaması Claude'a bağlıysa inceleneceği proje; boşsa düğme görünmez
     claudeProjectKey: string | null = null;
@@ -698,6 +701,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     private async loadCurrentUserRoles(): Promise<void> {
         const roles = await this.supportRoleService.getCurrentRoles();
         this.hasAdminRole = roles.isAdmin;
+        this.hasFirmAdminRole = roles.isFirmAdmin;
         this.isCustomerRole = roles.isCustomer;
         this.rolesLoaded = true;
 
@@ -722,7 +726,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         }
     }
 
-    // Atanan kişi seçiminde yalnız "Destek Alanı Yönetici" rolündekiler listelenir; rol okunamazsa tüm kullanıcılar.
+    // Atanan kişi seçiminde yalnız destek personeli (yönetici, temsilci) listelenir; okunamazsa tüm kullanıcılar.
     private async loadAssignees(): Promise<void> {
         try {
             const [usersResponse, adminIds] = await Promise.all([
@@ -1006,7 +1010,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     private async loadClaudeAvailability(): Promise<void> {
         this.claudeProjectKey = null;
         const requestId = this.request?.id;
-        if (!requestId || !this.hasAdminRole) return;
+        if (!requestId || !this.hasFirmAdminRole) return;
         try {
             const availability = (await this.claudeSessionsService.getAvailability(requestId)).data;
             if (this.request?.id === requestId) this.claudeProjectKey = availability?.enabled ? availability.projectKey ?? null : null;

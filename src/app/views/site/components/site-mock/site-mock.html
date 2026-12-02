@@ -1,0 +1,147 @@
+<figure class="s-mock" role="img" [attr.aria-label]="'Temsili ekran: ' + label">
+  <div class="s-mock-bar" aria-hidden="true">
+    <i></i><i></i><i></i>
+    <span>{{ label }}</span>
+  </div>
+
+  <div class="s-mock-body" aria-hidden="true">
+    @switch (kind) {
+
+      @case ('list') {
+        <div class="m-tabs">
+          @for (tab of tabs; track tab.label) {
+            <span [class.is-active]="tab.active">{{ tab.label }}<b>{{ tab.count }}</b></span>
+          }
+        </div>
+        <div class="m-rows">
+          @for (row of rows; track row.no) {
+            <div class="m-row" [class.is-unread]="row.unread">
+              <span class="m-no">{{ row.no }}</span>
+              <span class="m-subject">
+                {{ row.subject }}
+                <small>{{ row.company }} · {{ row.application }}</small>
+              </span>
+              <span class="m-prio" [class.is-high]="row.high">{{ row.priority }}</span>
+              <span class="m-status">{{ row.status }}</span>
+            </div>
+          }
+        </div>
+      }
+
+      @case ('thread') {
+        <div class="m-thread">
+          <div class="m-thread-main">
+            <div class="m-thread-head"><b>REQ-00214</b>Fatura yazdırırken hata veriyor</div>
+
+            <div class="m-msg">
+              <span class="m-avatar">MD</span>
+              <div class="m-bubble">
+                <span class="m-who"><b>Mehmet D.</b>Örnek Tekstil · 09:12</span>
+                <p>Fatura yazdır dediğimde "bağlantı kurulamadı" uyarısı çıkıyor.</p>
+                <span class="m-file"><i class="fa-regular fa-image"></i>ekran-goruntusu.png</span>
+              </div>
+            </div>
+
+            <div class="m-msg m-msg--note">
+              <span class="m-avatar">AK</span>
+              <div class="m-bubble">
+                <span class="m-who"><b>Ayşe K.</b>İç not · yalnız ekip görür</span>
+                <p>Yazıcı servisi güncellemeden sonra durmuş, yeniden başlatıyorum.</p>
+              </div>
+            </div>
+
+            <div class="m-msg m-msg--agent">
+              <span class="m-avatar">AK</span>
+              <div class="m-bubble">
+                <span class="m-who"><b>Ayşe K.</b>Destek ekibi · 09:31</span>
+                <p>Sorun giderildi, yeniden deneyebilir misiniz?</p>
+                <span class="m-seen"><i class="fa-solid fa-check-double"></i>Görüldü</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="m-side">
+            <dl>
+              <dt>Durum</dt><dd>Cevaplandı</dd>
+              <dt>Öncelik</dt><dd>Yüksek · hedef 4 saat</dd>
+              <dt>Atanan</dt><dd>Ayşe K.</dd>
+              <dt>Uygulama</dt><dd>Muhasebe</dd>
+            </dl>
+            <div class="m-check">
+              <span>Kontrol listesi<b>2 / 3</b></span>
+              <div class="m-progress"><i></i></div>
+            </div>
+          </div>
+        </div>
+      }
+
+      @case ('routing') {
+        <div class="m-route">
+          <div class="m-route-col">
+            <span class="m-caption">Talep sorumluları</span>
+            @for (route of routes; track route.name) {
+              <div class="m-route-row">
+                <span class="m-route-name">{{ route.name }}<small>{{ route.kind }}</small></span>
+                <i class="fa-solid fa-arrow-right"></i>
+                <span class="m-people">
+                  @for (person of route.people; track person) {
+                    <span class="m-avatar">{{ person }}</span>
+                  }
+                </span>
+              </div>
+            }
+          </div>
+          <div class="m-route-col">
+            <span class="m-caption">Öncelik · hedef süre</span>
+            @for (priority of priorities; track priority.name) {
+              <div class="m-pair"><span>{{ priority.name }}</span><b>{{ priority.target }}</b></div>
+            }
+            <span class="m-caption m-caption--gap">Müşteri seviyesi</span>
+            <div class="m-pair"><span>1. Öncelikli</span><b>Listede üstte</b></div>
+            <div class="m-pair"><span>2. Standart</span><b>Sırasıyla</b></div>
+          </div>
+        </div>
+      }
+
+      @case ('automation') {
+        <div class="m-events">
+          @for (event of events; track event.time) {
+            <div class="m-event">
+              <span class="m-event-icon"><i [class]="event.icon"></i></span>
+              <span class="m-event-text">{{ event.text }}<small>{{ event.by }}</small></span>
+              <span class="m-event-time">{{ event.time }}</span>
+            </div>
+          }
+        </div>
+        <div class="m-hours">
+          <span><i class="fa-regular fa-clock"></i>Mesai: Pzt - Cum 09:00 - 18:00</span>
+          <span>Cmt, Paz kapalı</span>
+        </div>
+      }
+
+      @case ('report') {
+        <div class="m-kpis">
+          @for (kpi of kpis; track kpi.label) {
+            <div class="m-kpi"><span>{{ kpi.label }}</span><b>{{ kpi.value }}</b></div>
+          }
+        </div>
+        <div class="m-chart">
+          @for (bar of bars; track bar.label) {
+            <div class="m-chart-col">
+              <div class="m-chart-bars">
+                <i class="is-previous" [style.height.%]="bar.previous"></i>
+                <i [style.height.%]="bar.current"></i>
+              </div>
+              <span>{{ bar.label }}</span>
+            </div>
+          }
+        </div>
+        <div class="m-legend">
+          <span><i></i>Bu dönem</span>
+          <span><i class="is-previous"></i>Önceki dönem</span>
+        </div>
+      }
+
+    }
+  </div>
+</figure>

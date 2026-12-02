@@ -1,0 +1,14 @@
+<section class="s-cta">
+  <div class="s-wrap s-cta-row">
+    <div class="s-cta-copy">
+      <h2>{{ title }}</h2>
+      <p>{{ text }}</p>
+    </div>
+    <div class="s-actions">
+      <a class="s-btn s-btn--primary" [routerLink]="primary.path" [queryParams]="primary.query">
+        {{ primary.label }}<i class="fa-solid fa-arrow-right"></i>
+      </a>
+      <a class="s-btn s-btn--outline-light" [routerLink]="secondary.path" [queryParams]="secondary.query">{{ secondary.label }}</a>
+    </div>
+  </div>
+</section>

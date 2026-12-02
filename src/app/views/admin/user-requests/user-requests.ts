@@ -181,7 +181,10 @@ export class UserRequestsPage implements OnInit, OnDestroy {
     // Durum sekmeleri şeridi (telefonda yana kayar)
     @ViewChild('statusTabs') private statusTabsRef?: ElementRef<HTMLElement>;
 
+    // Destek personeli (firma yöneticisi ya da temsilci): tüm şirketlerin talepleri, düzenleme, toplu işlemler
     isAdmin = false;
+    // Firma yöneticisi: talep silme, hata alanı ekleme (tanım). Temsilciye gösterilmez; yetkiyi API verir
+    isFirmAdmin = false;
 
     currentUserId = '';
     requests: UserRequest[] = [];
@@ -288,6 +291,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         // Şirket listesi yalnız yöneticide yüklenir; adresteki şirket bu listeye göre doğrulanır
         const rolesReady = this.supportRoleService.getCurrentRoles().then(async roles => {
             this.isAdmin = roles.isAdmin;
+            this.isFirmAdmin = roles.isFirmAdmin;
             if (roles.isAdmin) await this.loadCompanies();
         });
 

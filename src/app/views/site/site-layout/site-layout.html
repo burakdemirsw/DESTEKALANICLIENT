@@ -1,0 +1,11 @@
+<div class="site">
+  <a class="s-skip" href="/home" (click)="skipToContent($event)">İçeriğe geç</a>
+
+  <app-site-header />
+
+  <main id="icerik" class="s-main" tabindex="-1">
+    <router-outlet />
+  </main>
+
+  <app-site-footer />
+</div>

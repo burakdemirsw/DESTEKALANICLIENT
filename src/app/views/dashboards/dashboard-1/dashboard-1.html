@@ -343,7 +343,7 @@
       }
 
       <!-- Son talepler -->
-      <div class="col-12" [class.col-xl-8]="!isAdmin || latestReleaseNote">
+      <div class="col-12" [class.col-xl-8]="!isAdmin || showReleaseNote">
         <div class="sa-panel">
           <div class="sa-panel-head">
             <h2 class="sa-panel-title">Son Talepler</h2>
@@ -395,8 +395,8 @@
         </div>
       </div>
 
-      <!-- Sürüm Notları yalnız yöneticiye açık (menüsü yalnız yönetici rolünde) -->
-      @if (isAdmin && latestReleaseNote) {
+      <!-- Sürüm Notları yalnız firma yöneticisine açık (menüsü yalnız yönetici rolünde) -->
+      @if (showReleaseNote && latestReleaseNote) {
         <div class="col-12 col-xl-4">
           <div class="sa-panel">
             <div class="sa-panel-head">

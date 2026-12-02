@@ -7,11 +7,10 @@ export const routes: Routes = [
         redirectTo: 'home',
         pathMatch: 'full',
     },
-    /** Herkese açık tanıtım sayfası — guard ve yan menü yok; panel /dashboard'dadır. */
+    /** Herkese açık tanıtım sitesi (/home, /ozellikler, /fiyatlandirma …) — guard ve yan menü yok; panel /dashboard'dadır. */
     {
-        path: 'home',
-        loadComponent: () => import('./views/landing/landing').then((mod) => mod.LandingPage),
-        data: {title: 'Destek Merkezi'},
+        path: '',
+        loadChildren: () => import('./views/site/site.route').then((mod) => mod.SITE_ROUTES)
     },
     {
         path: '',

@@ -1,3 +1,17 @@
 # Sıradaki sürümün notları. Build alınınca (ng build) buradaki maddeler v<sürüm>.txt dosyasına taşınır
 # (örn. v2.0.0.1.txt), bu dosyada yalnız '#' ile başlayan satırlar kalır.
 # Müşterinin anlayacağı dille yazılır: ekran adı başlık, altında "- " ile ne değiştiği. Kod, tablo, dosya adı yazılmaz.
+
+Tanıtım Sayfaları
+- Ürünü tanıtan yeni sayfalar eklendi: Anasayfa, Özellikler, Nasıl Çalışır, Çözümler, Fiyatlandırma, Karşılaştırma,
+  Rehber, Güvenlik, Sık Sorulan Sorular, Yenilikler ve Hakkımızda. Sayfalar giriş yapmadan açılır, telefonda da
+  rahat okunur.
+- İletişim sayfasındaki formdan demo ya da fiyat teklifi istenebilir; mesaj destek ekibine e-postayla ulaşır.
+- Sayfalar arama motorlarında ve bağlantısı paylaşıldığında kendi başlığı, açıklaması ve görseliyle görünür.
+
+Roller
+- Yeni "Destek Temsilcisi" rolü eklendi: temsilci firmanın tüm taleplerini görür, yanıtlar, düzenler ve kapatır;
+  tanımları, ayarları ve raporları değiştiremez, talep silemez.
+- Temsilciler de talep sorumlusu olarak seçilebilir ve taleplere atanabilir.
+- Menüler, roller, sistem logları, mail ve dosya depolama ayarları gibi tüm sistemi etkileyen ekranlar yalnız platform
+  yöneticisine açık.

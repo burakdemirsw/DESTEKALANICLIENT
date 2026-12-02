@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tanıtım sitesinin sayfaları (views/site/site.route.ts ve content dosyalarındaki adresler).
+     Yeni sayfa, çözüm, karşılaştırma ya da rehber yazısı eklenince buraya da eklenir. Metni girilmemiş yasal
+     sayfalar (/yasal/...) yazılmaz. Alan adı değişirse robots.txt ve index.html'deki og:image ile birlikte güncellenir. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://destek.raftakip.com/home</loc></url>
+  <url><loc>https://destek.raftakip.com/ozellikler</loc></url>
+  <url><loc>https://destek.raftakip.com/nasil-calisir</loc></url>
+  <url><loc>https://destek.raftakip.com/fiyatlandirma</loc></url>
+  <url><loc>https://destek.raftakip.com/iletisim</loc></url>
+  <url><loc>https://destek.raftakip.com/hakkimizda</loc></url>
+  <url><loc>https://destek.raftakip.com/guvenlik</loc></url>
+  <url><loc>https://destek.raftakip.com/sss</loc></url>
+  <url><loc>https://destek.raftakip.com/yenilikler</loc></url>
+  <url><loc>https://destek.raftakip.com/cozumler</loc></url>
+  <url><loc>https://destek.raftakip.com/cozumler/yazilim-firmalari</loc></url>
+  <url><loc>https://destek.raftakip.com/cozumler/bt-destek</loc></url>
+  <url><loc>https://destek.raftakip.com/cozumler/e-ticaret</loc></url>
+  <url><loc>https://destek.raftakip.com/karsilastirma</loc></url>
+  <url><loc>https://destek.raftakip.com/karsilastirma/e-posta-ile-destek</loc></url>
+  <url><loc>https://destek.raftakip.com/karsilastirma/whatsapp-ve-excel-ile-takip</loc></url>
+  <url><loc>https://destek.raftakip.com/karsilastirma/yurt-disi-destek-yazilimlari</loc></url>
+  <url><loc>https://destek.raftakip.com/karsilastirma/cok-kanalli-platformlar</loc></url>
+  <url><loc>https://destek.raftakip.com/rehber</loc></url>
+  <url><loc>https://destek.raftakip.com/rehber/destek-talebi-nedir</loc></url>
+  <url><loc>https://destek.raftakip.com/rehber/ticket-sistemi-nedir</loc></url>
+  <url><loc>https://destek.raftakip.com/rehber/ilk-yanit-ve-cozum-suresi</loc></url>
+  <url><loc>https://destek.raftakip.com/rehber/destek-taleplerini-onceliklendirme</loc></url>
+</urlset>

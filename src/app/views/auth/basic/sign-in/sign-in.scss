@@ -183,6 +183,36 @@ $panel-text: #a1a1aa;
     }
 }
 
+// Nötr bilgi (kod gönderildi, hesap oluşturuldu): gri, uyarı değil
+.info-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid $line;
+    border-radius: 8px;
+    background: $ground;
+    color: $ink;
+    font-size: 0.8125rem;
+
+    i {
+        margin-top: 0.1875rem;
+        color: $muted;
+    }
+}
+
+.step-note {
+    margin: 0;
+    color: $muted;
+    font-size: 0.875rem;
+
+    strong {
+        color: $ink;
+        font-weight: 600;
+    }
+}
+
 .login-form {
     display: flex;
     flex-direction: column;
@@ -341,6 +371,13 @@ $panel-text: #a1a1aa;
     color: $muted;
     font-size: 0.875rem;
     text-align: center;
+}
+
+// Müşteri kaydı ve firma için kullanma ayrı satırlarda; ikincisi ince çizgiyle ayrılır
+.signup-options .signup-text--firm {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid $line-soft;
 }
 
 .copyright {

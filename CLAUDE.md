@@ -15,6 +15,12 @@ değiştirilmez.
   E-ticaret, yapay zeka, sohbet / mesajlaşma, sosyal medya, entegrasyon, abonelik / plan, takım, sipariş, ürün ve
   müşteri panelleri 26.11.2026'da client, API ve veritabanından kaldırıldı. Bunlara ait sayfa, servis, model, uç nokta ya
   da tablo yeniden eklenmez; gerekiyorsa önce kullanıcıya sorulur.
+  - **İstisna, çok firmalı SaaS kararı (02.12.2026, kullanıcı kararı):** uygulama, firmaların kendi müşterileri için
+    abone olduğu bir ürün olarak açılıyor (Platform > abone firma > müşteri şirketi > kullanıcı). Firma kaydı, planlar ve
+    sınırlar (Ücretsiz / Standart / Profesyonel satılır; "Sınırsız" satılmaz, yalnız sahibin kendisi için), platform
+    yönetimi ve iki dil (TR / EN) bu karar kapsamında eklenir; abonelik / plan yapısı yalnız bunun için geri gelir.
+    Ödeme şimdilik yalnız havale, ürün adı en sona bırakıldı. API'de abone firma katmanı kuruldu (API `CLAUDE.md` →
+    "Abone Firma"); şimdilik tek firma (Raf Takip) vardır ve client'ta değişiklik gerekmedi.
   - Kalan sayfalar: Anasayfa (`/dashboard`); Destek Merkezi (`/admin/user-requests`,
     `/admin/user-requests/:id`, `/admin/request-applications`, `/admin/request-application-areas`,
     `/admin/request-categories`,
@@ -25,7 +31,8 @@ değiştirilmez.
     (`/admin/company-detail`); Sistem Yönetimi (`/admin/companies`, `/admin/companies/:id`, `/admin/company-contacts`,
     `/admin/contact-types`, `/admin/user-labels`, `/admin/user-types`, `/admin/roles`, `/admin/role-assignments`, `/admin/menus`,
     `/admin/role-menus`, `/admin/mail-settings`, `/admin/aws-s3-settings`, `/admin/cloudinary-settings`,
-    `/admin/app-logs`); profil (`/users/profile`), sürüm notları, auth ve hata sayfaları.
+    `/admin/app-logs`); profil (`/users/profile`), sürüm notları, auth ve hata sayfaları; oturumsuz tanıtım sitesi
+    (`/home`, `/ozellikler` …; bkz. "Tanıtım sitesi").
   - **Şirket iletişim bilgileri** (27.11.2026): müşteriden sürekli istenen bilgiler (AnyDesk No, Telefon No vb.) şirkete
     bağlı tutulur. Tipler İletişim Tipleri'nde (`ContactTypes`), bilgiler Şirket İletişim Bilgileri'nde
     (`CompanyContacts`) tanımlanır; talep detayında talebin şirketinin İletişim Bilgileri paneli
@@ -140,6 +147,36 @@ değiştirilmez.
     `utils/brand-showcase.ts`'tedir, stiller `assets/scss/pages/_brand-showcase.scss`. "Ürünlerimiz" alanı kullanıcı
     isteğiyle kaldırıldı, yeniden eklenmez. Bu ekran bilerek siyah / beyazdır; "Tasarım"daki gri zemin kuralı
     uygulanmaz.
+  - **Tanıtım sitesi** (02.12.2026, kullanıcı isteği; `views/site`, oturumsuz): ürünü tanıtan, arama motoruna dönük
+    sayfalar: `/home` (eski siyah landing `views/landing` kaldırıldı), `/ozellikler`, `/nasil-calisir`,
+    `/fiyatlandirma`, `/iletisim`, `/hakkimizda`, `/guvenlik`, `/sss`, `/yenilikler`, `/cozumler(/:slug)`,
+    `/karsilastirma(/:slug)`, `/rehber(/:slug)`, `/yasal/:slug`. Rotalar `views/site/site.route.ts`'tedir (`SiteLayout`
+    altında, `data.site`); guard yoktur, menü kaydı / rol eşleşmesi gerekmez.
+    - **Metinler tek yerdedir:** `views/site/content/*.content.ts` (özellikler, planlar, SSS, çözümler,
+      karşılaştırmalar, rehber yazıları, yenilikler, yasal metinler, menü / alt bilgi). Yeni çözüm, karşılaştırma ya
+      da rehber yazısı içerik dosyasına eklenir (sayfa kodu değişmez) ve `public/sitemap.xml`'e yazılır.
+    - **Yalnız üründe çalışan özellik yazılır;** müşteri sayısı, logo, yorum, sertifika, fiyat ya da plan içeriği
+      uydurulmaz. Fiyatlar ve plan sınırları kararlaşana kadar `plans.content.ts`'te boştur (sayfa "Fiyat açıklanacak"
+      der). Ürün ekranları gerçek ekran görüntüsü değil, örnek verili çizimdir (`components/site-mock`).
+      `/yenilikler` elle seçilir (`updates.content.ts`); yalnız yöneticiye açık Sürüm Notları'ndan beslenmez.
+    - **Karşılaştırma sayfalarında rakip ürün / marka adı yazılmaz** (Ticari Reklam ve Haksız Ticari Uygulamalar
+      Yönetmeliği md. 8: karşılaştırmalı reklamda rakibin adı, markası, logosu kullanılamaz). Karşılaştırma yöntem /
+      tür bazındadır: e-posta kutusu, mesaj grupları ve Excel, yurt dışı kaynaklı yazılımlar, çok kanallı platformlar.
+    - **Çağrı düğmeleri** `site-nav.content.ts`'teki `SITE_PRIMARY_CTA`'dan gelir (şimdilik `/iletisim?konu=demo`;
+      firma kaydı açılınca yalnız bu sabit değişir). İletişim formu oturumsuz `SiteContact` ucuna gider, mesaj destek
+      ekibine e-postayla düşer (API: tuzak alan, adres başına bekleme, saatlik tavan). Sınırlar ve konular
+      `utils/site-contact.ts` ile API'deki `SiteContactPolicy`'de birlikte değişir.
+    - **SEO:** her tanıtım sayfası kurucusunda `SeoService.apply` ile başlık, açıklama, canonical, Open Graph ve
+      (varsa) JSON-LD yazar; panel, auth ve hata sayfalarında `App`, `SeoService.reset` ile `noindex` basar. Alan adı
+      üç yerde sabittir, birlikte değişir: `public/robots.txt`, `public/sitemap.xml`, `index.html`'deki `og:image`
+      (`assets/images/site/og-cover.png`; üzerinde ürün adı yazar, ad değişince yeniden çizilir). Sayfalar tarayıcıda
+      çizilir (prerender yok): JavaScript çalıştırmayan uygulamalar yalnız `index.html`'deki varsayılan etiketleri
+      görür.
+    - Yasal sayfalar (`legal.content.ts`) metni girilene kadar `published: false`'tur: alt bilgide ve sitemap'te
+      görünmez, `noindex` açılır. Metin kullanıcıdan gelir, tahminle yazılmaz.
+    - Stiller `assets/scss/pages/_site.scss`'tedir (`.site` altında, `s-` / `m-` önekli; açık gri zemin, tek vurgu
+      rengi, koyu zemin yalnız sayfa sonu çağrı bandında ve alt bilgide). Dosya `app.scss`'e yeni import ile eklenince
+      açık `ng serve` yakalamayabilir: `app.scss` yeniden kaydedilir.
   - **Talep bağlantısı önizlemesi** (01.12.2026): talep linki (`/admin/user-requests/:id`) WhatsApp, Telegram vb.'de
     paylaşılınca önizlemede talep no, konu, şirket, durum, açıklamanın başı ve talepteki ilk resim görünür. Bu
     uygulamalar JavaScript çalıştırmadığı için bilgiyi Angular değil API verir: `src/app/web.config`'teki
@@ -211,19 +248,29 @@ değiştirilmez.
   - **Destek talebi yapısını bozacak hiçbir alan kaldırılmaz.** Talep, talep mesajı / dosya eki, talep uygulaması,
     kategori, durum, öncelik, mail ayarları (bildirim e-postası) ve dosya depolama ayarları (S3 / Cloudinary) bu yapının
     parçasıdır.
-- **Roller iki tanedir; adları API'de ve talep ekranlarında kullanılır, değiştirilmez:** `Destek Alanı Yönetici` (tüm
-  şirketlerin taleplerini görür, tanımları ve sistemi yönetir) ve `Destek Alanı` (talep açan şirket kullanıcısı; yalnız
-  kendi şirketinin taleplerini görür, kayıt olana otomatik atanır).
+- **Roller dört tanedir (02.12.2026, kullanıcı kararı); adları API'de ve talep ekranlarında kullanılır,
+  değiştirilmez:** `Platform Yöneticisi` (yalnız Burak Demir: Menüler, Roller, Menü Atamaları, Kullanıcı Tipleri,
+  Sistem Logları, Mail / S3 / Cloudinary Ayarları), `Destek Alanı Yönetici` (firma yöneticisi: tüm şirketlerin
+  taleplerini görür, tanımları, ayarları, kullanıcıları ve raporları yönetir, talep siler), `Destek Temsilcisi` (firmanın
+  tüm taleplerini görür ve yanıtlar; tanım / ayar değiştiremez, Raporlar'ı görmez; menüsü Anasayfa, Destek Taleplerim,
+  profil) ve `Destek Alanı` (talep açan şirket kullanıcısı; yalnız kendi şirketinin taleplerini görür, kayıt olana
+  otomatik atanır). Bir kullanıcının birden çok rolü olabilir; menü rollerin birleşimidir.
+  - Client'ta rol tek yerden okunur: `SupportRoleService.getCurrentRoles()` → `isAdmin` (destek personeli: yönetici ya
+    da temsilci; talep ekranlarındaki "yönetici görünümü" budur), `isFirmAdmin` (talep silme, hata alanı ekleme,
+    Claude'a Gönder, kullanıcı yönetimi, Sürüm Notları paneli), `isPlatformAdmin`, `isCustomer`. Tanım / ayar değiştiren
+    yeni bir düğme `isFirmAdmin` ile gösterilir.
   - **Yetkiyi API verir, menü yalnız gösterir.** Şirket kullanıcısının başka şirketin kaydını görmesi, tanım / ayar
     değiştirmesi API'de 403 ile engellenir; client'ta yalnız menüyü ya da düğmeyi gizlemek yetki sayılmaz. Yeni bir
     yönetim ekranının uçları API'de yönetici kontrolüyle yazılır (bkz. backend `CLAUDE.md`).
-- **Talepler sorumlulara düşer:** Talep Sorumluları ekranında her talep uygulaması / kategorisi için sorumlu yöneticiler
-  seçilir. Talep, uygulamasının ya da kategorisinin sorumlularına düşer (zil + e-posta);
-  sorumlusu olmayan talep tüm yöneticilere düşer. Sorumlu yalnız `Destek Alanı Yönetici` rolündeki kullanıcı olabilir.
+- **Talepler sorumlulara düşer:** Talep Sorumluları ekranında her talep uygulaması / kategorisi için sorumlu destek
+  personeli seçilir. Talep, uygulamasının ya da kategorisinin sorumlularına düşer (zil + e-posta);
+  sorumlusu olmayan talep tüm destek personeline düşer. Sorumlu (ve talepte atanan kişi) yalnız `Destek Alanı Yönetici`
+  ya da `Destek Temsilcisi` rolündeki kullanıcı olabilir.
 - **Yan menü yalnız destek alanını içerir:** Anasayfa, Destek Merkezi (Destek Taleplerim, Talep
   Uygulamaları, Hata Alanları, Talep Kategorileri, Talep Sorumluları, Şirket Talep Ayarları, Talep Durumları, Talep Öncelikleri, Hazır Yanıtlar, Mesai Saatleri, Otomatik Görevler, Claude Oturumları), Raporlar
   (Şirket Bazlı, Uygulama Bazlı, Saat ve Gün Yoğunluğu, Temsilci Performansı; yalnız yönetici), Şirket
-  Bilgileri, Sistem Yönetimi (Şirketler, Şirket İletişim Bilgileri, Kullanıcı Etiketleri, İletişim Tipleri, … Sistem Logları, Sürüm Notları).
+  Bilgileri, Sistem Yönetimi (Şirketler, Şirket İletişim Bilgileri, Kullanıcı Etiketleri, İletişim Tipleri, … Sistem Logları, Sürüm Notları;
+  platform ekranları yalnız `Platform Yöneticisi` rolünde).
   Yeni sayfa bu gruplardan birine eklenir (bkz. "Yeni Sayfa / Menü"); `Destek Alanı` rolüne yalnız Anasayfa, Destek
   Taleplerim, Şirket Bilgileri ve profil atanmıştır.
   - **Sürüm Notları (`/release-notes`) yalnız yöneticiye açıktır** (28.11.2026): menüsü Sistem Yönetimi'nin en

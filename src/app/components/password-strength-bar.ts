@@ -1,28 +1,27 @@
-import {calculatePasswordStrength} from '@/app/utils/password-utils';
-import {Component, Input, type OnChanges, type SimpleChanges} from '@angular/core';
+import { Component, Input, type OnChanges, type SimpleChanges } from '@angular/core';
+import { PasswordRuleCheck, checkPasswordRules } from '@/app/utils/password-policy';
 
+// Şifre kuralının maddelerini yazıldıkça işaretler (kural utils/password-policy.ts'te, API ile aynı).
 @Component({
     selector: 'app-password-strength-bar',
     imports: [],
     template: `
-        <div class="password-bar my-2">
-            @for (bar of strengthBars; track i; let i = $index) {
-                <div
-                    [class]="'strong-bar ' + (i < passwordStrength ? 'bar-active-' + passwordStrength : '')"></div>
+        <ul class="list-unstyled d-flex flex-wrap gap-2 gap-sm-3 small mt-2 mb-0" aria-label="Şifre kuralı">
+            @for (rule of rules; track rule.label) {
+                <li [class]="rule.ok ? 'text-primary' : 'text-muted'">
+                    <i [class]="(rule.ok ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle') + ' me-1'" aria-hidden="true"></i>
+                    {{ rule.label }}<span class="visually-hidden">{{ rule.ok ? ': tamam' : ': eksik' }}</span>
+                </li>
             }
-        </div>
-        <p class="text-muted fs-xs mb-0">
-            Use 8+ characters with letters, numbers & symbols.
-        </p>`
+        </ul>`
 })
 export class PasswordStrengthBar implements OnChanges {
-    @Input() password: string = '';
-    passwordStrength: number = 0;
-    strengthBars = new Array(4);
+    @Input() password = '';
+    rules: PasswordRuleCheck[] = checkPasswordRules('');
 
     ngOnChanges(changes: SimpleChanges): void {
         if (changes['password']) {
-            this.passwordStrength = calculatePasswordStrength(this.password);
+            this.rules = checkPasswordRules(this.password ?? '');
         }
     }
 }

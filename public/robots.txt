@@ -1,0 +1,13 @@
+# Arama motorları yalnız tanıtım sayfalarını tarar; panel, giriş ve hata sayfaları taranmaz.
+# Alan adı değişirse Sitemap satırı, sitemap.xml ve index.html'deki og:image birlikte güncellenir.
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /dashboard
+Disallow: /users/
+Disallow: /auth/
+Disallow: /error/
+Disallow: /release-notes
+Disallow: /t/
+
+Sitemap: https://destek.raftakip.com/sitemap.xml

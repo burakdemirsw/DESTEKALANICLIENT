@@ -1,0 +1,11 @@
+<div class="s-faq">
+  @for (item of items; track item.question) {
+    <details class="s-faq-item">
+      <summary>
+        <span>{{ item.question }}</span>
+        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+      </summary>
+      <p>{{ item.answer }}</p>
+    </details>
+  }
+</div>

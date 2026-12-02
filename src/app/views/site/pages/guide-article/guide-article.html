@@ -1,0 +1,49 @@
+@if (article; as page) {
+  <article class="s-article">
+    <header class="s-page-head">
+      <div class="s-wrap s-wrap--narrow">
+        <nav class="s-crumbs" aria-label="Sayfa yolu">
+          <a routerLink="/home">Anasayfa</a>
+          <a routerLink="/rehber">Rehber</a>
+        </nav>
+        <h1 class="s-h1">{{ page.title }}</h1>
+        <p class="s-lead">{{ page.summary }}</p>
+        <p class="s-article-meta">
+          <time [attr.datetime]="page.published">{{ publishedText }}</time>
+          <span>{{ page.readMinutes }} dk okuma</span>
+        </p>
+      </div>
+    </header>
+
+    <div class="s-section s-section--tight-top">
+      <div class="s-wrap s-wrap--narrow s-prose">
+        @for (section of page.sections; track section.heading) {
+          <h2>{{ section.heading }}</h2>
+          @for (paragraph of section.paragraphs; track paragraph) {
+            <p>{{ paragraph }}</p>
+          }
+          @if (section.list?.length) {
+            <ul>
+              @for (item of section.list; track item) {
+                <li>{{ item }}</li>
+              }
+            </ul>
+          }
+        }
+
+        @if (page.related.length) {
+          <aside class="s-related">
+            <h2>İlgili sayfalar</h2>
+            <ul>
+              @for (link of page.related; track link.path) {
+                <li><a class="s-link" [routerLink]="link.path">{{ link.label }}<i class="fa-solid fa-arrow-right"></i></a></li>
+              }
+            </ul>
+          </aside>
+        }
+      </div>
+    </div>
+  </article>
+
+  <app-site-cta />
+}

@@ -105,7 +105,10 @@ export class Dashboard1 implements OnInit, OnDestroy {
     performanceLoading = false;
     private currentUserId = '';
 
+    // Destek personeli (firma yöneticisi ya da temsilci)
     isAdmin = false;
+    // Firma yöneticisi: Sürüm Notları paneli (sayfası temsilciye ve şirket kullanıcısına açık değil)
+    isFirmAdmin = false;
     rolesLoaded = false;
     greeting = '';
     lastLoginText = '';
@@ -145,6 +148,10 @@ export class Dashboard1 implements OnInit, OnDestroy {
     recentRequests: UserRequestResponse[] = [];
     latestReleaseNote: { version: string; date: string; items: string[] } | null = null;
 
+    get showReleaseNote(): boolean {
+        return this.isFirmAdmin && !!this.latestReleaseNote;
+    }
+
     // Hızlı talep (talep açan kullanıcı)
     quickApplicationId = '';
     quickSubject = '';
@@ -173,6 +180,7 @@ export class Dashboard1 implements OnInit, OnDestroy {
 
         const roles = await this.supportRoleService.getCurrentRoles();
         this.isAdmin = roles.isAdmin;
+        this.isFirmAdmin = roles.isFirmAdmin;
         this.rolesLoaded = true;
 
         await Promise.all([this.loadStatuses(), this.loadApplications(), this.refreshDashboard()]);

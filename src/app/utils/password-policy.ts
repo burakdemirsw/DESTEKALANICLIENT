@@ -1,17 +1,41 @@
-// Yeni şifrenin kuralı (tek yer): profilde şifre değiştirme, "Şifremi Unuttum" ve yöneticinin kullanıcıya şifre
-// vermesi. API'deki karşılığı: Application/Helpers/PasswordPolicy.cs (iki değer birlikte güncellenir). Kayıt ve
-// kullanıcı ekleme formları bu kuralı uygulamaz.
+// Şifre kuralı (tek yer): 8–128 karakter; en az bir büyük harf, bir küçük harf ve bir rakam. Yeni şifre belirlenen her
+// yerde uygulanır (kayıt, kullanıcı ekleme, kendi hesabını ekleme, profilde değiştirme, Şifremi Unuttum, yöneticinin
+// sıfırlaması); girişte de: şifresi kurala uymayan kullanıcı yeni şifre belirlemeden giremez. API'deki karşılığı:
+// Application/Helpers/PasswordPolicy.cs (kural birlikte güncellenir).
 export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 128;
 
+export interface PasswordRuleCheck {
+    label: string;
+    ok: boolean;
+}
+
+// Kuralın maddeleri; ekranda işaretli liste olarak gösterilir (bkz. PasswordStrengthBar). Harf denetimi Türkçe
+// harfleri de tanır (API'de char.IsUpper / IsLower / IsDigit).
+const PASSWORD_RULES: { label: string; test: (password: string) => boolean }[] = [
+    { label: `En az ${PASSWORD_MIN_LENGTH} karakter`, test: p => p.length >= PASSWORD_MIN_LENGTH },
+    { label: 'Büyük harf', test: p => /\p{Lu}/u.test(p) },
+    { label: 'Küçük harf', test: p => /\p{Ll}/u.test(p) },
+    { label: 'Rakam', test: p => /\p{Nd}/u.test(p) },
+];
+
+export function checkPasswordRules(password: string): PasswordRuleCheck[] {
+    return PASSWORD_RULES.map(rule => ({ label: rule.label, ok: rule.test(password) }));
+}
+
+export function isPasswordValid(password: string): boolean {
+    return !!password.trim() && password.length <= PASSWORD_MAX_LENGTH && PASSWORD_RULES.every(rule => rule.test(password));
+}
+
 /**
- * Yeni şifre kurala uymuyorsa kullanıcıya gösterilecek metin, uyuyorsa boş metin. Mevcut şifre verilirse (profil)
- * yeni şifrenin ondan farklı olması da istenir.
+ * Yeni şifre kurala uymuyorsa kullanıcıya gösterilecek metin, uyuyorsa boş metin. Mevcut şifre verilirse (profil,
+ * girişte şifre yenileme) yeni şifrenin ondan farklı olması da istenir.
  */
 export function describeNewPasswordError(newPassword: string, currentPassword = ''): string {
     if (!newPassword.trim()) return 'Yeni şifre zorunludur.';
-    if (newPassword.length < PASSWORD_MIN_LENGTH) return `Yeni şifre en az ${PASSWORD_MIN_LENGTH} karakter olmalıdır.`;
-    if (newPassword.length > PASSWORD_MAX_LENGTH) return `Yeni şifre en çok ${PASSWORD_MAX_LENGTH} karakter olabilir.`;
+    if (newPassword.length > PASSWORD_MAX_LENGTH) return `Şifre en çok ${PASSWORD_MAX_LENGTH} karakter olabilir.`;
+    const missing = checkPasswordRules(newPassword).filter(rule => !rule.ok).map(rule => rule.label.toLocaleLowerCase('tr-TR'));
+    if (missing.length) return `Şifrede eksik: ${missing.join(', ')}.`;
     if (currentPassword && newPassword === currentPassword) return 'Yeni şifre mevcut şifrenizle aynı olamaz.';
     return '';
 }

@@ -1,0 +1,125 @@
+<app-site-page-head
+  eyebrow="İletişim"
+  title="Demo isteyin ya da sorunuzu yazın."
+  lead="Ekibinizi ve bugünkü destek düzeninizi kısaca anlatın; size uygun olup olmadığını birlikte görelim." />
+
+<section class="s-section s-section--tight-top">
+  <div class="s-wrap s-contact">
+
+    <div class="s-panel">
+      @if (isSent) {
+        <div class="s-sent" role="status">
+          <i class="fa-solid fa-circle-check"></i>
+          <h2>Mesajınız bize ulaştı.</h2>
+          <p>En kısa sürede yazdığınız e-posta adresinden ya da telefonla size dönüş yapacağız.</p>
+          <button type="button" class="s-btn s-btn--ghost" (click)="reset()">Yeni mesaj yazın</button>
+        </div>
+      } @else {
+        <form class="s-form" (ngSubmit)="send()" novalidate>
+          <div class="s-form-row">
+            <div class="s-field">
+              <label for="contact-name">Ad Soyad <span aria-hidden="true">*</span></label>
+              <input id="contact-name" name="fullName" type="text" autocomplete="name" required
+                     [maxlength]="limits.fullName" [(ngModel)]="form.fullName"
+                     [class.is-invalid]="submitted && !form.fullName.trim()">
+              @if (submitted && !form.fullName.trim()) {
+                <small class="s-field-error">Adınızı yazın.</small>
+              }
+            </div>
+            <div class="s-field">
+              <label for="contact-company">Şirket <span aria-hidden="true">*</span></label>
+              <input id="contact-company" name="companyName" type="text" autocomplete="organization" required
+                     [maxlength]="limits.companyName" [(ngModel)]="form.companyName"
+                     [class.is-invalid]="submitted && !form.companyName.trim()">
+              @if (submitted && !form.companyName.trim()) {
+                <small class="s-field-error">Şirketinizin adını yazın.</small>
+              }
+            </div>
+          </div>
+
+          <div class="s-form-row">
+            <div class="s-field">
+              <label for="contact-email">E-posta <span aria-hidden="true">*</span></label>
+              <input id="contact-email" name="email" type="email" autocomplete="email" inputmode="email" required
+                     [maxlength]="limits.email" [(ngModel)]="form.email"
+                     [class.is-invalid]="submitted && !isEmailValid">
+              @if (submitted && !isEmailValid) {
+                <small class="s-field-error">Geçerli bir e-posta adresi yazın.</small>
+              }
+            </div>
+            <div class="s-field">
+              <label for="contact-phone">Telefon</label>
+              <input id="contact-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel"
+                     [maxlength]="limits.phone" [(ngModel)]="form.phone">
+            </div>
+          </div>
+
+          <div class="s-field">
+            <label for="contact-topic">Konu</label>
+            <select id="contact-topic" name="topic" [(ngModel)]="form.topic">
+              @for (topic of topics; track topic.value) {
+                <option [value]="topic.value">{{ topic.label }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="s-field">
+            <label for="contact-message">Mesajınız <span aria-hidden="true">*</span></label>
+            <textarea id="contact-message" name="message" rows="5" required
+                      placeholder="Kaç kişilik bir ekiple, kaç müşteriye destek veriyorsunuz? Bugün talepleri nasıl takip ediyorsunuz?"
+                      [maxlength]="limits.message" [(ngModel)]="form.message"
+                      [class.is-invalid]="submitted && !isMessageValid"></textarea>
+            <div class="s-field-foot">
+              @if (submitted && !isMessageValid) {
+                <small class="s-field-error">Mesajınızı en az {{ minMessage }} karakterle yazın.</small>
+              } @else {
+                <small></small>
+              }
+              <small>{{ form.message.length }} / {{ limits.message }}</small>
+            </div>
+          </div>
+
+          <!-- Tuzak alan: ziyaretçi görmez; otomatik doldurulan istek kaydedilmez -->
+          <div class="s-trap" aria-hidden="true">
+            <label for="contact-website">Web sitesi</label>
+            <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off" [(ngModel)]="form.website">
+          </div>
+
+          @if (errorMessage) {
+            <div class="warning-note" role="alert">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+              <span>{{ errorMessage }}</span>
+            </div>
+          }
+
+          <div class="s-form-foot">
+            <button type="submit" class="s-btn s-btn--primary" [disabled]="isSending">
+              @if (isSending) {
+                <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>Gönderiliyor…
+              } @else {
+                Gönder<i class="fa-solid fa-arrow-right"></i>
+              }
+            </button>
+            <small>Bilgileriniz yalnız size dönüş yapmak için kullanılır.</small>
+          </div>
+        </form>
+      }
+    </div>
+
+    <aside class="s-contact-side">
+      <h2>Sonra ne olur?</h2>
+      <ol class="s-mini-steps">
+        @for (step of nextSteps; track step.title; let i = $index) {
+          <li>
+            <span>{{ i + 1 }}</span>
+            <div>
+              <h3>{{ step.title }}</h3>
+              <p>{{ step.text }}</p>
+            </div>
+          </li>
+        }
+      </ol>
+    </aside>
+
+  </div>
+</section>

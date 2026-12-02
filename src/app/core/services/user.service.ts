@@ -4,7 +4,7 @@ import { HttpClientService } from './http-client.service';
 import { ApiResponse } from '../models/api-response.model';
 import { AuthStateService } from './auth-state.service';
 import { UserMenuService } from './user-menu.service';
-import { LoginRequest, RegisterRequest, RegisterWithCompanyRequest, RefreshTokenRequest, AuthResponse } from '../models/auth/auth.models';
+import { LoginRequest, RegisterRequest, RegisterResponse, RegisterWithCompanyRequest, RefreshTokenRequest, AuthResponse } from '../models/auth/auth.models';
 import { UserResponse, UpdateUserRequest, ChangePasswordRequest, ForgotPasswordRequest, ResetPasswordWithCodeRequest } from '../models/user/user.models';
 
 @Injectable({
@@ -42,8 +42,9 @@ export class UserService {
     );
   }
 
-  register(registerRequest: RegisterRequest): Promise<ApiResponse<any>> {
-    return this.httpClientService.post<any>(
+  /** Açık kayıt; token dönmez (kullanıcı girişte e-postasını kodla doğrular). */
+  register(registerRequest: RegisterRequest): Promise<ApiResponse<RegisterResponse>> {
+    return this.httpClientService.post<RegisterResponse>(
       { controller: 'Auth', action: 'register' },
       registerRequest
     );

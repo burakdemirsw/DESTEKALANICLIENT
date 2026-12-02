@@ -23,7 +23,7 @@ export class RequestResponsiblesService {
     return this.http.get<RequestResponsibleAssignment[]>({ controller: 'RequestResponsibles' });
   }
 
-  /** Sorumlu olarak seçilebilecek kullanıcılar (destek yöneticileri). */
+  /** Sorumlu olarak seçilebilecek kullanıcılar (destek personeli: yönetici, temsilci; temsilciye de açık). */
   getCandidates(): Promise<ApiResponse<RequestResponsibleUser[]>> {
     return this.http.get<RequestResponsibleUser[]>({ controller: 'RequestResponsibles', action: 'candidates' });
   }

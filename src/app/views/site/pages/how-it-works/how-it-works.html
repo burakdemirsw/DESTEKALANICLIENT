@@ -1,0 +1,59 @@
+<app-site-page-head
+  eyebrow="Nasıl çalışır"
+  title="Kurulumdan ilk talebe dört adım."
+  lead="Sunucu ya da program kurulmaz. Kendi destek düzeninizi tanımlar, müşterilerinizi ekler ve başlarsınız." />
+
+<section class="s-section s-section--tight-top">
+  <div class="s-wrap">
+    <ol class="s-steps">
+      @for (step of setup; track step.title; let i = $index) {
+        <li class="s-step">
+          <span class="s-step-no">{{ i + 1 }}</span>
+          <div class="s-step-body">
+            <h2>{{ step.title }}</h2>
+            <p>{{ step.text }}</p>
+            <ul class="s-list">
+              @for (point of step.points; track point) {
+                <li>{{ point }}</li>
+              }
+            </ul>
+          </div>
+        </li>
+      }
+    </ol>
+  </div>
+</section>
+
+<section class="s-section s-section--alt">
+  <div class="s-wrap">
+    <div class="s-section-head">
+      <p class="s-eyebrow">Günlük kullanım</p>
+      <h2 class="s-h2">Bir talebin yolculuğu.</h2>
+      <p class="s-text">Müşterinizin talebi açtığı andan raporda görünmesine kadar olanlar.</p>
+    </div>
+
+    @for (step of tour; track step.key; let i = $index; let odd = $odd) {
+      <div class="s-split s-split--stacked" [class.s-split--flip]="odd">
+        <div class="s-split-copy">
+          <p class="s-eyebrow">{{ i + 1 }}. {{ step.label }}</p>
+          <h3 class="s-h3">{{ step.title }}</h3>
+          <p class="s-text">{{ step.text }}</p>
+          <ul class="s-list">
+            @for (point of step.points; track point) {
+              <li>{{ point }}</li>
+            }
+          </ul>
+        </div>
+        <div class="s-split-visual">
+          <app-site-mock [kind]="step.mock" />
+        </div>
+      </div>
+    }
+
+    <p class="s-note s-note--center">Ekranlar temsilidir; şirket, kişi ve rakamlar örnektir.</p>
+  </div>
+</section>
+
+<app-site-cta
+  title="İlk adımı birlikte atalım."
+  text="Demo isteyin; destek düzeninizi dinleyip hesabınızı birlikte hazırlayalım." />

@@ -1,0 +1,42 @@
+<footer class="s-footer">
+  <div class="s-wrap">
+
+    <div class="s-footer-top">
+      <div class="s-footer-brand">
+        <a class="s-brand s-brand--light" routerLink="/home">
+          <img src="assets/images/logos/destek-alani-logo.svg" alt="" width="32" height="32">
+          <span>{{ appName }}</span>
+        </a>
+        <p>Müşteri taleplerini tek listede toplayan, sorumlusuna ulaştıran ve ölçen destek talebi yönetim sistemi.</p>
+        <a class="s-btn s-btn--light s-btn--sm" [routerLink]="cta.path" [queryParams]="cta.query">{{ cta.label }}</a>
+      </div>
+
+      @for (column of columns; track column.title) {
+        <nav class="s-footer-col" [attr.aria-label]="column.title">
+          <h2>{{ column.title }}</h2>
+          <ul>
+            @for (link of column.links; track link.path) {
+              <li><a [routerLink]="link.path">{{ link.label }}</a></li>
+            }
+          </ul>
+        </nav>
+      }
+    </div>
+
+    <div class="s-footer-bottom">
+      <span>
+        © {{ year }} {{ appName }} ·
+        <a [href]="credits.website" target="_blank" rel="noopener">{{ credits.name }}</a>
+        <span class="s-footer-version" [title]="'Yayın: ' + buildDate">&nbsp;· Sürüm {{ appVersion }} · {{ releaseDate }}</span>
+      </span>
+      @if (legalLinks.length) {
+        <span class="s-footer-legal">
+          @for (link of legalLinks; track link.path) {
+            <a [routerLink]="link.path">{{ link.label }}</a>
+          }
+        </span>
+      }
+    </div>
+
+  </div>
+</footer>

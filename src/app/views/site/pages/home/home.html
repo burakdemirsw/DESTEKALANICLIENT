@@ -1,0 +1,204 @@
+<!-- Giriş -->
+<section class="s-hero">
+  <div class="s-wrap s-hero-grid">
+    <div class="s-hero-copy">
+      <p class="s-eyebrow">Destek talebi yönetim sistemi</p>
+      <h1 class="s-h1 s-h1--hero">Müşteri taleplerini <em>tek listede</em> toplayın, sorumlusuna ulaştırın.</h1>
+      <p class="s-lead">
+        {{ appName }}, müşterilerine yazılım ya da hizmet desteği veren ekipler için sade bir ticket sistemidir.
+        E-posta, telefon ve mesaj arasında dağılan istekler numaralı, durumlu ve sahipli taleplere dönüşür.
+      </p>
+      <div class="s-actions">
+        <a class="s-btn s-btn--primary" [routerLink]="cta.path" [queryParams]="cta.query">
+          {{ cta.label }}<i class="fa-solid fa-arrow-right"></i>
+        </a>
+        <a class="s-btn s-btn--ghost" routerLink="/nasil-calisir">Nasıl çalışır?</a>
+      </div>
+      <ul class="s-ticks">
+        <li><i class="fa-solid fa-check"></i>Kurulum gerektirmez</li>
+        <li><i class="fa-solid fa-check"></i>Türkçe arayüz</li>
+        <li><i class="fa-solid fa-check"></i>Kredi kartı istenmez</li>
+      </ul>
+    </div>
+    <div class="s-hero-visual">
+      <app-site-mock kind="thread" />
+    </div>
+  </div>
+</section>
+
+<!-- Ürünü tanımlayan dört bilgi -->
+<section class="s-facts" aria-label="Ürünün temel özellikleri">
+  <div class="s-wrap">
+    <ul class="s-facts-grid">
+      @for (fact of facts; track fact.title) {
+        <li>
+          <i [class]="fact.icon"></i>
+          <div>
+            <h2>{{ fact.title }}</h2>
+            <p>{{ fact.text }}</p>
+          </div>
+        </li>
+      }
+    </ul>
+  </div>
+</section>
+
+<!-- Sorun -->
+<section class="s-section">
+  <div class="s-wrap">
+    <div class="s-section-head">
+      <p class="s-eyebrow">Tanıdık geliyor mu?</p>
+      <h2 class="s-h2">Destek büyüdükçe e-posta kutusu yetmez.</h2>
+      <p class="s-text">Müşteri sayısı arttığında aynı üç soru her gün yeniden sorulur.</p>
+    </div>
+    <div class="s-grid s-grid--3">
+      @for (pain of pains; track pain.question) {
+        <article class="s-card s-card--quote">
+          <h3>{{ pain.question }}</h3>
+          <p>{{ pain.text }}</p>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Talebin yolculuğu -->
+<section class="s-section s-section--alt">
+  <div class="s-wrap">
+    <div class="s-section-head">
+      <p class="s-eyebrow">Nasıl çalışır</p>
+      <h2 class="s-h2">Bir talebin açılıştan rapora yolculuğu.</h2>
+    </div>
+
+    <div class="s-tour">
+      <ol class="s-tour-steps">
+        @for (step of tour; track step.key; let i = $index) {
+          <li class="s-tour-step" [class.is-active]="step.key === activeStep.key">
+            <button type="button" class="s-tour-button" (click)="selectStep(step.key)"
+                    [attr.aria-expanded]="step.key === activeStep.key">
+              <span class="s-tour-no">{{ i + 1 }}</span>
+              <span class="s-tour-label">{{ step.label }}</span>
+            </button>
+            <div class="s-tour-detail">
+              <h3>{{ step.title }}</h3>
+              <p>{{ step.text }}</p>
+              <ul class="s-list">
+                @for (point of step.points; track point) {
+                  <li>{{ point }}</li>
+                }
+              </ul>
+            </div>
+          </li>
+        }
+      </ol>
+      <div class="s-tour-visual">
+        <app-site-mock [kind]="activeStep.mock" />
+        <p class="s-note">Ekranlar temsilidir; şirket, kişi ve rakamlar örnektir.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Öne çıkan özellikler -->
+<section class="s-section">
+  <div class="s-wrap">
+    <div class="s-section-head s-section-head--row">
+      <div>
+        <p class="s-eyebrow">Özellikler</p>
+        <h2 class="s-h2">İhtiyacınız olan her şey, fazlası değil.</h2>
+      </div>
+      <a class="s-link" routerLink="/ozellikler">Tüm özellikler<i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+    <div class="s-grid s-grid--3">
+      @for (feature of features; track feature.title) {
+        <article class="s-card">
+          <span class="s-card-icon"><i [class]="feature.icon"></i></span>
+          <h3>{{ feature.title }}</h3>
+          <p>{{ feature.text }}</p>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Önce / sonra -->
+<section class="s-section s-section--alt">
+  <div class="s-wrap">
+    <div class="s-section-head s-section-head--row">
+      <div>
+        <p class="s-eyebrow">Karşılaştırma</p>
+        <h2 class="s-h2">Bugünkü düzeniniz ve {{ appName }}.</h2>
+      </div>
+      <a class="s-link" routerLink="/karsilastirma">Tüm karşılaştırmalar<i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+    <div class="s-compare">
+      <div class="s-compare-head">
+        <span>Bugün</span>
+        <span>{{ appName }} ile</span>
+      </div>
+      @for (row of beforeAfter; track row.before) {
+        <div class="s-compare-row">
+          <p><i class="fa-solid fa-minus"></i>{{ row.before }}</p>
+          <p><i class="fa-solid fa-check"></i>{{ row.after }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Kimler için -->
+<section class="s-section">
+  <div class="s-wrap">
+    <div class="s-section-head">
+      <p class="s-eyebrow">Kimler için</p>
+      <h2 class="s-h2">Müşterisi şirketler olan destek ekipleri.</h2>
+    </div>
+    <div class="s-grid s-grid--3">
+      @for (solution of solutions; track solution.slug) {
+        <a class="s-card s-card--link" [routerLink]="['/cozumler', solution.slug]">
+          <h3>{{ solution.name }}</h3>
+          <p>{{ solution.lead }}</p>
+          <span class="s-link">İncele<i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Planlar -->
+<section class="s-section s-section--alt">
+  <div class="s-wrap">
+    <div class="s-section-head s-section-head--row">
+      <div>
+        <p class="s-eyebrow">Fiyatlandırma</p>
+        <h2 class="s-h2">Üç plan, havale ile ödeme.</h2>
+        <p class="s-text">Kredi kartı bilgisi istenmez.</p>
+      </div>
+      <a class="s-link" routerLink="/fiyatlandirma">Planları görün<i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+    <div class="s-grid s-grid--3">
+      @for (plan of plans; track plan.key) {
+        <article class="s-card s-card--plain">
+          <h3>{{ plan.name }}</h3>
+          <p>{{ plan.tagline }}</p>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Sık sorulanlar -->
+<section class="s-section">
+  <div class="s-wrap s-wrap--narrow">
+    <div class="s-section-head">
+      <p class="s-eyebrow">Sık sorulanlar</p>
+      <h2 class="s-h2">Karar vermeden önce.</h2>
+    </div>
+    <app-site-faq [items]="faq" />
+    <p class="s-after">
+      <a class="s-link" routerLink="/sss">Tüm sorular<i class="fa-solid fa-arrow-right"></i></a>
+    </p>
+  </div>
+</section>
+
+<app-site-cta />
