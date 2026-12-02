@@ -9,6 +9,16 @@ export interface TenantRequestFormSettings {
 // İki alan birlikte yazılır
 export type UpdateTenantRequestFormSettingsRequest = TenantRequestFormSettings;
 
+// Dil ve saat dilimi (A8): firmanın varsayılan dili (dil seçmemiş kullanıcılar, e-postalar) ve saat dilimi (IANA adı;
+// mesai, günlük talep sınırı, raporların günleri, zamanlı görev saati)
+export interface TenantLocaleSettings {
+    defaultLanguage: string;
+    timeZoneId: string;
+}
+
+// İki alan birlikte yazılır
+export type UpdateTenantLocaleSettingsRequest = TenantLocaleSettings;
+
 // Kurulum sihirbazının durumu; bitmemişse Anasayfa sihirbazı önerir
 export interface TenantOnboardingResponse {
     firmName: string;

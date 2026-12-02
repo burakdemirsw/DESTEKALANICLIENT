@@ -67,6 +67,8 @@ export interface UserResponse {
   companyName?: string | null;
   // Kullanıcının etiketleri (Kullanıcı Etiketleri); yalnız yöneticiye ve yalnız liste uçlarında döner
   labels?: UserLabelItem[] | null;
+  // Firmanın Destek Asistanı hesabı: giriş yapamaz, kullanıcı ekranlarından değiştirilemez (Otomatik Görevler)
+  isSupportAgent?: boolean;
 }
 
 /** @deprecated UserResponse kullanın */

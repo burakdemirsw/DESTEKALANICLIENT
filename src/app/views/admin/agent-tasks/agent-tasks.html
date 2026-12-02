@@ -28,6 +28,55 @@
                         </div>
                     }
 
+                    @if (showAccountCard) {
+                        <form class="at-task" (ngSubmit)="saveAccount()">
+                            <div class="at-task-head">
+                                <h5 class="at-task-title">
+                                    <i class="fa-regular fa-id-badge me-2 text-muted"></i>{{ 'Asistan hesabı' | t }}
+                                </h5>
+                                @if (agent) {
+                                    <span class="small text-muted text-break">
+                                        @if (agent.companyId && agent.companyName) {
+                                            {{ 'Şirketi:' | t }}
+                                            <a [routerLink]="['/admin/companies', agent.companyId]">{{ agent.companyName }}</a>
+                                        } @else {
+                                            {{ 'Henüz bir şirkete bağlı değil' | t }}
+                                        }
+                                    </span>
+                                }
+                            </div>
+                            <p class="text-muted small mb-3">
+                                {{ 'Otomatik mesajları talebe bu kullanıcı yazar ve mesajlar bu adla görünür. Hesap firmanızın kendi şirketinin kullanıcısıdır; giriş yapamaz, personel sınırına sayılmaz ve yazdığı mesaj talebi yanıtlanmış saydırmaz.' | t }}
+                            </p>
+                            <div class="row g-3">
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label" for="atAgentName">{{ 'Ad' | t }}</label>
+                                    <input type="text" class="form-control" id="atAgentName" name="agentName" autocomplete="off"
+                                           [maxlength]="nameMaxLength" [(ngModel)]="accountForm.name">
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label" for="atAgentLastName">{{ 'Soyad' | t }}</label>
+                                    <input type="text" class="form-control" id="atAgentLastName" name="agentLastName" autocomplete="off"
+                                           [maxlength]="nameMaxLength" [(ngModel)]="accountForm.lastName">
+                                </div>
+                                @if (accountError()) {
+                                    <div class="col-12">
+                                        <div class="invalid-feedback d-block mt-0">{{ accountError() }}</div>
+                                    </div>
+                                }
+                            </div>
+                            <div class="d-flex justify-content-end mt-3">
+                                <button type="submit" class="btn btn-primary at-save" [disabled]="!canSaveAccount()">
+                                    @if (accountSaving) {
+                                        <span class="spinner-border spinner-border-sm me-1" role="status"></span>{{ 'Kaydediliyor...' | t }}
+                                    } @else {
+                                        {{ agent ? ('Kaydet' | t) : ('Hesabı Oluştur' | t) }}
+                                    }
+                                </button>
+                            </div>
+                        </form>
+                    }
+
                     @for (task of tasks; track task.definition.key) {
                         <form class="at-task" (ngSubmit)="save(task)">
                             <div class="at-task-head">

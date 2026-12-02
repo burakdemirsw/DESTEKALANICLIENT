@@ -57,7 +57,8 @@ export class RoleAssignmentsPage implements OnInit {
         try {
             // Tüm şirketlerin kullanıcıları: başka şirketteki bir kullanıcı da yönetici yapılabilsin
             const usersResp = await this.usersService.adminGetAll({ pageNumber: 1, pageSize: 1000 });
-            this.users = usersResp?.data?.items ?? [];
+            // Destek Asistanı'nın rolü olmaz (API de reddeder: SUPPORT_AGENT_003)
+            this.users = (usersResp?.data?.items ?? []).filter(user => !user.isSupportAgent);
 
             const rolesResp = await this.rolesService.getAll();
             this.roles = this.extractArray(rolesResp);

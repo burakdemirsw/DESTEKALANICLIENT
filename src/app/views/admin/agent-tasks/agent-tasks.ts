@@ -2,12 +2,13 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { SupportAgentService } from '@core/services/support-agent.service';
-import { SupportAgentTaskResponse } from '@core/models/support-agent/support-agent.models';
+import { SupportAgentAccountResponse, SupportAgentTaskResponse } from '@core/models/support-agent/support-agent.models';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
 import { formatDateTime } from '@/app/utils/support-request.utils';
 import {
     AGENT_BODY_MAX_LENGTH,
     AGENT_MAX_RECIPIENTS,
+    AGENT_NAME_MAX_LENGTH,
     AGENT_SUBJECT_MAX_LENGTH,
     AGENT_TASK_DEFINITIONS,
     AgentTaskDefinition,
@@ -42,6 +43,7 @@ interface AgentTaskForm {
 export class AgentTasksPage implements OnInit {
     readonly subjectMaxLength = AGENT_SUBJECT_MAX_LENGTH;
     readonly bodyMaxLength = AGENT_BODY_MAX_LENGTH;
+    readonly nameMaxLength = AGENT_NAME_MAX_LENGTH;
     readonly hours = Array.from({ length: 24 }, (_, hour) => hour);
 
     loading = true;
@@ -50,6 +52,11 @@ export class AgentTasksPage implements OnInit {
     // false: Agent hesabı veritabanında yok; talebe mesaj yazan görev çalışmaz
     agentReady = true;
     tasks: AgentTaskForm[] = [];
+
+    // Asistan hesabı: firmanın kendi şirketinin kullanıcısı; adı / soyadı buradan değişir (eski API'de null)
+    agent: SupportAgentAccountResponse | null = null;
+    accountForm = { name: '', lastName: '' };
+    accountSaving = false;
 
     constructor(private supportAgentService: SupportAgentService) {}
 
@@ -64,6 +71,7 @@ export class AgentTasksPage implements OnInit {
             const data = (await this.supportAgentService.getTasks())?.data;
             this.agentName = data?.agentName ?? '';
             this.agentReady = data?.agentReady ?? false;
+            this.setAgent(data?.agent ?? null);
             const stored = data?.tasks ?? [];
             // API'nin tanımadığı görev gösterilmez (eski API)
             this.tasks = AGENT_TASK_DEFINITIONS
@@ -76,6 +84,59 @@ export class AgentTasksPage implements OnInit {
         } finally {
             this.loading = false;
         }
+    }
+
+    // ── Asistan hesabı ──
+    // Eski API hesap bilgisini döndürmez: kart yalnız hesap bilgisi geldiyse ya da hesap yoksa (oluşturmak için) çıkar
+    get showAccountCard(): boolean {
+        return !!this.agent || !this.agentReady;
+    }
+
+    accountError(): string {
+        const name = this.accountForm.name.trim();
+        const lastName = this.accountForm.lastName.trim();
+        if (!name || !lastName) return t('Ad ve soyad zorunludur.');
+        return '';
+    }
+
+    get accountChanged(): boolean {
+        return !this.agent
+            || this.accountForm.name.trim() !== this.agent.name
+            || this.accountForm.lastName.trim() !== this.agent.lastName;
+    }
+
+    canSaveAccount(): boolean {
+        return !this.accountSaving && !this.accountError() && this.accountChanged;
+    }
+
+    async saveAccount(): Promise<void> {
+        if (!this.canSaveAccount()) return;
+        const creating = !this.agent;
+        this.accountSaving = true;
+        try {
+            const saved = (await this.supportAgentService.saveAccount({
+                name: this.accountForm.name.trim(),
+                lastName: this.accountForm.lastName.trim(),
+            }))?.data;
+            if (saved) {
+                this.setAgent(saved);
+                this.agentReady = true;
+                this.agentName = `${saved.name} ${saved.lastName}`.trim();
+            }
+            showToast('success', creating ? t('Asistan hesabı oluşturuldu.') : t('Asistan hesabı kaydedildi.'));
+        } catch (err) {
+            showToast('error', describeHttpError(err) || t('Asistan hesabı kaydedilemedi.'));
+        } finally {
+            this.accountSaving = false;
+        }
+    }
+
+    private setAgent(agent: SupportAgentAccountResponse | null): void {
+        this.agent = agent;
+        // Hesap yoksa oluşturulacak hesabın önerilen adı
+        this.accountForm = agent
+            ? { name: agent.name, lastName: agent.lastName }
+            : { name: t('Destek'), lastName: t('Asistanı') };
     }
 
     hourLabel(hour: number): string {

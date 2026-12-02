@@ -7,6 +7,8 @@ import { SupportAgentTaskKey } from '@core/models/support-agent/support-agent.mo
 export const AGENT_SUBJECT_MAX_LENGTH = 200;
 export const AGENT_BODY_MAX_LENGTH = 2000;
 export const AGENT_MAX_RECIPIENTS = 10;
+// Asistan hesabının adı / soyadı (API: SupportAgentTaskPolicy.AccountNameMaxLength)
+export const AGENT_NAME_MAX_LENGTH = 50;
 
 export interface AgentTaskPlaceholder {
     token: string;

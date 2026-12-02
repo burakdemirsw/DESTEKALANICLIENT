@@ -1,0 +1,29 @@
+Sürüm 2.0.0.27 - 02.12.2026 21:05
+
+Firma Ayarları
+- "Dil ve Saat Dilimi" bölümü eklendi: firmanızın varsayılan dilini ve saat dilimini seçebilirsiniz. Mesai saatleri,
+  günlük talep sınırının günü, raporların günleri ve zamanlı görevlerin saati firmanın saat dilimine göre çalışır.
+- Ekranlardaki tarih ve saatler herkese kendi cihazının saatiyle gösterilir.
+
+E-posta Bildirimleri
+- Bildirim e-postaları alıcının dilinde (Türkçe ya da İngilizce) gönderilir; dilini seçmemiş kullanıcıya firmanın
+  varsayılan dilinde gider. Uygulama içindeki bildirimler (zil) de alıcının dilindedir.
+- E-postaların üstünde ürün adı yerine firmanızın adı yazar; e-postalardaki tarih ve saatler firmanızın saat dilimine
+  göredir.
+
+Firma Kaydı
+- Kayıt formunun üstünde firmanızın hangi planla açılacağı ve planın sınırları yazar; planları incelemek için
+  bağlantı eklendi.
+
+Otomatik Görevler
+- "Asistan hesabı" bölümü eklendi: taleplere otomatik mesaj yazan Destek Asistanı'nın adını ve soyadını buradan
+  değiştirebilirsiniz; talepteki otomatik mesajlar bu adla görünür. Hesap henüz yoksa buradan oluşturulur.
+- Destek Asistanı artık firmanızın kendi şirketinin kullanıcısıdır.
+
+Müşterilerim
+- Kendi firmanızın Kullanıcılar listesinde Destek Asistanı görünür. Giriş yapamaz; düzenlemek için satır menüsünde
+  "Otomatik Görevler'de Düzenle" bulunur.
+
+Tanıtım Sitesi
+- Fiyatlandırma sayfasındaki "Hangi planlar var?" sorusunun yanıtı güncellendi: planlar firma başına fiyatlanır ve
+  yalnız sınırlarıyla ayrılır, özelliklerin tümü her planda vardır.

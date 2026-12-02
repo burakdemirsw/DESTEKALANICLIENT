@@ -59,6 +59,19 @@
                     <p>{{ "Destek Alanı'nı firmanızın müşterileri için kullanmaya başlayın" | t }}</p>
                 </div>
 
+                @if (startPlanName) {
+                    <div class="firm-plan-note">
+                        <i class="fa-solid fa-layer-group"></i>
+                        <div>
+                            <span>{{ 'Firmanız {plan} planla açılır.' | t: { plan: startPlanName } }}</span>
+                            @if (startPlanLimits.length) {
+                                <span class="firm-plan-limits">{{ startPlanLimits.join(' · ') }}</span>
+                            }
+                            <a routerLink="/fiyatlandirma">{{ 'Planları inceleyin' | t }}</a>
+                        </div>
+                    </div>
+                }
+
                 @if (errorMessage) {
                     <div class="alert-box alert-error" role="alert">
                         <i class="fa-solid fa-circle-exclamation"></i>

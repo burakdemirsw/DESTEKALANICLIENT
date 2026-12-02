@@ -62,7 +62,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
     items: [
       {
         question: 'Hangi planlar var?',
-        answer: 'Üç plan var: Ücretsiz, Standart ve Profesyonel. Planların sınırları ve fiyatları açıklandığında Fiyatlandırma sayfasında yer alacak; o zamana kadar ekibinize uygun teklif için bize yazabilirsiniz.',
+        answer: 'Üç plan var: Ücretsiz, Standart ve Profesyonel. Planlar kişi başı değil firma başına fiyatlanır ve destek personeli, müşteri şirketi ve dosya alanı sınırlarıyla ayrılır; özelliklerin tümü her planda vardır. Güncel fiyatlar ve sınırlar Fiyatlandırma sayfasındadır.',
       },
       {
         question: 'Ödeme nasıl yapılır?',

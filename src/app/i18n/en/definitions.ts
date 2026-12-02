@@ -272,4 +272,17 @@ export const EN_DEFINITIONS: Record<string, string> = {
   '“{name}” seviyesi silinecek. Bu seviyeye bağlı şirket yok. Bu işlem geri alınamaz.': 'The level “{name}” will be deleted. No companies are linked to this level. This action cannot be undone.',
   'Öncelik seviyesi silindi.': 'Priority level deleted.',
   'Öncelik seviyesi silinemedi.': 'The priority level could not be deleted.',
+  // Otomatik Görevler: Destek Asistanı hesabı
+  'Asistan hesabı': 'Assistant account',
+  'Şirketi:': 'Company:',
+  'Henüz bir şirkete bağlı değil': 'Not linked to a company yet',
+  'Otomatik mesajları talebe bu kullanıcı yazar ve mesajlar bu adla görünür. Hesap firmanızın kendi şirketinin kullanıcısıdır; giriş yapamaz, personel sınırına sayılmaz ve yazdığı mesaj talebi yanıtlanmış saydırmaz.': "This user writes the automatic messages on requests, and they appear under this name. The account is a user of your own company; it can't sign in, doesn't count towards the staff limit, and its messages don't mark a request as answered.",
+  'Hesabı Oluştur': 'Create Account',
+  'Asistan hesabı oluşturuldu.': 'Assistant account created.',
+  'Asistan hesabı kaydedildi.': 'Assistant account saved.',
+  'Asistan hesabı kaydedilemedi.': 'The assistant account could not be saved.',
+  'Destek': 'Support',
+  'Asistanı': 'Assistant',
+  "Otomatik Görevler'de Düzenle": 'Edit in Automated Tasks',
+  'Otomatik mesajları yazan hesap; giriş yapamaz.': "The account that writes automatic messages; it can't sign in.",
 };

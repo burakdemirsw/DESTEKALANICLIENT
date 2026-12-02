@@ -40,4 +40,20 @@ export const EN_PLANS: Record<string, string> = {
   'Firmanın engeli kaldırıldı.': 'The firm has been unblocked.',
   'Firma engellendi.': 'The firm has been blocked.',
   'İşlem tamamlanamadı.': 'The operation could not be completed.',
+
+  // Firma Ayarları > Dil ve Saat Dilimi (A8)
+  'Dil ve Saat Dilimi': 'Language and Time Zone',
+  'Varsayılan Dil': 'Default Language',
+  'Kendi dilini seçmemiş kullanıcılar ve onlara giden e-postalar bu dilde olur.': 'Users who have not chosen their own language, and the emails sent to them, use this language.',
+  'Saat Dilimi': 'Time Zone',
+  'Mesai saatleri, günlük talep sınırının günü, raporların günleri ve zamanlı görevlerin saati bu saat dilimine göredir. Ekranda saatler herkese kendi cihazının saatiyle görünür.': 'Working hours, the day of the daily request limit, report days and the time of scheduled tasks follow this time zone. On screen, everyone sees times in their own device\'s time.',
+  'Dil ve saat dilimi yüklenemedi.': 'Language and time zone could not be loaded.',
+  'Dil ve saat dilimi kaydedildi.': 'Language and time zone saved.',
+  'Dil ve saat dilimi kaydedilemedi.': 'Language and time zone could not be saved.',
+
+  // Firma kaydı: firmanın açılacağı plan
+  'Firmanız {plan} planla açılır.': 'Your firm starts on the {plan} plan.',
+  'Destek personeli: {value}': 'Support staff: {value}',
+  'Müşteri şirketi: {value}': 'Customer companies: {value}',
+  'Planları inceleyin': 'See the plans',
 };

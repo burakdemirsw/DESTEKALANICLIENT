@@ -172,7 +172,7 @@ değiştirilmez.
     (`views/auth/basic/firm-sign-up`, oturumsuz `FirmSignup`): yeni abone firma, firmanın kendi şirketi ve "Destek Alanı
     Yönetici" rolünde ilk kullanıcı açılır, API firmanın başlangıç kayıtlarını (durumlar, öncelikler, Destek Asistanı)
     yazar. Tuzak alan (`website`), IP başına saatte 3 / platformda saatte 30 kayıt sınırı API'dedir; alan sınırları
-    `utils/firm-signup.ts` ile API'deki `FirmSignupPolicy`'de birlikte değişir. Plan / ödeme henüz bağlı değildir.
+    `utils/firm-signup.ts` ile API'deki `FirmSignupPolicy`'de birlikte değişir. Yeni firma Ücretsiz planla açılır (`FIRM_SIGNUP_PLAN_KEY`, API'deki `TenantPlanPolicy.SignupPlanKey` ile birlikte değişir); formun üstünde bu plan ve sitede açıklanan sınırları yazar (`SiteContent/plans`; plan sitede yoksa ya da okunamazsa not çıkmaz). Ücretli plana geçişi platform yöneticisi Abone Firmalar'dan yapar (ödeme havale); fiyat sayfasındaki plan düğmeleri hâlâ iletişim formuna gider (kayda çevirmek kullanıcı kararıdır, bkz. "Çağrı düğmeleri").
     - **Müşteri kaydı bağlantısı gizlidir** (02.12.2026, kullanıcı isteği): giriş ve firma kaydı sayfalarında
       `/auth/sign-up`'a bağlantı yoktur; müşteri davetle gelir. Sayfa ve `Auth/register` ucu kapatılmadı, adresi bilen
       yine kayıt olur. Bağlantıyı geri koymak kullanıcı kararıdır.
@@ -185,6 +185,12 @@ değiştirilmez.
     ayarları. Şimdilik talep formundaki iletişim sorusunda Telefon / Uzaktan bağlantı ayrı ayrı açılır / kapanır;
     kapatılan yöntem `UserRequests/contact-options`'ta hiç dönmez (picker değişmeden gizler), kapalı yöntemle gelen
     talebi API reddeder (400 `COMPANY_CONTACT_007`). İkisi de kapalıysa soru sorulmaz.
+    - **Dil ve saat dilimi** (02.12.2026, A8; `views/admin/firm-settings/locale-card`, `TenantSettings/locale`): firmanın varsayılan dili (dil seçmemiş kullanıcılar ve onlara giden e-postalar) ve saat
+      dilimi (IANA adı; liste tarayıcıdan, `utils/time-zones.ts`). Mesai, günlük talep sınırının günü, raporların
+      günleri ve zamanlı görev saati API'de firmanın saat dilimine göredir. API zamanları farkıyla (`+03:00`) yazar;
+      ekranda her kullanıcı saatleri kendi cihazının saatiyle görür (`DatePipe` / `new Date()` yeterli). Tarih
+      metninden elle saat kesilmez (`.slice(11, 16)` vb.); yalnız gün gereken yerde ilk 10 karakter sunucunun günüdür.
+      Tarayıcıda hesaplanan raporlar (Raporlar grubu) henüz tarayıcının saatiyle gün / mesai hesaplar.
   - **Plan sınırları** (02.12.2026, A9): firmanın planı API'de `Tenants.PlanId`'dir (yeni firma kaydı Ücretsiz, ürün
     sahibinin firması Sınırsız; planı Platform Yöneticisi Abone Firmalar'dan verir). Planın sınırlarını (destek
     personeli, müşteri şirketi, talep eki depolama GB; boş = uygulanmaz, 0 = sınırsız) API uygular (403
@@ -243,7 +249,7 @@ değiştirilmez.
     - Tarih / sayı biçimi dile uyar: `DatePipe` / `DecimalPipe` `LOCALE_ID`'den ('tr' / 'en-GB'), kodda
       `toLocaleString(appLocale())`; sabit `'tr-TR'` yazılmaz.
     - API hata mesajlarını seçili dilde verir (`languageInterceptor` → `Accept-Language`); client yeniden çevirmez.
-      E-postalar alıcının dilindedir (API).
+      E-postalar alıcının dilindedir (hesabındaki dil, yoksa firmanın varsayılanı), üstlerinde firmanın adı yazar, tarihleri firmanın saatiyledir (API → `MailLocale`).
     - Denetim: `node tools/i18n/check.js` İngilizcesi eksik ve iki dosyada birden olan metinleri listeler (eksik varsa
       çıkış kodu 1); `node tools/i18n/check.js <klasör> --untranslated` `| t` ile sarılmamış görünen Türkçe şablon
       metinlerini yaklaşık listeler.
@@ -329,6 +335,13 @@ değiştirilmez.
     Metinler şablondur (`{talepNo}`, `{konu}`, `{adSoyad}` …). Ekran tanımları, sınırlar ve yer tutucular
     `utils/support-agent-task.ts` ile API'deki `SupportAgentTaskPolicy`'de birlikte değişir. Yeni zamanlı görev bu
     yapıya eklenir (API'de tanım + işleyici, client'ta tanım).
+    - **Asistan firmanın kendi şirketinin kullanıcısıdır** (02.12.2026, kullanıcı kararı: ayrı hesap; personelden biri
+      seçilmez). Müşterilerim > kendi firmanız > Kullanıcılar'da görünür (`UserResponse.isSupportAgent`: düzenle /
+      şifre sıfırla yerine "Otomatik Görevler'de Düzenle", durum yerine "Destek Asistanı", e-posta gösterilmez), Rol
+      Atamaları'nda listelenmez. Adı / soyadı Otomatik Görevler'in "Asistan hesabı" kutusundan değişir
+      (`SupportAgent/account/save`; hesap yoksa açılır, sınır `AGENT_NAME_MAX_LENGTH`); talepteki mesajlar ve zil bu
+      adla görünür. Kullanıcı uçları hesabı güncellemez, silmez, şifresini sıfırlamaz, rol vermez (400
+      `SUPPORT_AGENT_003`); engelli kalır, giriş yapamaz.
   - **Claude Oturumları** (02.12.2026, kullanıcı isteği; `/admin/claude-sessions`, `ClaudeSessions`, yalnız yönetici):
     yönetici talebi kendi bilgisayarındaki Claude Code'a (aboneliğiyle) gönderir ve sohbet gibi kullanır: yapılanı
     canlı izler, mesaj yazar, model / çaba / mod seçer, izin kartlarını yanıtlar, durdurur. Bu, kapsamdaki "yapay
@@ -339,13 +352,30 @@ değiştirilmez.
       `--local` API'siz deneme sayfasıdır). Projeler (hangi repo), modeller ve izinli kullanıcılar
       (`allowedUsers`: e-posta; boşsa tüm yöneticiler) `config.json`'dadır, Claude'a verilen kurallar
       `system-prompt.txt`'tedir. Köprü API'ye yayın araçlarının anahtarıyla bağlanır (`ClaudeWorker/sync`).
-      Bilgisayar kapalıyken yazılan mesaj sırada bekler; ekranda "çevrimdışı" görünür.
+      Bilgisayar kapalıyken yazılan mesaj sırada bekler; ekranda "çevrimdışı" görünür. Aynı anda açık Claude süreci
+      sınırı (`maxProcesses`, 1–5) ve boşta kapanma süresi (`idleMinutes`) köprünün yönetim sayfasındadır
+      (http://localhost:4317). Sınır dolunca en uzun süredir boşta duran süreç kapatılıp yer açılır (02.12.2026; oturum
+      sonraki mesajda `--resume` ile sürer); yalnız hepsi çalışıyor ya da onay bekliyorsa hata verilir.
     - Talep detayındaki "Claude'a Gönder" (`components/claude-send-modal`) talebin bilgilerini ve yazışmasını metne
       çevirir (`utils/claude-session.ts` → `composeClaudeRequestText`; ekler henüz gitmez). Oturum Plan modunda
-      (yalnız okur) başlar; "Çöz" düzenleme moduna geçirir, her dosya değişikliği ve komut yine onaya düşer.
+      (yalnız okur) başlar; "Çöz" Plan'daysa onaylı düzenleme moduna geçirir, her dosya değişikliği ve komut yine
+      onaya düşer. **Otomatik mod** (02.12.2026, kullanıcı isteği; `auto`, Claude Code'un otomatik modu) onay sormaz,
+      riskli işlemi Claude Code kendisi engeller; seçiliyken sohbet sayfasında kırmızı uyarı durur, "Çöz" modu
+      değiştirmez. Mod listesi `CLAUDE_MODE_OPTIONS`, köprüdeki `MODES` ve API'deki `ClaudeSessionModes` birlikte değişir.
       Oturumu yalnız açan yönetici görür (API). Canlı olaylar SignalR'dadır (`claudeEvent$`), sayfa kaçırdığını
       `ClaudeSessions/{id}/events?after=`'tan tamamlar. Olay / komut türleri köprü, API (`ClaudeEventKinds`,
       `ClaudeCommandKinds`) ve sohbet sayfasında birlikte değişir. Claude'un yanıtı `[innerHTML]` ile basılmaz.
+    - **Oturumu kapatma** (02.12.2026, kullanıcı isteği): Claude Oturumları satır menüsündeki ve sohbet sayfasının
+      üstündeki "Oturumu Kapat" (ortak onay modalı `components/claude-close-modal`) işi biten oturumu kapatır
+      (`ClaudeSessions/{id}/close`): köprüye `close` komutu gider, Claude çalışıyorsa
+      durdurulur, süreci kapanır ve süreç sınırında yer açılır. Kapalı oturum (`closedDate`) listede varsayılan
+      gizlidir ("Kapalıları göster", adreste `kapali=1`); mesaj / izin / ayar / durdurma API'de 409 (`CLAUDE_006`)
+      döner, sohbet sayfasında yazma ve ayarlar kilitlenir. Listedeki ve sohbet sayfasındaki "Yeniden Aç"
+      (`/reopen`) açar; sonraki mesajla Claude kaldığı yerden sürer (köprüye komut gitmez).
+    - **Talep bir kez gönderilir** (02.12.2026, kullanıcı isteği): yöneticinin o talep için oturumu (kapalı da olsa)
+      varsa API yeni oturumu reddeder (409 `CLAUDE_007`); talep detayında düğme "Gönderildi, Sohbete Git" olur
+      (`ClaudeSessions?userRequestId=`, en son kullanılan oturum). Oturumu yalnız açan gördüğü için kural yönetici
+      başınadır.
     - **Eşleştirmeler** (kullanıcı isteği): her uygulama ve her şirket Claude'a bağlı değildir. Claude Oturumları >
       "Eşleştirmeler" (`components/claude-links-modal`, `ClaudeSessions/settings`) uygulamayı bir projeye, şirketi
       "açık"a bağlar; kaydetme listelerin tamamını yazar (işaretlenmeyen silinir). Talep detayındaki düğme yalnız
@@ -491,6 +521,11 @@ değiştirilmez.
   backend reposunda `Presentation/Api/appsettings.json` → `ConnectionStrings:DefaultConnection`'dadır; buraya yazılmaz.
   - 26.11.2026 temizliğinin scripti backend reposunda `Sql/DestekAlani_Temizlik_2026-11-26.sql`'dir; öncesinin tam
     yedeği SQL sunucusunun yedek klasöründedir (`BgzSupport_temizlik_oncesi_20261126.bak`).
+  - **192.168.2.38'e ulaşılamazsa (VPN kapalı, bağlantı zaman aşımı) dış adres denenir** (02.12.2026, kullanıcı isteği):
+    `195.175.214.66,1433`. Bağlantı cümlesinin tamamı yalnız bu bilgisayarda, `~/.destekalani/db-fallback.json`'dadır
+    (`connectionString`; `server`, `user`, `password` ayrı alanlarda); repoya kopyalanmaz. 02.12.2026'da bu adres
+    `DENTALSRV` sunucusuna çıkıyordu ve üzerinde `BgzSupport` yoktu (`BDD2017`, `EczaDB`, Nebim veritabanları var).
+    `BgzSupport` orada yoksa iş için VPN açılması istenir; başka veritabanına geçilmez.
 - Şifre ve bağlantı cümlesi yanıta, commit'e ya da repo dosyasına yazılmaz.
 - SP / view düzenlenirken canlıdaki güncel tanım (`OBJECT_DEFINITION`) okunur; repodaki `.sql` dosyasına bakılarak
   yazılmaz. Basmadan hemen önce tanım yeniden okunur (`modify_date`); arada değiştiyse yeni hâlinin üzerine kurulur.

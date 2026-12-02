@@ -558,20 +558,32 @@
                                         @for (user of pagedUsers; track user.id) {
                                             <tr>
                                                 <td class="actions-col">
-                                                    <app-row-actions>
-                                                        <button type="button" class="dropdown-item" (click)="openEditUser(user)">
-                                                            <i class="fa-regular fa-pen-to-square me-2 text-muted"></i>{{ 'Düzenle' | t }}
-                                                        </button>
-                                                        @if (isAdmin && user.id !== ownUserId) {
-                                                            <button type="button" class="dropdown-item" (click)="passwordResetUser = user">
-                                                                <i class="fa-solid fa-key me-2 text-muted"></i>{{ 'Şifre Sıfırla' | t }}
-                                                            </button>
+                                                    @if (user.isSupportAgent) {
+                                                        <!-- Destek Asistanı kullanıcı ekranlarından değiştirilmez; adı Otomatik Görevler'den değişir -->
+                                                        @if (isAdmin) {
+                                                            <app-row-actions>
+                                                                <a class="dropdown-item" routerLink="/admin/agent-tasks">
+                                                                    <i class="fa-solid fa-robot me-2 text-muted"></i>{{ 'Otomatik Görevler\'de Düzenle' | t }}
+                                                                </a>
+                                                            </app-row-actions>
                                                         }
-                                                    </app-row-actions>
+                                                    } @else {
+                                                        <app-row-actions>
+                                                            <button type="button" class="dropdown-item" (click)="openEditUser(user)">
+                                                                <i class="fa-regular fa-pen-to-square me-2 text-muted"></i>{{ 'Düzenle' | t }}
+                                                            </button>
+                                                            @if (isAdmin && user.id !== ownUserId) {
+                                                                <button type="button" class="dropdown-item" (click)="passwordResetUser = user">
+                                                                    <i class="fa-solid fa-key me-2 text-muted"></i>{{ 'Şifre Sıfırla' | t }}
+                                                                </button>
+                                                            }
+                                                        </app-row-actions>
+                                                    }
                                                 </td>
                                                 <td>{{ user.name }}</td>
                                                 <td>{{ user.lastName }}</td>
-                                                <td>{{ user.email }}</td>
+                                                <!-- Asistanın adresi gerçek değildir (.invalid), gösterilmez -->
+                                                <td class="text-break">{{ user.isSupportAgent ? '-' : user.email }}</td>
                                                 @if (isAdmin) {
                                                     <td class="d-none d-md-table-cell text-break">
                                                         @for (label of user.labels ?? []; track label.id) {
@@ -584,9 +596,15 @@
                                                 }
                                                 <td>{{ user.gender | t }}</td>
                                                 <td>
-                                                    <span class="badge" [class]="user.isBlocked ? 'bg-danger-subtle text-danger' : 'bg-success-subtle text-success'">
-                                                        {{ user.isBlocked ? ('Engelli' | t) : ('Aktif' | t) }}
-                                                    </span>
+                                                    @if (user.isSupportAgent) {
+                                                        <span class="text-muted small text-nowrap" [title]="'Otomatik mesajları yazan hesap; giriş yapamaz.' | t">
+                                                            <i class="fa-solid fa-robot me-1"></i>{{ 'Destek Asistanı' | t }}
+                                                        </span>
+                                                    } @else {
+                                                        <span class="badge" [class]="user.isBlocked ? 'bg-danger-subtle text-danger' : 'bg-success-subtle text-success'">
+                                                            {{ user.isBlocked ? ('Engelli' | t) : ('Aktif' | t) }}
+                                                        </span>
+                                                    }
                                                 </td>
                                             </tr>
                                         } @empty {

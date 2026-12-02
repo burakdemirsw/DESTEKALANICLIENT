@@ -149,7 +149,7 @@ export const COMPARISONS: ComparisonPage[] = [
       {
         topic: 'Dil',
         other: 'Arayüz ve destek çoğu zaman İngilizcedir; Türkçe çeviri kısmi olabilir.',
-        ours: 'Arayüz, bildirimler ve e-postalar Türkçe yazılmıştır.',
+        ours: 'Arayüz, bildirimler ve e-postalar Türkçe ve İngilizcedir; her kullanıcı kendi dilini seçer.',
       },
       {
         topic: 'Kapsam',
@@ -184,7 +184,7 @@ export const COMPARISONS: ComparisonPage[] = [
       },
       {
         question: 'Türkçe dışında dil var mı?',
-        answer: 'Panel bugün Türkçedir.',
+        answer: 'Evet. Panel, bildirimler ve e-postalar Türkçe ve İngilizcedir; her kullanıcı kendi dilini seçer, e-postalar alıcının dilinde gider.',
       },
     ],
   },

@@ -18,7 +18,7 @@ import { SITE_TEXT_PARAMS } from '../../content/site-text';
 import { SOLUTIONS } from '../../content/solutions.content';
 
 const DESCRIPTION =
-  'Müşteri destek taleplerini tek listede toplayan, sorumlusuna yönlendiren ve mesai saatine göre ölçen sade ticket sistemi. Türkçe arayüz, havale ile ödeme.';
+  'Müşteri destek taleplerini tek listede toplayan, sorumlusuna yönlendiren ve mesai saatine göre ölçen sade ticket sistemi. Türkçe ve İngilizce arayüz, havale ile ödeme.';
 
 /** Bugünkü dağınık düzen ile talep sistemi (anasayfadaki kısa karşılaştırma) */
 interface BeforeAfter {
@@ -69,8 +69,8 @@ export class HomePage implements OnInit {
     },
     {
       icon: 'fa-solid fa-language',
-      title: 'Türkçe ve yerli',
-      text: 'Arayüz, bildirimler ve e-postalar Türkçedir; ödeme havale ile yapılır.',
+      title: 'Yerli ve iki dilli',
+      text: 'Arayüz, bildirimler ve e-postalar Türkçe ve İngilizcedir; ödeme havale ile yapılır.',
     },
   ];
 

@@ -20,10 +20,27 @@ export interface SupportAgentTaskResponse {
 }
 
 export interface SupportAgentTasksResponse {
+    // Hesabın adı soyadı (talepteki otomatik mesajlar bu adla görünür)
     agentName: string;
     // false: Agent hesabı veritabanında yok; talebe mesaj yazan görev çalışmaz
     agentReady: boolean;
     tasks: SupportAgentTaskResponse[];
+    // Hesabın kendisi (yoksa null; eski API'de alan gelmez)
+    agent?: SupportAgentAccountResponse | null;
+}
+
+// Destek Asistanı hesabı: firmanın kendi şirketinin kullanıcısı (şirket henüz yoksa boş). Giriş yapamaz, rolü yoktur.
+export interface SupportAgentAccountResponse {
+    name: string;
+    lastName: string;
+    companyId: string | null;
+    companyName: string | null;
+}
+
+// Hesabın adı ve soyadı (ikisi de zorunlu); hesap yoksa API açar
+export interface SaveSupportAgentAccountRequest {
+    name: string;
+    lastName: string;
 }
 
 // Görevin tüm alanları birlikte gider; boş konu / metin varsayılana döner

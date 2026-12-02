@@ -6,6 +6,7 @@ import { TenantSettingsService } from '@core/services/tenant-settings.service';
 import { TenantRequestFormSettings } from '@core/models/tenant-setting/tenant-setting.models';
 import { TenantPlanUsage } from '@core/models/tenant-plan/tenant-plan.models';
 import { PlanUsage } from '@app/components/plan-usage/plan-usage';
+import { FirmLocaleCard } from './locale-card/firm-locale-card';
 import { planDisplayName } from '@/app/utils/tenant-plan';
 import { RequestContactMethodInfo, REQUEST_CONTACT_METHODS } from '@/app/utils/request-contact-method';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
@@ -30,7 +31,7 @@ const CONTACT_METHOD_KEYS: Record<number, keyof TenantRequestFormSettings> = {
  */
 @Component({
     selector: 'app-firm-settings-page',
-    imports: [FormsModule, RouterLink, DatePipe, PlanUsage, TranslatePipe],
+    imports: [FormsModule, RouterLink, DatePipe, PlanUsage, FirmLocaleCard, TranslatePipe],
     templateUrl: './firm-settings.html',
     styleUrl: './firm-settings.scss',
 })

@@ -2,7 +2,9 @@ import { Injectable } from '@angular/core';
 import { HttpClientService } from './http-client.service';
 import { ApiResponse } from '../models/api-response.model';
 import {
+    SaveSupportAgentAccountRequest,
     SaveSupportAgentTaskRequest,
+    SupportAgentAccountResponse,
     SupportAgentTaskKey,
     SupportAgentTaskResponse,
     SupportAgentTasksResponse,
@@ -24,6 +26,14 @@ export class SupportAgentService {
     saveTask(key: SupportAgentTaskKey, request: SaveSupportAgentTaskRequest): Promise<ApiResponse<SupportAgentTaskResponse>> {
         return this.http.post<SupportAgentTaskResponse>(
             { controller: SupportAgentService.CONTROLLER, action: `tasks/${key}/save` },
+            request,
+        );
+    }
+
+    /** Destek Asistanı hesabının adını / soyadını yazar; hesap yoksa açılır. */
+    saveAccount(request: SaveSupportAgentAccountRequest): Promise<ApiResponse<SupportAgentAccountResponse>> {
+        return this.http.post<SupportAgentAccountResponse>(
+            { controller: SupportAgentService.CONTROLLER, action: 'account/save' },
             request,
         );
     }

@@ -17,3 +17,45 @@
 .firm-form-error {
     margin-bottom: 0.75rem;
 }
+
+// Firmanın açılacağı plan (bilgi notu; gri, tek vurgu rengi bağlantıda)
+.firm-plan-note {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f7f7f9;
+    color: #475569;
+    font-size: 0.875rem;
+    line-height: 1.5;
+
+    > i {
+        margin-top: 0.2rem;
+        color: #94a3b8;
+    }
+
+    span,
+    a {
+        display: block;
+        overflow-wrap: anywhere;
+    }
+
+    .firm-plan-limits {
+        color: #64748b;
+    }
+
+    // Bağlantı sayfanın diğer bağlantılarıyla aynı renkte (../sign-up/sign-up.scss → .terms-link)
+    a {
+        margin-top: 0.25rem;
+        font-weight: 600;
+        color: #10b981;
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}

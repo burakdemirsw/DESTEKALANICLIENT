@@ -3,7 +3,9 @@ import { HttpClientService } from './http-client.service';
 import { ApiResponse } from '../models/api-response.model';
 import {
     TenantOnboardingResponse,
+    TenantLocaleSettings,
     TenantRequestFormSettings,
+    UpdateTenantLocaleSettingsRequest,
     UpdateTenantRequestFormSettingsRequest,
 } from '../models/tenant-setting/tenant-setting.models';
 import { TenantPlanUsage } from '../models/tenant-plan/tenant-plan.models';
@@ -27,6 +29,15 @@ export class TenantSettingsService {
             { controller: TenantSettingsService.CONTROLLER, action: 'request-form' },
             request,
         );
+    }
+
+    // Dil ve saat dilimi (A8)
+    getLocale(): Promise<ApiResponse<TenantLocaleSettings>> {
+        return this.http.get<TenantLocaleSettings>({ controller: TenantSettingsService.CONTROLLER, action: 'locale' });
+    }
+
+    updateLocale(request: UpdateTenantLocaleSettingsRequest): Promise<ApiResponse<TenantLocaleSettings>> {
+        return this.http.post<TenantLocaleSettings>({ controller: TenantSettingsService.CONTROLLER, action: 'locale' }, request);
     }
 
     // Plan ve Kullanım: planın sınırları ve firmanın kullanımı (planı platform yöneticisi değiştirir)

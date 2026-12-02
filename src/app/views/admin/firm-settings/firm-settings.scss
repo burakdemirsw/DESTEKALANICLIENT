@@ -38,4 +38,9 @@
     .fs-save {
         width: 100%;
     }
+
+    // iPhone Safari odaklanınca sayfayı yakınlaştırmasın
+    .form-select {
+        font-size: 16px;
+    }
 }

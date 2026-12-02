@@ -6,6 +6,12 @@ export const FIRM_NAME_MAX_LENGTH = 120;
 export const FIRM_PERSON_NAME_MAX_LENGTH = 60;
 export const FIRM_PHONE_MAX_LENGTH = 30;
 
+/**
+ * Firma kaydıyla açılan firmanın planı (API'deki TenantPlanPolicy.SignupPlanKey ile birlikte değişir). Ücretli plana
+ * geçişi platform yöneticisi Abone Firmalar'dan yapar (ödeme havale).
+ */
+export const FIRM_SIGNUP_PLAN_KEY = 'ucretsiz';
+
 export interface FirmSignupForm {
     firmName: string;
     name: string;
