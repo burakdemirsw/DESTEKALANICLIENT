@@ -547,3 +547,120 @@ a.sa-cell-main:hover {
         font-size: 16px;
     }
 }
+
+// ── Tam ekran yan panel (.sa-sheet) ──
+// Uzun formlar (örn. Yeni Talep) modal yerine sağdan kayarak açılan, ekranın tamamını kaplayan panelde açılır:
+// başlık ve alt düğmeler sabit, arası kayar. İçerik .sa-sheet-wrap ile geniş ekranda ortalanır.
+// Yapı: .sa-sheet > .sa-sheet-header / .sa-sheet-body / .sa-sheet-footer, her birinin içinde .sa-sheet-wrap.
+.sa-sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 1055; // üst çubuk ve yan menünün üstünde; üstünde açılan modal (çizim vb.) sayfada sonra gelir
+    display: flex;
+    flex-direction: column;
+    background: var(--#{$prefix}body-bg);
+    animation: sa-sheet-in 0.22s ease-out;
+}
+
+// Panel açıkken arkadaki sayfa kaymaz, ikinci kaydırma çubuğu çıkmaz
+body:has(.sa-sheet) {
+    overflow: hidden;
+}
+
+@keyframes sa-sheet-in {
+    from {
+        transform: translateX(100%);
+    }
+
+    to {
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sa-sheet {
+        animation: none;
+    }
+}
+
+.sa-sheet-wrap {
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+}
+
+.sa-sheet-header,
+.sa-sheet-footer {
+    flex: 0 0 auto;
+    background: var(--#{$prefix}secondary-bg);
+}
+
+.sa-sheet-header {
+    border-bottom: 1px solid var(--#{$prefix}border-color);
+
+    .sa-sheet-wrap {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        min-height: 60px;
+        padding-top: 0.625rem;
+        padding-bottom: 0.625rem;
+    }
+}
+
+.sa-sheet-title {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--#{$prefix}body-color);
+    overflow-wrap: anywhere;
+}
+
+// Dokunma alanı 40px
+.sa-sheet-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    margin-left: auto;
+    padding: 0;
+}
+
+.sa-sheet-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 1.5rem 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.sa-sheet-footer {
+    border-top: 1px solid var(--#{$prefix}border-color);
+
+    .sa-sheet-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 0.5rem;
+        padding-top: 0.75rem;
+        padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+}
+
+@media (max-width: 575.98px) {
+    .sa-sheet-wrap {
+        padding: 0 1rem;
+    }
+
+    .sa-sheet-body {
+        padding: 1rem 0;
+    }
+
+    // Alt düğmeler satırı eşit paylaşır
+    .sa-sheet-footer .sa-sheet-wrap > .btn {
+        flex: 1 1 0;
+    }
+}

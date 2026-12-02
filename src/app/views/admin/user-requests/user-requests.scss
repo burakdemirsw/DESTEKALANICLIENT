@@ -101,13 +101,25 @@
     }
 }
 
-// ── Yeni talep penceresi ──
-.ur-create {
-    position: relative;
+// ── Yeni talep paneli (tam ekran .sa-sheet; ortak stil _support.scss) ──
+// Panel sabit konumlu olduğu için sürükleme ipucu (.ur-drop-hint) onu kaplar; position burada değiştirilmez.
+.ur-create.is-dragging {
+    outline: 2px dashed var(--ins-primary);
+    outline-offset: -6px;
+}
 
-    &.is-dragging {
-        outline: 2px dashed var(--ins-primary);
-        outline-offset: -6px;
+// İki sütun (Talep Bilgileri / Sorun) kendi içeriği kadar uzar; son alanın boşluğu alt dolguyu tamamlar
+.ur-create-section {
+    height: auto;
+
+    // Bölüm başlığı alan etiketlerinden ince çizgiyle ayrılır
+    .sa-panel-head {
+        margin-bottom: 1rem;
+        border-bottom: 1px solid var(--ins-border-color);
+    }
+
+    .sa-panel-body {
+        padding-bottom: 0.25rem;
     }
 }
 
@@ -222,10 +234,6 @@
     .ur-create .form-control,
     .ur-create .form-select {
         font-size: 16px;
-    }
-
-    .ur-create .modal-footer > .btn {
-        flex: 1 1 0;
     }
 }
 

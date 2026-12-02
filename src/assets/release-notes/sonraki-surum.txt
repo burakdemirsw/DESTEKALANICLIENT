@@ -56,6 +56,9 @@ Destek Taleplerim
   tur sürerken doldurulabilir.
 - "Bağlantıyı Kopyala" artık kısa bir bağlantı verir (örneğin /t/Ab3dEf7h). Bağlantıyı açan kişi giriş yaptıktan
   sonra talebe gider; WhatsApp gibi uygulamalarda önizleme yine görünür. Eski uzun bağlantılar da çalışmaya devam eder.
+- Yeni talep formu artık küçük bir pencerede değil, sağdan kayarak açılan tam ekran bir panelde açılır: solda talep
+  bilgileri (uygulama, hata alanı, kategori, aciliyet), sağda konu, açıklama ve ekler yer alır; açıklama alanı daha
+  geniştir. "Talebi Gönder" düğmesi ekranın altında hep görünür.
 
 Müşterilerim
 - Şirketler ekranının adı "Müşterilerim" oldu ve Destek Merkezi menüsüne taşındı.
@@ -71,3 +74,13 @@ Firma Ayarları
 Genel
 - Uygulamanın ana rengi mordan maviye çevrildi: düğmeler, bağlantılar, menüde seçili sayfa, grafikler, giriş ve hata
   sayfaları, tanıtım sayfaları ve logo artık mavi.
+
+E-posta Bildirimleri
+- Tüm e-postalar yeni ve tek tip bir görünüme geçti: talebin durumu sağ üstte, talep numarası ve konusu başlığın
+  altında yazar; düğmeler telefonda da kolay basılır.
+- Talep sahibine giden e-postalarda talebin hangi aşamada olduğu adım çubuğuyla gösterilir (Alındı, İşleme Alındı,
+  Cevaplandı, Tamamlandı).
+- Yanıtlar, yazan kişinin adı ve baş harfleriyle mesaj balonunda görünür; gelen kutusunda konunun yanında mesajın
+  ilk satırı okunur.
+- Durumda otomatik tamamlama süresi tanımlıysa yanıt e-postasında kaç gün içinde yanıt verilmesi gerektiği yazar.
+- Doğrulama kodu, şifre sıfırlama kodu, davet, hoş geldiniz ve e-posta onayı e-postaları da aynı görünüme geçti.

@@ -1,4 +1,4 @@
-import { ApplicationConfig, provideZoneChangeDetection, importProvidersFrom } from '@angular/core';
+import { ApplicationConfig, provideZoneChangeDetection, importProvidersFrom, LOCALE_ID } from '@angular/core';
 import { provideRouter, withPreloading, PreloadAllModules } from '@angular/router';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
@@ -10,6 +10,8 @@ import { NgxSpinnerModule } from 'ngx-spinner';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { httpErrorInterceptor } from './core/interceptors/http-error.interceptor';
 import { spinnerInterceptor } from './core/interceptors/spinner.interceptor';
+import { languageInterceptor } from './core/interceptors/language.interceptor';
+import { currentLanguage } from './core/i18n/language';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -18,7 +20,9 @@ export const appConfig: ApplicationConfig = {
       provideRouter(routes, withPreloading(PreloadAllModules)),
       provideAnimations(),
       importProvidersFrom(NgxSpinnerModule.forRoot({ type: 'line-scale-pulse-out' })),
-      provideHttpClient(withInterceptors([spinnerInterceptor, authInterceptor, httpErrorInterceptor])),
+      provideHttpClient(withInterceptors([spinnerInterceptor, languageInterceptor, authInterceptor, httpErrorInterceptor])),
+      // Tarih / sayı pipe'ları seçili dile göre biçimlenir (main.ts'te registerLocaleData ile yüklenen 'tr' / 'en-GB')
+      { provide: LOCALE_ID, useFactory: () => (currentLanguage() === 'tr' ? 'tr' : 'en-GB') },
       provideDaterangepickerLocale({
           separator: ' - ',
           cancelLabel: 'Cancel',

@@ -430,297 +430,321 @@
         (cancelled)="cancelPendingAction()" />
 }
 
-<!-- Yeni Talep -->
+<!-- Yeni Talep: sağdan kayarak açılan tam ekran panel (.sa-sheet); solda talep bilgileri, sağda sorunun anlatımı -->
 @if (showModal) {
-    <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" style="background: rgba(9, 9, 11, 0.55)">
-        <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
-            <div class="modal-content ur-create" [class.is-dragging]="dragActive"
-                 (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)">
-                <div class="modal-header">
-                    <h5 class="modal-title">Yeni Talep</h5>
-                    <button type="button" class="btn-close" aria-label="Kapat" [disabled]="saving" (click)="closeModal()"></button>
-                </div>
-                <div class="modal-body">
-                    @if (!isAdmin && outsideHoursNotice) {
-                        <div class="warning-note mb-3" role="alert">
-                            <i class="fa-regular fa-clock"></i><span>{{ outsideHoursNotice }}</span>
-                        </div>
-                    }
-                    @if (draftRestoredAt) {
-                        <div class="ur-note mb-3">
-                            <i class="fa-regular fa-floppy-disk me-2"></i>Kaydedilmemiş taslağınız geri yüklendi ({{ draftRestoredAt }}).
-                            <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline" (click)="clearDraft()">Taslağı temizle</button>
-                        </div>
-                    }
-                    <div class="ur-note mb-3">
-                        Uygulama, kategori, konu ve açıklama zorunludur; açıklama en az {{ minDescriptionLength }} karakter olmalıdır.
-                        Yazdıklarınız taslak olarak saklanır, pencereyi kapatsanız da kaybolmaz.
-                    </div>
-                    <form (ngSubmit)="save()">
-                        <!-- Yönetici başka şirket adına talep açabilir: talep o şirketin olur, sahibi yönetici kalır -->
-                        @if (isAdmin && companies.length) {
-                            <div class="mb-3" data-tour="request-company">
-                                <label class="form-label" for="createCompany">Şirket</label>
-                                <select id="createCompany" class="form-select" name="targetCompanyId" [disabled]="saving"
-                                        [(ngModel)]="createTargetCompanyId" (ngModelChange)="onTargetCompanyChange()">
-                                    <option value="">Kendi şirketim</option>
-                                    @for (company of companies; track company.id) {
-                                        <option [value]="company.id">{{ company.name }}</option>
-                                    }
-                                </select>
-                                <div class="ur-hint mt-1">
-                                    @if (createTargetCompanyId) {
-                                        Talep {{ targetCompanyName }} adına açılır ve şirketin kullanıcıları görür. Talep sahibi
-                                        siz olursunuz; yanıt bildirimleri müşteriye değil size gelir.
-                                    } @else {
-                                        Bir müşteri adına talep açmak için şirketini seçin.
-                                    }
-                                </div>
-                            </div>
-                        }
-                        <div class="row">
-                            <div class="col-md-6 mb-3" data-tour="request-application">
-                                <label class="form-label" for="createApplication">Uygulama</label>
-                                <select id="createApplication" class="form-select" [class.is-invalid]="shouldShowErrorFor('applicationId')"
-                                        [(ngModel)]="form.applicationId" (ngModelChange)="onApplicationChange()" name="applicationId" required>
-                                    <option value="">Seçiniz...</option>
-                                    @for (application of activeApplications; track application.id) {
-                                        <option [value]="application.id">{{ application.applicationName }}</option>
-                                    }
-                                </select>
-                                @if (shouldShowErrorFor('applicationId')) {
-                                    <div class="invalid-feedback d-block">Uygulama seçimi zorunludur.</div>
-                                }
-                                @if (hasNoAllowedApplication) {
-                                    <div class="form-text text-break">
-                                        <i class="fa-solid fa-circle-info me-1"></i>Şirketinize tanımlı bir uygulama bulunmuyor.
-                                        Talep açabilmek için destek ekibiyle iletişime geçin.
-                                    </div>
-                                }
-                            </div>
-                            <div class="col-md-6 mb-3" data-tour="request-area">
-                                <label class="form-label" for="createArea">
-                                    Hata Alanı <span class="sa-muted fw-normal">(isteğe bağlı)</span>
-                                </label>
-                                <select id="createArea" class="form-select" [disabled]="!createAreas.length"
-                                        [(ngModel)]="form.applicationAreaId" (ngModelChange)="onFormChange()" name="applicationAreaId">
-                                    <option value="">{{ !form.applicationId ? 'Önce uygulama seçin' : (createAreas.length ? 'Belirtmek istemiyorum' : 'Bu uygulamada hata alanı yok') }}</option>
-                                    @for (area of createAreas; track area.id) {
-                                        <option [value]="area.id">{{ area.name }}</option>
-                                    }
-                                </select>
-                                <div class="ur-hint mt-1">
-                                    @if (selectedAreaHint) {
-                                        {{ selectedAreaHint }}
-                                    } @else {
-                                        Sorun uygulamanın hangi bölümündeyse seçin; emin değilseniz boş bırakabilirsiniz.
-                                    }
-                                </div>
-                                <!-- Firma yöneticisi aradığı alan listede yoksa seçili uygulamaya yerinde ekler -->
-                                @if (isFirmAdmin && form.applicationId) {
-                                    <app-request-area-quick-add [applicationId]="form.applicationId" [areas]="areas" [disabled]="saving"
-                                                                (created)="onAreaCreated($event)" />
-                                }
-                            </div>
-                            <div class="col-md-6 mb-3" data-tour="request-category">
-                                <label class="form-label" for="createCategory">Kategori</label>
-                                <select id="createCategory" class="form-select" [class.is-invalid]="shouldShowErrorFor('categoryId')"
-                                        [disabled]="!canSelectCategory()" [(ngModel)]="form.categoryId" (ngModelChange)="onFormChange()" name="categoryId" required>
-                                    <option value="">Seçiniz...</option>
-                                    @for (category of activeCategories; track category.id) {
-                                        <option [value]="category.id">{{ category.name }}</option>
-                                    }
-                                </select>
-                                @if (shouldShowErrorFor('categoryId')) {
-                                    <div class="invalid-feedback d-block">Kategori seçimi zorunludur.</div>
-                                }
-                            </div>
-                            @if (activePriorities.length > 1) {
-                                <div class="col-md-6 mb-3" data-tour="request-priority">
-                                    <label class="form-label" for="createPriority">Aciliyet</label>
-                                    <select id="createPriority" class="form-select" [(ngModel)]="createPriorityId" name="priorityId">
-                                        @for (priority of activePriorities; track priority.id) {
-                                            <option [value]="priority.id">{{ priorityLabel(priority) }}</option>
-                                        }
-                                    </select>
-                                    <div class="ur-hint mt-1">İşinizi durduran bir sorunsa daha yüksek aciliyeti seçin.</div>
-                                </div>
-                            }
-                        </div>
-                        <div class="mb-3" data-tour="request-subject">
-                            <label class="form-label" for="createSubject">Konu</label>
-                            <input id="createSubject" type="text" class="form-control" [maxlength]="subjectMaxLength" [class.is-invalid]="!!subjectError"
-                                   [disabled]="!canEnterSubject()" [(ngModel)]="form.subject" (ngModelChange)="onSubjectChange()"
-                                   name="subject" required placeholder="Sorunu kısaca yazın (örn. Sipariş faturalaşmıyor)">
-                            <div class="d-flex flex-wrap justify-content-between gap-2 mt-1">
-                                @if (subjectError) {
-                                    <div class="invalid-feedback d-block m-0">{{ subjectError }}</div>
-                                } @else {
-                                    <span class="ur-hint">Sorunu birkaç kelimeyle özetleyin. Bağlantıyı konuya değil, aşağıdaki sayfa alanına ekleyin.</span>
-                                }
-                                <span class="ur-hint text-nowrap" [class.text-danger]="subjectLength > subjectMaxLength">
-                                    {{ subjectLength }} / {{ subjectMaxLength }}
-                                </span>
-                            </div>
-                        </div>
-
-                        @if (similarRequests.length) {
-                            <div class="ur-similar mb-3">
-                                <div class="ur-similar-title">
-                                    <i class="fa-regular fa-lightbulb me-1"></i>Bu konuda açık talep var; yeni talep yerine oraya yazabilirsiniz:
-                                </div>
-                                @for (item of similarRequests; track item.id) {
-                                    <a class="ur-similar-item" [routerLink]="['/admin/user-requests', item.id]">
-                                        <span class="sa-mono">{{ item.requestNo || 'Talep' }}</span>
-                                        <span class="ur-similar-subject">{{ item.subject }}</span>
-                                        <span class="sa-pill">{{ item.statusName || getStatusName(item.statusId) }}</span>
-                                    </a>
-                                }
-                            </div>
-                        }
-
-                        <div class="mb-3" data-tour="request-description">
-                            <label class="form-label" for="createDescription">Açıklama</label>
-                            @if (selectedCategoryHint) {
-                                <div class="ur-hint mb-2"><i class="fa-regular fa-circle-question me-1"></i>{{ selectedCategoryHint }}</div>
-                            }
-                            <!-- Açıklamaya yapıştırılan ekran görüntüleri; talep açılınca dosya eki olarak gönderilir -->
-                            <app-attachment-tiles [files]="descriptionFiles" [disabled]="saving" (removeFile)="removeAttachment($event)"
-                                                  [annotatable]="true" [annotatedFiles]="annotations" (annotateFile)="openAnnotator($event)" />
-                            @if (hasAnnotatableDescriptionImage) {
-                                <div class="ur-hint mb-2"><i class="fa-solid fa-pen me-1"></i>Resmin üzerine çizip sorunu işaretlemek için kalem simgesine dokunun.</div>
-                            }
-                            <textarea id="createDescription" class="form-control" [class.is-invalid]="shouldShowErrorFor('description')"
-                                      [disabled]="!canEnterDescription()" [(ngModel)]="form.description" (ngModelChange)="onFormChange()"
-                                      (paste)="onPaste($event)" name="description" rows="5" required
-                                      placeholder="Hangi ekranda ne yaptınız, ne bekliyordunuz, ne oldu? Ekran görüntüsünü Ctrl+V ile yapıştırabilirsiniz."></textarea>
-                            <div class="d-flex flex-wrap justify-content-between gap-2 mt-1">
-                                @if (shouldShowErrorFor('description')) {
-                                    <div class="invalid-feedback d-block m-0">Açıklama en az {{ minDescriptionLength }} karakter olmalıdır.</div>
-                                } @else {
-                                    <span></span>
-                                }
-                                <span class="ur-hint" [class.text-danger]="saveAttempted && descriptionLength < minDescriptionLength">
-                                    {{ descriptionLength }} / {{ minDescriptionLength }}+
-                                </span>
-                            </div>
-                            @for (error of descriptionErrors; track $index) {
-                                <div class="text-danger small mt-1">{{ error }}</div>
-                            }
-                        </div>
-
-                        <!-- Talepte birden çok iş varsa maddeler; talep açılınca detaydaki Kontrol Listesi'ne geçer -->
-                        <div class="mb-3" data-tour="request-checklist">
-                            <label class="form-label" for="createChecklistInput">
-                                Kontrol Listesi <span class="sa-muted fw-normal">(isteğe bağlı)</span>
-                            </label>
-                            <div class="ur-hint mb-2">Talebinizde birden çok iş varsa her birini ayrı madde olarak yazın; destek ekibi yaptıkça işaretler.</div>
-                            @if (form.checklistItems.length) {
-                                <ul class="ur-attach-list mb-2">
-                                    @for (item of form.checklistItems; track $index) {
-                                        <li>
-                                            <i class="fa-regular fa-square sa-muted" aria-hidden="true"></i>
-                                            <span class="flex-grow-1 small text-break">{{ item }}</span>
-                                            <button type="button" class="btn btn-sm btn-light ur-attach-remove" [disabled]="saving"
-                                                    [attr.aria-label]="($index + 1) + '. maddeyi kaldır'" (click)="removeChecklistItem($index)">
-                                                <i class="fa-solid fa-xmark"></i>
-                                            </button>
-                                        </li>
-                                    }
-                                </ul>
-                            }
-                            @if (canAddChecklistItem) {
-                                <div class="d-flex gap-2">
-                                    <input id="createChecklistInput" type="text" class="form-control" autocomplete="off"
-                                           [maxlength]="checklistMaxTextLength" [disabled]="!canEnterDescription() || saving"
-                                           [(ngModel)]="newChecklistText" name="newChecklistText"
-                                           placeholder="Madde yazıp Enter'a basın" (keydown.enter)="addChecklistItem($event)">
-                                    <button type="button" class="btn btn-light text-nowrap" [disabled]="!newChecklistText.trim() || saving"
-                                            (click)="addChecklistItem()">
-                                        <i class="fa-solid fa-plus me-1"></i>Ekle
-                                    </button>
-                                </div>
-                            } @else {
-                                <div class="ur-hint">Bir talebe en çok {{ maxChecklistItems }} madde eklenebilir.</div>
-                            }
-                        </div>
-
-                        <div class="mb-3" data-tour="request-page-url">
-                            <label class="form-label" for="createPageUrl">
-                                Sorunun Yaşandığı Sayfa <span class="sa-muted fw-normal">(isteğe bağlı)</span>
-                            </label>
-                            <input id="createPageUrl" type="url" inputmode="url" autocomplete="off" class="form-control"
-                                   [maxlength]="pageUrlMaxLength" [class.is-invalid]="shouldShowErrorFor('pageUrl')"
-                                   [disabled]="!canEnterDescription()" [(ngModel)]="form.pageUrl" (ngModelChange)="onFormChange()"
-                                   name="pageUrl" placeholder="https://...">
-                            @if (shouldShowErrorFor('pageUrl')) {
-                                <div class="invalid-feedback d-block">Geçerli bir web adresi girin (örn. https://site.com/sayfa).</div>
-                            } @else {
-                                <div class="ur-hint mt-1">Sorunu yaşadığınız sayfanın adresini tarayıcının adres çubuğundan kopyalayıp yapıştırın; ekibimiz o sayfaya doğrudan ulaşır.</div>
-                            }
-                        </div>
-
-                        @if (contactOptions) {
-                            <div class="mb-3" data-tour="request-contact">
-                                <app-request-contact-picker [options]="contactOptions" [(choice)]="contactChoice"
-                                                            [showErrors]="saveAttempted" [disabled]="saving" />
-                            </div>
-                        }
-
-                        <div class="mb-1" data-tour="request-attachments">
-                            <label class="form-label" for="createAttachment">
-                                Dosya Ekleri <span class="sa-muted fw-normal">(isteğe bağlı, en çok {{ maxAttachments }})</span>
-                            </label>
-                            <div class="ur-attach">
-                                <input #createFileInput id="createAttachment" type="file" class="d-none" multiple [accept]="attachmentAccept" (change)="onAttachmentSelected($event)" />
-                                <button type="button" class="btn btn-light" [disabled]="saving || attachmentFiles.length >= maxAttachments" (click)="createFileInput.click()">
-                                    <i class="fa-solid fa-paperclip me-1"></i>Dosya Seç
-                                </button>
-                                <span class="ur-hint">Ekran görüntüsünü yapıştırabilir ya da dosyaları bu pencereye sürükleyebilirsiniz.</span>
-                            </div>
-                            <!-- Açıklamaya yapıştırılanlar açıklamanın üstünde gösterildiği için burada tekrar listelenmez -->
-                            @if (attachmentFiles.length > descriptionFiles.length) {
-                                <ul class="ur-attach-list">
-                                    @for (file of attachmentFiles; track file) {
-                                        @if (!isDescriptionFile(file)) {
-                                            <li>
-                                                <i class="fa-regular fa-file sa-muted"></i>
-                                                <span class="ur-attach-name" [title]="file.name">{{ file.name }}</span>
-                                                <span class="ur-hint text-nowrap">{{ formatFileSize(file.size) }}</span>
-                                                <button type="button" class="btn btn-sm btn-light ur-attach-remove" [disabled]="saving"
-                                                        [attr.aria-label]="file.name + ' dosyasını kaldır'" (click)="removeAttachment(file)">
-                                                    <i class="fa-solid fa-xmark"></i>
-                                                </button>
-                                            </li>
-                                        }
-                                    }
-                                </ul>
-                            } @else if (descriptionFiles.length) {
-                                <div class="ur-hint mt-1">Açıklamaya yapıştırdığınız {{ descriptionFiles.length }} dosya da talebe eklenecek.</div>
-                            }
-                            @for (error of attachmentErrors; track $index) {
-                                <div class="text-danger small mt-1">{{ error }}</div>
-                            }
-                            <div class="ur-hint mt-1">{{ attachmentRulesText }}</div>
-                        </div>
-                    </form>
-
-                    @if (dragActive) {
-                        <div class="ur-drop-hint"><i class="fa-solid fa-file-arrow-up me-2"></i>Dosyayı bırakın</div>
-                    }
-                </div>
-                <div class="modal-footer flex-wrap">
-                    <button type="button" class="btn btn-light" [disabled]="saving" (click)="closeModal()">Vazgeç</button>
-                    <button type="button" class="btn btn-primary" data-tour="request-submit" [disabled]="saving" (click)="save()">
-                        @if (saving) {
-                            <span class="spinner-border spinner-border-sm me-1" role="status"></span>Gönderiliyor...
-                        } @else {
-                            <i class="fa-solid fa-paper-plane me-1"></i>Talebi Gönder
-                        }
-                    </button>
-                </div>
+    <div class="sa-sheet ur-create" role="dialog" aria-modal="true" aria-labelledby="createTitle" [class.is-dragging]="dragActive"
+         (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)">
+        <div class="sa-sheet-header">
+            <div class="sa-sheet-wrap">
+                <h5 class="sa-sheet-title" id="createTitle">Yeni Talep</h5>
+                <button type="button" class="btn btn-light sa-sheet-close" aria-label="Kapat" title="Kapat (Esc)" [disabled]="saving" (click)="closeModal()">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
             </div>
         </div>
+        <div class="sa-sheet-body">
+            <div class="sa-sheet-wrap">
+                @if (!isAdmin && outsideHoursNotice) {
+                    <div class="warning-note mb-3" role="alert">
+                        <i class="fa-regular fa-clock"></i><span>{{ outsideHoursNotice }}</span>
+                    </div>
+                }
+                @if (draftRestoredAt) {
+                    <div class="ur-note mb-3">
+                        <i class="fa-regular fa-floppy-disk me-2"></i>Kaydedilmemiş taslağınız geri yüklendi ({{ draftRestoredAt }}).
+                        <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline" (click)="clearDraft()">Taslağı temizle</button>
+                    </div>
+                }
+                <div class="ur-note mb-3">
+                    Uygulama, kategori, konu ve açıklama zorunludur; açıklama en az {{ minDescriptionLength }} karakter olmalıdır.
+                    Yazdıklarınız taslak olarak saklanır, pencereyi kapatsanız da kaybolmaz.
+                </div>
+                <form (ngSubmit)="save()">
+                    <div class="row g-3">
+                        <div class="col-lg-4 col-xxl-3">
+                            <section class="sa-panel ur-create-section" aria-labelledby="createInfoTitle">
+                                <div class="sa-panel-head">
+                                    <h6 class="sa-panel-title" id="createInfoTitle">Talep Bilgileri</h6>
+                                </div>
+                                <div class="sa-panel-body">
+                                    <!-- Yönetici başka şirket adına talep açabilir: talep o şirketin olur, sahibi yönetici kalır -->
+                                    @if (isAdmin && companies.length) {
+                                        <div class="mb-3" data-tour="request-company">
+                                            <label class="form-label" for="createCompany">Şirket</label>
+                                            <select id="createCompany" class="form-select" name="targetCompanyId" [disabled]="saving"
+                                                    [(ngModel)]="createTargetCompanyId" (ngModelChange)="onTargetCompanyChange()">
+                                                <option value="">Kendi şirketim</option>
+                                                @for (company of companies; track company.id) {
+                                                    <option [value]="company.id">{{ company.name }}</option>
+                                                }
+                                            </select>
+                                            <div class="ur-hint mt-1">
+                                                @if (createTargetCompanyId) {
+                                                    Talep {{ targetCompanyName }} adına açılır ve şirketin kullanıcıları görür. Talep sahibi
+                                                    siz olursunuz; yanıt bildirimleri müşteriye değil size gelir.
+                                                } @else {
+                                                    Bir müşteri adına talep açmak için şirketini seçin.
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                    <div class="row">
+                                        <div class="col-md-6 col-lg-12 mb-3" data-tour="request-application">
+                                            <label class="form-label" for="createApplication">Uygulama</label>
+                                            <select id="createApplication" class="form-select" [class.is-invalid]="shouldShowErrorFor('applicationId')"
+                                                    [(ngModel)]="form.applicationId" (ngModelChange)="onApplicationChange()" name="applicationId" required>
+                                                <option value="">Seçiniz...</option>
+                                                @for (application of activeApplications; track application.id) {
+                                                    <option [value]="application.id">{{ application.applicationName }}</option>
+                                                }
+                                            </select>
+                                            @if (shouldShowErrorFor('applicationId')) {
+                                                <div class="invalid-feedback d-block">Uygulama seçimi zorunludur.</div>
+                                            }
+                                            @if (hasNoAllowedApplication) {
+                                                <div class="form-text text-break">
+                                                    <i class="fa-solid fa-circle-info me-1"></i>Şirketinize tanımlı bir uygulama bulunmuyor.
+                                                    Talep açabilmek için destek ekibiyle iletişime geçin.
+                                                </div>
+                                            }
+                                        </div>
+                                        <div class="col-md-6 col-lg-12 mb-3" data-tour="request-area">
+                                            <label class="form-label" for="createArea">
+                                                Hata Alanı <span class="sa-muted fw-normal">(isteğe bağlı)</span>
+                                            </label>
+                                            <select id="createArea" class="form-select" [disabled]="!createAreas.length"
+                                                    [(ngModel)]="form.applicationAreaId" (ngModelChange)="onFormChange()" name="applicationAreaId">
+                                                <option value="">{{ !form.applicationId ? 'Önce uygulama seçin' : (createAreas.length ? 'Belirtmek istemiyorum' : 'Bu uygulamada hata alanı yok') }}</option>
+                                                @for (area of createAreas; track area.id) {
+                                                    <option [value]="area.id">{{ area.name }}</option>
+                                                }
+                                            </select>
+                                            <div class="ur-hint mt-1">
+                                                @if (selectedAreaHint) {
+                                                    {{ selectedAreaHint }}
+                                                } @else {
+                                                    Sorun uygulamanın hangi bölümündeyse seçin; emin değilseniz boş bırakabilirsiniz.
+                                                }
+                                            </div>
+                                            <!-- Firma yöneticisi aradığı alan listede yoksa seçili uygulamaya yerinde ekler -->
+                                            @if (isFirmAdmin && form.applicationId) {
+                                                <app-request-area-quick-add [applicationId]="form.applicationId" [areas]="areas" [disabled]="saving"
+                                                                            (created)="onAreaCreated($event)" />
+                                            }
+                                        </div>
+                                        <div class="col-md-6 col-lg-12 mb-3" data-tour="request-category">
+                                            <label class="form-label" for="createCategory">Kategori</label>
+                                            <select id="createCategory" class="form-select" [class.is-invalid]="shouldShowErrorFor('categoryId')"
+                                                    [disabled]="!canSelectCategory()" [(ngModel)]="form.categoryId" (ngModelChange)="onFormChange()" name="categoryId" required>
+                                                <option value="">Seçiniz...</option>
+                                                @for (category of activeCategories; track category.id) {
+                                                    <option [value]="category.id">{{ category.name }}</option>
+                                                }
+                                            </select>
+                                            @if (shouldShowErrorFor('categoryId')) {
+                                                <div class="invalid-feedback d-block">Kategori seçimi zorunludur.</div>
+                                            }
+                                        </div>
+                                        @if (activePriorities.length > 1) {
+                                            <div class="col-md-6 col-lg-12 mb-3" data-tour="request-priority">
+                                                <label class="form-label" for="createPriority">Aciliyet</label>
+                                                <select id="createPriority" class="form-select" [(ngModel)]="createPriorityId" name="priorityId">
+                                                    @for (priority of activePriorities; track priority.id) {
+                                                        <option [value]="priority.id">{{ priorityLabel(priority) }}</option>
+                                                    }
+                                                </select>
+                                                <div class="ur-hint mt-1">İşinizi durduran bir sorunsa daha yüksek aciliyeti seçin.</div>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+                        <div class="col-lg-8 col-xxl-9">
+                            <section class="sa-panel ur-create-section" aria-labelledby="createProblemTitle">
+                                <div class="sa-panel-head">
+                                    <h6 class="sa-panel-title" id="createProblemTitle">Sorun</h6>
+                                </div>
+                                <div class="sa-panel-body">
+                                    <div class="mb-3" data-tour="request-subject">
+                                        <label class="form-label" for="createSubject">Konu</label>
+                                        <input id="createSubject" type="text" class="form-control" [maxlength]="subjectMaxLength" [class.is-invalid]="!!subjectError"
+                                               [disabled]="!canEnterSubject()" [(ngModel)]="form.subject" (ngModelChange)="onSubjectChange()"
+                                               name="subject" required placeholder="Sorunu kısaca yazın (örn. Sipariş faturalaşmıyor)">
+                                        <div class="d-flex flex-wrap justify-content-between gap-2 mt-1">
+                                            @if (subjectError) {
+                                                <div class="invalid-feedback d-block m-0">{{ subjectError }}</div>
+                                            } @else {
+                                                <span class="ur-hint">Sorunu birkaç kelimeyle özetleyin. Bağlantıyı konuya değil, aşağıdaki sayfa alanına ekleyin.</span>
+                                            }
+                                            <span class="ur-hint text-nowrap" [class.text-danger]="subjectLength > subjectMaxLength">
+                                                {{ subjectLength }} / {{ subjectMaxLength }}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    @if (similarRequests.length) {
+                                        <div class="ur-similar mb-3">
+                                            <div class="ur-similar-title">
+                                                <i class="fa-regular fa-lightbulb me-1"></i>Bu konuda açık talep var; yeni talep yerine oraya yazabilirsiniz:
+                                            </div>
+                                            @for (item of similarRequests; track item.id) {
+                                                <a class="ur-similar-item" [routerLink]="['/admin/user-requests', item.id]">
+                                                    <span class="sa-mono">{{ item.requestNo || 'Talep' }}</span>
+                                                    <span class="ur-similar-subject">{{ item.subject }}</span>
+                                                    <span class="sa-pill">{{ item.statusName || getStatusName(item.statusId) }}</span>
+                                                </a>
+                                            }
+                                        </div>
+                                    }
+
+                                    <div class="mb-3" data-tour="request-description">
+                                        <label class="form-label" for="createDescription">Açıklama</label>
+                                        @if (selectedCategoryHint) {
+                                            <div class="ur-hint mb-2"><i class="fa-regular fa-circle-question me-1"></i>{{ selectedCategoryHint }}</div>
+                                        }
+                                        <!-- Açıklamaya yapıştırılan ekran görüntüleri; talep açılınca dosya eki olarak gönderilir -->
+                                        <app-attachment-tiles [files]="descriptionFiles" [disabled]="saving" (removeFile)="removeAttachment($event)"
+                                                              [annotatable]="true" [annotatedFiles]="annotations" (annotateFile)="openAnnotator($event)" />
+                                        @if (hasAnnotatableDescriptionImage) {
+                                            <div class="ur-hint mb-2"><i class="fa-solid fa-pen me-1"></i>Resmin üzerine çizip sorunu işaretlemek için kalem simgesine dokunun.</div>
+                                        }
+                                        <textarea id="createDescription" class="form-control" [class.is-invalid]="shouldShowErrorFor('description')"
+                                                  [disabled]="!canEnterDescription()" [(ngModel)]="form.description" (ngModelChange)="onFormChange()"
+                                                  (paste)="onPaste($event)" name="description" rows="8" required
+                                                  placeholder="Hangi ekranda ne yaptınız, ne bekliyordunuz, ne oldu? Ekran görüntüsünü Ctrl+V ile yapıştırabilirsiniz."></textarea>
+                                        <div class="d-flex flex-wrap justify-content-between gap-2 mt-1">
+                                            @if (shouldShowErrorFor('description')) {
+                                                <div class="invalid-feedback d-block m-0">Açıklama en az {{ minDescriptionLength }} karakter olmalıdır.</div>
+                                            } @else {
+                                                <span></span>
+                                            }
+                                            <span class="ur-hint" [class.text-danger]="saveAttempted && descriptionLength < minDescriptionLength">
+                                                {{ descriptionLength }} / {{ minDescriptionLength }}+
+                                            </span>
+                                        </div>
+                                        @for (error of descriptionErrors; track $index) {
+                                            <div class="text-danger small mt-1">{{ error }}</div>
+                                        }
+                                    </div>
+
+                                    <!-- Talepte birden çok iş varsa maddeler; talep açılınca detaydaki Kontrol Listesi'ne geçer -->
+                                    <div class="mb-3" data-tour="request-checklist">
+                                        <label class="form-label" for="createChecklistInput">
+                                            Kontrol Listesi <span class="sa-muted fw-normal">(isteğe bağlı)</span>
+                                        </label>
+                                        <div class="ur-hint mb-2">Talebinizde birden çok iş varsa her birini ayrı madde olarak yazın; destek ekibi yaptıkça işaretler.</div>
+                                        @if (form.checklistItems.length) {
+                                            <ul class="ur-attach-list mb-2">
+                                                @for (item of form.checklistItems; track $index) {
+                                                    <li>
+                                                        <i class="fa-regular fa-square sa-muted" aria-hidden="true"></i>
+                                                        <span class="flex-grow-1 small text-break">{{ item }}</span>
+                                                        <button type="button" class="btn btn-sm btn-light ur-attach-remove" [disabled]="saving"
+                                                                [attr.aria-label]="($index + 1) + '. maddeyi kaldır'" (click)="removeChecklistItem($index)">
+                                                            <i class="fa-solid fa-xmark"></i>
+                                                        </button>
+                                                    </li>
+                                                }
+                                            </ul>
+                                        }
+                                        @if (canAddChecklistItem) {
+                                            <div class="d-flex gap-2">
+                                                <input id="createChecklistInput" type="text" class="form-control" autocomplete="off"
+                                                       [maxlength]="checklistMaxTextLength" [disabled]="!canEnterDescription() || saving"
+                                                       [(ngModel)]="newChecklistText" name="newChecklistText"
+                                                       placeholder="Madde yazıp Enter'a basın" (keydown.enter)="addChecklistItem($event)">
+                                                <button type="button" class="btn btn-light text-nowrap" [disabled]="!newChecklistText.trim() || saving"
+                                                        (click)="addChecklistItem()">
+                                                    <i class="fa-solid fa-plus me-1"></i>Ekle
+                                                </button>
+                                            </div>
+                                        } @else {
+                                            <div class="ur-hint">Bir talebe en çok {{ maxChecklistItems }} madde eklenebilir.</div>
+                                        }
+                                    </div>
+
+                                    <div class="mb-3" data-tour="request-page-url">
+                                        <label class="form-label" for="createPageUrl">
+                                            Sorunun Yaşandığı Sayfa <span class="sa-muted fw-normal">(isteğe bağlı)</span>
+                                        </label>
+                                        <input id="createPageUrl" type="url" inputmode="url" autocomplete="off" class="form-control"
+                                               [maxlength]="pageUrlMaxLength" [class.is-invalid]="shouldShowErrorFor('pageUrl')"
+                                               [disabled]="!canEnterDescription()" [(ngModel)]="form.pageUrl" (ngModelChange)="onFormChange()"
+                                               name="pageUrl" placeholder="https://...">
+                                        @if (shouldShowErrorFor('pageUrl')) {
+                                            <div class="invalid-feedback d-block">Geçerli bir web adresi girin (örn. https://site.com/sayfa).</div>
+                                        } @else {
+                                            <div class="ur-hint mt-1">Sorunu yaşadığınız sayfanın adresini tarayıcının adres çubuğundan kopyalayıp yapıştırın; ekibimiz o sayfaya doğrudan ulaşır.</div>
+                                        }
+                                    </div>
+
+                                    @if (contactOptions) {
+                                        <div class="mb-3" data-tour="request-contact">
+                                            <app-request-contact-picker [options]="contactOptions" [(choice)]="contactChoice"
+                                                                        [showErrors]="saveAttempted" [disabled]="saving" />
+                                        </div>
+                                    }
+
+                                    <div class="mb-3" data-tour="request-attachments">
+                                        <label class="form-label" for="createAttachment">
+                                            Dosya Ekleri <span class="sa-muted fw-normal">(isteğe bağlı, en çok {{ maxAttachments }})</span>
+                                        </label>
+                                        <div class="ur-attach">
+                                            <input #createFileInput id="createAttachment" type="file" class="d-none" multiple [accept]="attachmentAccept" (change)="onAttachmentSelected($event)" />
+                                            <button type="button" class="btn btn-light" [disabled]="saving || attachmentFiles.length >= maxAttachments" (click)="createFileInput.click()">
+                                                <i class="fa-solid fa-paperclip me-1"></i>Dosya Seç
+                                            </button>
+                                            <span class="ur-hint">Ekran görüntüsünü yapıştırabilir ya da dosyaları bu pencereye sürükleyebilirsiniz.</span>
+                                        </div>
+                                        <!-- Açıklamaya yapıştırılanlar açıklamanın üstünde gösterildiği için burada tekrar listelenmez -->
+                                        @if (attachmentFiles.length > descriptionFiles.length) {
+                                            <ul class="ur-attach-list">
+                                                @for (file of attachmentFiles; track file) {
+                                                    @if (!isDescriptionFile(file)) {
+                                                        <li>
+                                                            <i class="fa-regular fa-file sa-muted"></i>
+                                                            <span class="ur-attach-name" [title]="file.name">{{ file.name }}</span>
+                                                            <span class="ur-hint text-nowrap">{{ formatFileSize(file.size) }}</span>
+                                                            <button type="button" class="btn btn-sm btn-light ur-attach-remove" [disabled]="saving"
+                                                                    [attr.aria-label]="file.name + ' dosyasını kaldır'" (click)="removeAttachment(file)">
+                                                                <i class="fa-solid fa-xmark"></i>
+                                                            </button>
+                                                        </li>
+                                                    }
+                                                }
+                                            </ul>
+                                        } @else if (descriptionFiles.length) {
+                                            <div class="ur-hint mt-1">Açıklamaya yapıştırdığınız {{ descriptionFiles.length }} dosya da talebe eklenecek.</div>
+                                        }
+                                        @for (error of attachmentErrors; track $index) {
+                                            <div class="text-danger small mt-1">{{ error }}</div>
+                                        }
+                                        <div class="ur-hint mt-1">{{ attachmentRulesText }}</div>
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="sa-sheet-footer">
+            <div class="sa-sheet-wrap">
+                <button type="button" class="btn btn-light" [disabled]="saving" (click)="closeModal()">Vazgeç</button>
+                <button type="button" class="btn btn-primary" data-tour="request-submit" [disabled]="saving" (click)="save()">
+                    @if (saving) {
+                        <span class="spinner-border spinner-border-sm me-1" role="status"></span>Gönderiliyor...
+                    } @else {
+                        <i class="fa-solid fa-paper-plane me-1"></i>Talebi Gönder
+                    }
+                </button>
+            </div>
+        </div>
+
+        @if (dragActive) {
+            <div class="ur-drop-hint"><i class="fa-solid fa-file-arrow-up me-2"></i>Dosyayı bırakın</div>
+        }
     </div>
 }
 
