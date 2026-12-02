@@ -1,4 +1,4 @@
-﻿import {Component, inject, OnInit} from '@angular/core';
+import {Component, inject, OnInit} from '@angular/core';
 import {ActivatedRoute, NavigationEnd, Router, RouterOutlet} from '@angular/router';
 import * as tablerIcons from '@ng-icons/tabler-icons';
 import * as tablerIconsFill from '@ng-icons/tabler-icons/fill';
@@ -8,10 +8,13 @@ import {filter, map, mergeMap} from 'rxjs/operators';
 import {provideFlatpickrDefaults} from 'angularx-flatpickr';
 import { NgxSpinnerComponent } from 'ngx-spinner';
 import { SeoService } from '@core/services/seo.service';
+import { LanguageSwitcher } from '@app/components/language-switcher/language-switcher';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { t } from '@core/i18n/translate';
 
 @Component({
     selector: 'app-root',
-    imports: [RouterOutlet, NgxSpinnerComponent],
+    imports: [RouterOutlet, NgxSpinnerComponent, LanguageSwitcher, TranslatePipe],
     templateUrl: './app.html',
     styleUrl: './app.scss',
     providers: [provideFlatpickrDefaults()],
@@ -22,6 +25,9 @@ export class App implements OnInit {
     private router = inject(Router)
     private activatedRoute = inject(ActivatedRoute)
     private seo = inject(SeoService)
+
+    /** Giriş / kayıt sayfalarında ortak üst bilgi yok: dil seçici sağ üstte sabit durur */
+    showAuthLanguageSwitcher = false
 
     ngOnInit(): void {
         this.router.events
@@ -37,8 +43,9 @@ export class App implements OnInit {
                 mergeMap(route => route.data)
             )
             .subscribe(data => {
+                this.showAuthLanguageSwitcher = this.router.url.startsWith('/auth/');
                 if (data['title']) {
-                    this.titleService.setTitle(data['title'] +
+                    this.titleService.setTitle(t(data['title']) +
                         ' | Destek Alanı');
                 }
                 // Tanıtım sayfaları (site: true) başlık ve açıklamayı kendisi verir; panel, giriş ve hata sayfaları

@@ -1,5 +1,6 @@
 import { Dictionary } from '@/app/core/i18n/translate';
 import { EN_COMMON } from './common';
+import { EN_ERRORS } from './errors';
 
 /**
  * İngilizce sözlük: anahtar Türkçe metin, değer İngilizcesi. Alanlara göre ayrı dosyalardadır; yeni dosya buraya eklenir.
@@ -7,4 +8,5 @@ import { EN_COMMON } from './common';
  */
 export const EN: Dictionary = {
   ...EN_COMMON,
+  ...EN_ERRORS,
 };

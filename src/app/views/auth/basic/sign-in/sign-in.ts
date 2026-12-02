@@ -18,6 +18,7 @@ import {
     apiErrorMessage,
     loginStepFromError,
 } from '@/app/utils/login-steps';
+import { adoptAccountLanguage } from '@/app/core/i18n/language';
 
 // Giriş üç adımlıdır (bkz. utils/login-steps.ts): e-posta + şifre; e-postası doğrulanmamışsa e-postaya gelen kod;
 // şifresi kurala uymuyorsa yeni şifre. Her adımda aynı giriş isteği eksik alan eklenerek tekrarlanır.
@@ -141,8 +142,13 @@ export class SignIn implements OnDestroy {
             // Kullanıcı menülerini yükle
             await this.userMenuService.loadUserMenus();
 
-            // returnUrl varsa oraya, yoksa dashboard'a yönlendir
+            // returnUrl varsa oraya, yoksa dashboard'a yönlendir. Hesabın dili bu cihazdakinden farklıysa (cihazda dil
+            // seçilmemişse) sayfa o dilde yeniden yüklenerek açılır.
             const returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/dashboard';
+            if (adoptAccountLanguage(data.language)) {
+                window.location.assign(returnUrl);
+                return;
+            }
             this.router.navigateByUrl(returnUrl);
         } catch (err) {
             const nextStep = loginStepFromError(err);

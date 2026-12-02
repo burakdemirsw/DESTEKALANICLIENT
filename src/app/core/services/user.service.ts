@@ -119,6 +119,14 @@ export class UserService {
     );
   }
 
+  /** Giriş yapan kullanıcının dilini kaydeder ('tr' | 'en'); e-postalar ve sonraki girişler bu dilde olur */
+  setLanguage(language: string): Promise<ApiResponse<object>> {
+    return this.httpClientService.post<object>(
+      { controller: 'Users', action: 'language' },
+      { language }
+    );
+  }
+
   /** Kullanıcıya e-posta onay maili gönderir */
   sendConfirmMail(id: string): Promise<ApiResponse<object>> {
     return this.httpClientService.post<object>(

@@ -73,3 +73,14 @@ export function saveLanguage(language: AppLanguage): void {
 export function appLocale(): string {
   return APP_LANGUAGES.find(l => l.code === current)?.locale ?? 'tr-TR';
 }
+
+/**
+ * Girişte hesabın dili: cihazda dil seçilmemişse hesabın dili benimsenir. Dil değiştiyse true döner; çağıran sayfayı
+ * yeniden yükleyerek açar (dil sayfa açılırken belirlenir).
+ */
+export function adoptAccountLanguage(accountLanguage: string | null | undefined): boolean {
+  const language = normalizeLanguage(accountLanguage);
+  if (!language || hasSavedLanguage()) return false;
+  saveLanguage(language);
+  return language !== current;
+}

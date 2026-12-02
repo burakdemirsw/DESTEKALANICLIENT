@@ -13,6 +13,17 @@
     }
 }
 
+// Telefonda 50px kenar boşluğu içeriği ~155px'e sıkıştırıyordu (hata sayfasında "404" ikiye bölünüyor, logo kesiliyordu)
+@media (max-width: 575.98px) {
+    .auth-box {
+        padding: 24px 0;
+
+        .card-body {
+            padding: 24px;
+        }
+    }
+}
+
 // Auth Brand Logo (Light & Dark Mode)
 .auth-brand {
     margin-bottom: 2rem;

@@ -1,0 +1,11 @@
+<div class="language-switcher" [class.language-switcher--topbar]="variant === 'topbar'" role="group"
+     [attr.aria-label]="'Dil' | t">
+  <i class="fa-solid fa-globe language-switcher__icon" aria-hidden="true"></i>
+  @for (language of languages; track language.code) {
+    <button type="button" class="language-switcher__option" [class.active]="language.code === current"
+            [attr.aria-pressed]="language.code === current" [attr.lang]="language.code" [title]="language.name"
+            [disabled]="changing" (click)="select(language.code)">
+      {{ language.code.toUpperCase() }}
+    </button>
+  }
+</div>

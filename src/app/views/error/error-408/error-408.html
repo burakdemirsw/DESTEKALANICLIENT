@@ -159,18 +159,15 @@
                     </div>
                     <app-logo></app-logo>
                     <div class="p-4 text-center">
-                        <div class="error-text-alt fs-72 text-warning">408</div>
-                        <h3 class="fw-bold text-uppercase">Request Timeout</h3>
+                        <div class="error-text-alt fs-72">408</div>
+                        <h3 class="fw-bold text-uppercase">{{ 'İstek Zaman Aşımına Uğradı' | t }}</h3>
                         <p class="text-muted fs-5">
-                            The server timed out waiting for your request.
-                            Please try again or check your connection.
+                            {{ 'Sunucu isteğinize zamanında yanıt veremedi. Bağlantınızı kontrol edip yeniden deneyin.' | t }}
                         </p>
 
-                        <div class="mt-4 d-flex justify-content-center gap-1">
-                            <button class="btn btn-primary" onclick="window.location.reload()">Retry</button>
-                            <button class="btn btn-outline-info">
-                                Contact Support
-                            </button>
+                        <div class="mt-4 d-flex justify-content-center flex-wrap gap-2">
+                            <button type="button" class="btn btn-primary" (click)="reload()">{{ 'Tekrar Dene' | t }}</button>
+                            <a [routerLink]="homeLink" class="btn btn-outline-secondary">{{ 'Anasayfa' | t }}</a>
                         </div>
                     </div>
                 </div>

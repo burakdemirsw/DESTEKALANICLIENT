@@ -6,6 +6,10 @@ export const EN_COMMON: Record<string, string> = {
   'Dil değiştiriliyor...': 'Changing language...',
 
   // Düğmeler
+  'Anasayfa': 'Home',
+  'Geri Dön': 'Go Back',
+  'Tekrar Dene': 'Try Again',
+  'Giriş Yap': 'Sign In',
   'Kaydet': 'Save',
   'Kaydediliyor...': 'Saving...',
   'Vazgeç': 'Cancel',

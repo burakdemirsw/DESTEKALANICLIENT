@@ -12,7 +12,11 @@
 
         <div class="d-flex align-items-center gap-2">
 
-            <!-- <app-language-dropdown/> -->
+            <!-- Dil seçici (TR / EN); telefonda profil menüsünün yanında yer kalsın diye sm altında gizli, dil profil
+                 sayfasından da değiştirilir -->
+            <div class="topbar-item d-none d-sm-flex">
+                <app-language-switcher variant="topbar"/>
+            </div>
 
             <!-- <app-toggle-fullscreen/> -->
 

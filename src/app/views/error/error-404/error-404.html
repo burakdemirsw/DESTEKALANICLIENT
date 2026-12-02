@@ -160,18 +160,15 @@
                     <app-logo></app-logo>
 
                     <div class="p-4 text-center">
-                        <div class="error-text-alt fs-72 text-warning">404</div>
-                        <h3 class="fw-bold text-uppercase">Page Not Found</h3>
+                        <div class="error-text-alt fs-72">404</div>
+                        <h3 class="fw-bold text-uppercase">{{ 'Sayfa Bulunamadı' | t }}</h3>
                         <p class="text-muted fs-5">
-                            The page you're looking for can't be found. It may
-                            be missing or the URL is incorrect.
+                            {{ 'Aradığınız sayfa bulunamadı. Kaldırılmış ya da adresi yanlış yazılmış olabilir.' | t }}
                         </p>
 
-                        <div class="mt-4 d-flex justify-content-center gap-1">
-                            <a routerLink="/" class="btn btn-primary"
-                                >Go Home</a
-                            >
-                            <a class="btn btn-outline-info">Search Site</a>
+                        <div class="mt-4 d-flex justify-content-center flex-wrap gap-2">
+                            <a [routerLink]="homeLink" class="btn btn-primary">{{ 'Anasayfa' | t }}</a>
+                            <button type="button" class="btn btn-outline-secondary" (click)="back()">{{ 'Geri Dön' | t }}</button>
                         </div>
                     </div>
                 </div>

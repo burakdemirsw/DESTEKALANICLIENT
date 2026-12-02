@@ -62,4 +62,6 @@ export interface AuthResponse {
   name: string;
   surname: string;
   lastLoginDate: string;
+  /** Hesabın dili ('tr' | 'en'; e-postalar bu dilde gider). Eski API sürümü göndermez. */
+  language?: string | null;
 }

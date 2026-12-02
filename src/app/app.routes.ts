@@ -32,4 +32,12 @@ export const routes: Routes = [
         path: '',
         loadChildren: () => import('./views/error/error.route').then((mod) => mod.ERROR_PAGES_ROUTES)
     },
+    /**
+     * Tanımsız adres (yanlış yazılmış bağlantı vb.): boş sayfa yerine 404 açılır, adres çubuğu değişmez. Her zaman en
+     * sonda kalır; yeni rota grupları bunun üstüne eklenir.
+     */
+    {
+        path: '**',
+        loadComponent: () => import('./views/error/error-404/error-404').then((mod) => mod.Error404)
+    },
 ];

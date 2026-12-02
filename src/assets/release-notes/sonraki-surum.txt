@@ -30,6 +30,12 @@ Giriş
 - Giriş sayfasında müşteri kaydı ve firma kaydı ayrı bağlantılarla sunulur. Şifremi Unuttum bağlantısı giriş
   sayfasındadır.
 
+E-posta Onayı
+- Onay e-postasındaki bağlantı artık giriş yapmadan da çalışır; bağlantı başka bir tarayıcıda ya da telefonda açılsa
+  da adres onaylanır.
+- Adres daha önce onaylandıysa (örneğin girişteki kodla) bağlantı hata yerine "zaten onaylı" bilgisini gösterir.
+- Onay sayfasındaki bozuk görünen Türkçe karakterler düzeltildi.
+
 Kayıt
 - Müşteri kayıt sayfasının adı "Müşteri Hesabı Oluştur" oldu; şifre yazılırken kurallar işaretlenir. Kayıttan sonra
   giriş sayfasına geçilir, ilk girişte e-posta adresi kodla doğrulanır.

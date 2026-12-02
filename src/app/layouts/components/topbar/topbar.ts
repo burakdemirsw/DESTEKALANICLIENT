@@ -4,6 +4,7 @@ import {LayoutStoreService} from '@core/services/layout-store.service';
 import {LogoComponent} from '@/app/components/logo/logo.component';
 import {UserProfile} from '@layouts/components/topbar/components/user-profile/user-profile';
 import {NotificationBell} from '@app/components/notification-bell/notification-bell';
+import {LanguageSwitcher} from '@app/components/language-switcher/language-switcher';
 
 @Component({
     selector: 'app-topbar',
@@ -12,6 +13,7 @@ import {NotificationBell} from '@app/components/notification-bell/notification-b
         LogoComponent,
         UserProfile,
         NotificationBell,
+        LanguageSwitcher,
     ],
     templateUrl: './topbar.html'
 })

@@ -5,11 +5,12 @@ import { filter } from 'rxjs/operators';
 import { appName } from '@/app/constants';
 import { AuthStateService } from '@core/services/auth-state.service';
 import { SITE_NAV, SITE_PRIMARY_CTA } from '../../content/site-nav.content';
+import { LanguageSwitcher } from '@app/components/language-switcher/language-switcher';
 
 /** Tanıtım sitesinin üst menüsü. Telefonda bağlantılar düğmeyle açılan panele iner. */
 @Component({
   selector: 'app-site-header',
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, LanguageSwitcher],
   templateUrl: './site-header.html',
 })
 export class SiteHeader implements OnInit, OnDestroy {

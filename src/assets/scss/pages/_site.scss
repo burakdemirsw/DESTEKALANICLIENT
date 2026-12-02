@@ -396,6 +396,15 @@ app-site-layout {
     flex-shrink: 0;
   }
 
+  // Dil seçici: telefonda başlıkta yer yok (çağrı düğmesi + menü düğmesi); dil giriş sayfalarından da seçilir
+  .s-header-language {
+    display: inline-flex;
+
+    @media (max-width: 575.98px) {
+      display: none;
+    }
+  }
+
   .s-header-link {
     display: inline-flex;
     align-items: center;

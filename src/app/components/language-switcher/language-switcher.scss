@@ -1,0 +1,59 @@
+// Dil seçici: gri, tek vurgu rengi (seçili dil). Dokunma alanı en az 36px.
+.language-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--ins-border-color, #dee2e6);
+  border-radius: 6px;
+  background: transparent;
+
+  &__icon {
+    color: var(--ins-secondary-color, #6c757d);
+    font-size: 0.8rem;
+    padding: 0 6px 0 4px;
+  }
+
+  &__option {
+    min-width: 36px;
+    min-height: 32px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--ins-secondary-color, #6c757d);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+
+    &:hover:not(:disabled):not(.active) {
+      color: var(--ins-body-color, #212529);
+    }
+
+    &.active {
+      background: var(--ins-primary);
+      color: #fff;
+      cursor: default;
+    }
+
+    &:disabled:not(.active) {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--ins-primary);
+      outline-offset: 1px;
+    }
+  }
+
+  &--topbar {
+    border-color: var(--ins-topbar-item-color, rgba(0, 0, 0, 0.15));
+
+    .language-switcher__icon,
+    .language-switcher__option:not(.active) {
+      color: var(--ins-topbar-item-color, #6c757d);
+    }
+  }
+}

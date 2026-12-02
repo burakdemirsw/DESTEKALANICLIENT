@@ -159,18 +159,17 @@
                     </div>
                     <app-logo></app-logo>
 
-                    <div class="p-2 text-center">
-                        <div class="error-text-alt fs-72" data-text="400">400</div>
-                        <h3 class="fw-bold text-uppercase">Bad Request</h3>
-                        <p class="text-muted">
-                            Something's not right in the request you made.
+                    <div class="p-4 text-center">
+                        <div class="error-text-alt fs-72">400</div>
+                        <h3 class="fw-bold text-uppercase">{{ 'Geçersiz İstek' | t }}</h3>
+                        <p class="text-muted fs-5">
+                            {{ 'Gönderilen istekte bir sorun var. Adresi kontrol edip yeniden deneyin.' | t }}
                         </p>
 
-                        <a
-                            routerLink="/"
-                            class="btn btn-primary mt-3 rounded-pill"
-                            >Go Home</a
-                        >
+                        <div class="mt-4 d-flex justify-content-center flex-wrap gap-2">
+                            <a [routerLink]="homeLink" class="btn btn-primary">{{ 'Anasayfa' | t }}</a>
+                            <button type="button" class="btn btn-outline-secondary" (click)="back()">{{ 'Geri Dön' | t }}</button>
+                        </div>
                     </div>
                 </div>
 

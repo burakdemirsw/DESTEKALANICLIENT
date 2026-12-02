@@ -160,20 +160,15 @@
                     <app-logo></app-logo>
 
                     <div class="p-4 text-center">
-                        <div class="error-text-alt fs-72 text-danger">403</div>
-                        <h3 class="fw-bold text-uppercase">Erişim Engellendi</h3>
+                        <div class="error-text-alt fs-72">403</div>
+                        <h3 class="fw-bold text-uppercase">{{ 'Erişim Engellendi' | t }}</h3>
                         <p class="text-muted fs-5">
-                            Bu sayfaya erişim yetkiniz bulunmamaktadır.<br />
-                            Yetersiz yetki veya kısıtlı erişim ayarları nedeniyle
-                            bu sayfayı görüntüleyemezsiniz.
+                            {{ 'Bu sayfaya erişim yetkiniz bulunmamaktadır.' | t }}<br />
+                            {{ 'Yetersiz yetki veya kısıtlı erişim ayarları nedeniyle bu sayfayı görüntüleyemezsiniz.' | t }}
                         </p>
-                        <div class="mt-4 d-flex justify-content-center gap-1">
-                            <a routerLink="/dashboard" class="btn btn-primary"
-                                >Ana Sayfa</a
-                            >
-                            <a href="javascript:history.back()" class="btn btn-outline-secondary"
-                                >Geri Dön</a
-                            >
+                        <div class="mt-4 d-flex justify-content-center flex-wrap gap-2">
+                            <a [routerLink]="homeLink" class="btn btn-primary">{{ 'Anasayfa' | t }}</a>
+                            <button type="button" class="btn btn-outline-secondary" (click)="back()">{{ 'Geri Dön' | t }}</button>
                         </div>
                     </div>
                 </div>

@@ -19,6 +19,7 @@
     </nav>
 
     <div class="s-header-actions">
+      <app-language-switcher class="s-header-language" />
       @if (isSignedIn) {
         <a class="s-header-link" routerLink="/dashboard">Panele Git</a>
       } @else {
