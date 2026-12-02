@@ -32,7 +32,7 @@ değiştirilmez.
     (`/admin/company-detail`); Sistem Yönetimi (`/admin/company-contacts`,
     `/admin/contact-types`, `/admin/user-labels`, `/admin/user-types`, `/admin/roles`, `/admin/role-assignments`, `/admin/menus`,
     `/admin/role-menus`, `/admin/mail-settings`, `/admin/aws-s3-settings`, `/admin/cloudinary-settings`,
-    `/admin/app-logs`, `/admin/site-content` (Tanıtım Sitesi)); profil (`/users/profile`), sürüm notları, kısa talep bağlantısı (`/t/:code`), auth (müşteri
+    `/admin/app-logs`, `/admin/site-content` (Tanıtım Sitesi), `/admin/platform/firms` (Abone Firmalar)); profil (`/users/profile`), sürüm notları, kısa talep bağlantısı (`/t/:code`), auth (müşteri
     kaydı `/auth/sign-up`, firma kaydı `/auth/firm-sign-up`) ve hata sayfaları; oturumsuz tanıtım sitesi
     (`/home`, `/ozellikler` …; bkz. "Tanıtım sitesi").
   - **Şirket iletişim bilgileri** (27.11.2026): müşteriden sürekli istenen bilgiler (AnyDesk No, Telefon No vb.) şirkete
@@ -160,18 +160,22 @@ değiştirilmez.
     - **Yöneticinin şifre sıfırlaması:** Şirketler > şirket detayı > Kullanıcılar satır menüsünde "Şifre Sıfırla"
       (`components/user-password-reset-modal`, `Users/{id}/reset-password`, yalnız yönetici). Şifre e-postayla gitmez,
       yönetici iletir; kullanıcının oturumları kapanır. Yönetici kendi satırında bu öğeyi görmez (profilini kullanır).
-  - **Giriş adımları** (02.12.2026, kullanıcı kararı): e-postası doğrulanmamış kullanıcı ilk girişte e-postasına gelen 6
-    haneli kodu girer (API 403 `AUTH_005` → kod adımı; kod istek gelince gönderilir, 60 sn'de bir yeniden), şifresi
-    kurala uymayan kullanıcı girişte yeni şifre belirler (403 `AUTH_006`). Aynı `Auth/login` isteği `mailCode` /
-    `newPassword` eklenerek tekrarlanır; adımlar ve hata kodları `utils/login-steps.ts`'tedir. Kayıt (müşteri ve firma)
-    token vermez: giriş sayfasına `history.state.registeredEmail` ile geçilir. Davetle kayıt olanın adresi doğrulanmış
-    sayılır. SMTP çalışmazsa doğrulanmamış kullanıcı giriş yapamaz.
+  - **Giriş adımları** (02.12.2026, kullanıcı kararı): şifresi kurala uymayan kullanıcı girişte yeni şifre belirler
+    (403 `AUTH_006`; aynı `Auth/login` isteği `newPassword` eklenerek tekrarlanır; adım ve hata kodu
+    `utils/login-steps.ts`'tedir). Kayıt (müşteri, firma, davet) token vermez: giriş sayfasına
+    `history.state.registeredEmail` ile geçilir.
+    - **Girişte e-posta doğrulaması yoktur** (02.12.2026, kullanıcı isteği: şirketlerin girdiği adreslerin çoğu gerçek
+      posta kutusu değil, kod boşa gidiyordu). Aynı gün eklenen kod adımı (`AUTH_005`, `mailCode`) kaldırıldı; yeniden
+      eklenmez, gerekiyorsa önce kullanıcıya sorulur. Doğrulanmamış adrese yine bildirim e-postası gitmez (yukarıda).
   - **Müşteri kaydı ve firma kaydı ayrıdır** (02.12.2026, kullanıcı isteği): `/auth/sign-up` müşteri kaydıdır
     (`Auth/register`; kullanıcının şirketi açılır, "Destek Alanı" rolü). `/auth/firm-sign-up` firma kaydıdır
     (`views/auth/basic/firm-sign-up`, oturumsuz `FirmSignup`): yeni abone firma, firmanın kendi şirketi ve "Destek Alanı
     Yönetici" rolünde ilk kullanıcı açılır, API firmanın başlangıç kayıtlarını (durumlar, öncelikler, Destek Asistanı)
     yazar. Tuzak alan (`website`), IP başına saatte 3 / platformda saatte 30 kayıt sınırı API'dedir; alan sınırları
     `utils/firm-signup.ts` ile API'deki `FirmSignupPolicy`'de birlikte değişir. Plan / ödeme henüz bağlı değildir.
+    - **Müşteri kaydı bağlantısı gizlidir** (02.12.2026, kullanıcı isteği): giriş ve firma kaydı sayfalarında
+      `/auth/sign-up`'a bağlantı yoktur; müşteri davetle gelir. Sayfa ve `Auth/register` ucu kapatılmadı, adresi bilen
+      yine kayıt olur. Bağlantıyı geri koymak kullanıcı kararıdır.
   - **Kurulum sihirbazı** (02.12.2026, kullanıcı isteği; `/admin/onboarding`, menüde gizli kayıt + yalnız firma
     yöneticisi): yeni firmanın talep durumları, uygulama / kategorileri, iletişim sorusu ve mesai saatleri. Adımlar var
     olan uçlarla hemen kaydedilir (`utils/onboarding.ts`: adımlar, kategori önerileri, hazır mesai seçenekleri).
@@ -181,6 +185,17 @@ değiştirilmez.
     ayarları. Şimdilik talep formundaki iletişim sorusunda Telefon / Uzaktan bağlantı ayrı ayrı açılır / kapanır;
     kapatılan yöntem `UserRequests/contact-options`'ta hiç dönmez (picker değişmeden gizler), kapalı yöntemle gelen
     talebi API reddeder (400 `COMPANY_CONTACT_007`). İkisi de kapalıysa soru sorulmaz.
+  - **Plan sınırları** (02.12.2026, A9): firmanın planı API'de `Tenants.PlanId`'dir (yeni firma kaydı Ücretsiz, ürün
+    sahibinin firması Sınırsız; planı Platform Yöneticisi Abone Firmalar'dan verir). Planın sınırlarını (destek
+    personeli, müşteri şirketi, talep eki depolama GB; boş = uygulanmaz, 0 = sınırsız) API uygular (403
+    `PLAN_LIMIT_001`–`004`): yalnız yeni kayıtta ve engel kaldırılırken; sınırı aşan var olan kayıt silinmez. Personel =
+    engellenmemiş yönetici / temsilci (Destek Asistanı sayılmaz), müşteri = firmanın kendi şirketi dışındaki
+    engellenmemiş şirketler. Firma Ayarları'nda "Plan ve Kullanım" kartı (`TenantSettings/plan`,
+    `components/plan-usage`; gösterim kuralı `utils/tenant-plan.ts`) salt okunurdur.
+  - **Abone Firmalar** (02.12.2026, A11; `/admin/platform/firms`, `PlatformTenants`, yalnız `Platform Yöneticisi`):
+    firmalar plan, kullanım, talep sayısı ve yönetici e-postasıyla listelenir; plan ve dönem sonu (bilgi amaçlı)
+    değiştirilir, firma engellenir / açılır. Sınırsız plan yalnız sahibin firmasına verilir, sahibin firması
+    engellenemez (API de reddeder). Menü kaydı API reposunda `Sql/DestekAlani_AboneFirmalar_Menu_2026-12-02.sql`.
   - **Müşterilerim** (02.12.2026, kullanıcı kararı): eski Şirketler ekranı (`views/admin/companies`, adres
     değişmedi) "Müşterilerim" adıyla Destek Merkezi'ndedir. Kullanıcı, açık talep, son talep kolonları ve Anasayfa'daki
     "Müşteri sayısı" kartı (yalnız `isFirmAdmin`) `CustomerSummary` ucundan gelir (yalnız firma yöneticisi). İçinde
@@ -190,7 +205,7 @@ değiştirilmez.
     yeniden gönderir, iptal eder (`RegisterInvitations`; servis `RegisterInvitationService`). Firma yöneticisi her
     şirkette, şirket kullanıcısı kendi şirketinde kullanır (yetkiyi API verir). Davet edilen e-postadaki
     `/auth/invite?kod=…` sayfasında (`views/auth/basic/invite`, oturumsuz) adını ve şifresini yazar; kayıt token vermez,
-    giriş sayfasına `history.state` (`registeredEmail`, `mailVerified`) ile geçilir, kod sorulmaz. Token adreste değil
+    giriş sayfasına `history.state.registeredEmail` ile geçilir; adresi doğrulanmış sayılır. Token adreste değil
     istek gövdesinde gider (`Auth/invitation-preview`). E-posta gidemezse yanıtta `mailSent: false` (uyarı toast'ı).
   - **Kısa talep bağlantısı** (02.12.2026, kullanıcı isteği): "Bağlantıyı Kopyala" `/t/{kod}` verir
     (`utils/request-short-link.ts` → `requestShareUrl`; kod yoksa uzun adres). Kod talepte rastgele 8 karakterdir
@@ -388,7 +403,7 @@ değiştirilmez.
 - **Yan menü yalnız destek alanını içerir:** Anasayfa, Destek Merkezi (Destek Taleplerim, Talep
   Uygulamaları, Hata Alanları, Talep Kategorileri, Talep Sorumluları, Şirket Talep Ayarları, Talep Durumları, Talep Öncelikleri, Hazır Yanıtlar, Mesai Saatleri, Otomatik Görevler, Claude Oturumları, Müşterilerim, Firma Ayarları), Raporlar
   (Şirket Bazlı, Uygulama Bazlı, Saat ve Gün Yoğunluğu, Temsilci Performansı; yalnız yönetici), Şirket
-  Bilgileri, Sistem Yönetimi (Şirket İletişim Bilgileri, Kullanıcı Etiketleri, İletişim Tipleri, … Sistem Logları, Tanıtım Sitesi, Sürüm Notları;
+  Bilgileri, Sistem Yönetimi (Şirket İletişim Bilgileri, Kullanıcı Etiketleri, İletişim Tipleri, … Sistem Logları, Tanıtım Sitesi, Abone Firmalar, Sürüm Notları;
   platform ekranları yalnız `Platform Yöneticisi` rolünde).
   Yeni sayfa bu gruplardan birine eklenir (bkz. "Yeni Sayfa / Menü"); `Destek Alanı` rolüne yalnız Anasayfa, Destek
   Taleplerim, Şirket Bilgileri ve profil atanmıştır.

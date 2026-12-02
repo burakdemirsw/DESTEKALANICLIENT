@@ -108,7 +108,7 @@ export class InvitePage implements OnInit {
                 password: this.password,
                 token: this.token,
             });
-            const state: SignInNavigationState = { registeredEmail: this.preview.email, mailVerified: true };
+            const state: SignInNavigationState = { registeredEmail: this.preview.email };
             await this.router.navigate(['/auth/sign-in'], { state });
         } catch (err) {
             this.errorMessage = describeHttpError(err) || t('Kayıt tamamlanamadı. Lütfen tekrar deneyin.');

@@ -1,8 +1,6 @@
 export interface LoginRequest {
   email: string;
   password: string;
-  /** E-postası doğrulanmamış kullanıcının e-postasına gelen 6 haneli kod (API AUTH_005 döndükten sonra). */
-  mailCode?: string;
   /** Şifresi kurala uymayan kullanıcının yeni şifresi (API AUTH_006 döndükten sonra). */
   newPassword?: string;
 }
@@ -14,11 +12,10 @@ export interface RegisterRequest {
   password: string;
 }
 
-/** Açık kaydın yanıtı: token yoktur, kullanıcı girişte e-postasını kodla doğrular. */
+/** Açık kaydın yanıtı: token yoktur, kullanıcı kayıttan sonra giriş sayfasından girer. */
 export interface RegisterResponse {
   userId: string;
   email: string;
-  mailVerificationRequired: boolean;
 }
 
 /**
@@ -35,10 +32,9 @@ export interface FirmSignupRequest {
   website?: string | null;
 }
 
-/** Firma kaydı token vermez: kullanıcı girişte e-postasını kodla doğrular. */
+/** Firma kaydı token vermez: kullanıcı kayıttan sonra giriş sayfasından girer. */
 export interface FirmSignupResponse {
   email: string;
-  mailVerificationRequired: boolean;
 }
 
 export interface RegisterWithCompanyRequest {

@@ -18,8 +18,8 @@ import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 /**
  * Firma kaydı (/auth/firm-sign-up): ürünü kendi müşterilerine destek vermek için kullanacak firma. Firma, firmanın
- * şirketi ve firma yöneticisi açılır; token verilmez, kullanıcı giriş sayfasına geçer ve ilk girişte e-postasını kodla
- * doğrular. İlk girişten sonra Anasayfa kurulum sihirbazını açar. Müşteri kaydı ayrıdır (/auth/sign-up).
+ * şirketi ve firma yöneticisi açılır; token verilmez, kullanıcı giriş sayfasına geçer. İlk girişten sonra Anasayfa
+ * kurulum sihirbazını açar. Müşteri kaydı ayrıdır (/auth/sign-up; bağlantısı gizli, adres açık).
  */
 @Component({
     selector: 'app-firm-sign-up',

@@ -10,8 +10,8 @@ import { SignInNavigationState, apiErrorMessage } from '@/app/utils/login-steps'
 import { t } from '@core/i18n/translate';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 
-// Müşteri kaydı (açık kayıt; kullanıcının şirketi açılır). Firma kaydı ayrıdır (/auth/firm-sign-up). Kayıt token vermez: kullanıcı giriş sayfasına geçer,
-// ilk girişte e-postasına gelen kodla adresini doğrular (bkz. utils/login-steps.ts).
+// Müşteri kaydı (açık kayıt; kullanıcının şirketi açılır). Firma kaydı ayrıdır (/auth/firm-sign-up). Kayıt token vermez:
+// kullanıcı e-postası dolu olarak giriş sayfasına geçer.
 @Component({
     selector: 'app-sign-up',
     imports: [RouterLink, PasswordStrengthBar, FormsModule, TranslatePipe],

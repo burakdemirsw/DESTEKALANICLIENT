@@ -1,0 +1,194 @@
+<div class="card">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h4 class="card-title mb-0"><i class="fa-solid fa-city me-2"></i>{{ 'Abone Firmalar' | t }}</h4>
+        <button type="button" class="btn btn-light btn-sm pf-header-action" [disabled]="loading" (click)="load()">
+            <i class="fa-solid fa-rotate me-1"></i>{{ 'Yenile' | t }}
+        </button>
+    </div>
+    <div class="card-body">
+        <p class="text-muted small mb-3">
+            {{ 'Uygulamaya abone olan firmalar, planları ve kullanımları. Ödeme şimdilik havale ile alındığı için plan buradan elle verilir; sınırlar hemen geçerli olur. Sınırsız plan yalnız kendi firmanıza verilir.' | t }}
+        </p>
+        <div class="d-flex mb-3">
+            <input type="search" class="form-control form-control-sm pf-search"
+                   [placeholder]="'Firma, kısa ad veya yönetici e-postası ara...' | t" [attr.aria-label]="'Firma ara' | t"
+                   [(ngModel)]="filterText" (ngModelChange)="onFilterChange()">
+        </div>
+
+        @if (loadError) {
+            <div class="alert alert-danger d-flex flex-wrap align-items-center gap-2 mb-3" role="alert">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span class="flex-grow-1">{{ loadError }}</span>
+                <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">{{ 'Tekrar Dene' | t }}</button>
+            </div>
+        }
+
+        @if (loading) {
+            <div class="text-center py-4">
+                <div class="spinner-border text-primary" role="status"></div>
+                <p class="mt-2 text-muted">{{ 'Yükleniyor...' | t }}</p>
+            </div>
+        } @else {
+            <div class="table-responsive">
+                <table class="table table-centered table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="actions-col">{{ 'İşlemler' | t }}</th>
+                            <th>{{ 'Firma' | t }}</th>
+                            <th>{{ 'Plan' | t }}</th>
+                            <th class="d-none d-md-table-cell">{{ 'Kullanım' | t }}</th>
+                            <th class="d-none d-lg-table-cell">{{ 'Talepler' | t }}</th>
+                            <th class="d-none d-lg-table-cell">{{ 'Kayıt Tarihi' | t }}</th>
+                            <th class="text-center">{{ 'Durum' | t }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (item of pagedItems; track item.id) {
+                            <tr [class.pf-row-blocked]="item.isBlocked">
+                                <td class="actions-col">
+                                    <app-row-actions>
+                                        <button type="button" class="dropdown-item" (click)="openPlan(item)">
+                                            <i class="fa-solid fa-layer-group me-2 text-muted"></i>{{ 'Planı Değiştir' | t }}
+                                        </button>
+                                        @if (!item.isOwner) {
+                                            <div class="dropdown-divider"></div>
+                                            @if (item.isBlocked) {
+                                                <button type="button" class="dropdown-item" (click)="askBlock(item)">
+                                                    <i class="fa-solid fa-lock-open me-2 text-muted"></i>{{ 'Engeli Kaldır' | t }}
+                                                </button>
+                                            } @else {
+                                                <button type="button" class="dropdown-item text-danger" (click)="askBlock(item)">
+                                                    <i class="fa-solid fa-ban me-2"></i>{{ 'Firmayı Engelle' | t }}
+                                                </button>
+                                            }
+                                        }
+                                    </app-row-actions>
+                                </td>
+                                <td class="pf-firm">
+                                    <div class="fw-semibold text-break">{{ item.name }}</div>
+                                    <div class="small text-muted text-break">
+                                        {{ item.slug }}
+                                        @if (item.isOwner) { · {{ 'Kendi firmanız' | t }} }
+                                        @if (!item.onboardingCompleted) { · {{ 'Kurulum bitmedi' | t }} }
+                                    </div>
+                                    @if (item.managerEmail) {
+                                        <div class="small text-muted text-break">
+                                            <i class="fa-regular fa-envelope me-1"></i>{{ item.managerEmail }}
+                                        </div>
+                                    }
+                                </td>
+                                <td>
+                                    <div>{{ planName(item) }}</div>
+                                    @if (item.usage.planEndDate) {
+                                        <div class="small text-muted">{{ 'Dönem sonu: {date}' | t: { date: (item.usage.planEndDate | date: 'dd.MM.yyyy') } }}</div>
+                                    }
+                                </td>
+                                <td class="d-none d-md-table-cell">
+                                    <app-plan-usage [usage]="item.usage" [compact]="true" />
+                                </td>
+                                <td class="d-none d-lg-table-cell">
+                                    <div>{{ item.requestCount }}</div>
+                                    @if (item.lastRequestDate) {
+                                        <div class="small text-muted">{{ 'Son: {date}' | t: { date: (item.lastRequestDate | date: 'dd.MM.yyyy') } }}</div>
+                                    }
+                                </td>
+                                <td class="d-none d-lg-table-cell">{{ item.createdDate | date: 'dd.MM.yyyy' }}</td>
+                                <td class="text-center">
+                                    @if (item.isBlocked) {
+                                        <span class="badge bg-danger-subtle text-danger">{{ 'Engelli' | t }}</span>
+                                    } @else {
+                                        <span class="badge bg-success-subtle text-success">{{ 'Aktif' | t }}</span>
+                                    }
+                                </td>
+                            </tr>
+                        } @empty {
+                            <tr><td colspan="7" class="text-center text-muted py-4">{{ 'Kayıt bulunamadı.' | t }}</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
+                <div class="small text-muted">{{ 'Toplam: {count} kayıt | Sayfa {page} / {pages}' | t: { count: filteredItems.length, page: currentPage, pages: totalPages } }}</div>
+                @if (totalPages > 1) {
+                    <nav [attr.aria-label]="'Sayfalama' | t">
+                        <ul class="pagination pagination-sm mb-0 flex-wrap">
+                            <li class="page-item" [class.disabled]="currentPage === 1">
+                                <button class="page-link" (click)="setPage(currentPage - 1)" [attr.aria-label]="'Önceki sayfa' | t">&laquo;</button>
+                            </li>
+                            @for (page of totalPagesArray; track page) {
+                                <li class="page-item" [class.active]="page === currentPage">
+                                    <button class="page-link" (click)="setPage(page)">{{ page }}</button>
+                                </li>
+                            }
+                            <li class="page-item" [class.disabled]="currentPage === totalPages">
+                                <button class="page-link" (click)="setPage(currentPage + 1)" [attr.aria-label]="'Sonraki sayfa' | t">&raquo;</button>
+                            </li>
+                        </ul>
+                    </nav>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Planı Değiştir -->
+@if (planTarget) {
+    <div class="modal fade show d-block pf-backdrop" tabindex="-1" role="dialog" aria-modal="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">{{ 'Planı Değiştir' | t }}</h5>
+                    <button type="button" class="btn-close" [attr.aria-label]="'Kapat' | t" [disabled]="savingPlan" (click)="closePlan()"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted small">{{ '{firm} firmasının planı değişince yeni sınırlar hemen geçerli olur; sınırı aşan mevcut kayıtlar silinmez, yalnız yeni kayıt eklenemez.' | t: { firm: planTarget.name } }}</p>
+                    @if (planError) {
+                        <div class="alert alert-danger py-2" role="alert">
+                            <i class="fa-solid fa-circle-exclamation me-1"></i>{{ planError }}
+                        </div>
+                    }
+                    <form id="platformPlanForm" (ngSubmit)="savePlan()">
+                        <div class="mb-3">
+                            <label class="form-label" for="pfPlan">{{ 'Plan' | t }}</label>
+                            <select id="pfPlan" class="form-select" name="planId" [(ngModel)]="planForm.planId">
+                                <option value="" disabled>{{ 'Plan seçin' | t }}</option>
+                                @for (option of planOptionsFor(planTarget); track option.id) {
+                                    <option [value]="option.id">{{ optionName(option) }}</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="mb-1">
+                            <label class="form-label" for="pfEndDate">{{ 'Dönem Sonu (isteğe bağlı)' | t }}</label>
+                            <input id="pfEndDate" type="date" class="form-control" name="planEndDate" [(ngModel)]="planForm.planEndDate">
+                            <div class="form-text">{{ 'Bilgi amaçlıdır: tarih geçince plan kendiliğinden değişmez.' | t }}</div>
+                        </div>
+                        @if (planFormError && planForm.planId) {
+                            <div class="form-text text-danger">{{ planFormError }}</div>
+                        }
+                    </form>
+                </div>
+                <div class="modal-footer flex-wrap">
+                    <button type="button" class="btn btn-light" [disabled]="savingPlan" (click)="closePlan()">{{ 'Vazgeç' | t }}</button>
+                    <button type="submit" form="platformPlanForm" class="btn btn-primary" [disabled]="savingPlan || !!planFormError">
+                        @if (savingPlan) {
+                            <span class="spinner-border spinner-border-sm me-1" role="status"></span>{{ 'Kaydediliyor...' | t }}
+                        } @else {
+                            {{ 'Planı Kaydet' | t }}
+                        }
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (blockTarget) {
+    <app-confirm-modal
+        [title]="blockTitle"
+        [message]="blockMessage"
+        [confirmText]="blockTitle"
+        [danger]="!blockTarget.isBlocked"
+        [busy]="blocking"
+        (confirmed)="confirmBlock()"
+        (cancelled)="cancelBlock()" />
+}

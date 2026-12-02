@@ -30,6 +30,7 @@ import { UserTypesPage } from './user-types/user-types';
 import { RequestResponsiblesPage } from './request-responsibles/request-responsibles';
 import { AppLogsPage } from './app-logs/app-logs';
 import { SiteContentPage } from './site-content/site-content';
+import { PlatformFirmsPage } from './platform-firms/platform-firms';
 import { CompanyReportPage } from './reports/company-report/company-report';
 import { ApplicationReportPage } from './reports/application-report/application-report';
 import { TimeReportPage } from './reports/time-report/time-report';
@@ -271,6 +272,13 @@ export const ADMIN_ROUTES: Routes = [
         path: 'admin/site-content',
         component: SiteContentPage,
         data: { title: 'Tanıtım Sitesi' },
+        canActivate: [AuthGuard],
+    },
+    // Abone firmalar: plan, kullanım, engel (A11; yalnız Platform Yöneticisi)
+    {
+        path: 'admin/platform/firms',
+        component: PlatformFirmsPage,
+        data: { title: 'Abone Firmalar' },
         canActivate: [AuthGuard],
     },
 

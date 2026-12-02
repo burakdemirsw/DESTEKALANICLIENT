@@ -1,0 +1,33 @@
+// Platform yönetimi > Abone Firmalar
+
+.pf-backdrop {
+    background: rgba(9, 9, 11, 0.55);
+}
+
+.pf-search {
+    width: 100%;
+    max-width: 360px;
+}
+
+.pf-firm {
+    min-width: 12rem;
+}
+
+// Engelli firma soluk gösterilir (durum rozeti ayrıca "Engelli" yazar)
+.pf-row-blocked > td:not(.actions-col) {
+    opacity: 0.6;
+}
+
+@media (max-width: 575.98px) {
+    .pf-search,
+    .pf-header-action {
+        max-width: none;
+        width: 100%;
+    }
+
+    // iPhone Safari odaklanınca sayfayı yakınlaştırmasın
+    .form-control,
+    .form-select {
+        font-size: 16px;
+    }
+}

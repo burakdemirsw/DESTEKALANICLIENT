@@ -55,10 +55,6 @@
 
                 <div class="login-header">
                     @switch (step) {
-                        @case ('mail-code') {
-                            <h2>{{ 'E-posta Doğrulama' | t }}</h2>
-                            <p>{{ 'Giriş yapabilmek için e-posta adresinizi doğrulayın' | t }}</p>
-                        }
                         @case ('new-password') {
                             <h2>{{ 'Yeni Şifre Belirleyin' | t }}</h2>
                             <p>{{ 'Güvenliğiniz için şifrenizi güçlendirin' | t }}</p>
@@ -86,50 +82,6 @@
 
                 <form (ngSubmit)="onSubmit()" class="login-form" novalidate>
                     @switch (step) {
-                        @case ('mail-code') {
-                            <p class="step-note">
-                                <strong class="text-break">{{ email }}</strong> {{ 'adresine gönderilen 6 haneli kodu girin.' | t }}
-                                {{ 'Kod 10 dakika geçerlidir.' | t }}
-                            </p>
-
-                            <div class="form-floating-group">
-                                <label for="loginMailCode">
-                                    <i class="fa-solid fa-key"></i>
-                                    {{ 'Doğrulama Kodu' | t }}
-                                </label>
-                                <div class="input-wrapper">
-                                    <input type="text" id="loginMailCode" class="code-input" inputmode="numeric"
-                                           autocomplete="one-time-code" maxlength="6" placeholder="••••••"
-                                           [(ngModel)]="mailCode" name="mailCode">
-                                </div>
-                                @if (submitted && mailCodeError) {
-                                    <div class="field-error">{{ mailCodeError }}</div>
-                                }
-                            </div>
-
-                            <button type="submit" class="login-btn" [disabled]="loading">
-                                @if (loading) {
-                                    <span class="spinner"></span>
-                                    <span>{{ 'Doğrulanıyor...' | t }}</span>
-                                } @else {
-                                    <span>{{ 'Doğrula ve Giriş Yap' | t }}</span>
-                                    <i class="fa-solid fa-arrow-right"></i>
-                                }
-                            </button>
-
-                            <div class="reset-actions">
-                                <button type="button" class="link-btn" [disabled]="loading" (click)="backToCredentials()">
-                                    {{ 'Geri Dön' | t }}
-                                </button>
-                                <button type="button" class="link-btn" [disabled]="loading || resendSeconds > 0" (click)="resendCode()">
-                                    @if (resendSeconds > 0) {
-                                        {{ 'Tekrar Gönder ({seconds} sn)' | t: { seconds: resendSeconds } }}
-                                    } @else {
-                                        {{ 'Kodu Tekrar Gönder' | t }}
-                                    }
-                                </button>
-                            </div>
-                        }
                         @case ('new-password') {
                             <div class="form-floating-group">
                                 <label for="loginNewPassword">
@@ -232,12 +184,9 @@
                 </form>
 
                 @if (step === 'credentials') {
+                    <!-- Müşteri kaydı bağlantısı kullanıcı isteğiyle gizli (02.12.2026); /auth/sign-up adresi açık -->
                     <div class="signup-options">
                         <p class="signup-text">
-                            {{ 'Hesabınız yok mu?' | t }}
-                            <a routerLink="/auth/sign-up">{{ 'Müşteri olarak kaydolun' | t }}</a>
-                        </p>
-                        <p class="signup-text signup-text--firm">
                             {{ 'Firmanız için kullanmak mı istiyorsunuz?' | t }}
                             <a routerLink="/auth/firm-sign-up">{{ 'Firma hesabı oluşturun' | t }}</a>
                         </p>

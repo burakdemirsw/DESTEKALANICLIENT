@@ -205,17 +205,6 @@ $panel-text: #a1a1aa;
     }
 }
 
-.step-note {
-    margin: 0;
-    color: $muted;
-    font-size: 0.875rem;
-
-    strong {
-        color: $ink;
-        font-weight: 600;
-    }
-}
-
 .login-form {
     display: flex;
     flex-direction: column;
@@ -377,12 +366,6 @@ $panel-text: #a1a1aa;
 }
 
 // Müşteri kaydı ve firma için kullanma ayrı satırlarda; ikincisi ince çizgiyle ayrılır
-.signup-options .signup-text--firm {
-    margin-top: 0.75rem;
-    padding-top: 0.75rem;
-    border-top: 1px solid $line-soft;
-}
-
 .copyright {
     margin: 1.25rem 0 0;
     color: $muted;

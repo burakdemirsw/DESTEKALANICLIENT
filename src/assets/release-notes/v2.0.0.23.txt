@@ -1,0 +1,15 @@
+Sürüm 2.0.0.23 - 02.12.2026 15:51
+
+Firma Ayarları
+- "Plan ve Kullanım" bölümü eklendi: firmanızın planı ile destek personeli, müşteri şirketi ve dosya depolama
+  kullanımı planın sınırlarıyla birlikte görünür. Sınıra ulaşılan alana yeni kayıt eklenemez (yeni personel, yeni
+  müşteri şirketi ya da yeni dosya); var olan kayıtlar etkilenmez.
+
+Abone Firmalar
+- Yeni ekran (Sistem Yönetimi, yalnız platform yöneticisi): uygulamaya abone olan firmalar planları, kullanımları,
+  talep sayıları ve yöneticilerinin e-postasıyla listelenir. Firmanın planı ve dönem sonu buradan değiştirilir, firma
+  engellenir ya da engeli kaldırılır.
+
+Giriş
+- Giriş yaparken e-posta adresine doğrulama kodu gönderilmesi kaldırıldı: e-posta ve şifreyle doğrudan giriş yapılır.
+- Giriş sayfasındaki "Müşteri olarak kaydolun" bağlantısı kaldırıldı; müşteriler davetle hesap açar.
