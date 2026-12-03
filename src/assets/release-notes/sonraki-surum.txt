@@ -1,27 +1,3 @@
 # Sıradaki sürümün notları. Build alınınca (ng build) buradaki maddeler v<sürüm>.txt dosyasına taşınır
 # (örn. v2.0.0.1.txt), bu dosyada yalnız '#' ile başlayan satırlar kalır.
 # Müşterinin anlayacağı dille yazılır: ekran adı başlık, altında "- " ile ne değiştiği. Kod, tablo, dosya adı yazılmaz.
-
-Firma Kaydı
-- Firma hesabı oluşturma sayfası giriş sayfasıyla aynı görünüme geçti.
-
-Tanıtım Sitesi
-- Anasayfada ziyaretçiyi ücretsiz kayda çağıran pencereler açılır; her biri günde bir kez gösterilir.
-- İletişim sayfasına, kayıt pencerelerine ve sayfa altına telefon numarası eklendi; dokununca arama başlar.
-
-Destek Taleplerim
-- Günlük talep hakkı dolan müşteri talebini ileri bir tarihe girebilir: formda tarih ve saat seçilir, talep o tarihte
-  destek ekibine iletilir.
-- Yeni talep formundan göndermeden çıkılırsa yazılanlar Taslaklar'a kaydedilir. "Yeni Talep" artık boş form açar.
-
-Taslaklar (yeni sayfa)
-- Göndermeden çıktığınız talepler Destek Merkezi'ndeki Taslaklar'da listelenir; kaldığınız yerden devam edebilir ya da
-  silebilirsiniz. Taslaklarınızı yalnız siz görürsünüz.
-
-Profilim
-- "Telefon Bildirimleri" eklendi: bu cihazda açılınca yeni talep ve yanıtlar, uygulama kapalıyken de telefona
-  bildirim olarak gelir; bildirime dokununca talep açılır. iPhone'da önce uygulamanın ana ekrana eklenmesi gerekir.
-
-Firma Ayarları
-- Mesai saatleri dışında destek ekibinin telefonuna bildirim gönderilip gönderilmeyeceği "Mesai Dışı Bildirimler"
-  bölümünden seçilir (e-posta seçeneği de buradadır).
