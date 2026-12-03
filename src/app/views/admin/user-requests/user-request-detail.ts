@@ -37,6 +37,7 @@ import { ConfirmModal } from '@app/components/confirm-modal';
 import { CompanyContactsPanel } from '@app/components/company-contacts-panel/company-contacts-panel';
 import { RequestRemindersPanel } from '@app/components/request-reminders-panel/request-reminders-panel';
 import { RequestRemindSupport } from '@app/components/request-remind-support/request-remind-support';
+import { RequestRatingModal } from '@app/components/request-rating-modal/request-rating-modal';
 import { RequestChecklistPanel } from '@app/components/request-checklist-panel/request-checklist-panel';
 import { MentionSuggestions } from '@app/components/mention-suggestions/mention-suggestions';
 import { LinkedText } from '@app/components/linked-text/linked-text';
@@ -110,13 +111,11 @@ type ThreadItem =
     | { kind: 'message'; key: string; date: number; message: UserRequestMessageResponse }
     | { kind: 'history'; key: string; date: number; entry: UserRequestHistoryResponse };
 
-const MAX_RATING_COMMENT_LENGTH = 1000;
-
 @Component({
     selector: 'app-user-request-detail-page',
     imports: [
         CommonModule, FormsModule, RouterModule, ConfirmModal, CompanyContactsPanel, RequestRemindersPanel, RequestRemindSupport, RequestChecklistPanel,
-        MentionSuggestions, LinkedText, ImageLightbox, AttachmentTiles, ImageAnnotator, ClaudeSendModal, RequestShareModal, TranslatePipe,
+        MentionSuggestions, LinkedText, ImageLightbox, AttachmentTiles, ImageAnnotator, ClaudeSendModal, RequestShareModal, RequestRatingModal, TranslatePipe,
     ],
     templateUrl: './user-request-detail.html',
     styleUrl: './user-request-detail.scss',
@@ -228,11 +227,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
 
     // Çözüm onayı ve puan (talep sahibi tarafı)
     showRatingModal = false;
-    ratingValue = 0;
-    ratingComment = '';
-    ratingSaving = false;
     readonly ratingOptions = [1, 2, 3, 4, 5];
-    readonly maxRatingCommentLength = MAX_RATING_COMMENT_LENGTH;
 
     // Yeniden açma
     showReopenModal = false;
@@ -361,14 +356,12 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     @HostListener('document:keydown.escape')
     onEscape(): void {
         // Çizim penceresi Esc'i kendisi karşılar (kapanır); arkadaki pencereler açık kalır.
-        // Önizleme bağlantısı penceresi de kendi Esc'ini dinler.
-        if (this.annotating || this.showShareModal) return;
+        // Önizleme bağlantısı ve değerlendirme pencereleri de kendi Esc'ini dinler.
+        if (this.annotating || this.showShareModal || this.showRatingModal) return;
         if (this.previewImageId) {
             this.closeImagePreview();
         } else if (this.editingMessage) {
             this.closeMessageEdit();
-        } else if (this.showRatingModal && !this.ratingSaving) {
-            this.showRatingModal = false;
         } else if (this.showReopenModal && !this.reopening) {
             this.showReopenModal = false;
         } else if (this.showEditModal && !this.editSaving) {
@@ -1479,32 +1472,9 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     }
 
     // ── Çözüm onayı ve puan ──
-    openRatingModal(): void {
-        this.ratingValue = 0;
-        this.ratingComment = '';
-        this.showRatingModal = true;
-    }
-
-    closeRatingModal(): void {
-        if (!this.ratingSaving) this.showRatingModal = false;
-    }
-
-    async submitRating(): Promise<void> {
-        if (!this.request || this.ratingSaving || this.ratingValue < 1) return;
-        this.ratingSaving = true;
-        try {
-            await this.requestService.confirmResolution(this.requestId, {
-                rating: this.ratingValue,
-                comment: this.ratingComment.trim().slice(0, MAX_RATING_COMMENT_LENGTH) || null,
-            });
-            this.showRatingModal = false;
-            await Promise.all([this.loadRequest(), this.loadHistory()]);
-            this.toast('success', t('Değerlendirmeniz için teşekkürler.'));
-        } catch (err) {
-            this.toast('error', t('Değerlendirme gönderilemedi.') + ' ' + this.describeError(err));
-        } finally {
-            this.ratingSaving = false;
-        }
+    async onRated(): Promise<void> {
+        this.showRatingModal = false;
+        await Promise.all([this.loadRequest(), this.loadHistory()]);
     }
 
     // ── Yeniden açma ──

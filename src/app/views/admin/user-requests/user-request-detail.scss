@@ -633,26 +633,6 @@
     white-space: nowrap;
 }
 
-.td-rating {
-    display: flex;
-    gap: 0.25rem;
-}
-
-.td-rating-star {
-    width: 44px;
-    height: 44px;
-    border: 1px solid var(--ins-border-color);
-    border-radius: 8px;
-    background: transparent;
-    color: var(--ins-secondary-color);
-    font-size: 1.25rem;
-
-    &.is-active {
-        border-color: var(--ins-primary);
-        color: var(--ins-primary);
-    }
-}
-
 // ── Sağ kolon: Talep Bilgileri + (yönetici) İletişim Bilgileri alt alta; son panel kalan yüksekliği doldurur ──
 .td-side {
     display: flex;

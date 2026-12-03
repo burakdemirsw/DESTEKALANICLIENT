@@ -19,6 +19,13 @@ export interface TenantLocaleSettings {
 // İki alan birlikte yazılır
 export type UpdateTenantLocaleSettingsRequest = TenantLocaleSettings;
 
+// E-posta bildirimleri: mesai saatleri dışında destek ekibine talep e-postası gitsin mi (kapalıyken yalnız zil)
+export interface TenantNotificationSettings {
+    staffMailOutsideHoursEnabled: boolean;
+}
+
+export type UpdateTenantNotificationSettingsRequest = TenantNotificationSettings;
+
 // Kurulum sihirbazının durumu; bitmemişse Anasayfa sihirbazı önerir
 export interface TenantOnboardingResponse {
     firmName: string;

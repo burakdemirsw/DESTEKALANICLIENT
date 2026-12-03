@@ -1,0 +1,14 @@
+Sürüm 2.0.0.32 - 04.12.2026 01:18
+
+Yan Menü
+- API Anahtarları, API Dokümanı ve API Kullanımı "API" başlığı altında toplandı.
+- Firma Ayarları, Mesai Saatleri ve Otomatik Görevler "Firma Yönetimi" başlığı altına taşındı.
+- Talep uygulamaları, durumları, öncelikleri gibi talep tanımları "Talep Ayarları" başlığı altında toplandı.
+
+Anasayfa
+- Müşteriler, tamamlanan ama henüz değerlendirmedikleri taleplerini Anasayfa'da görür ve oradan puanlar (son 30 gün).
+- Müşteri sisteme yeniden girdiğinde, o yokken durumu değişen talepleri bir pencerede gösterilir.
+- "Taleplerimde Ne Değişti?" düğmesi son 7 günde durumu değişen talepleri gösterir.
+
+Firma Ayarları
+- Mesai saatleri dışında destek ekibine e-posta gönderilip gönderilmeyeceği "E-posta Bildirimleri" bölümünden seçilir.

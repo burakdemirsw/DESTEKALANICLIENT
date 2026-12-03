@@ -22,14 +22,14 @@ değiştirilmez.
     Ödeme şimdilik yalnız havale, ürün adı en sona bırakıldı. API'de abone firma katmanı kuruldu (API `CLAUDE.md` →
     "Abone Firma"); şimdilik tek firma (Raf Takip) vardır ve client'ta değişiklik gerekmedi.
   - Kalan sayfalar: Anasayfa (`/dashboard`); Destek Merkezi (`/admin/user-requests`,
-    `/admin/user-requests/:id`, `/admin/request-applications`, `/admin/request-application-areas`,
-    `/admin/request-categories`,
-    `/admin/request-responsibles`, `/admin/company-request-settings`, `/admin/request-statuses`, `/admin/request-priorities`,
-    `/admin/canned-replies`, `/admin/working-hours`, `/admin/agent-tasks`, `/admin/claude-sessions`,
-    `/admin/claude-sessions/:id`, `/admin/companies` (Müşterilerim), `/admin/companies/:id`, `/admin/firm-settings`,
-    `/admin/onboarding` (menüde gizli)); Raporlar (`/admin/reports/companies`,
+    `/admin/user-requests/:id`, `/admin/claude-sessions`,
+    `/admin/claude-sessions/:id`, `/admin/companies` (Müşterilerim), `/admin/companies/:id`); Raporlar (`/admin/reports/companies`,
     `/admin/reports/applications`, `/admin/reports/hours`, `/admin/reports/agents`); API (`/admin/api-keys`,
-    `/admin/api-docs`, `/admin/reports/api-usage`); Şirket Bilgileri
+    `/admin/api-docs`, `/admin/reports/api-usage`); Talep Ayarları (`/admin/request-applications`,
+    `/admin/request-application-areas`, `/admin/request-categories`, `/admin/request-responsibles`,
+    `/admin/company-request-settings`, `/admin/request-statuses`, `/admin/request-priorities`,
+    `/admin/canned-replies`); Firma Yönetimi (`/admin/firm-settings`, `/admin/working-hours`,
+    `/admin/agent-tasks`, `/admin/onboarding` (menüde gizli)); Şirket Bilgileri
     (`/admin/company-detail`); Sistem Yönetimi (`/admin/company-contacts`,
     `/admin/contact-types`, `/admin/user-labels`, `/admin/user-types`, `/admin/roles`, `/admin/role-assignments`, `/admin/menus`,
     `/admin/role-menus`, `/admin/mail-settings`, `/admin/aws-s3-settings`, `/admin/cloudinary-settings`,
@@ -197,6 +197,10 @@ değiştirilmez.
       ekranda her kullanıcı saatleri kendi cihazının saatiyle görür (`DatePipe` / `new Date()` yeterli). Tarih
       metninden elle saat kesilmez (`.slice(11, 16)` vb.); yalnız gün gereken yerde ilk 10 karakter sunucunun günüdür.
       Tarayıcıda hesaplanan raporlar (Raporlar grubu) henüz tarayıcının saatiyle gün / mesai hesaplar.
+    - **Mesai dışında e-posta** (04.12.2026, kullanıcı isteği; `views/admin/firm-settings/mail-card`,
+      `TenantSettings/notifications`): kapatılırsa mesai dışında destek ekibine (yönetici, temsilci) talep e-postası
+      gitmez, sonradan da gönderilmez; zil gider, müşteri e-postaları değişmez. Varsayılan açık. Kuralı API uygular; mesai
+      tanımlı değilse etkisi yoktur.
   - **Plan sınırları** (02.12.2026, A9): firmanın planı API'de `Tenants.PlanId`'dir (yeni firma kaydı Ücretsiz, ürün
     sahibinin firması Sınırsız; planı Platform Yöneticisi Abone Firmalar'dan verir). Planın sınırlarını (destek
     personeli, müşteri şirketi, talep eki depolama GB; boş = uygulanmaz, 0 = sınırsız) API uygular (403
@@ -231,6 +235,13 @@ değiştirilmez.
     görünür (API özetini saklar). Süreler `utils/request-share-link.ts` ile API'deki `RequestShareLinkPolicy`'de
     birlikte değişir. Giriş isteyen `/t/{kod}` ayrıdır, değişmedi. Sayfa kalan süreyi geri sayar ve "Giriş Yap" verir:
     Destek Taleplerim talep numarası aranmış açılır (`q`, `durum`; `LIST_QUERY` ile birlikte değişir).
+  - **Taleplerinizde ne değişti / bekleyen değerlendirmeler** (04.12.2026, kullanıcı isteği; Anasayfa, yalnız şirket
+    kullanıcısı, yalnız kendi açtığı talepler): `components/request-status-changes` karşılama ekranından sonra durumu
+    değişen talepleri gösterir. Girişten sonra bir kez (oturum açık kaldıysa günde bir) sorulur
+    (`utils/request-status-changes.ts`), her Anasayfa açılışında istek atılmaz; düğmesi son 7 günü ister. Son bakılan an
+    hesapta tutulur (`UserRequests/my-status-changes`, `/seen`), kural API'dedir (`RequestStatusChangePolicy`). Puanlanmamış
+    tamamlanan talepler (30 gün, `requestsAwaitingRating`) Anasayfa'da listelenir. Değerlendirme penceresi ortaktır:
+    `components/request-rating-modal`.
   - **Geliştirici API'si** (03.12.2026, kullanıcı isteği; "entegrasyon yeniden eklenmez" kuralının istisnası): firmalar
     taleplerini key + secret ile kendi sistemlerine çeker ve yanıtlar (`api/public/v1/requests`; talep açma yoktur).
     API Anahtarları (`/admin/api-keys`, `ApiKeys`): firma yöneticisi tüm şirketler ya da tek müşteri şirketi için, şirket
@@ -456,9 +467,12 @@ değiştirilmez.
   personeli seçilir. Talep, uygulamasının ya da kategorisinin sorumlularına düşer (zil + e-posta);
   sorumlusu olmayan talep tüm destek personeline düşer. Sorumlu (ve talepte atanan kişi) yalnız `Destek Alanı Yönetici`
   ya da `Destek Temsilcisi` rolündeki kullanıcı olabilir.
-- **Yan menü yalnız destek alanını içerir:** Anasayfa, Destek Merkezi (Destek Taleplerim, Talep
-  Uygulamaları, Hata Alanları, Talep Kategorileri, Talep Sorumluları, Şirket Talep Ayarları, Talep Durumları, Talep Öncelikleri, Hazır Yanıtlar, Mesai Saatleri, Otomatik Görevler, Claude Oturumları, Müşterilerim, Firma Ayarları), Raporlar
-  (Şirket Bazlı, Uygulama Bazlı, Saat ve Gün Yoğunluğu, Temsilci Performansı; yalnız yönetici), API (API Anahtarları, API Dokümanı, API Kullanımı; 04.12.2026, kullanıcı isteği), Şirket
+- **Yan menü yalnız destek alanını içerir:** Anasayfa, Destek Merkezi (Destek Taleplerim, Müşterilerim,
+  Claude Oturumları), Raporlar
+  (Şirket Bazlı, Uygulama Bazlı, Saat ve Gün Yoğunluğu, Temsilci Performansı; yalnız yönetici), API (API Anahtarları, API Dokümanı, API Kullanımı), Talep Ayarları
+  (Talep Uygulamaları, Hata Alanları, Talep Kategorileri, Talep Sorumluları, Şirket Talep Ayarları, Talep Durumları,
+  Talep Öncelikleri, Hazır Yanıtlar), Firma Yönetimi
+  (Firma Ayarları, Mesai Saatleri, Otomatik Görevler; API, Talep Ayarları ve Firma Yönetimi grupları 04.12.2026, kullanıcı isteği), Şirket
   Bilgileri, Sistem Yönetimi (Şirket İletişim Bilgileri, Kullanıcı Etiketleri, İletişim Tipleri, … Sistem Logları, Tanıtım Sitesi, Abone Firmalar, Sürüm Notları;
   platform ekranları yalnız `Platform Yöneticisi` rolünde).
   Yeni sayfa bu gruplardan birine eklenir (bkz. "Yeni Sayfa / Menü"); `Destek Alanı` rolüne yalnız Anasayfa, Destek
@@ -564,8 +578,8 @@ değiştirilmez.
   (`MenusService` → `Menus`, `RoleMenus`); repoda menü kodu yazılmaz. `AuthGuard` her girişte
   `isUserAuthorized(userId, url)` sorar: rolüne menüsü atanmamış sayfa 403'e düşer.
   1. Menü kaydı (/admin/menus): `name`, `url` (route'un adresi, `/admin/xxx`; guard `:param` kısımlarını atar),
-     `icon` (Font Awesome sınıfı, örn. `fa-solid fa-code-branch`), `parentId` (ilgili menü grubu: Anasayfa, Destek
-     Merkezi, Raporlar, API, Şirket Bilgileri, Sistem Yönetimi), `orderIndex`.
+     `icon` (alt menüde her zaman `fa fa-circle`, 04.12.2026 kullanıcı isteği; üst menüde Font Awesome sınıfı), `parentId` (ilgili menü grubu: Anasayfa, Destek
+     Merkezi, Raporlar, API, Talep Ayarları, Firma Yönetimi, Şirket Bilgileri, Sistem Yönetimi), `orderIndex`.
   2. Rol eşleşmesi (/admin/role-menus): sayfayı görecek rol(ler)e menü atanır (roller: "Destek Alanı Yönetici",
      "Destek Alanı").
   - Hangi gruba / role ekleneceği belli değilse kullanıcıya sorulur. Kayıt ekrandan eklenecekse kullanıcıya girilecek

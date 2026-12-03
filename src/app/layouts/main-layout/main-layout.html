@@ -7,16 +7,13 @@
 }
 
 
+<!-- Sayfayı yerleşimin kendi router-outlet'i çizer; buraya ikinci bir outlet konmaz (sayfa iki kez oluşur) -->
 @if (layout.orientation === 'vertical') {
-    <app-vertical-layout>
-        <router-outlet/>
-    </app-vertical-layout>
+    <app-vertical-layout/>
 }
 
 @if (layout.orientation === 'horizontal') {
-    <app-horizontal-layout>
-        <router-outlet/>
-    </app-horizontal-layout>
+    <app-horizontal-layout/>
 }
 
 <!-- Şirketin ortak e-postasıyla girilince kendi hesabını eklemesi istenir (yalnız girişten sonra bir kez) -->

@@ -1,4 +1,7 @@
-<app-welcome-splash />
+<app-welcome-splash (dismissed)="splashDone = true" />
+
+<!-- Müşterinin taleplerindeki durum değişiklikleri: girişten sonra bir kez ya da düğmeyle -->
+<app-request-status-changes #statusChanges [autoCheck]="splashDone && rolesLoaded && !isAdmin" (rated)="onRated()" />
 
 <div class="container-fluid sa-page">
   <div class="sa-page-head">
@@ -21,6 +24,11 @@
       <button type="button" class="btn btn-light sa-head-half" appGuidedTourStart="new-request">
         <i class="fa-regular fa-circle-question me-2"></i>{{ 'Talep Nasıl Açılır?' | t }}
       </button>
+      @if (rolesLoaded && !isAdmin) {
+        <button type="button" class="btn btn-light sa-head-half" [disabled]="statusChanges.loading" (click)="statusChanges.openRecent()">
+          <i class="fa-solid fa-clock-rotate-left me-2"></i>{{ 'Taleplerimde Ne Değişti?' | t }}
+        </button>
+      }
       <a class="btn btn-primary" [routerLink]="listUrl" [queryParams]="{ yeni: 1 }">
         <i class="fa-solid fa-plus me-2"></i>{{ 'Yeni Talep Oluştur' | t }}
       </a>
@@ -36,6 +44,32 @@
         <span>{{ 'Talep durumları, uygulamalar, iletişim ve mesai saatleri birkaç adımda hazır.' | t }}</span>
       </div>
       <a class="btn btn-primary btn-sm" routerLink="/admin/onboarding">{{ 'Kuruluma Devam Et' | t }}</a>
+    </div>
+  }
+
+  <!-- Tamamlanan ama değerlendirilmemiş talepler (talep açan kullanıcı) -->
+  @if (awaitingRating.length) {
+    <div class="sa-panel db-rating mb-3">
+      <div class="sa-panel-head">
+        <h2 class="sa-panel-title">{{ 'Değerlendirmenizi bekleyen talepler ({count})' | t: { count: awaitingRating.length } }}</h2>
+        <span class="sa-panel-note">{{ 'Aldığınız desteği puanlayın' | t }}</span>
+      </div>
+      @for (request of awaitingRatingRows; track request.id) {
+        <div class="db-rating-row">
+          <div class="db-rating-main">
+            <a class="sa-cell-main" [routerLink]="['/admin/user-requests', request.id]">{{ request.subject || request.requestNo }}</a>
+            <div class="sa-cell-sub"><span class="sa-mono">{{ request.requestNo }}</span> · {{ 'Tamamlandı: {date}' | t: { date: completedDate(request) } }}</div>
+          </div>
+          <div class="db-rating-stars" role="group" [attr.aria-label]="'Puan' | t">
+            @for (star of ratingStars; track star) {
+              <button type="button" [attr.aria-label]="'{count} puan' | t: { count: star }" [title]="'{count} puan' | t: { count: star }"
+                      (click)="ratingTarget = { request, rating: star }">
+                <i class="fa-regular fa-star"></i>
+              </button>
+            }
+          </div>
+        </div>
+      }
     </div>
   }
 
@@ -433,6 +467,15 @@
     </div>
   }
 </div>
+
+@if (ratingTarget) {
+  <app-request-rating-modal
+    [requestId]="ratingTarget.request.id"
+    [requestLabel]="ratingTarget.request.subject || ratingTarget.request.requestNo"
+    [rating]="ratingTarget.rating"
+    (rated)="onRated()"
+    (cancelled)="ratingTarget = null" />
+}
 
 <ng-template #breakdownPanel let-panel>
   <div class="sa-panel">

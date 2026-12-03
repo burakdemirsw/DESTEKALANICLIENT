@@ -17,6 +17,8 @@ export const EN_MENU: Record<string, string> = {
   'Otomatik Görevler': 'Automated Tasks',
   'Claude Oturumları': 'Claude Sessions',
   'Müşterilerim': 'My Customers',
+  'Talep Ayarları': 'Request Settings',
+  'Firma Yönetimi': 'Firm Management',
   'Firma Ayarları': 'Firm Settings',
   'API': 'API',
   'API Anahtarları': 'API Keys',

@@ -4,7 +4,7 @@
             <div class="rs-title">{{ 'Talebiniz gecikti mi?' | t }}</div>
             <div class="rs-note">
                 @if (state!.remainingToday > 0) {
-                    {{ 'Destek ekibine e-postayla hatırlatabilirsiniz. Bugün kalan hak: {count}' | t: { count: state!.remainingToday } }}
+                    {{ 'Destek ekibine hatırlatabilirsiniz. Bugün kalan hak: {count}' | t: { count: state!.remainingToday } }}
                 } @else {
                     {{ 'Bu talep için bugünkü {limit} hatırlatma hakkı kullanıldı. Yarın yeniden hatırlatabilirsiniz.' | t: { limit: state!.dailyLimit } }}
                 }

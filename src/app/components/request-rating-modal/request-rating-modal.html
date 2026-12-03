@@ -1,0 +1,41 @@
+<div class="modal fade show d-block rr-backdrop" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="requestRatingTitle" (click)="cancel()">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" (click)="$event.stopPropagation()">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="requestRatingTitle">{{ (completed ? 'Desteği Değerlendirin' : 'Sorun Çözüldü') | t }}</h5>
+                <button type="button" class="btn-close" [attr.aria-label]="'Kapat' | t" [disabled]="saving" (click)="cancel()"></button>
+            </div>
+            <div class="modal-body">
+                @if (requestLabel) {
+                    <p class="fw-medium text-break mb-2">{{ requestLabel }}</p>
+                }
+                <p class="mb-3">
+                    {{ (completed ? 'Aldığınız desteği 1 ile 5 arasında puanlayın.' : 'Talep kapatılacak. Aldığınız desteği 1 ile 5 arasında puanlayın.') | t }}
+                </p>
+                <div class="rr-stars" role="radiogroup" [attr.aria-label]="'Puan' | t">
+                    @for (star of options; track star) {
+                        <button type="button" class="rr-star" role="radio" [attr.aria-checked]="rating === star"
+                                [attr.aria-label]="'{count} puan' | t: { count: star }" [class.is-active]="star <= rating" (click)="rating = star">
+                            <i [class]="star <= rating ? 'fa-solid fa-star' : 'fa-regular fa-star'"></i>
+                        </button>
+                    }
+                </div>
+                <label class="form-label mt-3" for="requestRatingComment">{{ 'Yorum' | t }} <span class="text-muted fw-normal">{{ '(isteğe bağlı)' | t }}</span></label>
+                <textarea id="requestRatingComment" class="form-control" rows="3" [maxLength]="maxCommentLength"
+                          [(ngModel)]="comment" name="comment" [placeholder]="'Görüşünüzü yazabilirsiniz' | t"></textarea>
+                @if (rating < 1) {
+                    <div class="form-text">{{ 'Göndermek için bir puan seçin.' | t }}</div>
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" [disabled]="saving" (click)="cancel()">{{ 'Vazgeç' | t }}</button>
+                <button type="button" class="btn btn-primary" [disabled]="saving || rating < 1" (click)="submit()">
+                    @if (saving) {
+                        <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                    }
+                    {{ (completed ? 'Gönder' : 'Onayla ve Kapat') | t }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

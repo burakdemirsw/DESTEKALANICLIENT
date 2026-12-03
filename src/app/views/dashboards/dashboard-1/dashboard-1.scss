@@ -307,3 +307,50 @@ a.db-kpi-link {
         color: var(--ins-secondary-color);
     }
 }
+
+// ── Değerlendirme bekleyen talepler ──
+.db-rating {
+    height: auto;
+}
+
+.db-rating-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    padding: 0.625rem 1.25rem;
+    border-top: 1px solid var(--ins-border-color);
+}
+
+.db-rating-main {
+    flex: 1 1 220px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.db-rating-stars {
+    display: flex;
+
+    button {
+        width: 38px;
+        height: 38px;
+        border: 0;
+        background: transparent;
+        color: var(--ins-secondary-color);
+        font-size: 1.125rem;
+    }
+
+    // Üzerine gelinen yıldıza kadar olanlar vurgulanır
+    &:hover button {
+        color: var(--ins-primary);
+    }
+
+    button:hover ~ button {
+        color: var(--ins-secondary-color);
+    }
+
+    // Alt satıra inince ilk yıldız metinle hizalanır
+    @media (max-width: 575.98px) {
+        margin-left: -0.625rem;
+    }
+}

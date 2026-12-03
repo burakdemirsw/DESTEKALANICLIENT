@@ -153,7 +153,7 @@ export const EN_REQUESTS: Record<string, string> = {
 
   // Geciken talebi destek ekibine hatırlatma (request-remind-support)
   'Talebiniz gecikti mi?': 'Is your request overdue?',
-  'Destek ekibine e-postayla hatırlatabilirsiniz. Bugün kalan hak: {count}': 'You can remind the support team by email. Reminders left today: {count}',
+  'Destek ekibine hatırlatabilirsiniz. Bugün kalan hak: {count}': 'You can remind the support team. Reminders left today: {count}',
   'Bu talep için bugünkü {limit} hatırlatma hakkı kullanıldı. Yarın yeniden hatırlatabilirsiniz.':
     "Today's {limit} reminders for this request have been used. You can send another one tomorrow.",
   'Hatırlat': 'Send Reminder',

@@ -163,6 +163,17 @@ export function oldestOpenRequests(items: UserRequestResponse[], limit = 5): Use
         .slice(0, limit);
 }
 
+// Müşterinin değerlendirmesi beklenen talepler: kendi açtığı, son 30 günde tamamlanmış, puanlanmamış olanlar
+export const RATING_WINDOW_DAYS = 30;
+
+export function requestsAwaitingRating(items: UserRequestResponse[], userId: string): UserRequestResponse[] {
+    const oldest = Date.now() - RATING_WINDOW_DAYS * 24 * 60 * 60 * 1000;
+    const completedTime = (item: UserRequestResponse) => toTime(requestCompletedDate(item));
+    return items
+        .filter(item => item.userId === userId && !item.satisfactionRating && completedTime(item) >= oldest)
+        .sort((left, right) => completedTime(right) - completedTime(left));
+}
+
 export function greetingFor(date = new Date()): string {
     const hour = date.getHours();
     if (hour >= 5 && hour < 12) return t('Günaydın');

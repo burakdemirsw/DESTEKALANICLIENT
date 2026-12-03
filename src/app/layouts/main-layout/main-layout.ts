@@ -1,6 +1,5 @@
 import {Component, OnDestroy, OnInit} from '@angular/core';
 import {VerticalLayout} from '@layouts/vertical-layout/vertical-layout';
-import {RouterOutlet} from '@angular/router';
 import {HorizontalLayout} from '@layouts/horizontal-layout/horizontal-layout';
 import {LayoutStoreService} from '@core/services/layout-store.service';
 import {RequestActivityNotifierService} from '@core/services/request-activity-notifier.service';
@@ -12,7 +11,6 @@ import {GuidedTourOverlay} from '@app/components/guided-tour/guided-tour';
     selector: 'app-main-layout',
     imports: [
         VerticalLayout,
-        RouterOutlet,
         HorizontalLayout,
         OwnAccountPrompt,
         IdleScreensaver,

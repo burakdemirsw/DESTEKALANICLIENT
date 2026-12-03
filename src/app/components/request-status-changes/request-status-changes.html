@@ -1,0 +1,52 @@
+@if (visible) {
+    <div class="modal fade show d-block rc-backdrop" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="statusChangesTitle" (click)="close()">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down" (click)="$event.stopPropagation()">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="statusChangesTitle">{{ 'Taleplerinizde Ne Değişti?' | t }}</h5>
+                    <button type="button" class="btn-close" [attr.aria-label]="'Kapat' | t" (click)="close()"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted mb-2">
+                        @if (recent) {
+                            {{ 'Açtığınız taleplerden son {days} günde durumu değişenler.' | t: { days } }}
+                        } @else {
+                            {{ 'Siz yokken durumu değişen talepleriniz.' | t }}
+                        }
+                    </p>
+                    @for (item of items; track item.requestId) {
+                        <div class="rc-row">
+                            <div class="rc-main">
+                                <a class="fw-medium text-break" [routerLink]="['/admin/user-requests', item.requestId]">{{ item.subject || item.requestNo }}</a>
+                                <div class="small text-muted">{{ item.requestNo }} · {{ formatDateTime(item.changedDate) }}</div>
+                                <div class="rc-status">
+                                    @if (item.oldStatusName) {
+                                        <span class="text-muted">{{ item.oldStatusName }}</span>
+                                        <i class="fa-solid fa-arrow-right text-muted" aria-hidden="true"></i>
+                                    }
+                                    <strong>{{ item.statusName }}</strong>
+                                </div>
+                            </div>
+                            @if (item.canRate) {
+                                <button type="button" class="btn btn-sm btn-primary" (click)="ratingTarget = item">{{ 'Değerlendir' | t }}</button>
+                            }
+                        </div>
+                    } @empty {
+                        <div class="text-muted py-3">{{ 'Durumu değişen talebiniz yok.' | t }}</div>
+                    }
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" (click)="close()">{{ 'Kapat' | t }}</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (ratingTarget) {
+    <app-request-rating-modal
+        [requestId]="ratingTarget.requestId"
+        [requestLabel]="ratingTarget.subject || ratingTarget.requestNo"
+        (rated)="onRated()"
+        (cancelled)="ratingTarget = null" />
+}

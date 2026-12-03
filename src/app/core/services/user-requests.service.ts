@@ -19,6 +19,7 @@ import {
     ReopenUserRequestRequest,
     UserRequestHistoryResponse,
 } from '../models/user-request/user-request-activity.models';
+import { RequestStatusChangesResponse } from '../models/user-request/user-request-status-change.models';
 import { UserRequestMentionCandidate } from '../models/user-request/user-request-mention.models';
 import { CustomerReminderResponse, UserRequestRemindersResponse } from '../models/user-request/user-request-reminder.models';
 import { UserRequestChecklistItemResponse } from '../models/user-request/user-request-checklist.models';
@@ -356,6 +357,21 @@ export class UserRequestsService {
     // Talep sahibi tarafının çözüm onayı: talep kapanır, puan (1-5) ve yorum kaydedilir
     confirmResolution(requestId: string, request: ConfirmResolutionRequest): Promise<ApiResponse<unknown>> {
         return this.http.post<unknown>({ controller: 'UserRequests', action: `${requestId}/confirm-resolution` }, request);
+    }
+
+    // Giriş yapanın kendi taleplerindeki durum değişiklikleri. days verilmezse son baktığı andan beri, verilirse son o kadar gün.
+    async getMyStatusChanges(days?: number): Promise<RequestStatusChangesResponse> {
+        const response = await this.http.get<RequestStatusChangesResponse>({
+            controller: 'UserRequests',
+            action: 'my-status-changes',
+            queryString: days ? `days=${days}` : undefined,
+        });
+        return { items: response?.data?.items ?? [], checkedDate: response?.data?.checkedDate ?? '' };
+    }
+
+    // Bu ana kadarki değişiklikler görüldü: girişteki pencerede yeniden çıkmaz
+    async markMyStatusChangesSeen(checkedDate: string): Promise<void> {
+        await this.http.post<unknown>({ controller: 'UserRequests', action: 'my-status-changes/seen' }, { checkedDate });
     }
 
     reopen(requestId: string, request: ReopenUserRequestRequest): Promise<ApiResponse<unknown>> {

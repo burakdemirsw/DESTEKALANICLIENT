@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import { WelcomeSplash } from '@app/components/welcome-splash/welcome-splash';
+import { RequestRatingModal } from '@app/components/request-rating-modal/request-rating-modal';
+import { RequestStatusChanges } from '@app/components/request-status-changes/request-status-changes';
 import { GuidedTourStart } from '@app/components/guided-tour/guided-tour-start';
 import { UserRequestsService } from '@core/services/user-requests.service';
 import { UserMenuService } from '@core/services/user-menu.service';
@@ -56,6 +58,7 @@ import {
     openRequests,
     presetRange,
     previousRange,
+    requestsAwaitingRating,
 } from './dashboard-stats';
 
 interface StatusCard {
@@ -85,6 +88,8 @@ interface BreakdownPanel {
 
 const DEFAULT_RANGE: RangeKey = '7';
 const MAX_LOADED_REQUESTS = 1000;
+// Değerlendirme panelinde birden gösterilen talep; puanlandıkça sıradakiler gelir
+const MAX_RATING_ROWS = 3;
 const AUTO_REFRESH_MS = 2 * 60 * 1000;
 // API'nin durum özeti en çok 62 günü kapsar
 const SUMMARY_API_MAX_DAYS = 62;
@@ -95,7 +100,7 @@ const ONBOARDING_OFFERED_KEY = 'da-onboarding-offered';
 
 @Component({
     selector: 'app-dashboard-1',
-    imports: [CommonModule, FormsModule, RouterLink, WelcomeSplash, GuidedTourStart, TranslatePipe],
+    imports: [CommonModule, FormsModule, RouterLink, WelcomeSplash, GuidedTourStart, RequestRatingModal, RequestStatusChanges, TranslatePipe],
     templateUrl: './dashboard-1.html',
     styleUrl: './dashboard-1.scss',
 })
@@ -164,6 +169,18 @@ export class Dashboard1 implements OnInit, OnDestroy {
 
     get showReleaseNote(): boolean {
         return this.isFirmAdmin && !!this.latestReleaseNote;
+    }
+
+    // Karşılama ekranı kapandı (ya da bugün gösterilmedi): değişiklikler penceresi ondan sonra açılır
+    splashDone = false;
+
+    // Değerlendirme bekleyen talepler (talep açan kullanıcı)
+    readonly ratingStars = [1, 2, 3, 4, 5];
+    awaitingRating: UserRequestResponse[] = [];
+    ratingTarget: { request: UserRequestResponse; rating: number } | null = null;
+
+    get awaitingRatingRows(): UserRequestResponse[] {
+        return this.awaitingRating.slice(0, MAX_RATING_ROWS);
     }
 
     // Hızlı talep (talep açan kullanıcı)
@@ -513,6 +530,7 @@ export class Dashboard1 implements OnInit, OnDestroy {
 
         this.oldestOpen = oldestOpenRequests(this.items);
         this.recentRequests = this.items.slice(0, 5);
+        this.awaitingRating = this.isAdmin ? [] : requestsAwaitingRating(this.items, this.currentUserId);
 
         this.updateStatusCards();
         this.buildWorkCards();
@@ -714,6 +732,16 @@ export class Dashboard1 implements OnInit, OnDestroy {
         const firstName = name ? name.charAt(0).toLocaleUpperCase(appLocale()) + name.slice(1).toLocaleLowerCase(appLocale()) : '';
         this.greeting = firstName ? `${greetingFor()}, ${firstName}` : greetingFor();
         this.lastLoginText = profile?.lastLoginDate ? formatDateTime(profile.lastLoginDate) : '';
+    }
+
+    // ── Değerlendirme ──
+    completedDate(request: UserRequestResponse): string {
+        return formatDateTime(requestCompletedDate(request));
+    }
+
+    async onRated(): Promise<void> {
+        this.ratingTarget = null;
+        await this.loadItems(true);
     }
 
     // ── Hızlı talep ──

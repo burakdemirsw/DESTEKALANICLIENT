@@ -1,0 +1,32 @@
+// "Taleplerinizde Ne Değişti" penceresinin üstünde açılabilir
+.rr-backdrop {
+    z-index: 1060;
+    background: rgba(9, 9, 11, 0.55);
+}
+
+.rr-stars {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.rr-star {
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--ins-border-color);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ins-secondary-color);
+    font-size: 1.25rem;
+
+    &.is-active {
+        border-color: var(--ins-primary);
+        color: var(--ins-primary);
+    }
+}
+
+@media (max-width: 575.98px) {
+    // iPhone Safari odaklanınca sayfayı yakınlaştırmasın
+    .form-control {
+        font-size: 16px;
+    }
+}

@@ -4,8 +4,10 @@ import { ApiResponse } from '../models/api-response.model';
 import {
     TenantOnboardingResponse,
     TenantLocaleSettings,
+    TenantNotificationSettings,
     TenantRequestFormSettings,
     UpdateTenantLocaleSettingsRequest,
+    UpdateTenantNotificationSettingsRequest,
     UpdateTenantRequestFormSettingsRequest,
 } from '../models/tenant-setting/tenant-setting.models';
 import { TenantPlanUsage } from '../models/tenant-plan/tenant-plan.models';
@@ -38,6 +40,18 @@ export class TenantSettingsService {
 
     updateLocale(request: UpdateTenantLocaleSettingsRequest): Promise<ApiResponse<TenantLocaleSettings>> {
         return this.http.post<TenantLocaleSettings>({ controller: TenantSettingsService.CONTROLLER, action: 'locale' }, request);
+    }
+
+    // E-posta bildirimleri (mesai dışında destek ekibine e-posta)
+    getNotifications(): Promise<ApiResponse<TenantNotificationSettings>> {
+        return this.http.get<TenantNotificationSettings>({ controller: TenantSettingsService.CONTROLLER, action: 'notifications' });
+    }
+
+    updateNotifications(request: UpdateTenantNotificationSettingsRequest): Promise<ApiResponse<TenantNotificationSettings>> {
+        return this.http.post<TenantNotificationSettings>(
+            { controller: TenantSettingsService.CONTROLLER, action: 'notifications' },
+            request,
+        );
     }
 
     // Plan ve Kullanım: planın sınırları ve firmanın kullanımı (planı platform yöneticisi değiştirir)

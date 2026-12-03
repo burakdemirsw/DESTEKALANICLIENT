@@ -298,7 +298,7 @@
                         <div class="td-resolution">
                             <span><i class="fa-regular fa-circle-question me-2"></i>{{ 'Destek ekibi yanıtladı. Sorununuz çözüldü mü?' | t }}</span>
                             <div class="td-resolution-actions">
-                                <button type="button" class="btn btn-sm btn-primary" (click)="openRatingModal()">
+                                <button type="button" class="btn btn-sm btn-primary" (click)="showRatingModal = true">
                                     <i class="fa-solid fa-check me-1"></i>{{ 'Evet, çözüldü' | t }}
                                 </button>
                                 <button type="button" class="btn btn-sm btn-light" (click)="focusComposer()">{{ 'Hayır, yazacağım' | t }}</button>
@@ -433,7 +433,7 @@
                             <div class="td-resolution">
                                 <span><i class="fa-regular fa-star me-2"></i>{{ 'Talebiniz kapandı. Aldığınız desteği değerlendirir misiniz?' | t }}</span>
                                 <div class="td-resolution-actions">
-                                    <button type="button" class="btn btn-sm btn-primary" (click)="openRatingModal()">{{ 'Değerlendir' | t }}</button>
+                                    <button type="button" class="btn btn-sm btn-primary" (click)="showRatingModal = true">{{ 'Değerlendir' | t }}</button>
                                 </div>
                             </div>
                         }
@@ -814,46 +814,11 @@
 
 <!-- ═══ Çözüm onayı ve puan ═══ -->
 @if (showRatingModal && request) {
-    <div class="modal-backdrop-modern" (click)="closeRatingModal()">
-        <div class="modal-modern" role="dialog" aria-modal="true" aria-labelledby="ratingTitle" (click)="$event.stopPropagation()">
-            <div class="modal-modern-header">
-                <h5 id="ratingTitle"><i class="fa-regular fa-star"></i> {{ (isRequestCompleted() ? 'Desteği Değerlendirin' : 'Sorun Çözüldü') | t }}</h5>
-                <button class="modal-close-btn" [attr.aria-label]="'Kapat' | t" [disabled]="ratingSaving" (click)="closeRatingModal()">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-            <div class="modal-modern-body">
-                @if (!isRequestCompleted()) {
-                    <p class="mb-3">{{ 'Talep kapatılacak. Aldığınız desteği 1 ile 5 arasında puanlayın.' | t }}</p>
-                } @else {
-                    <p class="mb-3">{{ 'Aldığınız desteği 1 ile 5 arasında puanlayın.' | t }}</p>
-                }
-                <div class="td-rating" role="radiogroup" [attr.aria-label]="'Puan' | t">
-                    @for (star of ratingOptions; track star) {
-                        <button type="button" class="td-rating-star" role="radio" [attr.aria-checked]="ratingValue === star"
-                                [attr.aria-label]="'{count} puan' | t: { count: star }" [class.is-active]="star <= ratingValue" (click)="ratingValue = star">
-                            <i [class]="star <= ratingValue ? 'fa-solid fa-star' : 'fa-regular fa-star'"></i>
-                        </button>
-                    }
-                </div>
-                <label class="form-label mt-3" for="ratingComment">{{ 'Yorum' | t }} <span class="sa-muted fw-normal">{{ '(isteğe bağlı)' | t }}</span></label>
-                <textarea id="ratingComment" class="form-control" rows="3" [maxLength]="maxRatingCommentLength"
-                          [(ngModel)]="ratingComment" name="ratingComment" [placeholder]="'Görüşünüzü yazabilirsiniz' | t"></textarea>
-                @if (ratingValue < 1) {
-                    <div class="reply-hint mt-2">{{ 'Göndermek için bir puan seçin.' | t }}</div>
-                }
-            </div>
-            <div class="modal-modern-footer">
-                <button type="button" class="btn btn-light" [disabled]="ratingSaving" (click)="closeRatingModal()">{{ 'Vazgeç' | t }}</button>
-                <button type="button" class="btn btn-primary" [disabled]="ratingSaving || ratingValue < 1" (click)="submitRating()">
-                    @if (ratingSaving) {
-                        <span class="spinner-border spinner-border-sm me-1" role="status"></span>
-                    }
-                    {{ (isRequestCompleted() ? 'Gönder' : 'Onayla ve Kapat') | t }}
-                </button>
-            </div>
-        </div>
-    </div>
+    <app-request-rating-modal
+        [requestId]="requestId"
+        [completed]="isRequestCompleted()"
+        (rated)="onRated()"
+        (cancelled)="showRatingModal = false" />
 }
 
 <!-- ═══ Yeniden açma ═══ -->

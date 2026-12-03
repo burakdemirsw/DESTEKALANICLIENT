@@ -1,0 +1,33 @@
+.rc-backdrop {
+    background: rgba(9, 9, 11, 0.55);
+}
+
+.rc-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--ins-border-color);
+
+    .btn {
+        min-height: 36px;
+    }
+}
+
+.rc-main {
+    flex: 1 1 220px;
+    min-width: 0;
+}
+
+.rc-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    margin-top: 0.25rem;
+
+    i {
+        font-size: 0.75rem;
+    }
+}

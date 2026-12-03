@@ -3221,6 +3221,48 @@ paths:
                 $ref: "#/components/schemas/ApiResponseOfObject"
       security:
         - Bearer: []
+  /api/UserRequests/my-status-changes:
+    get:
+      tags:
+        - UserRequestActivity
+      summary: Giriş yapanın kendi açtığı taleplerden durumu değişenler (days boşsa son baktığı andan beri).
+      parameters:
+        - name: days
+          in: query
+          schema:
+            type: integer
+            format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfRequestStatusChangesResponse"
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfRequestStatusChangesResponse"
+            text/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOfRequestStatusChangesResponse"
+      security:
+        - Bearer: []
+  /api/UserRequests/my-status-changes/seen:
+    post:
+      tags:
+        - UserRequestActivity
+      summary: Bu ana kadarki durum değişiklikleri görüldü.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MarkStatusChangesSeenRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+      security:
+        - Bearer: []
   /api/UserRequests/paged:
     post:
       tags:
@@ -5683,6 +5725,53 @@ paths:
         - Bearer: []
 components:
   schemas:
+    ApiResponseOfRequestStatusChangesResponse:
+      type: object
+      properties:
+        statusCode:
+          type: integer
+          format: int32
+        data:
+          $ref: "#/components/schemas/RequestStatusChangesResponse"
+    RequestStatusChangesResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/RequestStatusChangeResponse"
+        checkedDate:
+          type: string
+          format: date-time
+    RequestStatusChangeResponse:
+      type: object
+      properties:
+        requestId:
+          type: string
+          format: uuid
+        requestNo:
+          type: string
+        subject:
+          type:
+            - "null"
+            - string
+        oldStatusName:
+          type:
+            - "null"
+            - string
+        statusName:
+          type: string
+        changedDate:
+          type: string
+          format: date-time
+        canRate:
+          type: boolean
+    MarkStatusChangesSeenRequest:
+      type: object
+      properties:
+        checkedDate:
+          type: string
+          format: date-time
     # ── İletişim Tipleri / Şirket İletişim Bilgileri ──
     ContactTypeResponse:
       required: [id, name, order, isBlocked, contactCount, createdDate, updatedDate]
