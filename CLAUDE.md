@@ -22,7 +22,7 @@ değiştirilmez.
     Ödeme şimdilik yalnız havale, ürün adı en sona bırakıldı. API'de abone firma katmanı kuruldu (API `CLAUDE.md` →
     "Abone Firma"); şimdilik tek firma (Raf Takip) vardır ve client'ta değişiklik gerekmedi.
   - Kalan sayfalar: Anasayfa (`/dashboard`); Destek Merkezi (`/admin/user-requests`,
-    `/admin/user-requests/:id`, `/admin/claude-sessions`,
+    `/admin/user-requests/:id`, `/admin/request-drafts` (Taslaklar), `/admin/claude-sessions`,
     `/admin/claude-sessions/:id`, `/admin/companies` (Müşterilerim), `/admin/companies/:id`); Raporlar (`/admin/reports/companies`,
     `/admin/reports/applications`, `/admin/reports/hours`, `/admin/reports/agents`); API (`/admin/api-keys`,
     `/admin/api-docs`, `/admin/reports/api-usage`); Talep Ayarları (`/admin/request-applications`,
@@ -103,6 +103,15 @@ değiştirilmez.
       API uygular (429, `COMPANY_REQUEST_LIMIT_001`); talep açılınca toast'ta ve Anasayfa'da ("Bugün kalan talep
       hakkı" kartı, hak dolunca kırmızı) bugün kalan hak yazar (`CompanyRequestSettings/my-daily-quota`). Aralık (1–1000) `utils/daily-request-limit.ts` ile API'deki
       `DailyRequestLimitPolicy`'de birlikte değişir.
+    - **İleri tarihli talep** (04.12.2026, kullanıcı isteği): günlük hakkı dolan müşteri yeni talep formunda tarih ve saat
+      seçer (`components/request-schedule-picker`, kural `utils/request-schedule.ts` ile API'deki `RequestSchedulePolicy`'de
+      birlikte değişir; en çok 60 gün). Talep o günün hakkından sayılır, o ana kadar yalnız açan görür (`isScheduled`), o an
+      destek ekibine düşer ve bildirilir. Talebin günü her yerde `requestOpenedDate` ile okunur (`requestDate`; `createdDate`
+      formun gönderildiği andır): liste, Anasayfa ve raporlar dahil.
+  - **Taslaklar** (04.12.2026, kullanıcı isteği; `/admin/request-drafts`, `UserRequestDrafts`): gönderilmeden çıkılan yeni
+    talep formu hesaba taslak olarak kaydedilir; herkes yalnız kendi taslağını görür, dosya eki saklanmaz. Yazılırken kopya
+    tarayıcıdadır (`RequestDraftService`), form kapanınca ya da sayfadan çıkılınca Taslaklar'a geçer. "Yeni Talep" boş form
+    açar; taslak "Devam Et" ile açılır (`/admin/user-requests?taslak=`), talep gönderilince silinir.
   - **Mesai Saatleri** (30.11.2026; `/admin/working-hours`, `WorkingHours`, yalnız yönetici): haftanın her günü açık /
     kapalı ve tek saat aralığı (bitiş dahil değil). Mesai kaydedilene kadar tanımsızdır ve bildirim yapılmaz. Mesai
     dışında müşteriye ilk çalışma saati bildirilir: yeni talep formunun üstünde, açık talebin detayında (kırmızı
@@ -136,6 +145,13 @@ değiştirilmez.
     döner: kullanıcı listesinde `labels`, talep detayında `userLabels` (talep sahibinin adının altında).
   - **Bildirim e-postası yalnız doğrulanmış adrese** (01.12.2026): API, e-postasını doğrulamamış şirket kullanıcısına
     talep bildirim maili göndermez (zil gider); destek yöneticileri muaftır. Kayıt daveti, doğrulama kodu ve e-posta onay maili bu kuraldan etkilenmez.
+  - **Telefon bildirimleri** (04.12.2026, kullanıcı isteği): Web Push; uygulama kapalıyken de gelir, mağaza uygulaması yoktur.
+    Profilim'deki `components/push-notification-card` bu cihazda açar / kapatır / dener (`PushNotificationsService`,
+    `PushNotifications`). Kime ne gideceği zille aynıdır (API). Bildirimi `public/push-sw.js` gösterir; `fetch` dinlemez,
+    sayfa önbelleğe alınmaz (eklenmez: yayından sonra eski sürüm kalır). iPhone'da yalnız ana ekrana eklenen uygulamada
+    çalışır (`public/manifest.json`, simgeler `public/app-icon-*.png`; logo değişince yeniden üretilir). Cihaz oturuma
+    bağlıdır: çıkışta, şifre değişince ve oturum bitince gitmez; ana yerleşim açılınca `sync()` yeniden bağlar. Mesai dışında
+    destek ekibine gidip gitmeyeceği Firma Ayarları > Mesai Dışı Bildirimler'dedir (e-posta seçeneğiyle aynı kart).
   - **E-postayla gelen yanıt** (02.12.2026, kullanıcı isteği): müşteri talep bildirim mailini "Yanıtla" ile cevaplayınca
     yanıt talebe mesaj olarak düşer. İşi API yapar (API `CLAUDE.md` → "E-postayla gelen müşteri yanıtı"): talep
     sahibine giden mailin konusunda "[#kod]" yazar, arka plan işi varsayılan mail hesabının gelen kutusunu (IMAP)
@@ -342,6 +358,10 @@ değiştirilmez.
       ekibine e-postayla düşer (API: tuzak alan, adres başına bekleme, saatlik tavan). Alıcılar Tanıtım Sitesi >
       Ayarlar'dadır; boşsa API'nin `SiteContact:Recipients` ayarına, o da boşsa platform yöneticilerine gider. Sınırlar
       ve konular `utils/site-contact.ts` ile API'deki `SiteContactPolicy`'de birlikte değişir.
+    - **Kayıt pencereleri ve telefon** (04.12.2026, kullanıcı isteği): yalnız `/home`'da, oturumu kapalı ziyaretçiye
+      (`components/site-signup-popup`): biri 10 sn sonra, diğeri fare sayfadan çıkarken; her biri günde bir kez. Metin ve
+      süreler `signup-popups.content.ts`'tedir. Telefonda sayfayı kilitlemez (alttan açılır). Sitedeki telefon numarası tek
+      yerdedir: `utils/site-contact.ts` → `SITE_PHONE` (pencereler, İletişim, alt bilgi).
     - **SEO:** her tanıtım sayfası kurucusunda `SeoService.apply` ile başlık, açıklama, canonical, Open Graph ve
       (varsa) JSON-LD yazar; panel, auth ve hata sayfalarında `App`, `SeoService.reset` ile `noindex` basar. Alan adı
       üç yerde sabittir, birlikte değişir: `public/robots.txt`, `public/sitemap.xml`, `index.html`'deki `og:image`
@@ -454,7 +474,7 @@ değiştirilmez.
   Sistem Logları, Mail / S3 / Cloudinary Ayarları), `Destek Alanı Yönetici` (firma yöneticisi: tüm şirketlerin
   taleplerini görür, tanımları, ayarları, kullanıcıları ve raporları yönetir, talep siler), `Destek Temsilcisi` (firmanın
   tüm taleplerini görür ve yanıtlar; tanım / ayar değiştiremez, Raporlar'ı görmez; menüsü Anasayfa, Destek Taleplerim,
-  profil) ve `Destek Alanı` (talep açan şirket kullanıcısı; yalnız kendi şirketinin taleplerini görür, kayıt olana
+  Taslaklar, profil) ve `Destek Alanı` (talep açan şirket kullanıcısı; yalnız kendi şirketinin taleplerini görür, kayıt olana
   otomatik atanır). Bir kullanıcının birden çok rolü olabilir; menü rollerin birleşimidir.
   - Client'ta rol tek yerden okunur: `SupportRoleService.getCurrentRoles()` → `isAdmin` (destek personeli: yönetici ya
     da temsilci; talep ekranlarındaki "yönetici görünümü" budur), `isFirmAdmin` (talep silme, hata alanı ekleme,
@@ -467,7 +487,7 @@ değiştirilmez.
   personeli seçilir. Talep, uygulamasının ya da kategorisinin sorumlularına düşer (zil + e-posta);
   sorumlusu olmayan talep tüm destek personeline düşer. Sorumlu (ve talepte atanan kişi) yalnız `Destek Alanı Yönetici`
   ya da `Destek Temsilcisi` rolündeki kullanıcı olabilir.
-- **Yan menü yalnız destek alanını içerir:** Anasayfa, Destek Merkezi (Destek Taleplerim, Müşterilerim,
+- **Yan menü yalnız destek alanını içerir:** Anasayfa, Destek Merkezi (Destek Taleplerim, Taslaklar, Müşterilerim,
   Claude Oturumları), Raporlar
   (Şirket Bazlı, Uygulama Bazlı, Saat ve Gün Yoğunluğu, Temsilci Performansı; yalnız yönetici), API (API Anahtarları, API Dokümanı, API Kullanımı), Talep Ayarları
   (Talep Uygulamaları, Hata Alanları, Talep Kategorileri, Talep Sorumluları, Şirket Talep Ayarları, Talep Durumları,
@@ -476,7 +496,7 @@ değiştirilmez.
   Bilgileri, Sistem Yönetimi (Şirket İletişim Bilgileri, Kullanıcı Etiketleri, İletişim Tipleri, … Sistem Logları, Tanıtım Sitesi, Abone Firmalar, Sürüm Notları;
   platform ekranları yalnız `Platform Yöneticisi` rolünde).
   Yeni sayfa bu gruplardan birine eklenir (bkz. "Yeni Sayfa / Menü"); `Destek Alanı` rolüne yalnız Anasayfa, Destek
-  Taleplerim, API Anahtarları, API Dokümanı, Şirket Bilgileri ve profil atanmıştır.
+  Taleplerim, Taslaklar, API Anahtarları, API Dokümanı, Şirket Bilgileri ve profil atanmıştır.
   - **Sürüm Notları (`/release-notes`) yalnız yöneticiye açıktır** (28.11.2026): menüsü Sistem Yönetimi'nin en
     altındadır, yalnız `Destek Alanı Yönetici` rolüne atanır. Sayfaya giden bağlantılar (Anasayfa'daki "Son
     Güncellemede Neler Değişti" paneli vb.) şirket kullanıcısına gösterilmez, yoksa 403'e düşer; rolü bilmeyen sayfada

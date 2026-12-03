@@ -54,11 +54,13 @@ import {
     parseDateKey,
     REQUEST_LIST_ALL_STATUSES,
     REQUEST_LIST_DEFAULT_STATUS_NAME,
+    requestOpenedDate,
 } from '@/app/utils/support-request.utils';
 import { normalizeRequestPageUrl, REQUEST_PAGE_URL_MAX_LENGTH } from '@/app/utils/request-page-url';
 import { CHECKLIST_MAX_ITEMS, CHECKLIST_MAX_TEXT_LENGTH, normalizeChecklistTexts } from '@/app/utils/request-checklist';
 import { outsideHoursCreatedNotice, outsideHoursFormNotice } from '@/app/utils/working-hours';
 import { remainingQuotaNotice } from '@/app/utils/daily-request-limit';
+import { isDailyQuotaFull, isQuotaError, RequestSchedule, scheduleError, suggestedSchedule, toScheduleDate } from '@/app/utils/request-schedule';
 import { REQUEST_SUBJECT_MAX_LENGTH, requestSubjectHasLink } from '@/app/utils/request-subject';
 import { csvDateStamp, downloadCsv } from '@/app/utils/csv-export';
 import { centerInHorizontalStrip, isPhoneViewport } from '@/app/utils/viewport';
@@ -72,6 +74,9 @@ import { AttachmentTiles } from '@app/components/attachment-tiles/attachment-til
 import { ImageAnnotator } from '@app/components/image-annotator/image-annotator';
 import { RequestAreaQuickAdd } from '@app/components/request-area-quick-add/request-area-quick-add';
 import { GuidedTourStart } from '@app/components/guided-tour/guided-tour-start';
+import { RequestSchedulePicker } from '@app/components/request-schedule-picker/request-schedule-picker';
+import { DailyRequestQuotaResponse } from '@core/models/company-request-setting/company-request-setting.models';
+import { UserRequestDraftResponse } from '@core/models/user-request/user-request-draft.models';
 import { RequestContactOptionsResponse } from '@/app/core/models/company-contact/company-contact.models';
 import {
     availableContactMethods,
@@ -130,6 +135,9 @@ const NEW_REQUEST_QUERY = {
     related: 'ilgili',
 } as const;
 
+// Taslaklar'dan "Devam Et" ile açılan taslak; form açılınca adresten silinir.
+const DRAFT_QUERY = 'taslak';
+
 interface CreateForm {
     applicationId: string;
     // Uygulamanın hata alanı (isteğe bağlı)
@@ -154,7 +162,7 @@ interface CreatePrefill {
     selector: 'app-user-requests-page',
     imports: [
         CommonModule, FormsModule, RouterModule, RowActions, ConfirmModal, RequestEditModal, RequestContactPicker, AttachmentTiles,
-        ImageAnnotator, RequestAreaQuickAdd, GuidedTourStart, RequestShareModal, TranslatePipe,
+        ImageAnnotator, RequestAreaQuickAdd, GuidedTourStart, RequestShareModal, RequestSchedulePicker, TranslatePipe,
     ],
     templateUrl: './user-requests.html',
     styleUrl: './user-requests.scss',
@@ -247,6 +255,10 @@ export class UserRequestsPage implements OnInit, OnDestroy {
     readonly annotations = new WeakMap<File, { source: File; shapes: AnnotationShape[] }>();
     dragActive = false;
     draftRestoredAt = '';
+    // Taslaklar'dan açılan taslak: form kapanınca aynı taslak güncellenir, talep açılınca silinir
+    draftId = '';
+    // Formda değişiklik yapıldı (dokunulmadan kapatılan form taslaklara kaydedilmez)
+    private formDirty = false;
     similarRequests: UserRequestResponse[] = [];
     // "Sizinle nasıl iletişim kuralım?": şirketin yönteme bağlı bilgileri; alınamazsa (null) alan gösterilmez
     contactOptions: RequestContactOptionsResponse | null = null;
@@ -256,6 +268,10 @@ export class UserRequestsPage implements OnInit, OnDestroy {
 
     // Mesai dışındaysa yeni talep formunun üstünde gösterilir (Mesai Saatleri; yönetici görmez)
     outsideHoursNotice = '';
+
+    // Şirketin bugünkü talep hakkı; dolduysa müşteri talebi ileri bir tarihe girer
+    dailyQuota: DailyRequestQuotaResponse | null = null;
+    schedule: RequestSchedule = { date: '', time: '' };
 
     // Satır işlemleri (yalnız yönetici): üstlenme, düzenleme, kapatma / silme onayı
     assigningId: string | null = null;
@@ -322,10 +338,15 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         this.readListQuery();
         this.scrollActiveTabIntoView();
         const prefill = this.readNewRequestQuery();
+        const draftId = this.urlQueryState.read(this.route, DRAFT_QUERY);
+        // Sekme kapandığı için formda kalan yazılar taslaklara geçer
+        void this.saveFormToDrafts();
         await this.loadRequests();
 
         if (prefill) {
             this.openCreate(prefill);
+        } else if (draftId) {
+            await this.openDraft(draftId);
         }
     }
 
@@ -334,10 +355,9 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         if (this.activityRefreshTimer) clearTimeout(this.activityRefreshTimer);
         this.clearTimer('searchTimer');
         this.clearTimer('similarTimer');
-        if (this.draftTimer) {
-            this.clearTimer('draftTimer');
-            this.saveDraftNow();
-        }
+        this.clearTimer('draftTimer');
+        // Form açıkken sayfadan çıkıldı
+        if (this.showModal && !this.saving) this.leaveForm();
     }
 
     @HostListener('document:keydown.escape')
@@ -905,7 +925,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
                     item.statusName || this.getStatusName(item.statusId),
                     this.getOwnerName(item),
                     item.assignedUserId ? this.getAssignedName(item) : '',
-                    formatDateTime(item.createdDate),
+                    formatDateTime(requestOpenedDate(item)),
                     item.closedDate ? formatDateTime(item.closedDate) : '',
                 ]),
             );
@@ -1034,12 +1054,17 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         return isRequestClosed(item);
     }
 
-    formatDate(dateStr?: string | null): string {
-        return formatDateTime(dateStr);
+    openedDate(item: UserRequest): string {
+        return requestOpenedDate(item);
     }
 
-    getRelativeTimeLabel(dateStr?: string | null): string {
-        return getRelativeTimeLabel(dateStr);
+    // İleri tarihli talebin tarihi henüz gelmedi; geçen süre yerine etiket yazar
+    openedLabel(item: UserRequest): string {
+        return item.isScheduled ? t('İleri tarihli') : getRelativeTimeLabel(requestOpenedDate(item));
+    }
+
+    formatDate(dateStr?: string | null): string {
+        return formatDateTime(dateStr);
     }
 
     // ── Yeni talep formu ──
@@ -1047,11 +1072,24 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         return { applicationId: '', applicationAreaId: '', categoryId: '', subject: '', description: '', pageUrl: '', checklistItems: [] };
     }
 
-    openCreate(prefill?: CreatePrefill): void {
+    // Taslaktan devam: taslak yalnız sahibine gelir; silinmişse form açılmaz
+    private async openDraft(id: string): Promise<void> {
+        try {
+            const draft = (await this.draftService.getDrafts()).find(item => item.id === id);
+            if (draft) this.openCreate(undefined, draft);
+            else this.toast('warning', t('Taslak bulunamadı; silinmiş olabilir.'));
+        } catch (err) {
+            this.toast('error', t('Taslak açılamadı.') + ' ' + this.describeError(err));
+        }
+    }
+
+    openCreate(prefill?: CreatePrefill, savedDraft?: UserRequestDraftResponse): void {
         this.saveAttempted = false;
         this.clearAttachments();
         this.similarRequests = [];
         this.draftRestoredAt = '';
+        this.draftId = '';
+        this.formDirty = false;
         this.contactChoice = emptyContactChoice();
         this.newChecklistText = '';
 
@@ -1073,19 +1111,22 @@ export class UserRequestsPage implements OnInit, OnDestroy {
                 checklistItems: [],
             };
         } else {
-            const draft = this.draftService.load(this.currentUserId);
+            // Seçilen taslak; yoksa taslaklara kaydedilemediği için bu cihazda kalan form
+            const unsaved = savedDraft ? null : this.draftService.loadUnsaved(this.currentUserId);
+            const draft = savedDraft ?? unsaved;
+            this.draftId = draft?.id ?? '';
             this.form = draft
                 ? {
-                    applicationId: this.applications.some(a => a.id === draft.applicationId) ? draft.applicationId : '',
+                    applicationId: this.applications.find(a => a.id === draft.applicationId)?.id ?? '',
                     applicationAreaId: draft.applicationAreaId ?? '',
-                    categoryId: this.categories.some(c => c.id === draft.categoryId) ? draft.categoryId : '',
+                    categoryId: this.categories.find(c => c.id === draft.categoryId)?.id ?? '',
                     subject: draft.subject,
                     description: draft.description,
                     pageUrl: draft.pageUrl ?? '',
                     checklistItems: draft.checklistItems ?? [],
                 }
                 : this.emptyForm();
-            this.draftRestoredAt = draft ? formatDateTime(draft.savedAt) : '';
+            this.draftRestoredAt = savedDraft || unsaved ? formatDateTime(savedDraft?.updatedDate ?? unsaved?.savedAt) : '';
         }
 
         // Seçili kategori seçili uygulamaya ait değilse (bağı sonradan değişmiş) temizlenir
@@ -1100,6 +1141,21 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         this.showModal = true;
         this.findSimilarRequests();
         void this.loadOutsideHoursNotice();
+        void this.loadDailyQuota();
+    }
+
+    // Hak alınamazsa tarih sorulmaz; sınırı yine API uygular
+    private async loadDailyQuota(): Promise<void> {
+        this.dailyQuota = null;
+        if (this.isAdmin) return;
+        const quota = await this.companyRequestSettingsService.getMyDailyQuota().catch(() => null);
+        this.schedule = suggestedSchedule(quota);
+        this.dailyQuota = quota;
+    }
+
+    // Günlük hak dolu: talep ileri bir tarihe girilir
+    get needsSchedule(): boolean {
+        return !this.isAdmin && isDailyQuotaFull(this.dailyQuota);
     }
 
     // Not gelmezse gösterilmez; talep açmayı engellemez
@@ -1114,8 +1170,9 @@ export class UserRequestsPage implements OnInit, OnDestroy {
 
     // Talep açıldıktan sonra müşteriye: mesai dışındaysa ilk çalışma saati, şirketin sınırı varsa bugün kalan hakkı.
     // Biri gelmezse o bilgi yazılmaz (talep zaten açılmıştır).
-    private async createdNotices(): Promise<string> {
+    private async createdNotices(scheduledDate: string | null | undefined): Promise<string> {
         if (this.isAdmin) return '';
+        if (scheduledDate) return t('Talebiniz {date} tarihinde destek ekibine iletilecek.', { date: formatDateTime(scheduledDate) });
         const [status, quota] = await Promise.all([
             this.workingHoursService.getStatus().catch(() => null),
             this.companyRequestSettingsService.getMyDailyQuota().catch(() => null),
@@ -1127,14 +1184,32 @@ export class UserRequestsPage implements OnInit, OnDestroy {
         if (this.saving) return;
         this.clearTimer('draftTimer');
         this.clearTimer('similarTimer');
-        this.saveDraftNow();
+        this.leaveForm();
         this.showModal = false;
         this.saveAttempted = false;
         this.dragActive = false;
     }
 
+    // Gönderilmeden çıkılan form taslaklara kaydedilir; dokunulmadıysa kaydedilmez
+    private leaveForm(): void {
+        if (!this.formDirty && !this.newChecklistText.trim()) return;
+        this.saveDraftNow();
+        void this.saveFormToDrafts(this.attachmentFiles.length > 0);
+    }
+
+    // Kaydedilemezse form bu cihazda kalır, Yeni Talep açılınca geri yüklenir
+    private async saveFormToDrafts(hadFiles = false): Promise<void> {
+        try {
+            if (!(await this.draftService.saveToDrafts(this.currentUserId))) return;
+            this.toast('success', t('Talebiniz taslaklara kaydedildi.'), hadFiles ? t('Dosya ekleri taslakta saklanmaz.') : '');
+        } catch {
+            this.toast('warning', t('Talebiniz taslaklara kaydedilemedi; bu cihazda saklanıyor.'));
+        }
+    }
+
     clearDraft(): void {
         this.draftService.clear(this.currentUserId);
+        this.formDirty = false;
         this.form = this.emptyForm();
         this.newChecklistText = '';
         this.draftRestoredAt = '';
@@ -1144,6 +1219,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
 
     // Formdaki her değişiklikte taslak kısa bir beklemeyle saklanır.
     onFormChange(): void {
+        this.formDirty = true;
         this.clearTimer('draftTimer');
         this.draftTimer = setTimeout(() => {
             this.draftTimer = null;
@@ -1211,7 +1287,9 @@ export class UserRequestsPage implements OnInit, OnDestroy {
 
     private saveDraftNow(): void {
         if (!this.showModal) return;
-        this.draftService.save(this.currentUserId, { ...this.form });
+        // Yazılıp eklenmemiş madde de taslağa girer
+        const checklistItems = normalizeChecklistTexts([...this.form.checklistItems, this.newChecklistText]).slice(0, this.maxChecklistItems);
+        this.draftService.save(this.currentUserId, { ...this.form, checklistItems, id: this.draftId });
     }
 
     // Konu yazılırken aynı konuda açık talep varsa gösterilir (mükerrer talebi azaltmak için).
@@ -1323,7 +1401,8 @@ export class UserRequestsPage implements OnInit, OnDestroy {
             !requestSubjectHasLink(this.form.subject) &&
             this.descriptionLength >= UserRequestsPage.MIN_DESCRIPTION_LENGTH &&
             !this.isPageUrlInvalid() &&
-            isContactChoiceComplete(this.contactChoice)
+            isContactChoiceComplete(this.contactChoice) &&
+            !(this.needsSchedule && scheduleError(this.schedule))
         );
     }
 
@@ -1471,6 +1550,7 @@ export class UserRequestsPage implements OnInit, OnDestroy {
             checklistItems: normalizeChecklistTexts([...this.form.checklistItems, this.newChecklistText])
                 .slice(0, this.maxChecklistItems)
                 .map(text => text.slice(0, this.checklistMaxTextLength)),
+            requestDate: this.needsSchedule ? toScheduleDate(this.schedule)?.toISOString() ?? null : null,
         };
 
         this.saving = true;
@@ -1480,12 +1560,14 @@ export class UserRequestsPage implements OnInit, OnDestroy {
             if (req.contact?.saveToCompany) this.loadContactOptions();
             this.clearTimer('draftTimer');
             this.draftService.clear(this.currentUserId);
+            // Talep açıldı; taslağı kalırsa Taslaklar'dan silinebilir
+            if (this.draftId) this.draftService.deleteDraft(this.draftId).catch(() => undefined);
             this.showModal = false;
             this.saveAttempted = false;
             this.newChecklistText = '';
             this.clearAttachments();
 
-            const notices = await this.createdNotices();
+            const notices = await this.createdNotices(req.requestDate);
             if (failedFiles.length) {
                 this.toast('warning', t('Talep açıldı ama şu dosyalar kaydedilemedi: {files}. Detay sayfasından tekrar ekleyebilirsiniz.', { files: failedFiles.join(', ') }), notices);
             } else {
@@ -1498,6 +1580,8 @@ export class UserRequestsPage implements OnInit, OnDestroy {
                 await this.loadRequests(true);
             }
         } catch (err) {
+            // Hak form açıkken doldu (ya da seçilen günün hakkı doldu): tarih alanı yeni öneriyle gelir
+            if (isQuotaError(err)) await this.loadDailyQuota();
             this.toast('error', t('Talep oluşturulamadı.') + ' ' + this.describeError(err));
         } finally {
             this.saving = false;

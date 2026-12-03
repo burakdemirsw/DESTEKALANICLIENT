@@ -33,6 +33,9 @@
                         <span class="td-waiting"><i class="fa-regular fa-hourglass-half me-1"></i>{{ waitingLabel }}</span>
                     }
                     <span>{{ 'Oluşturma: {date}' | t: { date: formatDate(request.createdDate) } }}</span>
+                    @if (deliveredDate && !request.isScheduled) {
+                        <span>{{ 'Destek ekibine iletilme: {date}' | t: { date: formatDate(deliveredDate) } }}</span>
+                    }
                     @if (request.closedDate) {
                         <span><i class="fa-solid fa-lock me-1"></i>{{ 'Kapanış: {date}' | t: { date: formatDate(request.closedDate) } }}</span>
                     }
@@ -89,14 +92,20 @@
         <div class="row g-3 align-items-start">
             <div class="col-12 col-xl-8">
                 <!-- Mesai dışında açık talebe giren talep sahibine ilk çalışma saati (Mesai Saatleri) -->
-                @if (isRequesterSide && !isRequestCompleted() && outsideHoursNotice) {
+                @if (request.isScheduled) {
+                    <div class="warning-note mb-3" role="alert">
+                        <i class="fa-regular fa-calendar"></i>
+                        <span>{{ 'Bu talep ileri tarihlidir; {date} tarihinde destek ekibine iletilecek.' | t: { date: formatDate(deliveredDate) } }}</span>
+                    </div>
+                }
+                @if (isRequesterSide && !isRequestCompleted() && outsideHoursNotice && !request.isScheduled) {
                     <div class="warning-note mb-3" role="alert">
                         <i class="fa-regular fa-clock"></i><span>{{ outsideHoursNotice }}</span>
                     </div>
                 }
 
                 <!-- Geciken talebi destek ekibine hatırlatma (talep başına günde 2; kural API'de) -->
-                @if (isRequesterSide && !isRequestCompleted()) {
+                @if (isRequesterSide && !isRequestCompleted() && !request.isScheduled) {
                     <app-request-remind-support [requestId]="request.id" [refreshKey]="remindersRefreshKey" (reminded)="loadHistory()" />
                 }
 

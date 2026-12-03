@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ProfileCard } from '@/app/views/apps/users/profile/components/profile-card';
 import { Account } from '@/app/views/apps/users/profile/components/account';
+import { PushNotificationCard } from '@app/components/push-notification-card/push-notification-card';
 import { UserService } from '@core/services/user.service';
 import { AuthStateService } from '@core/services/auth-state.service';
 import { UserResponse } from '@core/models/user/user.models';
@@ -13,6 +14,7 @@ import { TranslatePipe } from '@core/i18n/translate.pipe';
     imports: [
         ProfileCard,
         Account,
+        PushNotificationCard,
         TranslatePipe
     ],
   templateUrl: './profile.html',

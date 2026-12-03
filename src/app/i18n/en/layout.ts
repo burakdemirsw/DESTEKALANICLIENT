@@ -151,6 +151,32 @@ export const EN_LAYOUT: Record<string, string> = {
   'Kopyalanamadı': 'Could not copy',
   'Sürüm {version} - {date}': 'Version {version} - {date}',
 
+  // Profilim > Telefon Bildirimleri
+  'Telefon Bildirimleri': 'Phone Notifications',
+  'Yeni talep ve yanıtlar, uygulama kapalıyken de bu cihaza bildirim olarak gelir.':
+    'New requests and replies reach this device as notifications, even when the app is closed.',
+  'Bu cihazda bildirimler açık.': 'Notifications are on for this device.',
+  'Deneme Bildirimi Gönder': 'Send Test Notification',
+  'Bildirimleri Kapat': 'Turn Off Notifications',
+  'Bu Cihazda Bildirimleri Aç': 'Turn On Notifications on This Device',
+  'Açılıyor...': 'Turning on...',
+  'iPhone ve iPad\'de önce uygulamayı ana ekrana ekleyin:': 'On iPhone and iPad, add the app to the home screen first:',
+  'Safari\'de Paylaş düğmesine dokunun.': 'Tap the Share button in Safari.',
+  '"Ana Ekrana Ekle"yi seçin.': 'Choose "Add to Home Screen".',
+  'Ana ekrandaki Destek Alanı\'nı açıp giriş yapın ve bildirimleri bu sayfadan açın.':
+    'Open Destek Alanı from the home screen, sign in and turn on notifications on this page.',
+  'Bu cihazda bildirim izni reddedilmiş. Tarayıcının ya da telefonun ayarlarından Destek Alanı\'na bildirim izni verip sayfayı yenileyin.':
+    'Notification permission was denied on this device. Allow notifications for Destek Alanı in the browser or phone settings and refresh the page.',
+  'Bu tarayıcı bildirimleri desteklemiyor. Android\'de Chrome, iPhone\'da iOS 16.4 ve üstü gerekir.':
+    'This browser does not support notifications. Chrome is required on Android, and iOS 16.4 or later on iPhone.',
+  'Bu cihazda bildirimler açıldı.': 'Notifications are now on for this device.',
+  'Bildirimler açılamadı. Lütfen tekrar deneyin.': 'Notifications could not be turned on. Please try again.',
+  'Bu cihazda bildirimler kapatıldı.': 'Notifications are now off for this device.',
+  'Bildirimler kapatılamadı. Lütfen tekrar deneyin.': 'Notifications could not be turned off. Please try again.',
+  'Deneme bildirimi gönderildi.': 'Test notification sent.',
+  'Deneme bildirimi gönderilemedi. Bildirimleri kapatıp yeniden açın.':
+    'The test notification could not be sent. Turn notifications off and on again.',
+
   // Sayfa başlıkları (route data.title; menü adıyla aynı olanlar menu.ts'tedir)
   'Talep Detayı': 'Request Details',
   'Şirket Bazlı Rapor': 'Report by Company',

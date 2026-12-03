@@ -252,8 +252,11 @@
                                             }
                                         </div>
                                     }
-                                    @if (waitingLabel(item) || (item.isOverdue && !isClosed(item))) {
+                                    @if (item.isScheduled || waitingLabel(item) || (item.isOverdue && !isClosed(item))) {
                                         <div class="ur-flags">
+                                            @if (item.isScheduled) {
+                                                <span><i class="fa-regular fa-calendar me-1"></i>{{ '{date} tarihinde destek ekibine iletilecek' | t: { date: formatDate(openedDate(item)) } }}</span>
+                                            }
                                             @if (waitingLabel(item)) {
                                                 <span><i class="fa-regular fa-hourglass-half me-1"></i>{{ waitingLabel(item) }}</span>
                                             }
@@ -267,10 +270,10 @@
                                     @if (isAdmin && (item.companyId || item.companyDescription)) {
                                         <div class="sa-cell-sub d-xl-none text-break">
                                             <ng-container [ngTemplateOutlet]="companyLink" [ngTemplateOutletContext]="{ $implicit: item }" />
-                                            <span class="d-md-none ms-1">· {{ getRelativeTimeLabel(item.createdDate) }}</span>
+                                            <span class="d-md-none ms-1">· {{ openedLabel(item) }}</span>
                                         </div>
                                     } @else {
-                                        <div class="sa-cell-sub d-md-none">{{ getRelativeTimeLabel(item.createdDate) }}</div>
+                                        <div class="sa-cell-sub d-md-none">{{ openedLabel(item) }}</div>
                                     }
                                 </td>
                                 @if (isAdmin) {
@@ -297,8 +300,8 @@
                                     }
                                 </td>
                                 <td class="d-none d-md-table-cell text-nowrap">
-                                    <div class="sa-muted">{{ formatDate(item.createdDate) }}</div>
-                                    <div class="sa-cell-sub">{{ getRelativeTimeLabel(item.createdDate) }}</div>
+                                    <div class="sa-muted">{{ formatDate(openedDate(item)) }}</div>
+                                    <div class="sa-cell-sub">{{ openedLabel(item) }}</div>
                                 </td>
                             </tr>
                         } @empty {
@@ -447,20 +450,24 @@
         </div>
         <div class="sa-sheet-body">
             <div class="sa-sheet-wrap">
-                @if (!isAdmin && outsideHoursNotice) {
+                @if (!isAdmin && outsideHoursNotice && !needsSchedule) {
                     <div class="warning-note mb-3" role="alert">
                         <i class="fa-regular fa-clock"></i><span>{{ outsideHoursNotice }}</span>
                     </div>
                 }
                 @if (draftRestoredAt) {
                     <div class="ur-note mb-3">
-                        <i class="fa-regular fa-floppy-disk me-2"></i>{{ 'Kaydedilmemiş taslağınız geri yüklendi ({date}).' | t: { date: draftRestoredAt } }}
-                        <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline" (click)="clearDraft()">{{ 'Taslağı temizle' | t }}</button>
+                        @if (draftId) {
+                            <i class="fa-regular fa-floppy-disk me-2"></i>{{ 'Taslağınızdan devam ediyorsunuz (son kayıt: {date}).' | t: { date: draftRestoredAt } }}
+                        } @else {
+                            <i class="fa-regular fa-floppy-disk me-2"></i>{{ 'Kaydedilmemiş taslağınız geri yüklendi ({date}).' | t: { date: draftRestoredAt } }}
+                            <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline" (click)="clearDraft()">{{ 'Taslağı temizle' | t }}</button>
+                        }
                     </div>
                 }
                 <div class="ur-note mb-3">
                     {{ 'Uygulama, kategori, konu ve açıklama zorunludur; açıklama en az {count} karakter olmalıdır.' | t: { count: minDescriptionLength } }}
-                    {{ 'Yazdıklarınız taslak olarak saklanır, pencereyi kapatsanız da kaybolmaz.' | t }}
+                    {{ 'Göndermeden çıkarsanız yazdıklarınız taslaklara kaydedilir.' | t }}
                 </div>
                 <form (ngSubmit)="save()">
                     <div class="row g-3">
@@ -470,6 +477,12 @@
                                     <h6 class="sa-panel-title" id="createInfoTitle">{{ 'Talep Bilgileri' | t }}</h6>
                                 </div>
                                 <div class="sa-panel-body">
+                                    <!-- Günlük hakkı dolan müşteri talebini ileri bir tarihe girer -->
+                                    @if (needsSchedule) {
+                                        <div class="mb-3">
+                                            <app-request-schedule-picker [(schedule)]="schedule" [limit]="dailyQuota?.limit ?? null" [disabled]="saving" />
+                                        </div>
+                                    }
                                     <!-- Yönetici başka şirket adına talep açabilir: talep o şirketin olur, sahibi yönetici kalır -->
                                     @if (isAdmin && companies.length) {
                                         <div class="mb-3" data-tour="request-company">

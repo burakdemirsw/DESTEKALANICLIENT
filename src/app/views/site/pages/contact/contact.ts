@@ -8,6 +8,7 @@ import {
   SITE_CONTACT_LIMITS,
   SITE_CONTACT_MIN_MESSAGE,
   SITE_CONTACT_TOPICS,
+  SITE_PHONE,
   isValidSiteContactEmail,
   normalizeSiteContactTopic,
 } from '@/app/utils/site-contact';
@@ -29,6 +30,7 @@ export class ContactPage {
   readonly limits = SITE_CONTACT_LIMITS;
   readonly minMessage = SITE_CONTACT_MIN_MESSAGE;
   readonly topics = SITE_CONTACT_TOPICS;
+  readonly phone = SITE_PHONE;
 
   form: SiteContactRequest = this.emptyForm();
   isSending = false;

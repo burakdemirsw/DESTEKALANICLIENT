@@ -1,40 +1,38 @@
-<div class="register-wrapper">
+<div class="login-wrapper">
     <!-- Sol panel: firma kaydının adımları -->
-    <div class="register-left-panel">
-        <div class="register-left-content">
-            <div class="floating-shapes">
-                <div class="shape shape-1"></div>
-                <div class="shape shape-2"></div>
-                <div class="shape shape-3"></div>
-                <div class="shape shape-4"></div>
-                <div class="shape shape-5"></div>
-            </div>
-
+    <div class="login-left-panel">
+        <div class="login-left-content">
             <div class="brand-area">
                 <div class="brand-icon-lg">
-                    <i class="fa-solid fa-paper-plane"></i>
+                    <i class="fa-solid fa-headset"></i>
                 </div>
-                <h1 class="brand-title">Destek <span>Alanı</span></h1>
+                <h1 class="brand-title">Destek Alanı</h1>
                 <p class="brand-subtitle">{{ 'Müşterilerinizin destek taleplerini tek yerden yönetin.' | t }}</p>
             </div>
 
-            <div class="steps-list">
-                <div class="step-item">
-                    <div class="step-number">1</div>
+            <div class="features-list">
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fa-solid fa-building"></i>
+                    </div>
                     <div>
                         <strong>{{ 'Firmanızı Oluşturun' | t }}</strong>
                         <span>{{ 'Firma adınızı ve yönetici bilgilerinizi girin' | t }}</span>
                     </div>
                 </div>
-                <div class="step-item">
-                    <div class="step-number">2</div>
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fa-solid fa-sliders"></i>
+                    </div>
                     <div>
                         <strong>{{ 'Kurulumu Tamamlayın' | t }}</strong>
                         <span>{{ 'Talep durumlarını, uygulamalarınızı ve mesai saatlerinizi seçin' | t }}</span>
                     </div>
                 </div>
-                <div class="step-item">
-                    <div class="step-number">3</div>
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
                     <div>
                         <strong>{{ 'Müşterilerinizi Ekleyin' | t }}</strong>
                         <span>{{ 'Müşterileriniz talep açsın, ekibiniz yanıtlasın' | t }}</span>
@@ -45,16 +43,16 @@
     </div>
 
     <!-- Sağ panel: form -->
-    <div class="register-right-panel">
-        <div class="register-form-container">
-            <div class="register-form-inner">
+    <div class="login-right-panel">
+        <div class="login-form-container">
+            <div class="login-form-inner">
                 <div class="mobile-logo">
                     <div class="brand-icon-sm">
-                        <i class="fa-solid fa-paper-plane"></i>
+                        <i class="fa-solid fa-headset"></i>
                     </div>
                 </div>
 
-                <div class="register-header">
+                <div class="login-header">
                     <h2>{{ 'Firma Hesabı Oluştur' | t }}</h2>
                     <p>{{ "Destek Alanı'nı firmanızın müşterileri için kullanmaya başlayın" | t }}</p>
                 </div>
@@ -67,19 +65,19 @@
                             @if (startPlanLimits.length) {
                                 <span class="firm-plan-limits">{{ startPlanLimits.join(' · ') }}</span>
                             }
-                            <a routerLink="/fiyatlandirma">{{ 'Planları inceleyin' | t }}</a>
+                            <a routerLink="/fiyatlandirma" class="forgot-link">{{ 'Planları inceleyin' | t }}</a>
                         </div>
                     </div>
                 }
 
                 @if (errorMessage) {
-                    <div class="alert-box alert-error" role="alert">
+                    <div class="error-alert" role="alert">
                         <i class="fa-solid fa-circle-exclamation"></i>
                         <span>{{ errorMessage }}</span>
                     </div>
                 }
 
-                <form (ngSubmit)="onSubmit()" class="register-form" novalidate>
+                <form (ngSubmit)="onSubmit()" class="login-form" novalidate>
                     <div class="form-floating-group">
                         <label for="firmName">
                             <i class="fa-regular fa-building"></i>
@@ -91,7 +89,7 @@
                         </div>
                     </div>
 
-                    <div class="form-row">
+                    <div class="firm-name-row">
                         <div class="form-floating-group">
                             <label for="firmUserName">
                                 <i class="fa-regular fa-user"></i>
@@ -161,19 +159,23 @@
                         }
                     </div>
 
-                    <label class="custom-checkbox">
-                        <input type="checkbox" [(ngModel)]="agreeTerms" name="agreeTerms">
-                        <span class="checkmark"></span>
-                        <a href="javascript:void(0)" class="terms-link">{{ 'Şartları ve Koşulları' | t }}</a>&nbsp;{{ 'Kabul Ediyorum' | t }}
-                    </label>
+                    <div class="form-options">
+                        <label class="custom-checkbox">
+                            <input type="checkbox" [(ngModel)]="agreeTerms" name="agreeTerms">
+                            <span>
+                                <a href="javascript:void(0)" class="forgot-link">{{ 'Şartları ve Koşulları' | t }}</a>
+                                {{ 'Kabul Ediyorum' | t }}
+                            </span>
+                        </label>
+                    </div>
 
                     @if (submitted && (formError || !agreeTerms)) {
-                        <div class="field-error firm-form-error" role="alert">
+                        <div class="field-error" role="alert">
                             {{ formError || ('Devam etmek için Şartları ve Koşulları kabul edin.' | t) }}
                         </div>
                     }
 
-                    <button type="submit" class="register-btn" [disabled]="loading" [class.is-loading]="loading">
+                    <button type="submit" class="login-btn" [disabled]="loading" [class.is-loading]="loading">
                         @if (loading) {
                             <span class="spinner"></span>
                             <span>{{ 'Firma oluşturuluyor...' | t }}</span>
@@ -184,14 +186,14 @@
                     </button>
                 </form>
 
-                <p class="signin-text">
+                <p class="signup-text">
                     {{ 'Zaten hesabınız var mı?' | t }}
                     <a routerLink="/auth/sign-in">{{ 'Giriş Yap' | t }}</a>
                 </p>
             </div>
 
             <p class="copyright">
-                © {{ currentYear }} Destek Alanı — by <a [href]="credits.website" target="_blank" rel="noopener">{{ credits.name }}</a>
+                © {{ currentYear }} Destek Alanı - by <a [href]="credits.website" target="_blank" rel="noopener">{{ credits.name }}</a>
             </p>
         </div>
     </div>

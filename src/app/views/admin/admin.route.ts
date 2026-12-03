@@ -13,6 +13,7 @@ import { RequestPrioritiesPage } from './request-priorities/request-priorities';
 import { RequestStatusesPage } from './request-statuses/request-statuses';
 import { CannedRepliesPage } from './canned-replies/canned-replies';
 import { UserRequestsPage } from './user-requests/user-requests';
+import { RequestDraftsPage } from './request-drafts/request-drafts';
 import { UserRequestDetailPage } from './user-requests/user-request-detail';
 import { CompaniesPage } from './companies/companies';
 import { CompanyDetailPage } from './companies/company-detail';
@@ -48,6 +49,12 @@ export const ADMIN_ROUTES: Routes = [
         path: 'admin/user-requests',
         component: UserRequestsPage,
         data: { title: 'Destek Taleplerim' },
+        canActivate: [AuthGuard],
+    },
+    {
+        path: 'admin/request-drafts',
+        component: RequestDraftsPage,
+        data: { title: 'Taslaklar' },
         canActivate: [AuthGuard],
     },
     // Tüm Talepler sayfası kaldırıldı (01.12.2026); eski bağlantılar ":id" rotasına düşmesin diye listeye yönlenir

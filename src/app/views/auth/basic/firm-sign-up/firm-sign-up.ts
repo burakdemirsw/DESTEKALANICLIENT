@@ -31,7 +31,7 @@ import { TranslatePipe } from '@core/i18n/translate.pipe';
     selector: 'app-firm-sign-up',
     imports: [RouterLink, FormsModule, PasswordStrengthBar, TranslatePipe],
     templateUrl: './firm-sign-up.html',
-    styleUrls: ['../sign-up/sign-up.scss', './firm-sign-up.scss'],
+    styleUrls: ['../sign-in/sign-in.scss', '../reset-pw/reset-pw.scss', './firm-sign-up.scss'],
 })
 export class FirmSignUp implements OnInit {
     readonly currentYear = currentYear;

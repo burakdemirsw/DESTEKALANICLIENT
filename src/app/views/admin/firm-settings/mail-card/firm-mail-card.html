@@ -1,6 +1,6 @@
 <div class="card">
     <div class="card-header">
-        <h4 class="card-title mb-0"><i class="fa-regular fa-envelope me-2"></i>{{ 'E-posta Bildirimleri' | t }}</h4>
+        <h4 class="card-title mb-0"><i class="fa-regular fa-bell me-2"></i>{{ 'Mesai Dışı Bildirimler' | t }}</h4>
     </div>
     <div class="card-body">
         @if (loading) {
@@ -26,8 +26,18 @@
                         </div>
                         <span class="small text-muted">{{ form.staffMailOutsideHoursEnabled ? ('Gönderiliyor' | t) : ('Gönderilmiyor' | t) }}</span>
                     </div>
+                    <div class="fs-row">
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" role="switch" id="fmStaffPushOutsideHours"
+                                   name="staffPushOutsideHoursEnabled" [(ngModel)]="form.staffPushOutsideHoursEnabled">
+                            <label class="form-check-label" for="fmStaffPushOutsideHours">
+                                {{ 'Mesai saatleri dışında destek ekibinin telefonuna bildirim gönder' | t }}
+                            </label>
+                        </div>
+                        <span class="small text-muted">{{ form.staffPushOutsideHoursEnabled ? ('Gönderiliyor' | t) : ('Gönderilmiyor' | t) }}</span>
+                    </div>
                     <p class="small text-muted mt-2 mb-0">
-                        {{ 'Kapalıyken mesai dışında yöneticilere ve temsilcilere talep e-postası gitmez, mesai başlayınca da gönderilmez; bildirim yalnız uygulamadaki zilde görünür. Müşterilere giden e-postalar değişmez.' | t }}
+                        {{ 'Kapalı olan, mesai dışında yöneticilere ve temsilcilere gitmez, mesai başlayınca da gönderilmez; bildirim uygulamadaki zilde görünür. Müşterilere giden bildirimler değişmez.' | t }}
                         <a routerLink="/admin/working-hours">{{ 'Mesai Saatleri' | t }}</a>
                     </p>
                 </section>

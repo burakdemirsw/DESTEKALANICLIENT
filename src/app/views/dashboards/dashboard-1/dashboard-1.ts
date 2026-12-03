@@ -39,6 +39,7 @@ import {
     parseDateKey,
     REQUEST_LIST_ALL_STATUSES,
     requestCompletedDate,
+    requestOpenedDate,
     toDateKey,
     toTime,
 } from '@/app/utils/support-request.utils';
@@ -393,7 +394,7 @@ export class Dashboard1 implements OnInit, OnDestroy {
                     pageNumber: 1,
                     ...sort,
                 }, MAX_LOADED_REQUESTS);
-            this.items = [...result.items].sort((left, right) => toTime(right.createdDate) - toTime(left.createdDate));
+            this.items = [...result.items].sort((left, right) => toTime(requestOpenedDate(right)) - toTime(requestOpenedDate(left)));
             this.totalRequestCount = Math.max(result.totalCount, this.items.length);
             this.itemsLoaded = true;
             this.itemsError = false;
@@ -486,7 +487,7 @@ export class Dashboard1 implements OnInit, OnDestroy {
 
     // ── Hesaplar ──
     private recompute(): void {
-        const inRange = this.items.filter(item => isInRange(item.createdDate, this.range));
+        const inRange = this.items.filter(item => isInRange(requestOpenedDate(item), this.range));
 
         this.chartBuckets = buildChartBuckets(this.items, this.range);
         this.chartMax = Math.max(1, ...this.chartBuckets.map(bucket => Math.max(bucket.opened, bucket.closed)));
@@ -544,7 +545,7 @@ export class Dashboard1 implements OnInit, OnDestroy {
             return;
         }
 
-        const inRange = this.items.filter(item => isInRange(item.createdDate, this.range));
+        const inRange = this.items.filter(item => isInRange(requestOpenedDate(item), this.range));
         this.summaryError = false;
         this.periodTotal = inRange.length;
         this.statusCards = this.sortStatusCards(
@@ -554,7 +555,7 @@ export class Dashboard1 implements OnInit, OnDestroy {
 
         const previous = previousRange(this.range);
         this.previousPeriodTotal = this.coversRange(previous)
-            ? this.items.filter(item => isInRange(item.createdDate, previous)).length
+            ? this.items.filter(item => isInRange(requestOpenedDate(item), previous)).length
             : null;
     }
 
@@ -562,7 +563,7 @@ export class Dashboard1 implements OnInit, OnDestroy {
     private coversRange(range: DateRange): boolean {
         if (this.allLoaded) return true;
         const oldest = this.items.at(-1);
-        return !!oldest && toTime(oldest.createdDate) <= range.start.getTime();
+        return !!oldest && toTime(requestOpenedDate(oldest)) <= range.start.getTime();
     }
 
     // Kartlar durum tanımındaki sıraya göre dizilir; tanımda olmayanlar sona
@@ -574,7 +575,7 @@ export class Dashboard1 implements OnInit, OnDestroy {
     private buildWorkCards(): void {
         const open = openRequests(this.items);
         const today = presetRange('bugun');
-        const openedToday = this.items.filter(item => isInRange(item.createdDate, today)).length;
+        const openedToday = this.items.filter(item => isInRange(requestOpenedDate(item), today)).length;
         const closedToday = this.items.filter(item => isInRange(requestCompletedDate(item), today)).length;
 
         // Son mesajın kimden geldiği yeni API'de gelir; gelmiyorsa "yanıt bekleyen" kartı gösterilmez
@@ -597,7 +598,7 @@ export class Dashboard1 implements OnInit, OnDestroy {
         this.workCards = [
             ...(hasReplyInfo ? [{ label: t('Sizden yanıt bekleyen'), value: awaitingCustomer, note: t('Destek ekibi yanıtladı') }] : []),
             { label: t('Açık taleplerim'), value: open.length },
-            { label: t('Bu dönemde açılan'), value: this.items.filter(item => isInRange(item.createdDate, this.range)).length, note: this.rangeLabel },
+            { label: t('Bu dönemde açılan'), value: this.items.filter(item => isInRange(requestOpenedDate(item), this.range)).length, note: this.rangeLabel },
             { label: t('Bu dönemde kapanan'), value: this.items.filter(item => isInRange(requestCompletedDate(item), this.range)).length, note: this.rangeLabel },
             ...this.dailyQuotaCards(),
         ];
@@ -611,7 +612,7 @@ export class Dashboard1 implements OnInit, OnDestroy {
         return [{
             label: t('Bugün kalan talep hakkı'),
             value: quota.remaining,
-            note: exhausted ? t('Hak doldu; yeni talep yarın açılabilir') : t('Günlük sınır {limit} talep', { limit: quota.limit }),
+            note: exhausted ? t('Hak doldu; talep ileri tarihe girilebilir') : t('Günlük sınır {limit} talep', { limit: quota.limit }),
             danger: exhausted,
         }];
     }

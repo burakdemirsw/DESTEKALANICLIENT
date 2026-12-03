@@ -2,6 +2,7 @@ import { Component, ViewChild } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { PasswordStrengthBar } from '@app/components/password-strength-bar';
 import { UserService } from '@core/services/user.service';
+import { PushNotificationsService } from '@core/services/push-notifications.service';
 import { describeHttpError, showToast } from '@/app/utils/feedback';
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, describeNewPasswordError } from '@/app/utils/password-policy';
 import { t } from '@core/i18n/translate';
@@ -30,7 +31,7 @@ export class ChangePassword {
     saving = false;
     errorMessage = '';
 
-    constructor(private userService: UserService) {}
+    constructor(private userService: UserService, private pushNotifications: PushNotificationsService) {}
 
     get currentPasswordError(): string {
         return this.currentPassword ? '' : t('Mevcut şifre zorunludur.');
@@ -58,6 +59,8 @@ export class ChangePassword {
                 currentPassword: this.currentPassword,
                 newPassword: this.newPassword,
             });
+            // Eski oturumla birlikte bu cihazın telefon bildirimi kaydı da silindi: yeni oturuma bağlanır
+            this.pushNotifications.sync();
             this.reset();
             showToast('success', t('Şifreniz değiştirildi. Diğer cihazlardaki oturumlarınız kapatıldı.'));
         } catch (err) {

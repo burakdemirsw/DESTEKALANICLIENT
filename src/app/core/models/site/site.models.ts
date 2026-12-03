@@ -27,6 +27,15 @@ export interface SiteFooterColumn {
   links: SiteLink[];
 }
 
+/** Anasayfadaki kayıt penceresi (components/site-signup-popup) */
+export interface SiteSignupPopupContent {
+  /** Bugün gösterildiğini hatırlamak için */
+  key: string;
+  eyebrow: string;
+  title: string;
+  text: string;
+}
+
 export interface FaqItem {
   question: string;
   answer: string;

@@ -11,6 +11,7 @@ import { SiteCta } from '../../components/site-cta/site-cta';
 import { SiteFaq } from '../../components/site-faq/site-faq';
 import { SiteMock } from '../../components/site-mock/site-mock';
 import { SiteReferences } from '../../components/site-references/site-references';
+import { SiteSignupPopup } from '../../components/site-signup-popup/site-signup-popup';
 import { HOME_FAQ, faqJsonLd } from '../../content/faq.content';
 import { HOME_FEATURES, TOUR_STEPS } from '../../content/features.content';
 import { SITE_PRIMARY_CTA } from '../../content/site-nav.content';
@@ -33,7 +34,7 @@ interface BeforeAfter {
  */
 @Component({
   selector: 'app-site-home',
-  imports: [RouterLink, SiteMock, SiteFaq, SiteCta, SiteReferences, TranslatePipe],
+  imports: [RouterLink, SiteMock, SiteFaq, SiteCta, SiteReferences, SiteSignupPopup, TranslatePipe],
   templateUrl: './home.html',
 })
 export class HomePage implements OnInit {

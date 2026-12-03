@@ -25,6 +25,8 @@ export interface DailyRequestQuotaResponse {
     limit: number | null;
     usedToday: number;
     remaining: number | null;
+    // Hak dolduysa talep girilebilecek ilk gün ve saat (ileri tarihli talebin önerisi)
+    nextAvailableDate?: string | null;
 }
 
 // Öncelik seviyesi: sırası (order) küçük olan daha önceliklidir.

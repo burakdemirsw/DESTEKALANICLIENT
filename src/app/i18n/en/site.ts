@@ -5,6 +5,15 @@ export const EN_SITE: Record<string, string> = {
   'Firmanızı ücretsiz kaydedin; destek yapınızı birkaç adımda kurup talepleri toplamaya başlayın.': 'Register your company for free, set up your support structure in a few steps and start collecting requests.',
   'Fiyatlandırmayı görün': 'See pricing',
 
+  // Anasayfadaki kayıt pencereleri
+  'Ücretsiz planla başlayın': 'Start with the free plan',
+  'Destek taleplerinizi bugün toplamaya başlayın.': 'Start collecting your support requests today.',
+  'Firmanızı şimdi kaydedin, destek yapınızı birkaç adımda kurun. Sorunuz varsa bizi arayın.': 'Register your company now and set up your support structure in a few steps. Call us if you have a question.',
+  'Ayrılmadan önce': 'Before you go',
+  'Firmanızı ücretsiz kaydedin, kendiniz deneyin.': 'Register your company for free and try it yourself.',
+  'Aklınıza takılan bir şey mi var? Arayın, birlikte bakalım.': 'Have a question on your mind? Call us and we will go through it together.',
+  'Telefonla ulaşın': 'Reach us by phone',
+
   // Alt bilgi
   'Müşteri taleplerini tek listede toplayan, sorumlusuna ulaştıran ve ölçen destek talebi yönetim sistemi.': 'A support request management system that collects customer requests in one list, gets each one to its owner and measures the results.',
   'Yayın: {date}': 'Released: {date}',

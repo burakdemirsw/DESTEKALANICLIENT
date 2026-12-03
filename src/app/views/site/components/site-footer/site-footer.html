@@ -9,6 +9,7 @@
         </a>
         <p>{{ 'Müşteri taleplerini tek listede toplayan, sorumlusuna ulaştıran ve ölçen destek talebi yönetim sistemi.' | t }}</p>
         <a class="s-btn s-btn--light s-btn--sm" [routerLink]="cta.path" [queryParams]="cta.query">{{ cta.label | t }}</a>
+        <a class="s-footer-phone" [href]="phone.href"><i class="fa-solid fa-phone"></i>{{ phone.label }}</a>
       </div>
 
       @for (column of columns; track column.title) {

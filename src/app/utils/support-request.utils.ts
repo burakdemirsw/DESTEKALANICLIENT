@@ -55,6 +55,12 @@ export function requestCompletedDate(request: { statusName?: string | null; clos
     return request.closedDate || request.updatedDate || null;
 }
 
+// Talebin destek ekibine düştüğü an; ileri tarihli olmayan talepte açılış anıdır. Listeler, Anasayfa ve raporlar talebin
+// gününü buna göre hesaplar.
+export function requestOpenedDate(request: { requestDate?: string | null; createdDate?: string | null }): string {
+    return request.requestDate || request.createdDate || '';
+}
+
 export function toTime(value?: string | null): number {
     if (!value) return 0;
     const time = new Date(value).getTime();

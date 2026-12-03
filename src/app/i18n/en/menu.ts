@@ -5,6 +5,7 @@
 export const EN_MENU: Record<string, string> = {
   'Destek Merkezi': 'Support Center',
   'Destek Taleplerim': 'My Support Requests',
+  'Taslaklar': 'Drafts',
   'Talep Uygulamaları': 'Request Applications',
   'Hata Alanları': 'Error Areas',
   'Talep Kategorileri': 'Request Categories',

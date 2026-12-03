@@ -249,7 +249,7 @@ export const EN_DEFINITIONS: Record<string, string> = {
   'Şirket talep ayarları kaydedildi.': 'Company request settings saved.',
   'Şirket talep ayarları kaydedilemedi.': 'Company request settings could not be saved.',
   'Bugün kalan talep hakkınız: {remaining} (günlük sınır {limit}).': 'Requests you can still open today: {remaining} (daily limit {limit}).',
-  'Bugünkü talep hakkınız doldu ({limit} talep). Yeni talebi yarın açabilirsiniz.': 'You have reached today\'s request limit ({limit} requests). You can open a new request tomorrow.',
+  'Bugünkü talep hakkınız doldu ({limit} talep). Yeni talebinizi ileri bir tarihe girebilirsiniz.': 'You have reached today\'s request limit ({limit} requests). You can schedule your new request for a later date.',
   'Şirketlere atanacak öncelik seviyeleri. Sırası küçük olan seviye daha önceliklidir; öncelikli şirketlerin açık talepleri talep listesinde üstte gelir. Pasif seviye yeni şirkete atanamaz, atanmış şirketlerde kalır.': 'Priority levels to assign to companies. A level with a lower order has a higher priority; open requests of priority companies appear at the top of the request list. An inactive level cannot be assigned to new companies but stays on the companies it is already assigned to.',
   'Seviye ara...': 'Search levels...',
   'Seviye ara': 'Search levels',

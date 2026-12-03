@@ -41,7 +41,7 @@ export const EN_REPORTS: Record<string, string> = {
   'Bu dönemde açılan': 'Opened in this period',
   'Bu dönemde kapanan': 'Closed in this period',
   'Bugün kalan talep hakkı': 'Requests left today',
-  'Hak doldu; yeni talep yarın açılabilir': 'Limit reached; you can open a new request tomorrow',
+  'Hak doldu; talep ileri tarihe girilebilir': 'Limit reached; you can schedule a request for later',
   'Günlük sınır {limit} talep': 'Daily limit: {limit} requests',
   'Müşteri sayısı': 'Number of customers',
   '{count} kullanıcı': '{count} users',

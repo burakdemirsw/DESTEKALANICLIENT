@@ -33,6 +33,11 @@ export class AuthSessionService {
         return !!localStorage.getItem(REFRESH_TOKEN_KEY);
     }
 
+    /** Bu cihazın oturumunu tanıtır; her yenilemede değişir, saklanmaz. */
+    get refreshToken(): string | null {
+        return localStorage.getItem(REFRESH_TOKEN_KEY);
+    }
+
     saveTokens(data: Pick<AuthResponse, 'accessToken' | 'refreshToken'>): void {
         if (data.accessToken) localStorage.setItem(ACCESS_TOKEN_KEY, data.accessToken);
         if (data.refreshToken) localStorage.setItem(REFRESH_TOKEN_KEY, data.refreshToken);

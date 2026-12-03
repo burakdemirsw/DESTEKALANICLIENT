@@ -1,5 +1,5 @@
 import { UserRequestResponse } from '@core/models/user-request/user-request.models';
-import { isRequestCompleted, requestCompletedDate, toTime } from '@/app/utils/support-request.utils';
+import { isRequestCompleted, requestCompletedDate, requestOpenedDate, toTime } from '@/app/utils/support-request.utils';
 import { t } from '@core/i18n/translate';
 import { appLocale } from '@core/i18n/language';
 
@@ -112,7 +112,7 @@ export function buildChartBuckets(items: UserRequestResponse[], range: DateRange
         return buckets[Math.floor((time - range.start.getTime()) / stepMs)] ?? null;
     };
     for (const item of items) {
-        const openedBucket = bucketOf(item.createdDate);
+        const openedBucket = bucketOf(requestOpenedDate(item));
         if (openedBucket) openedBucket.opened++;
         const closedBucket = bucketOf(requestCompletedDate(item));
         if (closedBucket) closedBucket.closed++;
@@ -159,7 +159,8 @@ export function openRequests(items: UserRequestResponse[]): UserRequestResponse[
 
 export function oldestOpenRequests(items: UserRequestResponse[], limit = 5): UserRequestResponse[] {
     return openRequests(items)
-        .sort((left, right) => toTime(left.createdDate) - toTime(right.createdDate))
+        .filter(item => !item.isScheduled)
+        .sort((left, right) => toTime(requestOpenedDate(left)) - toTime(requestOpenedDate(right)))
         .slice(0, limit);
 }
 

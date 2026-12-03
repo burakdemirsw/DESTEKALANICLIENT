@@ -6,7 +6,7 @@ import { UserRequestResponse } from '@core/models/user-request/user-request.mode
 import { downloadCsv } from '@/app/utils/csv-export';
 import { isWithinWorkingDays } from '@/app/utils/working-hours';
 import { ReportDateRange, reportRangeDays } from '@/app/utils/report-period';
-import { toTime } from '@/app/utils/support-request.utils';
+import { requestOpenedDate, toTime } from '@/app/utils/support-request.utils';
 import {
     buildTrendAxis,
     compareCount,
@@ -135,7 +135,7 @@ export class TimeReportPage extends RequestReportPage {
     private splitByHour(items: UserRequestResponse[]): UserRequestResponse[][] {
         const byHour = HOURS.map(() => [] as UserRequestResponse[]);
         for (const item of items) {
-            const time = toTime(item.createdDate);
+            const time = toTime(requestOpenedDate(item));
             if (time) byHour[new Date(time).getHours()].push(item);
         }
         return byHour;
@@ -188,7 +188,7 @@ export class TimeReportPage extends RequestReportPage {
             weekend: dayTotals[5] + dayTotals[6],
             outside: workingDays
                 ? items.filter(item => {
-                    const time = toTime(item.createdDate);
+                    const time = toTime(requestOpenedDate(item));
                     return time && !isWithinWorkingDays(new Date(time), workingDays);
                 }).length
                 : null,

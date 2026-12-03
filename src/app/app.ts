@@ -8,6 +8,7 @@ import {filter, map, mergeMap} from 'rxjs/operators';
 import {provideFlatpickrDefaults} from 'angularx-flatpickr';
 import { NgxSpinnerComponent } from 'ngx-spinner';
 import { SeoService } from '@core/services/seo.service';
+import { PushNotificationsService } from '@core/services/push-notifications.service';
 import { LanguageSwitcher } from '@app/components/language-switcher/language-switcher';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { t } from '@core/i18n/translate';
@@ -25,11 +26,13 @@ export class App implements OnInit {
     private router = inject(Router)
     private activatedRoute = inject(ActivatedRoute)
     private seo = inject(SeoService)
+    private pushNotifications = inject(PushNotificationsService)
 
     /** Giriş / kayıt sayfalarında ortak üst bilgi yok: dil seçici sağ üstte sabit durur */
     showAuthLanguageSwitcher = false
 
     ngOnInit(): void {
+        this.pushNotifications.listenForOpen();
         this.router.events
             .pipe(
                 filter(event => event instanceof NavigationEnd),

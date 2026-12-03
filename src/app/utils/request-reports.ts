@@ -4,6 +4,7 @@ import {
     isRequestCompleted,
     parseDateKey,
     requestCompletedDate,
+    requestOpenedDate,
     toDateKey,
     toTime,
 } from './support-request.utils';
@@ -95,7 +96,7 @@ export function computeMetrics(items: readonly UserRequestResponse[], schedule: 
 // Açılıştan tamamlanmaya geçen süre (dakika); schedule verilirse yalnız mesai içinde geçen süre. Tamamlanmamış ya da
 // tarihi bozuk talepte null.
 export function resolutionMinutes(item: UserRequestResponse, schedule: WorkingSchedule = null): number | null {
-    const start = toTime(item.createdDate);
+    const start = toTime(requestOpenedDate(item));
     const end = toTime(requestCompletedDate(item));
     if (!start || !end || end < start) return null;
     return schedule ? workingMinutesBetween(new Date(start), new Date(end), schedule) : (end - start) / 60000;
@@ -349,7 +350,7 @@ export const REPORT_WEEKDAYS: { day: number; label: string; short: string }[] = 
 export function weekdayHourMatrix(items: readonly UserRequestResponse[]): number[][] {
     const matrix = REPORT_WEEKDAYS.map(() => new Array<number>(24).fill(0));
     for (const item of items) {
-        const time = toTime(item.createdDate);
+        const time = toTime(requestOpenedDate(item));
         if (!time) continue;
         const date = new Date(time);
         matrix[(date.getDay() + 6) % 7][date.getHours()]++;
@@ -446,7 +447,7 @@ export function buildTrendAxis(range: ReportDateRange, granularity = trendGranul
 export function openedPerBucket(items: readonly UserRequestResponse[], axis: TrendAxis): number[] {
     const counts = new Array<number>(axis.buckets.length).fill(0);
     for (const item of items) {
-        const index = axis.indexOf(item.createdDate);
+        const index = axis.indexOf(requestOpenedDate(item));
         if (index >= 0) counts[index]++;
     }
     return counts;

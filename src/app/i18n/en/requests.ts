@@ -307,8 +307,7 @@ export const EN_REQUESTS: Record<string, string> = {
   'Taslağı temizle': 'Clear draft',
   'Uygulama, kategori, konu ve açıklama zorunludur; açıklama en az {count} karakter olmalıdır.':
     'Application, category, subject and description are required; the description must be at least {count} characters.',
-  'Yazdıklarınız taslak olarak saklanır, pencereyi kapatsanız da kaybolmaz.':
-    'What you type is kept as a draft and is not lost if you close the window.',
+  'Göndermeden çıkarsanız yazdıklarınız taslaklara kaydedilir.': 'If you leave without sending, what you typed is saved to your drafts.',
   'Talep Bilgileri': 'Request Details',
   'Kendi şirketim': 'My own company',
   'Talep {company} adına açılır ve şirketin kullanıcıları görür. Talep sahibi siz olursunuz; yanıt bildirimleri müşteriye değil size gelir.':
@@ -571,4 +570,33 @@ export const EN_REQUESTS: Record<string, string> = {
   'Yanıt yazmak ve süre dolduktan sonra da talebi görmek için giriş yapmanız gerekir.': 'You need to sign in to reply, and to see the request after the time is up.',
   '{days} gün {hours} saat': '{days} d {hours} h',
   '{hours} saat {minutes} dk': '{hours} h {minutes} min',
+
+  // İleri tarihli talep ve Taslaklar
+  'Taslağınızdan devam ediyorsunuz (son kayıt: {date}).': 'You are continuing your draft (last saved: {date}).',
+  'Talebiniz taslaklara kaydedildi.': 'Your request was saved to your drafts.',
+  'Talebiniz taslaklara kaydedilemedi; bu cihazda saklanıyor.': 'Your request could not be saved to your drafts; it is kept on this device.',
+  'Dosya ekleri taslakta saklanmaz.': 'File attachments are not kept in drafts.',
+  'Taslak bulunamadı; silinmiş olabilir.': 'The draft was not found; it may have been deleted.',
+  'Taslak açılamadı.': 'The draft could not be opened.',
+  'Göndermeden çıktığınız talepler burada durur ve yalnız siz görürsünüz. Dosya ekleri taslakta saklanmaz.': 'Requests you left without sending are kept here, and only you can see them. File attachments are not kept in drafts.',
+  'Konu veya açıklama ara...': 'Search subject or description...',
+  'Taslak ara': 'Search drafts',
+  'Son Kayıt': 'Last Saved',
+  'Konusuz taslak': 'Draft without a subject',
+  'Taslağınız yok.': 'You have no drafts.',
+  'Taslaklar yüklenemedi.': 'Drafts could not be loaded.',
+  'Taslak silindi.': 'Draft deleted.',
+  'Taslak silinemedi.': 'The draft could not be deleted.',
+  'Taslağı Sil': 'Delete Draft',
+  'Taslak kalıcı olarak silinecek.': 'The draft will be permanently deleted.',
+  'Bugünkü talep hakkınız doldu ({limit} talep). Talebinizi ileri bir tarihe girebilirsiniz; seçtiğiniz tarihte destek ekibine iletilir.': 'You have reached today\'s request limit ({limit} requests). You can schedule your request for a later date; it reaches the support team on the date you choose.',
+  'İletileceği Tarih': 'Delivery Date',
+  'Talebin iletileceği tarih ve saati seçin.': 'Choose the date and time the request will be delivered.',
+  'Bugünkü hakkınız dolduğu için yarın ya da sonrası seçilebilir.': 'You have reached today\'s limit, so choose tomorrow or later.',
+  'En çok {count} gün sonrası seçilebilir.': 'You can choose a date up to {count} days ahead.',
+  'İleri tarihli': 'Scheduled',
+  '{date} tarihinde destek ekibine iletilecek': 'Will reach the support team on {date}',
+  'Talebiniz {date} tarihinde destek ekibine iletilecek.': 'Your request will reach the support team on {date}.',
+  'Bu talep ileri tarihlidir; {date} tarihinde destek ekibine iletilecek.': 'This request is scheduled; it will reach the support team on {date}.',
+  'Destek ekibine iletilme: {date}': 'Delivered to support: {date}',
 };

@@ -62,7 +62,7 @@ import {
     replaceAttachment,
     saveAttachmentBlob,
 } from '@/app/utils/request-attachment';
-import { formatDateTime, fullName, getRelativeTimeLabel, isRequestClosed, toTime } from '@/app/utils/support-request.utils';
+import { formatDateTime, fullName, getRelativeTimeLabel, isRequestClosed, requestOpenedDate, toTime } from '@/app/utils/support-request.utils';
 import { getRequestActivityText, getRequestActivityTitle } from '@/app/utils/request-activity.utils';
 import { showNotificationToast } from '@/app/utils/notification-toast';
 import { requestPageUrlHref } from '@/app/utils/request-page-url';
@@ -989,9 +989,15 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         this.failedAvatarUrls.add(url);
     }
 
+    // İleri tarihli girilmiş talebin destek ekibine iletildiği an (açılıştan sonraysa); normal talepte boş
+    get deliveredDate(): string {
+        const opened = this.request ? requestOpenedDate(this.request) : '';
+        return toTime(opened) - toTime(this.request?.createdDate) > 60_000 ? opened : '';
+    }
+
     // Sıradaki yanıtın kimden beklendiği; kapalı talepte gösterilmez.
     get waitingLabel(): string {
-        if (!this.request || !this.messagesLoaded || this.isRequestCompleted()) return '';
+        if (!this.request || !this.messagesLoaded || this.isRequestCompleted() || this.request.isScheduled) return '';
         const supportRepliedLast = this.supportRepliedLast;
         if (this.hasAdminRole) {
             return supportRepliedLast ? t('Müşterinin yanıtı bekleniyor') : t('Yanıtınız bekleniyor');
@@ -1012,7 +1018,8 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
 
     // Yönetici yanıtladıysa talep sahibine "Sorununuz çözüldü mü?" sorulur
     get canConfirmResolution(): boolean {
-        return this.isRequesterSide && !!this.request && !this.isRequestCompleted() && this.messagesLoaded && this.supportRepliedLast;
+        return this.isRequesterSide && !!this.request && !this.isRequestCompleted() && !this.request.isScheduled
+            && this.messagesLoaded && this.supportRepliedLast;
     }
 
     // Kapanmış ama puanlanmamış talepte değerlendirme istenir

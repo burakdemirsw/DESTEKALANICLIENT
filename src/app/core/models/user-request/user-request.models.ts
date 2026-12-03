@@ -15,6 +15,13 @@ export interface UserRequestActivityInfo {
     isOverdue?: boolean;
 }
 
+// Talebin destek ekibine düştüğü an (normal talepte açılış anı). isScheduled: ileri tarihli, o an henüz gelmedi; talebi
+// o ana kadar yalnız açan görür (bkz. utils/request-schedule.ts). Eski API'de gelmez.
+export interface UserRequestScheduleInfo {
+    requestDate?: string | null;
+    isScheduled?: boolean;
+}
+
 // Talep açanın istediği iletişim yöntemi ve verdiği bilgi (talebe kopyalanmış hâli; eski API'de gelmez)
 export interface UserRequestContactInfo {
     contactMethod?: RequestContactMethod | null;
@@ -35,7 +42,7 @@ export interface UserRequestCompanyPriorityInfo {
     companyPriorityOrder?: number | null;
 }
 
-export interface UserRequest extends UserRequestActivityInfo, UserRequestContactInfo, UserRequestAreaInfo, UserRequestCompanyPriorityInfo {
+export interface UserRequest extends UserRequestActivityInfo, UserRequestContactInfo, UserRequestAreaInfo, UserRequestCompanyPriorityInfo, UserRequestScheduleInfo {
     id: string;
     requestNo?: string | null;
     userId: string;
@@ -83,7 +90,7 @@ export interface UserRequestShortLinkResponse {
     requestId: string;
 }
 
-export interface UserRequestResponse extends UserRequestActivityInfo, UserRequestContactInfo, UserRequestAreaInfo, UserRequestCompanyPriorityInfo {
+export interface UserRequestResponse extends UserRequestActivityInfo, UserRequestContactInfo, UserRequestAreaInfo, UserRequestCompanyPriorityInfo, UserRequestScheduleInfo {
     id: string;
     userId: string;
     assignedUserId?: string | null;
@@ -133,6 +140,8 @@ export interface CreateUserRequestRequest {
     // Talebin açılacağı şirket (yalnız yönetici; başka şirket adına talep). Talep sahibi açan yönetici kalır.
     // Boşsa talep açanın kendi şirketi. Şirket kullanıcısından gelirse API yok sayar.
     targetCompanyId?: string | null;
+    // İleri tarihli talep (yalnız şirket kullanıcısı; ISO, UTC). Boşsa talep hemen destek ekibine düşer.
+    requestDate?: string | null;
 }
 
 // POST UserRequests/with-files yanıtı. failedFiles: denetimden geçip sunucuda kaydedilemeyen dosyaların adları.

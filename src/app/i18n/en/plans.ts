@@ -41,16 +41,17 @@ export const EN_PLANS: Record<string, string> = {
   'Firma engellendi.': 'The firm has been blocked.',
   'İşlem tamamlanamadı.': 'The operation could not be completed.',
 
-  // Firma Ayarları > E-posta Bildirimleri
-  'E-posta Bildirimleri': 'Email Notifications',
+  // Firma Ayarları > Mesai Dışı Bildirimler
+  'Mesai Dışı Bildirimler': 'Notifications Outside Working Hours',
   'Mesai saatleri dışında destek ekibine e-posta gönder': 'Email the support team outside working hours',
+  'Mesai saatleri dışında destek ekibinin telefonuna bildirim gönder': 'Send phone notifications to the support team outside working hours',
   'Gönderiliyor': 'Sending',
   'Gönderilmiyor': 'Not sending',
-  'Kapalıyken mesai dışında yöneticilere ve temsilcilere talep e-postası gitmez, mesai başlayınca da gönderilmez; bildirim yalnız uygulamadaki zilde görünür. Müşterilere giden e-postalar değişmez.':
-    'When off, managers and agents get no request emails outside working hours, and those emails are not sent later either; the notification only appears under the bell in the app. Emails to customers do not change.',
-  'E-posta ayarları yüklenemedi.': 'The email settings could not be loaded.',
-  'E-posta ayarları kaydedildi.': 'Email settings saved.',
-  'E-posta ayarları kaydedilemedi.': 'The email settings could not be saved.',
+  'Kapalı olan, mesai dışında yöneticilere ve temsilcilere gitmez, mesai başlayınca da gönderilmez; bildirim uygulamadaki zilde görünür. Müşterilere giden bildirimler değişmez.':
+    'Whatever is off is not sent to managers and agents outside working hours, and not later either; the notification appears under the bell in the app. Notifications to customers do not change.',
+  'Bildirim ayarları yüklenemedi.': 'The notification settings could not be loaded.',
+  'Bildirim ayarları kaydedildi.': 'Notification settings saved.',
+  'Bildirim ayarları kaydedilemedi.': 'The notification settings could not be saved.',
 
   // Firma Ayarları > Dil ve Saat Dilimi (A8)
   'Dil ve Saat Dilimi': 'Language and Time Zone',

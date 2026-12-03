@@ -521,7 +521,7 @@
                 · {{ request.statusName || '-' }}
               </div>
             </div>
-            <span class="db-oldest-age" [title]="'Açılış: {date}' | t: { date: formatDate(request.createdDate) }">{{ age(request.createdDate) }}</span>
+            <span class="db-oldest-age" [title]="'Açılış: {date}' | t: { date: formatDate(request.requestDate || request.createdDate) }">{{ age(request.requestDate || request.createdDate) }}</span>
           </li>
         }
       </ul>

@@ -1,0 +1,96 @@
+<div class="card">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h4 class="card-title mb-0"><i class="fa-regular fa-floppy-disk me-2"></i>{{ 'Taslaklar' | t }}</h4>
+        <a class="btn btn-primary btn-sm" routerLink="/admin/user-requests" [queryParams]="{ yeni: 1 }">
+            <i class="fa-solid fa-plus me-1"></i>{{ 'Yeni Talep' | t }}
+        </a>
+    </div>
+    <div class="card-body">
+        <p class="text-muted small mb-3">{{ 'Göndermeden çıktığınız talepler burada durur ve yalnız siz görürsünüz. Dosya ekleri taslakta saklanmaz.' | t }}</p>
+        <div class="row mb-3">
+            <div class="col-12 col-md-5 col-xl-4">
+                <input type="search" class="form-control" [placeholder]="'Konu veya açıklama ara...' | t" [attr.aria-label]="'Taslak ara' | t"
+                       [(ngModel)]="filterText" (ngModelChange)="onFilterChange()">
+            </div>
+        </div>
+
+        @if (loadError) {
+            <div class="alert alert-danger d-flex flex-wrap align-items-center gap-2 mb-0" role="alert">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span class="flex-grow-1">{{ loadError }}</span>
+                <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">{{ 'Tekrar Dene' | t }}</button>
+            </div>
+        } @else if (loading) {
+            <div class="text-center py-4">
+                <div class="spinner-border text-primary" role="status"></div>
+                <p class="mt-2 mb-0 text-muted">{{ 'Yükleniyor...' | t }}</p>
+            </div>
+        } @else {
+            <div class="table-responsive">
+                <table class="table table-centered table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="actions-col">{{ 'İşlemler' | t }}</th>
+                            <th>{{ 'Konu' | t }}</th>
+                            <th class="d-none d-md-table-cell">{{ 'Uygulama' | t }}</th>
+                            <th class="d-none d-md-table-cell">{{ 'Son Kayıt' | t }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (item of pagedItems; track item.id) {
+                            <tr>
+                                <td class="actions-col">
+                                    <app-row-actions>
+                                        <a class="dropdown-item" routerLink="/admin/user-requests" [queryParams]="{ taslak: item.id }">
+                                            <i class="fa-regular fa-pen-to-square me-2 text-muted"></i>{{ 'Devam Et' | t }}
+                                        </a>
+                                        <div class="dropdown-divider"></div>
+                                        <button type="button" class="dropdown-item text-danger" (click)="deleteTarget = item">
+                                            <i class="fa-regular fa-trash-can me-2"></i>{{ 'Sil' | t }}
+                                        </button>
+                                    </app-row-actions>
+                                </td>
+                                <td class="text-break">
+                                    <a class="fw-semibold" routerLink="/admin/user-requests" [queryParams]="{ taslak: item.id }">{{ item.subject || ('Konusuz taslak' | t) }}</a>
+                                    @if (item.description) {
+                                        <div class="small text-muted">{{ item.description.length > 120 ? item.description.slice(0, 120) + '…' : item.description }}</div>
+                                    }
+                                    <div class="small text-muted d-md-none">{{ relativeTime(item.updatedDate) }}</div>
+                                </td>
+                                <td class="d-none d-md-table-cell text-break">{{ applicationName(item) || '-' }}</td>
+                                <td class="d-none d-md-table-cell text-nowrap text-muted" [title]="relativeTime(item.updatedDate)">{{ formatDate(item.updatedDate) }}</td>
+                            </tr>
+                        } @empty {
+                            <tr><td colspan="4" class="text-center text-muted py-4">{{ (filterText.trim() ? 'Kayıt bulunamadı.' : 'Taslağınız yok.') | t }}</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
+                <div class="small text-muted">{{ 'Toplam: {count} kayıt | Sayfa {page} / {pages}' | t: { count: filteredItems.length, page: currentPage, pages: totalPages } }}</div>
+                @if (totalPages > 1) {
+                    <nav [attr.aria-label]="'Sayfalama' | t">
+                        <ul class="pagination pagination-sm mb-0 flex-wrap">
+                            <li class="page-item" [class.disabled]="currentPage === 1">
+                                <button type="button" class="page-link" (click)="setPage(currentPage - 1)" [attr.aria-label]="'Önceki sayfa' | t">&laquo;</button>
+                            </li>
+                            @for (page of totalPagesArray; track page) {
+                                <li class="page-item" [class.active]="page === currentPage">
+                                    <button type="button" class="page-link" (click)="setPage(page)">{{ page }}</button>
+                                </li>
+                            }
+                            <li class="page-item" [class.disabled]="currentPage === totalPages">
+                                <button type="button" class="page-link" (click)="setPage(currentPage + 1)" [attr.aria-label]="'Sonraki sayfa' | t">&raquo;</button>
+                            </li>
+                        </ul>
+                    </nav>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@if (deleteTarget) {
+    <app-confirm-modal title="Taslağı Sil" message="Taslak kalıcı olarak silinecek." confirmText="Sil" [danger]="true" [busy]="deleting"
+                       (confirmed)="confirmDelete()" (cancelled)="deleteTarget = null" />
+}

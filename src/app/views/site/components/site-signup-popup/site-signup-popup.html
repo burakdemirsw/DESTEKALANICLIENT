@@ -1,0 +1,22 @@
+<dialog #dialog class="s-popup" aria-labelledby="signup-popup-title" (close)="onClosed()" (click)="onDialogClick($event)">
+  @if (popup; as item) {
+    <div class="s-popup-body">
+      <button type="button" class="s-popup-close" (click)="close()" [attr.aria-label]="'Kapat' | t">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <p class="s-eyebrow">{{ item.eyebrow | t }}</p>
+      <h2 id="signup-popup-title" tabindex="-1" autofocus>{{ item.title | t }}</h2>
+      <p>{{ item.text | t }}</p>
+      <div class="s-actions">
+        <a class="s-btn s-btn--primary" [routerLink]="cta.path" [queryParams]="cta.query">
+          {{ cta.label | t }}<i class="fa-solid fa-arrow-right"></i>
+        </a>
+        <a class="s-btn s-btn--ghost" [href]="phone.href"><i class="fa-solid fa-phone"></i>{{ phone.label }}</a>
+      </div>
+      <ul class="s-ticks">
+        <li><i class="fa-solid fa-check"></i>{{ 'Kurulum gerektirmez' | t }}</li>
+        <li><i class="fa-solid fa-check"></i>{{ 'Kredi kartı istenmez' | t }}</li>
+      </ul>
+    </div>
+  }
+</dialog>

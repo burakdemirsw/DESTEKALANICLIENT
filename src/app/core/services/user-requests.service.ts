@@ -165,6 +165,9 @@ export class UserRequestsService {
         if (request.pageUrl) {
             formData.append('pageUrl', request.pageUrl);
         }
+        if (request.requestDate) {
+            formData.append('requestDate', request.requestDate);
+        }
         // İletişim tercihi: JSON uçtaki contact nesnesinin düz alanları (API: CreateUserRequestWithFilesFormRequest)
         const contact = request.contact;
         if (contact) {

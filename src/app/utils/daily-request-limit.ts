@@ -17,5 +17,5 @@ export function remainingQuotaNotice(quota: DailyRequestQuotaResponse | null): s
     if (!quota || quota.limit === null || quota.remaining === null) return '';
     return quota.remaining > 0
         ? t('Bugün kalan talep hakkınız: {remaining} (günlük sınır {limit}).', { remaining: quota.remaining, limit: quota.limit })
-        : t('Bugünkü talep hakkınız doldu ({limit} talep). Yeni talebi yarın açabilirsiniz.', { limit: quota.limit });
+        : t('Bugünkü talep hakkınız doldu ({limit} talep). Yeni talebinizi ileri bir tarihe girebilirsiniz.', { limit: quota.limit });
 }
