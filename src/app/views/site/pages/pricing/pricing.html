@@ -36,7 +36,7 @@
                 <b>{{ 'Ücretsiz' | t }}</b>
               } @else {
                 @if (priceOf(plan); as price) {
-                  <b>{{ price | number: '1.0-2' }} ₺</b>
+                  <b>{{ formatAmount(price) }}</b>
                   <span>{{ (yearly && plan.yearlyMonthlyPrice !== null ? '/ ay · KDV hariç · yıllık ödemede' : '/ ay · KDV hariç') | t }}</span>
                 } @else {
                   <b class="is-pending">{{ 'Fiyat açıklanacak' | t }}</b>

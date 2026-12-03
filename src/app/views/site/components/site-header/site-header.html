@@ -25,7 +25,11 @@
       } @else {
         <a class="s-header-link" routerLink="/auth/sign-in">{{ 'Giriş Yap' | t }}</a>
       }
-      <a class="s-btn s-btn--primary s-btn--sm" [routerLink]="cta.path" [queryParams]="cta.query">{{ cta.label | t }}</a>
+      <!-- Dar başlığa uzun ad sığmaz -->
+      <a class="s-btn s-btn--primary s-btn--sm" [routerLink]="cta.path" [queryParams]="cta.query">
+        <span class="d-none d-xl-inline">{{ cta.label | t }}</span>
+        <span class="d-xl-none">{{ cta.shortLabel ?? cta.label | t }}</span>
+      </a>
       <button type="button" class="s-burger" (click)="toggleMenu()" aria-controls="site-menu"
               [attr.aria-expanded]="menuOpen" [attr.aria-label]="menuOpen ? ('Menüyü kapat' | t) : ('Menüyü aç' | t)">
         <i class="fa-solid" [class.fa-bars]="!menuOpen" [class.fa-xmark]="menuOpen"></i>

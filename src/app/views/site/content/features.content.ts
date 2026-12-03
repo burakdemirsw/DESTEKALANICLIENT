@@ -343,9 +343,9 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
 /** Nasıl Çalışır: hesabın kurulumu */
 export const SETUP_STEPS: SetupStep[] = [
   {
-    title: 'Hesabınızı birlikte açalım',
-    text: 'Demo isteyin; ekibinizi ve müşteri yapınızı dinleyip hesabınızı hazırlayalım.',
-    points: ['Kısa bir tanışma görüşmesi', 'Size uygun planın belirlenmesi', 'Yönetici hesabınızın açılması'],
+    title: 'Hesabınızı ücretsiz açın',
+    text: 'Firmanızı kaydedin; hesabınız Ücretsiz planla hemen açılır.',
+    points: ['Kısa bir kayıt formu', 'Yönetici hesabınızın açılması', 'Adım adım ilk kurulum'],
   },
   {
     title: 'Destek yapınızı tanımlayın',

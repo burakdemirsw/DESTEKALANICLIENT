@@ -2,7 +2,7 @@
 export const EN_SITE: Record<string, string> = {
   // Sayfa sonu çağrı bandı
   'Taleplerinizi tek yerden yönetmeye hazır mısınız?': 'Ready to manage all your requests in one place?',
-  'Ekibinizi ve müşteri yapınızı dinleyelim, ürünü kendi senaryonuzla birlikte inceleyelim.': 'Tell us about your team and your customers, and we will walk through the product with your own scenario.',
+  'Firmanızı ücretsiz kaydedin; destek yapınızı birkaç adımda kurup talepleri toplamaya başlayın.': 'Register your company for free, set up your support structure in a few steps and start collecting requests.',
   'Fiyatlandırmayı görün': 'See pricing',
 
   // Alt bilgi
@@ -99,7 +99,6 @@ export const EN_SITE: Record<string, string> = {
   'Özellik başlıkları': 'Feature sections',
   'Ekranlar temsilidir; şirket, kişi ve rakamlar örnektir.': 'Screens are illustrative; companies, people and figures are examples.',
   'Bu özellikleri kendi senaryonuzla görün.': 'See these features with your own scenario.',
-  'Ekibinizin bugünkü düzenini anlatın; ürünün buna nasıl uyduğunu birlikte inceleyelim.': 'Tell us how your team works today, and we will look together at how the product fits it.',
   'Özellikler: talep açma, yönlendirme, otomasyon ve raporlar': 'Features: opening requests, routing, automation and reports',
   'Destek talebi formu, sorumluya yönlendirme, iç not ve hazır yanıtlar, hatırlatma ve otomatik tamamlama, mesai saatleri ve mesaiye göre raporlar.': 'Support request form, routing to owners, internal notes and canned replies, reminders and automatic completion, working hours and reports based on working hours.',
 
@@ -140,8 +139,7 @@ export const EN_SITE: Record<string, string> = {
   'Günlük kullanım': 'Daily use',
   'Bir talebin yolculuğu.': 'A request\'s journey.',
   'Müşterinizin talebi açtığı andan raporda görünmesine kadar olanlar.': 'Everything that happens from the moment your customer opens a request until it shows up in a report.',
-  'İlk adımı birlikte atalım.': 'Let\'s take the first step together.',
-  'Demo isteyin; destek düzeninizi dinleyip hesabınızı birlikte hazırlayalım.': 'Request a demo; we will listen to how you handle support and set up your account together.',
+  'İlk adımı bugün atın.': 'Take the first step today.',
   'Nasıl çalışır: kurulumdan ilk talebe dört adım': 'How it works: four steps from setup to the first request',
   'Destek talebi sisteminin kurulumu: uygulamalarınızı ve sorumluları tanımlayın, müşteri şirketlerinizi ekleyin, talepleri tek listeden yönetin.': 'Setting up the support request system: define your applications and owners, add your customer companies, manage requests from a single list.',
 
@@ -162,7 +160,6 @@ export const EN_SITE: Record<string, string> = {
   'Destek ekiplerinden gelen ihtiyaçlarla eklenen özelliklerden seçtiklerimiz.': 'A selection of features added in response to the needs of support teams.',
   'Henüz yenilik eklenmedi.': 'No updates yet.',
   'Yeni özellikleri kendi gözünüzle görün.': 'See the new features for yourself.',
-  'Demo isteyin; ürünün son hâlini kendi senaryonuzla birlikte inceleyelim.': 'Request a demo; we will look at the latest version of the product together with your own scenario.',
   'Yenilikler: ürüne eklenen son özellikler': 'What\'s New: the latest features added to the product',
   'Destek talebi yönetim sistemine eklenen son özellikler: raporlar, otomatik görevler, kontrol listesi, hatırlatma ve daha fazlası.': 'The latest features added to the support request management system: reports, automated tasks, checklists, reminders and more.',
 
@@ -295,10 +292,10 @@ export const EN_SITE: Record<string, string> = {
   'Uygulama kurmak gerekmez; panel telefon ve tablet tarayıcısında da kullanılır.': 'No app to install; the panel can also be used in phone and tablet browsers.',
   'Paylaşılabilir talep bağlantısı': 'Shareable request link',
   'Talebin bağlantısı mesajlaşma uygulamasında paylaşılınca numarası, konusu ve durumu önizlemede görünür.': 'When a request link is shared in a messaging app, its number, subject and status appear in the preview.',
-  'Hesabınızı birlikte açalım': 'Let\'s open your account together',
-  'Demo isteyin; ekibinizi ve müşteri yapınızı dinleyip hesabınızı hazırlayalım.': 'Request a demo; we will listen to your team and customer setup and prepare your account.',
-  'Kısa bir tanışma görüşmesi': 'A short introductory call',
-  'Size uygun planın belirlenmesi': 'Choosing the plan that suits you',
+  'Hesabınızı ücretsiz açın': 'Open your account for free',
+  'Firmanızı kaydedin; hesabınız Ücretsiz planla hemen açılır.': 'Register your company; your account opens right away on the Free plan.',
+  'Kısa bir kayıt formu': 'A short sign-up form',
+  'Adım adım ilk kurulum': 'Step-by-step initial setup',
   'Yönetici hesabınızın açılması': 'Opening your admin account',
   'Destek yapınızı tanımlayın': 'Define your support setup',
   '{app} sizin düzeninize uyar: destek verdiğiniz uygulamaları ve iş kurallarınızı siz belirlersiniz.': '{app} adapts to the way you work: you decide which applications you support and your business rules.',
@@ -497,11 +494,11 @@ export const EN_SITE: Record<string, string> = {
   'Yurt dışı kaynaklı destek yazılımları': 'Help desk software from abroad',
   'Yurt dışı kaynaklı destek yazılımlarına yerli ve sade bir alternatif': 'A local, simple alternative to help desk software from abroad',
   'Yurt dışı kaynaklı help desk yazılımları ile yerli, sade bir destek talebi sisteminin fiyatlama, dil, kapsam ve ödeme açısından karşılaştırması.': 'A comparison of help desk software from abroad and a local, simple support request system in terms of pricing, language, scope and payment.',
-  'Yurt dışı kaynaklı destek yazılımları geniş kapsamlıdır. Küçük ve orta ölçekli bir destek ekibi için bu kapsamın büyük kısmı kullanılmaz; fatura ise dövizle gelir.': 'Help desk software from abroad covers a wide scope. A small or medium-sized support team does not use most of it, and the invoice comes in foreign currency.',
+  'Yurt dışı kaynaklı destek yazılımları geniş kapsamlıdır. Küçük ve orta ölçekli bir destek ekibi için bu kapsamın büyük kısmı kullanılmaz ama ücreti ödenir.': 'Help desk software from abroad covers a wide scope. A small or medium-sized support team does not use most of it but still pays for it.',
   'Yurt dışı kaynaklı yazılımlarla': 'With software from abroad',
   'Fiyatlama': 'Pricing',
-  'Genellikle temsilci başına ve döviz üzerinden fiyatlanır; kur değiştikçe maliyet değişir.': 'Usually priced per agent and in foreign currency; the cost changes with the exchange rate.',
-  'Fiyat Türk lirasıdır; planlar ve sınırlar baştan bellidir.': 'Prices are in Turkish lira; plans and limits are clear from the start.',
+  'Genellikle temsilci başına fiyatlanır; ekibe katılan her kişi faturayı artırır.': 'Usually priced per agent; every person who joins the team raises the invoice.',
+  'Fiyat firma başınadır; planlar ve sınırlar baştan bellidir.': 'The price is per company; plans and limits are clear from the start.',
   'Çoğunlukla yurt dışı kredi kartı ödemesi gerekir.': 'Usually requires payment by international credit card.',
   'Banka havalesi / EFT ile ödenir; kredi kartı istenmez.': 'Paid by bank transfer / EFT; no credit card required.',
   'Arayüz ve destek çoğu zaman İngilizcedir; Türkçe çeviri kısmi olabilir.': 'The interface and support are often in English; the Turkish translation may be partial.',
@@ -519,7 +516,7 @@ export const EN_SITE: Record<string, string> = {
   'Sohbet, telefon ve sosyal medya kanallarını tek üründe istiyorsanız.': 'If you want chat, phone and social media channels in a single product.',
   'Hazır entegrasyonlara ve geniş bir uygulama pazarına ihtiyacınız varsa.': 'If you need ready-made integrations and a large app marketplace.',
   'Müşterileriniz Türkiye\'deki şirketlerse ve Türkçe bir panel istiyorsanız.': 'If your customers are companies in Türkiye and you want a panel in Turkish.',
-  'Maliyetin kura bağlı olmasını istemiyorsanız.': 'If you do not want your costs to depend on the exchange rate.',
+  'Kişi başı değil, firma başına fiyat istiyorsanız.': 'If you want a price per company, not per person.',
   'İhtiyacınız talep yönetimiyse ve sade bir ürün arıyorsanız.': 'If what you need is request management and you are looking for a simple product.',
   'Başka bir sistemdeki taleplerimi taşıyabilir miyim?': 'Can I move my requests from another system?',
   'Hazır bir aktarım aracı yoktur. Geçişte genellikle açık talepler yeni sistemde yeniden açılır, eski sistem bir süre arşiv olarak tutulur.': 'There is no ready-made migration tool. When switching, open requests are usually reopened in the new system and the old system is kept as an archive for a while.',
@@ -706,7 +703,8 @@ export const EN_SITE: Record<string, string> = {
   'Destek talebi nedir, ticket sistemi ne zaman gerekir, ilk yanıt ve çözüm süresi nasıl ölçülür, talepler nasıl önceliklendirilir.': 'What a support request is, when you need a ticket system, how to measure first response and resolution time, how to prioritize requests.',
 
   // İçerik: menü ve alt bilgi bağlantıları
-  'Demo İsteyin': 'Request a Demo',
+  'Ücretsiz Kayıt Olun': 'Sign Up Free',
+  'Kayıt Olun': 'Sign Up',
   'Teklif İsteyin': 'Request a Quote',
   'Nasıl Çalışır': 'How It Works',
   'Fiyatlandırma': 'Pricing',

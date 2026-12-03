@@ -1,5 +1,5 @@
-// Geliştirici API'sinin dokümanı (API Dokümanı sayfası). API'deki PublicRequestsController, PublicApiDtos ve
-// PublicApiRateLimit ile birlikte değişir. Metinler Türkçedir, sayfada çevrilir (i18n/en/developer.ts).
+// Geliştirici API'sinin dokümanı (API Dokümanı sayfası). API'deki PublicRequestsController ve PublicApiDtos ile
+// birlikte değişir. Metinler Türkçedir, sayfada çevrilir (i18n/en/developer.ts).
 
 export interface ApiDocField {
     name: string;
@@ -19,8 +19,6 @@ export interface ApiDocEndpoint {
     /** Boşsa yanıt dosyanın kendisidir */
     response?: string;
 }
-
-export const API_RATE_LIMIT_PER_MINUTE = 120;
 
 const REQUESTS_PATH = '/public/v1/requests';
 
@@ -149,7 +147,8 @@ export const API_DOC_ERRORS: ApiDocField[] = [
     { name: '403', description: 'Talep anahtarın kapsamında değil.' },
     { name: '404', description: 'Talep, mesaj ya da dosya bulunamadı.' },
     { name: '409 API_KEY_006', description: 'Talep tamamlanmış ya da iptal edilmiş; yanıt eklenemez.' },
-    { name: '429 RATE_LIMIT_001', description: 'İstek sınırı aşıldı; bir dakika sonra yeniden deneyin.' },
+    { name: '429 RATE_LIMIT_001', description: 'Dakikalık sınır aşıldı; Retry-After başlığındaki saniye kadar bekleyin.' },
+    { name: '429 API_KEY_007', description: 'Günlük sınır doldu; gece yarısı sıfırlanır.' },
     { name: '429 USER_REQUEST_MESSAGE_001', description: 'Aynı talebe kısa süre içinde ikinci yanıt gönderildi; birkaç saniye sonra yeniden deneyin.' },
 ];
 

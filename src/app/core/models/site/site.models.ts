@@ -15,6 +15,8 @@ export interface SeoMeta {
 
 export interface SiteLink {
   label: string;
+  /** Dar başlıkta gösterilen kısa ad */
+  shortLabel?: string;
   path: string;
   /** routerLink'e verilen query param'lar (ör. iletişim formunda konuyu seçili açmak için) */
   query?: Record<string, string>;

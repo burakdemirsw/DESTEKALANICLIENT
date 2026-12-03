@@ -1,10 +1,13 @@
 import { SiteFooterColumn, SiteLink } from '@core/models/site/site.models';
 
 /**
- * Tanıtım sitesinin ana çağrısı. Firma kaydı (kurulum sihirbazı) açılana kadar ziyaretçi iletişim formuna
- * gider; kayıt açılınca yalnız burası değişir, sayfalar aynı kalır.
+ * Tanıtım sitesinin ana çağrısı: ücretsiz firma kaydı. Bütün sayfalardaki ana düğme buradan gelir.
  */
-export const SITE_PRIMARY_CTA: SiteLink = { label: 'Demo İsteyin', path: '/iletisim', query: { konu: 'demo' } };
+export const SITE_PRIMARY_CTA: SiteLink = {
+  label: 'Ücretsiz Kayıt Olun',
+  shortLabel: 'Kayıt Olun',
+  path: '/auth/firm-sign-up',
+};
 export const SITE_PRICE_CTA: SiteLink = { label: 'Teklif İsteyin', path: '/iletisim', query: { konu: 'fiyat' } };
 
 export const SITE_NAV: SiteLink[] = [

@@ -2,6 +2,9 @@
     <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
         <h4 class="card-title mb-0"><i class="fa-solid fa-key me-2"></i>{{ 'API Anahtarları' | t }}</h4>
         <div class="d-flex flex-wrap gap-2 ak-header-actions">
+            @if (isFirmAdmin) {
+                <a class="btn btn-light border btn-sm" routerLink="/admin/reports/api-usage"><i class="fa-solid fa-chart-column me-1"></i>{{ 'API Kullanımı' | t }}</a>
+            }
             <a class="btn btn-light border btn-sm" routerLink="/admin/api-docs"><i class="fa-solid fa-code me-1"></i>{{ 'API Dokümanı' | t }}</a>
             <button type="button" class="btn btn-primary btn-sm" (click)="openCreate()">
                 <i class="fa-solid fa-plus me-1"></i>{{ 'Yeni Anahtar' | t }}
@@ -38,7 +41,9 @@
                             <th class="d-none d-md-table-cell">API Key</th>
                             <th>{{ 'Kapsam' | t }}</th>
                             <th class="d-none d-md-table-cell">{{ 'Kullanıcı' | t }}</th>
-                            <th class="d-none d-xl-table-cell">{{ 'Oluşturulma' | t }}</th>
+                            <th class="d-none d-sm-table-cell text-end">{{ 'Bugünkü İstek' | t }}</th>
+                            <th class="d-none d-lg-table-cell">{{ 'İstek Sınırı' | t }}</th>
+                            <th class="d-none d-xxl-table-cell">{{ 'Oluşturulma' | t }}</th>
                             <th class="d-none d-lg-table-cell">{{ 'Son Kullanım' | t }}</th>
                         </tr>
                     </thead>
@@ -50,6 +55,11 @@
                                         <button type="button" class="dropdown-item" (click)="copy(item.keyId)">
                                             <i class="fa-regular fa-copy me-2 text-muted"></i>{{ 'API Key\'i Kopyala' | t }}
                                         </button>
+                                        @if (isFirmAdmin) {
+                                            <button type="button" class="dropdown-item" (click)="openLimits(item)">
+                                                <i class="fa-solid fa-gauge me-2 text-muted"></i>{{ 'İstek Sınırını Değiştir' | t }}
+                                            </button>
+                                        }
                                         <div class="dropdown-divider"></div>
                                         <button type="button" class="dropdown-item text-danger" (click)="deleteTarget = item">
                                             <i class="fa-regular fa-trash-can me-2"></i>{{ 'Sil' | t }}
@@ -60,11 +70,13 @@
                                 <td class="d-none d-md-table-cell"><code class="text-break">{{ item.keyId }}</code></td>
                                 <td class="text-break">{{ item.companyName || ('Tüm şirketler' | t) }}</td>
                                 <td class="d-none d-md-table-cell">{{ item.userName }}</td>
-                                <td class="d-none d-xl-table-cell">{{ formatDateTime(item.createdDate) }}</td>
+                                <td class="d-none d-sm-table-cell text-end">{{ item.todayCount }}</td>
+                                <td class="d-none d-lg-table-cell">{{ limitText(item) }}</td>
+                                <td class="d-none d-xxl-table-cell">{{ formatDateTime(item.createdDate) }}</td>
                                 <td class="d-none d-lg-table-cell">{{ item.lastUsedDate ? formatDateTime(item.lastUsedDate) : ('Kullanılmadı' | t) }}</td>
                             </tr>
                         } @empty {
-                            <tr><td colspan="7" class="text-center text-muted py-4">{{ 'Kayıt bulunamadı.' | t }}</td></tr>
+                            <tr><td colspan="9" class="text-center text-muted py-4">{{ 'Kayıt bulunamadı.' | t }}</td></tr>
                         }
                     </tbody>
                 </table>
@@ -160,6 +172,52 @@
                             {{ 'Oluştur' | t }}
                         </button>
                     }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (limitTarget; as target) {
+    @let minuteError = limitError(limitForm.minuteLimit, 1, maxMinuteLimit);
+    @let dailyError = limitError(limitForm.dailyLimit, 0, maxDailyLimit);
+    <div class="modal fade show d-block ak-backdrop" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="apiLimitTitle">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="apiLimitTitle">{{ 'İstek Sınırı' | t }}</h5>
+                    <button type="button" class="btn-close" [attr.aria-label]="'Kapat' | t" [disabled]="limitSaving" (click)="closeLimits()"></button>
+                </div>
+                <div class="modal-body">
+                    <p>
+                        {{ target.companyName
+                            ? ('Sınırı “{name}” şirketinin tüm anahtarları paylaşır.' | t: { name: target.companyName })
+                            : ('Sınırı tüm şirketleri gören anahtarlar paylaşır.' | t) }}
+                    </p>
+                    <form id="apiLimitForm" (ngSubmit)="saveLimits()">
+                        <label class="form-label" for="akMinute">{{ 'Dakikada en çok istek' | t }}</label>
+                        <input id="akMinute" type="number" inputmode="numeric" class="form-control" name="minuteLimit" min="1" [max]="maxMinuteLimit"
+                               [class.is-invalid]="minuteError" [(ngModel)]="limitForm.minuteLimit">
+                        @if (minuteError) {
+                            <div class="invalid-feedback">{{ minuteError }}</div>
+                        }
+                        <label class="form-label mt-3" for="akDaily">{{ 'Günde en çok istek' | t }}</label>
+                        <input id="akDaily" type="number" inputmode="numeric" class="form-control" name="dailyLimit" min="0" [max]="maxDailyLimit"
+                               [class.is-invalid]="dailyError" [(ngModel)]="limitForm.dailyLimit">
+                        @if (dailyError) {
+                            <div class="invalid-feedback">{{ dailyError }}</div>
+                        }
+                        <div class="form-text">{{ 'Sınırsız için 0 yazın.' | t }}</div>
+                    </form>
+                </div>
+                <div class="modal-footer flex-wrap">
+                    <button type="button" class="btn btn-light" [disabled]="limitSaving" (click)="closeLimits()">{{ 'Vazgeç' | t }}</button>
+                    <button type="submit" form="apiLimitForm" class="btn btn-primary" [disabled]="limitSaving || !!minuteError || !!dailyError">
+                        @if (limitSaving) {
+                            <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                        }
+                        {{ 'Kaydet' | t }}
+                    </button>
                 </div>
             </div>
         </div>

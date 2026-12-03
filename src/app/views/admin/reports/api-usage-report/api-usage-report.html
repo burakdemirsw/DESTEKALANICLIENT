@@ -1,0 +1,106 @@
+<div class="container-fluid sa-page">
+  <div class="sa-page-head">
+    <div>
+      <h1 class="sa-title">{{ 'API Kullanımı' | t }}</h1>
+      <p class="sa-subtitle">{{ 'Seçilen dönemde API anahtarlarıyla gelen istekler' | t }}</p>
+    </div>
+    <div class="sa-head-actions">
+      <a class="btn btn-light" routerLink="/admin/api-keys"><i class="fa-solid fa-key me-2"></i>{{ 'API Anahtarları' | t }}</a>
+      <button type="button" class="btn btn-light" [disabled]="loading || !table.filteredItems.length" (click)="exportCsv()">
+        <i class="fa-solid fa-file-excel me-2"></i>{{ 'Excel\'e Aktar' | t }}
+      </button>
+    </div>
+  </div>
+
+  <app-report-filters [showCompany]="false" [showApplication]="false" [loading]="loading" [(expanded)]="filtersExpanded" (search)="onSearch($event)" />
+
+  @if (loadError) {
+    <div class="sa-panel sa-empty mb-3">
+      {{ loadError }}
+      <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline" (click)="retry()">{{ 'Tekrar dene' | t }}</button>
+    </div>
+  } @else if (loading && !loaded) {
+    <div class="sa-panel sa-empty mb-3">
+      <span class="spinner-border spinner-border-sm text-primary me-2" role="status"></span>{{ 'Yükleniyor...' | t }}
+    </div>
+  } @else if (loaded && !items.length) {
+    <div class="sa-panel sa-empty mb-3">{{ 'Seçilen dönemde API isteği yok.' | t }}</div>
+  } @else if (loaded) {
+    <div [class.rp-stale]="loading">
+      <div class="sa-kpis mb-3">
+        @for (kpi of kpis; track kpi.label) {
+          <div class="sa-kpi">
+            <div class="sa-kpi-label">{{ kpi.label }}</div>
+            <div class="sa-kpi-figures"><span class="sa-kpi-value">{{ kpi.value }}</span></div>
+            @if (kpi.delta) {
+              <div class="rp-kpi-delta"><app-report-delta [delta]="kpi.delta" [title]="kpi.deltaTitle" /></div>
+            }
+            <div class="rp-kpi-note">{{ kpi.note }}</div>
+          </div>
+        }
+      </div>
+
+      <div class="sa-panel mb-3">
+        <div class="sa-panel-head">
+          <h2 class="sa-panel-title">{{ 'Dönem İçinde İstek Sayısı' | t }}</h2>
+          <span class="sa-panel-note">{{ trendNote }}</span>
+        </div>
+        <div class="sa-panel-body">
+          <div class="rp-chart" role="img" [attr.aria-label]="'Dönem İçinde İstek Sayısı' | t">
+            @for (bar of bars; track bar.key) {
+              <div class="rp-chart-col" [title]="bar.title">
+                <div class="rp-chart-bars"><div class="rp-chart-bar" [style.height.%]="bar.height"></div></div>
+              </div>
+            }
+          </div>
+          <div class="rp-chart-labels" aria-hidden="true">
+            @for (bar of bars; track bar.key) {
+              <span>{{ bar.label }}</span>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="sa-panel">
+        <div class="sa-panel-head">
+          <h2 class="sa-panel-title">{{ 'Anahtarlara Göre' | t }}</h2>
+          <input type="search" class="form-control form-control-sm rp-search" [placeholder]="'Anahtar ara...' | t" [attr.aria-label]="'Anahtar ara...' | t"
+                 [(ngModel)]="table.filterText" (ngModelChange)="table.onFilterChange()">
+        </div>
+        <div class="table-responsive">
+          <table class="table table-centered table-hover sa-table">
+            <thead>
+              <tr>
+                <th appReportSort="name" [table]="table">{{ 'Anahtar' | t }}</th>
+                <th appReportSort="company" [table]="table" class="d-none d-md-table-cell">{{ 'Kapsam' | t }}</th>
+                <th appReportSort="requests" [table]="table" class="text-end">{{ 'İstek Sayısı' | t }}</th>
+                <th appReportSort="errors" [table]="table" class="text-end">{{ 'Hata Dönen' | t }}</th>
+                <th appReportSort="rejected" [table]="table" class="text-end d-none d-sm-table-cell">{{ 'Sınıra Takılan' | t }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of table.pagedItems; track row.key) {
+                <tr>
+                  <td class="text-break">{{ row.name }}</td>
+                  <td class="text-break d-none d-md-table-cell">
+                    @if (row.companyId) {
+                      <a [routerLink]="['/admin/companies', row.companyId]">{{ row.companyName }}</a>
+                    } @else {
+                      {{ row.companyName }}
+                    }
+                  </td>
+                  <td class="text-end sa-mono">{{ row.requests }}</td>
+                  <td class="text-end sa-mono">{{ row.errors }}</td>
+                  <td class="text-end sa-mono d-none d-sm-table-cell">{{ row.rejected }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="5" class="text-center sa-muted py-4">{{ 'Kayıt bulunamadı.' | t }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-report-pager [table]="table" />
+      </div>
+    </div>
+  }
+</div>

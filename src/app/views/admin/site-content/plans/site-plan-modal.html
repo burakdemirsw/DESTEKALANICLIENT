@@ -61,7 +61,7 @@
 
                     <!-- Fiyat -->
                     <section class="spm-section mt-3">
-                        <h6 class="spm-section-title">{{ 'Fiyat (TL, KDV hariç)' | t }}</h6>
+                        <h6 class="spm-section-title">{{ 'Fiyat (dolar, KDV hariç)' | t }}</h6>
                         <div class="form-check form-switch spm-switch">
                             <input class="form-check-input" type="checkbox" role="switch" id="spmFree" name="isFree"
                                    [(ngModel)]="form.isFree" (ngModelChange)="onFreeChange($event)">
@@ -71,7 +71,7 @@
                             <div class="col-12 col-sm-6">
                                 <label class="form-label" for="spmMonthly">{{ 'Aylık fiyat' | t }}</label>
                                 <div class="input-group">
-                                    <span class="input-group-text">₺</span>
+                                    <span class="input-group-text">{{ currencySymbol }}</span>
                                     <input id="spmMonthly" type="number" class="form-control" name="monthlyPrice" inputmode="decimal"
                                            min="0" [max]="limits.priceMax" step="0.01" [disabled]="form.isFree"
                                            [placeholder]="'Açıklanmadı' | t" [(ngModel)]="form.monthlyPrice">
@@ -80,7 +80,7 @@
                             <div class="col-12 col-sm-6">
                                 <label class="form-label" for="spmYearly">{{ 'Yıllık ödemede aylık fiyat' | t }}</label>
                                 <div class="input-group">
-                                    <span class="input-group-text">₺</span>
+                                    <span class="input-group-text">{{ currencySymbol }}</span>
                                     <input id="spmYearly" type="number" class="form-control" name="yearlyMonthlyPrice" inputmode="decimal"
                                            min="0" [max]="limits.priceMax" step="0.01" [disabled]="form.isFree"
                                            [placeholder]="'Açıklanmadı' | t" [(ngModel)]="form.yearlyMonthlyPrice">

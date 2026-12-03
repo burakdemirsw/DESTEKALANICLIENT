@@ -15,9 +15,9 @@ export interface SitePlan {
   nameEn: string | null;
   tagline: string | null;
   taglineEn: string | null;
-  /** Aylık fiyat (TL, KDV hariç); null: henüz açıklanmadı */
+  /** Aylık fiyat (dolar, KDV hariç); null: henüz açıklanmadı */
   monthlyPrice: number | null;
-  /** Yıllık ödemede aylık karşılığı (TL, KDV hariç); null: yıllık fiyat yok */
+  /** Yıllık ödemede aylık karşılığı (dolar, KDV hariç); null: yıllık fiyat yok */
   yearlyMonthlyPrice: number | null;
   isFree: boolean;
   /** "Önerilen" işaretli plan (en çok bir tane) */

@@ -1,0 +1,11 @@
+Sürüm 2.0.0.31 - 04.12.2026 00:47
+
+API Kullanımı
+- Yeni rapor: API anahtarlarıyla gelen istekler gün gün ve anahtar bazında görülebilir.
+
+API Anahtarları
+- Her şirket için dakikalık ve günlük istek sınırı belirlenebilir; bugünkü istek sayısı listede görünür.
+
+Tanıtım Sitesi
+- "Demo İsteyin" düğmesinin yerine "Ücretsiz Kayıt Olun" geldi; firmalar doğrudan kayıt olabilir.
+- Plan fiyatları dolar olarak gösterilir.

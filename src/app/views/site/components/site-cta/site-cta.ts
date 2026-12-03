@@ -16,7 +16,7 @@ import { SITE_PRIMARY_CTA } from '../../content/site-nav.content';
 })
 export class SiteCta {
   @Input() title = t('Taleplerinizi tek yerden yönetmeye hazır mısınız?');
-  @Input() text = t('Ekibinizi ve müşteri yapınızı dinleyelim, ürünü kendi senaryonuzla birlikte inceleyelim.');
+  @Input() text = t('Firmanızı ücretsiz kaydedin; destek yapınızı birkaç adımda kurup talepleri toplamaya başlayın.');
   /** İkinci, daha sakin bağlantı (ör. Fiyatlandırma) */
   @Input() secondary: SiteLink = { label: t('Fiyatlandırmayı görün'), path: '/fiyatlandirma' };
 

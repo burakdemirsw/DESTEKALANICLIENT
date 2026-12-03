@@ -1,4 +1,4 @@
-import { appLocale } from '@core/i18n/language';
+import { formatPlanAmount } from '@/app/utils/site-content';
 import { t } from '@core/i18n/translate';
 
 /** Sekmedeki listenin adrese yazılan durumu (arama + sayfa); adresi sayfa (SiteContentPage) yazar. */
@@ -13,14 +13,7 @@ export function apiErrorMessage(err: unknown, fallback: string): string {
   return error?.error?.message || error?.message || fallback;
 }
 
-/** Plan fiyatı (TL, KDV hariç); null: "Açıklanmadı" */
+/** Plan fiyatı (KDV hariç); null: "Açıklanmadı" */
 export function formatPlanPrice(value: number | null | undefined): string {
-  if (value === null || value === undefined) return t('Açıklanmadı');
-  return new Intl.NumberFormat(appLocale(), {
-    style: 'currency',
-    currency: 'TRY',
-    currencyDisplay: 'narrowSymbol',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  }).format(value);
+  return value === null || value === undefined ? t('Açıklanmadı') : formatPlanAmount(value);
 }

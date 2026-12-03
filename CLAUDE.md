@@ -27,9 +27,9 @@ değiştirilmez.
     `/admin/request-responsibles`, `/admin/company-request-settings`, `/admin/request-statuses`, `/admin/request-priorities`,
     `/admin/canned-replies`, `/admin/working-hours`, `/admin/agent-tasks`, `/admin/claude-sessions`,
     `/admin/claude-sessions/:id`, `/admin/companies` (Müşterilerim), `/admin/companies/:id`, `/admin/firm-settings`,
-    `/admin/api-keys`, `/admin/api-docs`,
     `/admin/onboarding` (menüde gizli)); Raporlar (`/admin/reports/companies`,
-    `/admin/reports/applications`, `/admin/reports/hours`, `/admin/reports/agents`); Şirket Bilgileri
+    `/admin/reports/applications`, `/admin/reports/hours`, `/admin/reports/agents`); API (`/admin/api-keys`,
+    `/admin/api-docs`, `/admin/reports/api-usage`); Şirket Bilgileri
     (`/admin/company-detail`); Sistem Yönetimi (`/admin/company-contacts`,
     `/admin/contact-types`, `/admin/user-labels`, `/admin/user-types`, `/admin/roles`, `/admin/role-assignments`, `/admin/menus`,
     `/admin/role-menus`, `/admin/mail-settings`, `/admin/aws-s3-settings`, `/admin/cloudinary-settings`,
@@ -237,6 +237,10 @@ değiştirilmez.
     kullanıcısı yalnız kendi şirketi için anahtar açar; temsilci açamaz. Anahtar bir kullanıcı adına çalışır, secret
     yalnız açılınca görünür. API Dokümanı (`/admin/api-docs`) metinlerini `utils/api-docs.ts`'ten alır; API'deki
     `PublicRequestsController` / `PublicApiDtos` ile birlikte değişir.
+    - **İstek sınırı ve kullanım raporu** (03.12.2026, kullanıcı isteği): dakikalık / günlük sınırı firma yöneticisi API
+      Anahtarları satır menüsünden değiştirir; şirketin tüm anahtarları paylaşır. Değerler `utils/api-key.ts` ile API'deki
+      `ApiLimitPolicy`'de birlikte değişir. API > API Kullanımı (`views/admin/reports/api-usage-report`,
+      `ApiUsage`) talep raporlarından ayrıdır: talepleri değil anahtarların günlük istek sayılarını okur.
   - **Hazır yanıt sırası** (03.12.2026): Hazır Yanıtlar'daki "Sırala" (`components/canned-reply-sort-modal`) sürükleyerek
     ya da oklarla sıralar; kaydetme listenin tamamını yazar (`CannedReplies/reorder`). Talep detayı aynı sırayla listeler.
   - **Giriş ve oturum** (02.12.2026, A12): erişim token'ı 30 dk'dır; oturum cihaz başına API'de tutulur
@@ -299,7 +303,8 @@ değiştirilmez.
       - Planlar sabittir (`ucretsiz`, `standart`, `profesyonel`, `sinirsiz`; anahtarlar firmanın planı işinde de
         kullanılır, değiştirilmez): ad, fiyat, madde, sınır ve "sitede göster" düzenlenir, yeni plan eklenmez. Sınırsız
         satılmaz, sitede gösterilemez (API reddeder). Fiyat / sınır boşsa açıklanmamıştır (sayfa "Fiyat açıklanacak"
-        der, karşılaştırma tablosu çizilmez); sınırda 0 = sınırsız. Fiyat rakamı koda yazılmaz.
+        der, karşılaştırma tablosu çizilmez); sınırda 0 = sınırsız. Fiyat rakamı koda yazılmaz; para birimi dolardır
+        (04.12.2026, kullanıcı isteği; tek yer `utils/site-content.ts` → `PLAN_CURRENCY`).
       - Her metin Türkçe ve İngilizce ayrı alandadır; İngilizcesi boşsa Türkçesi gösterilir (`pickLanguage`). Bu
         metinler sözlükten çevrilmez.
       - Sayfa metni düz yazıdır, `[innerHTML]` ile basılmaz: `## başlık`, `### alt başlık`, `- madde`, boş satır yeni
@@ -320,9 +325,9 @@ değiştirilmez.
     - **Karşılaştırma sayfalarında rakip ürün / marka adı yazılmaz** (Ticari Reklam ve Haksız Ticari Uygulamalar
       Yönetmeliği md. 8: karşılaştırmalı reklamda rakibin adı, markası, logosu kullanılamaz). Karşılaştırma yöntem /
       tür bazındadır: e-posta kutusu, mesaj grupları ve Excel, yurt dışı kaynaklı yazılımlar, çok kanallı platformlar.
-    - **Çağrı düğmeleri** `site-nav.content.ts`'teki `SITE_PRIMARY_CTA`'dan gelir (şimdilik `/iletisim?konu=demo`;
-      firma kaydı `/auth/firm-sign-up`'ta açıldı; sitenin düğmesini oraya çevirmek kullanıcı kararıdır, yalnız bu
-      sabit değişir). İletişim formu oturumsuz `SiteContact` ucuna gider, mesaj destek
+    - **Çağrı düğmeleri** `site-nav.content.ts`'teki `SITE_PRIMARY_CTA`'dan gelir (04.12.2026, kullanıcı isteği:
+      "Demo İsteyin" yerine "Ücretsiz Kayıt Olun", `/auth/firm-sign-up`; dar başlıkta `shortLabel`). Fiyat sayfasının
+      plan düğmeleri iletişim formunda kalır. İletişim formu oturumsuz `SiteContact` ucuna gider, mesaj destek
       ekibine e-postayla düşer (API: tuzak alan, adres başına bekleme, saatlik tavan). Alıcılar Tanıtım Sitesi >
       Ayarlar'dadır; boşsa API'nin `SiteContact:Recipients` ayarına, o da boşsa platform yöneticilerine gider. Sınırlar
       ve konular `utils/site-contact.ts` ile API'deki `SiteContactPolicy`'de birlikte değişir.
@@ -452,8 +457,8 @@ değiştirilmez.
   sorumlusu olmayan talep tüm destek personeline düşer. Sorumlu (ve talepte atanan kişi) yalnız `Destek Alanı Yönetici`
   ya da `Destek Temsilcisi` rolündeki kullanıcı olabilir.
 - **Yan menü yalnız destek alanını içerir:** Anasayfa, Destek Merkezi (Destek Taleplerim, Talep
-  Uygulamaları, Hata Alanları, Talep Kategorileri, Talep Sorumluları, Şirket Talep Ayarları, Talep Durumları, Talep Öncelikleri, Hazır Yanıtlar, Mesai Saatleri, Otomatik Görevler, Claude Oturumları, Müşterilerim, Firma Ayarları, API Anahtarları, API Dokümanı), Raporlar
-  (Şirket Bazlı, Uygulama Bazlı, Saat ve Gün Yoğunluğu, Temsilci Performansı; yalnız yönetici), Şirket
+  Uygulamaları, Hata Alanları, Talep Kategorileri, Talep Sorumluları, Şirket Talep Ayarları, Talep Durumları, Talep Öncelikleri, Hazır Yanıtlar, Mesai Saatleri, Otomatik Görevler, Claude Oturumları, Müşterilerim, Firma Ayarları), Raporlar
+  (Şirket Bazlı, Uygulama Bazlı, Saat ve Gün Yoğunluğu, Temsilci Performansı; yalnız yönetici), API (API Anahtarları, API Dokümanı, API Kullanımı; 04.12.2026, kullanıcı isteği), Şirket
   Bilgileri, Sistem Yönetimi (Şirket İletişim Bilgileri, Kullanıcı Etiketleri, İletişim Tipleri, … Sistem Logları, Tanıtım Sitesi, Abone Firmalar, Sürüm Notları;
   platform ekranları yalnız `Platform Yöneticisi` rolünde).
   Yeni sayfa bu gruplardan birine eklenir (bkz. "Yeni Sayfa / Menü"); `Destek Alanı` rolüne yalnız Anasayfa, Destek
@@ -560,7 +565,7 @@ değiştirilmez.
   `isUserAuthorized(userId, url)` sorar: rolüne menüsü atanmamış sayfa 403'e düşer.
   1. Menü kaydı (/admin/menus): `name`, `url` (route'un adresi, `/admin/xxx`; guard `:param` kısımlarını atar),
      `icon` (Font Awesome sınıfı, örn. `fa-solid fa-code-branch`), `parentId` (ilgili menü grubu: Anasayfa, Destek
-     Merkezi, Raporlar, Şirket Bilgileri, Sistem Yönetimi), `orderIndex`.
+     Merkezi, Raporlar, API, Şirket Bilgileri, Sistem Yönetimi), `orderIndex`.
   2. Rol eşleşmesi (/admin/role-menus): sayfayı görecek rol(ler)e menü atanır (roller: "Destek Alanı Yönetici",
      "Destek Alanı").
   - Hangi gruba / role ekleneceği belli değilse kullanıcıya sorulur. Kayıt ekrandan eklenecekse kullanıcıya girilecek

@@ -33,9 +33,9 @@ export const EN_SITE_CONTENT: Record<string, string> = {
   'Havale / EFT ile ödeme': 'Payment by bank transfer',
   'Ödeme banka havalesiyle yapılır; kredi kartı bilgisi istenmez.':
     'Payment is made by bank transfer; no credit card details are required.',
-  'Türk lirası': 'Turkish lira',
-  'Planlar Türk lirası olarak fiyatlanır; maliyetiniz kura bağlı değildir.':
-    'Plans are priced in Turkish lira, so your cost does not depend on exchange rates.',
+  'Firma başına fiyat': 'Priced per company',
+  'Fiyatlar ABD dolarıdır; kişi başı değil, firma başınadır.':
+    'Prices are in US dollars, per company rather than per person.',
   'Plan değişikliği': 'Changing plans',
   'İhtiyacınız değiştiğinde planınız güncellenir; verileriniz yerinde kalır.':
     'When your needs change, your plan is updated and your data stays in place.',
@@ -45,8 +45,8 @@ export const EN_SITE_CONTENT: Record<string, string> = {
     'Tell us how large your team is and how many customers you support, and we will send you a matching plan and quote.',
   'Özellikleri inceleyin': 'Explore the features',
   'Fiyatlandırma: Ücretsiz, Standart ve Profesyonel planlar': 'Pricing: Free, Standard and Professional plans',
-  'Destek talebi yönetim sistemi planları: Ücretsiz, Standart ve Profesyonel. Türk lirası fiyat, havale / EFT ile ödeme, kredi kartı istenmez.':
-    'Support ticket system plans: Free, Standard and Professional. Priced in Turkish lira, paid by bank transfer, no credit card required.',
+  'Destek talebi yönetim sistemi planları: Ücretsiz, Standart ve Profesyonel. Firma başına fiyat, havale / EFT ile ödeme, kredi kartı istenmez.':
+    'Support ticket system plans: Free, Standard and Professional. Priced per company, paid by bank transfer, no credit card required.',
 
   // Anasayfadaki plan özeti
   'Üç plan, havale ile ödeme.': 'Three plans, paid by bank transfer.',

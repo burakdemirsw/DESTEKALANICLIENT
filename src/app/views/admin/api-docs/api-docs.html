@@ -22,7 +22,7 @@
                     <li>{{ 'Sonraki seferlerde kaydettiğiniz anı changedSince ile gönderin; yalnız değişen talepler gelir.' | t }}</li>
                     <li>{{ 'Aynı talep birden çok kez gelebilir; kaydı id değerine göre güncelleyin.' | t }}</li>
                 </ol>
-                <p class="text-muted mb-0">{{ 'Anahtar başına dakikada en çok {count} istek gönderilebilir.' | t: { count: rateLimit } }}</p>
+                <p class="text-muted mb-0">{{ 'Varsayılan sınır dakikada {minute}, günde {day} istektir; şirketinizin tüm anahtarları paylaşır. Güncel sınırınız API Anahtarları sayfasında yazar.' | t: limits }}</p>
             </div>
         </div>
 

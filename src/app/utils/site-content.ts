@@ -52,6 +52,21 @@ export function fillSitePlaceholders(text: string): string {
   return SITE_TEXT_PLACEHOLDERS.reduce((result, item) => result.split(item.key).join(item.value), text);
 }
 
+/** Plan fiyatlarının para birimi (site ve Tanıtım Sitesi ekranı) */
+export const PLAN_CURRENCY = 'USD';
+export const PLAN_CURRENCY_SYMBOL = '$';
+
+/** Plan fiyatının yazılışı (ör. $50) */
+export function formatPlanAmount(value: number): string {
+  return new Intl.NumberFormat(appLocale(), {
+    style: 'currency',
+    currency: PLAN_CURRENCY,
+    currencyDisplay: 'narrowSymbol',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(value);
+}
+
 /** Plan sınırının sitedeki yazılışı: açıklanmadıysa "-", 0 ise "Sınırsız" */
 export function formatPlanLimit(value: number | null | undefined, unit = ''): string {
   if (value === null || value === undefined) return '-';

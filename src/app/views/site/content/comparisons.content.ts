@@ -133,13 +133,13 @@ export const COMPARISONS: ComparisonPage[] = [
     title: 'Yurt dışı kaynaklı destek yazılımlarına yerli ve sade bir alternatif',
     description:
       'Yurt dışı kaynaklı help desk yazılımları ile yerli, sade bir destek talebi sisteminin fiyatlama, dil, kapsam ve ödeme açısından karşılaştırması.',
-    lead: 'Yurt dışı kaynaklı destek yazılımları geniş kapsamlıdır. Küçük ve orta ölçekli bir destek ekibi için bu kapsamın büyük kısmı kullanılmaz; fatura ise dövizle gelir.',
+    lead: 'Yurt dışı kaynaklı destek yazılımları geniş kapsamlıdır. Küçük ve orta ölçekli bir destek ekibi için bu kapsamın büyük kısmı kullanılmaz ama ücreti ödenir.',
     otherLabel: 'Yurt dışı kaynaklı yazılımlarla',
     rows: [
       {
         topic: 'Fiyatlama',
-        other: 'Genellikle temsilci başına ve döviz üzerinden fiyatlanır; kur değiştikçe maliyet değişir.',
-        ours: 'Fiyat Türk lirasıdır; planlar ve sınırlar baştan bellidir.',
+        other: 'Genellikle temsilci başına fiyatlanır; ekibe katılan her kişi faturayı artırır.',
+        ours: 'Fiyat firma başınadır; planlar ve sınırlar baştan bellidir.',
       },
       {
         topic: 'Ödeme',
@@ -174,7 +174,7 @@ export const COMPARISONS: ComparisonPage[] = [
     ],
     whenOurs: [
       'Müşterileriniz Türkiye\'deki şirketlerse ve Türkçe bir panel istiyorsanız.',
-      'Maliyetin kura bağlı olmasını istemiyorsanız.',
+      'Kişi başı değil, firma başına fiyat istiyorsanız.',
       'İhtiyacınız talep yönetimiyse ve sade bir ürün arıyorsanız.',
     ],
     faq: [

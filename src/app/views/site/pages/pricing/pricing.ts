@@ -1,4 +1,3 @@
-import { DecimalPipe } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { t } from '@core/i18n/translate';
@@ -7,7 +6,7 @@ import { SitePlan } from '@core/models/site-content/site-content.models';
 import { SiteLink } from '@core/models/site/site.models';
 import { SeoService } from '@core/services/seo.service';
 import { SiteContentService } from '@core/services/site-content.service';
-import { formatPlanLimit, pickLanguage, pickLanguageList } from '@/app/utils/site-content';
+import { formatPlanAmount, formatPlanLimit, pickLanguage, pickLanguageList } from '@/app/utils/site-content';
 import { SiteCta } from '../../components/site-cta/site-cta';
 import { SiteFaq } from '../../components/site-faq/site-faq';
 import { SitePageHead } from '../../components/site-page-head/site-page-head';
@@ -26,7 +25,7 @@ interface PlanLimitRow {
  */
 @Component({
   selector: 'app-site-pricing',
-  imports: [RouterLink, DecimalPipe, SitePageHead, SiteFaq, SiteCta, TranslatePipe],
+  imports: [RouterLink, SitePageHead, SiteFaq, SiteCta, TranslatePipe],
   templateUrl: './pricing.html',
 })
 export class PricingPage implements OnInit {
@@ -38,8 +37,9 @@ export class PricingPage implements OnInit {
   hasLimits = false;
 
   readonly faq = PRICING_FAQ;
+  readonly formatAmount = formatPlanAmount;
   readonly priceCta = SITE_PRICE_CTA;
-  readonly ctaSecondary: SiteLink = { label: t('Özellikleri inceleyin'), path: '/ozellikler' };
+  readonly ctaSecondary: SiteLink = { ...SITE_PRICE_CTA, label: t(SITE_PRICE_CTA.label) };
 
   /** Karşılaştırma tablosunun satırları; sınır alanları API'deki Plan tablosuyla aynıdır */
   readonly limitRows: PlanLimitRow[] = [
@@ -58,9 +58,9 @@ export class PricingPage implements OnInit {
       text: 'Ödeme banka havalesiyle yapılır; kredi kartı bilgisi istenmez.',
     },
     {
-      icon: 'fa-solid fa-turkish-lira-sign',
-      title: 'Türk lirası',
-      text: 'Planlar Türk lirası olarak fiyatlanır; maliyetiniz kura bağlı değildir.',
+      icon: 'fa-solid fa-building',
+      title: 'Firma başına fiyat',
+      text: 'Fiyatlar ABD dolarıdır; kişi başı değil, firma başınadır.',
     },
     {
       icon: 'fa-solid fa-arrows-rotate',
@@ -73,7 +73,7 @@ export class PricingPage implements OnInit {
     inject(SeoService).apply({
       title: t('Fiyatlandırma: Ücretsiz, Standart ve Profesyonel planlar'),
       description: t(
-        'Destek talebi yönetim sistemi planları: Ücretsiz, Standart ve Profesyonel. Türk lirası fiyat, havale / EFT ile ödeme, kredi kartı istenmez.',
+        'Destek talebi yönetim sistemi planları: Ücretsiz, Standart ve Profesyonel. Firma başına fiyat, havale / EFT ile ödeme, kredi kartı istenmez.',
       ),
       jsonLd: [faqJsonLd(PRICING_FAQ)],
     });

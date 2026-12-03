@@ -7,6 +7,7 @@ import { t } from '@core/i18n/translate';
 import { showToast } from '@/app/utils/feedback';
 import {
   describePlanError,
+  PLAN_CURRENCY_SYMBOL,
   SITE_CONTENT_LIMITS,
   SITE_PLAN_NOT_FOR_SALE,
   SITE_PLAN_UNLIMITED,
@@ -70,6 +71,7 @@ export class SitePlanModal implements OnInit {
   @Output() saved = new EventEmitter<void>();
 
   readonly limits = SITE_CONTENT_LIMITS;
+  readonly currencySymbol = PLAN_CURRENCY_SYMBOL;
   readonly limitFields: ReadonlyArray<{ key: PlanLimitKey; label: string }> = [
     { key: 'agentLimit', label: t('Destek ekibi kullanıcısı') },
     { key: 'companyLimit', label: t('Müşteri şirket') },

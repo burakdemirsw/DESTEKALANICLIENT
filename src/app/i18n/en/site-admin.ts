@@ -33,7 +33,7 @@ export const EN_SITE_ADMIN: Record<string, string> = {
   'Gösteriliyor': 'Shown',
   'Gizli': 'Hidden',
   'Satılmaz': 'Not for sale',
-  'Fiyatlar Türk lirasıdır ve KDV hariçtir. Yıllık fiyat, yıllık ödemede aylık karşılığıdır.':
+  'Fiyatlar ABD dolarıdır ve KDV hariçtir. Yıllık fiyat, yıllık ödemede aylık karşılığıdır.':
     'Prices are in Turkish lira and exclude VAT. The yearly price is the monthly equivalent when billed yearly.',
   'Planlar yüklenemedi.': 'Plans could not be loaded.',
 
@@ -42,7 +42,7 @@ export const EN_SITE_ADMIN: Record<string, string> = {
   'Plan adı': 'Plan name',
   'Kısa açıklama': 'Short description',
   'Her satıra bir özellik yazın ({count} / {max} madde).': 'Write one feature per line ({count} / {max} items).',
-  'Fiyat (TL, KDV hariç)': 'Price (TRY, excl. VAT)',
+  'Fiyat (dolar, KDV hariç)': 'Price (USD, excl. VAT)',
   'Ücretsiz plan': 'Free plan',
   'Aylık fiyat': 'Monthly price',
   'Yıllık ödemede aylık fiyat': 'Monthly price when billed yearly',

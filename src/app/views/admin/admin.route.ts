@@ -23,6 +23,7 @@ import { CompanyRequestSettingsPage } from './company-request-settings/company-r
 import { WorkingHoursPage } from './working-hours/working-hours';
 import { FirmSettingsPage } from './firm-settings/firm-settings';
 import { ApiKeysPage } from './api-keys/api-keys';
+import { ApiUsageReportPage } from './reports/api-usage-report/api-usage-report';
 import { ApiDocsPage } from './api-docs/api-docs';
 import { OnboardingPage } from './onboarding/onboarding';
 import { AgentTasksPage } from './agent-tasks/agent-tasks';
@@ -125,6 +126,12 @@ export const ADMIN_ROUTES: Routes = [
         path: 'admin/reports/agents',
         component: AgentReportPage,
         data: { title: 'Temsilci Performansı' },
+        canActivate: [AuthGuard],
+    },
+    {
+        path: 'admin/reports/api-usage',
+        component: ApiUsageReportPage,
+        data: { title: 'API Kullanımı' },
         canActivate: [AuthGuard],
     },
 
