@@ -1,0 +1,16 @@
+Sürüm 2.0.0.30 - 03.12.2026 17:32
+
+Talep Detayı
+- Geciken talepte "Hatırlat" düğmesi çıkar: talebinizi destek ekibine e-postayla hatırlatabilirsiniz (talep başına
+  günde en çok 2 kez).
+- Destek ekibi talebin uygulamasını, hata alanını ve kategorisini sağdaki Talep Bilgileri'nden değiştirebilir.
+
+Talep Önizleme Sayfası
+- Sayfanın ne kadar süre sonra kapanacağı geri sayımla gösterilir.
+- "Giriş Yap" düğmesi eklendi: girişten sonra önizlemesi açılan talep listelenir.
+
+API Anahtarları
+- Yeni sayfa: taleplerinizi kendi sisteminize çekmek ve oradan yanıtlamak için firmanız adına anahtar oluşturabilirsiniz.
+
+API Dokümanı
+- Yeni sayfa: yazılım ekibiniz için bağlantı bilgileri ve örnekler.

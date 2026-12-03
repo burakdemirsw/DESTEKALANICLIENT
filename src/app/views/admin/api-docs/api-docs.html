@@ -1,0 +1,74 @@
+<div class="row">
+    <div class="col-12 col-xl-10">
+        <div class="card">
+            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <h4 class="card-title mb-0"><i class="fa-solid fa-code me-2"></i>{{ 'API Dokümanı' | t }}</h4>
+                <a class="btn btn-primary btn-sm" routerLink="/admin/api-keys"><i class="fa-solid fa-key me-1"></i>{{ 'API Anahtarları' | t }}</a>
+            </div>
+            <div class="card-body">
+                <p>{{ 'Taleplerinizi kendi sisteminize çekmek ve oradan yanıtlamak için bu API\'yi kullanın. Önce API Anahtarları sayfasından bir anahtar oluşturun.' | t }}</p>
+
+                <h5 class="ad-title">{{ 'Bağlantı' | t }}</h5>
+                <p class="mb-2">{{ 'API adresi:' | t }} <code class="text-break">{{ baseUrl }}</code></p>
+                <p>{{ 'Her isteğe şu iki başlığı ekleyin:' | t }} <code>X-Api-Key</code>, <code>X-Api-Secret</code></p>
+                <div class="warning-note mb-3" role="alert">
+                    <i class="fa-solid fa-triangle-exclamation mt-1"></i>
+                    <span>{{ 'İstekleri kendi sunucunuzdan gönderin. API Secret\'ı web sayfasına ya da mobil uygulamaya koymayın: gören herkes taleplerinizi okuyabilir.' | t }}</span>
+                </div>
+
+                <h5 class="ad-title">{{ 'Talepleri güncel tutma' | t }}</h5>
+                <ol class="ps-3">
+                    <li>{{ 'İlk seferde hasNextPage değeri false olana kadar tüm sayfaları alın ve başladığınız anı kaydedin.' | t }}</li>
+                    <li>{{ 'Sonraki seferlerde kaydettiğiniz anı changedSince ile gönderin; yalnız değişen talepler gelir.' | t }}</li>
+                    <li>{{ 'Aynı talep birden çok kez gelebilir; kaydı id değerine göre güncelleyin.' | t }}</li>
+                </ol>
+                <p class="text-muted mb-0">{{ 'Anahtar başına dakikada en çok {count} istek gönderilebilir.' | t: { count: rateLimit } }}</p>
+            </div>
+        </div>
+
+        @for (endpoint of endpoints; track endpoint.id) {
+            <div class="card">
+                <div class="card-body">
+                    <h5>{{ endpoint.title | t }}</h5>
+                    <p class="mb-2"><span class="fw-semibold me-2">{{ endpoint.method }}</span><code class="text-break">{{ endpoint.path }}</code></p>
+                    <p>{{ endpoint.description | t }}</p>
+
+                    <dl class="ad-fields">
+                        @for (field of endpoint.parameters; track field.name) {
+                            <dt><code>{{ field.name }}</code></dt>
+                            <dd>{{ field.description | t }}</dd>
+                        }
+                    </dl>
+
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                        <span class="text-muted">{{ 'Örnek istek' | t }}</span>
+                        <button type="button" class="btn btn-light border" (click)="copy(endpoint.curl)">
+                            <i class="fa-regular fa-copy me-1"></i>{{ 'Kopyala' | t }}
+                        </button>
+                    </div>
+                    <pre class="ad-code">{{ endpoint.curl }}</pre>
+
+                    @if (endpoint.response) {
+                        <details>
+                            <summary class="text-muted">{{ 'Örnek yanıt' | t }}</summary>
+                            <pre class="ad-code">{{ endpoint.response }}</pre>
+                        </details>
+                    }
+                </div>
+            </div>
+        }
+
+        <div class="card">
+            <div class="card-body">
+                <h5>{{ 'Hata yanıtları' | t }}</h5>
+                <p>{{ 'Hata yanıtında errorCode ve message alanları bulunur.' | t }}</p>
+                <dl class="ad-fields mb-0">
+                    @for (error of errors; track error.name) {
+                        <dt><code>{{ error.name }}</code></dt>
+                        <dd>{{ error.description | t }}</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>

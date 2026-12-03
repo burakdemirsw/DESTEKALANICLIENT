@@ -1,0 +1,178 @@
+<div class="card">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h4 class="card-title mb-0"><i class="fa-solid fa-key me-2"></i>{{ 'API Anahtarları' | t }}</h4>
+        <div class="d-flex flex-wrap gap-2 ak-header-actions">
+            <a class="btn btn-light border btn-sm" routerLink="/admin/api-docs"><i class="fa-solid fa-code me-1"></i>{{ 'API Dokümanı' | t }}</a>
+            <button type="button" class="btn btn-primary btn-sm" (click)="openCreate()">
+                <i class="fa-solid fa-plus me-1"></i>{{ 'Yeni Anahtar' | t }}
+            </button>
+        </div>
+    </div>
+    <div class="card-body">
+        <p class="text-muted small mb-3">
+            {{ 'Anahtarla taleplerinizi kendi sisteminize çekebilir ve oradan yanıtlayabilirsiniz. Yanıtlar anahtarın kullanıcısı adına görünür.' | t }}
+        </p>
+        <input type="search" class="form-control form-control-sm ak-search mb-3"
+               [placeholder]="'Anahtar ara...' | t" [attr.aria-label]="'Anahtar ara...' | t"
+               [(ngModel)]="filterText" (ngModelChange)="onFilterChange()">
+
+        @if (loadError) {
+            <div class="alert alert-danger d-flex flex-wrap align-items-center gap-2 mb-3" role="alert">
+                <span class="flex-grow-1">{{ loadError }}</span>
+                <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">{{ 'Tekrar Dene' | t }}</button>
+            </div>
+        }
+
+        @if (loading) {
+            <div class="text-center py-4">
+                <div class="spinner-border text-primary" role="status"></div>
+                <p class="mt-2 text-muted">{{ 'Yükleniyor...' | t }}</p>
+            </div>
+        } @else {
+            <div class="table-responsive">
+                <table class="table table-centered table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="actions-col">{{ 'İşlemler' | t }}</th>
+                            <th>{{ 'Ad' | t }}</th>
+                            <th class="d-none d-md-table-cell">API Key</th>
+                            <th>{{ 'Kapsam' | t }}</th>
+                            <th class="d-none d-md-table-cell">{{ 'Kullanıcı' | t }}</th>
+                            <th class="d-none d-xl-table-cell">{{ 'Oluşturulma' | t }}</th>
+                            <th class="d-none d-lg-table-cell">{{ 'Son Kullanım' | t }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (item of pagedItems; track item.id) {
+                            <tr>
+                                <td class="actions-col">
+                                    <app-row-actions>
+                                        <button type="button" class="dropdown-item" (click)="copy(item.keyId)">
+                                            <i class="fa-regular fa-copy me-2 text-muted"></i>{{ 'API Key\'i Kopyala' | t }}
+                                        </button>
+                                        <div class="dropdown-divider"></div>
+                                        <button type="button" class="dropdown-item text-danger" (click)="deleteTarget = item">
+                                            <i class="fa-regular fa-trash-can me-2"></i>{{ 'Sil' | t }}
+                                        </button>
+                                    </app-row-actions>
+                                </td>
+                                <td><span class="fw-semibold text-break">{{ item.name }}</span></td>
+                                <td class="d-none d-md-table-cell"><code class="text-break">{{ item.keyId }}</code></td>
+                                <td class="text-break">{{ item.companyName || ('Tüm şirketler' | t) }}</td>
+                                <td class="d-none d-md-table-cell">{{ item.userName }}</td>
+                                <td class="d-none d-xl-table-cell">{{ formatDateTime(item.createdDate) }}</td>
+                                <td class="d-none d-lg-table-cell">{{ item.lastUsedDate ? formatDateTime(item.lastUsedDate) : ('Kullanılmadı' | t) }}</td>
+                            </tr>
+                        } @empty {
+                            <tr><td colspan="7" class="text-center text-muted py-4">{{ 'Kayıt bulunamadı.' | t }}</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
+                <div class="small text-muted">{{ 'Toplam: {count} kayıt | Sayfa {page} / {pages}' | t: { count: filteredItems.length, page: currentPage, pages: totalPages } }}</div>
+                @if (totalPages > 1) {
+                    <nav [attr.aria-label]="'Sayfalama' | t">
+                        <ul class="pagination pagination-sm mb-0 flex-wrap">
+                            <li class="page-item" [class.disabled]="currentPage === 1">
+                                <button class="page-link" (click)="setPage(currentPage - 1)" [attr.aria-label]="'Önceki sayfa' | t">&laquo;</button>
+                            </li>
+                            @for (page of totalPagesArray; track page) {
+                                <li class="page-item" [class.active]="page === currentPage">
+                                    <button class="page-link" (click)="setPage(page)">{{ page }}</button>
+                                </li>
+                            }
+                            <li class="page-item" [class.disabled]="currentPage === totalPages">
+                                <button class="page-link" (click)="setPage(currentPage + 1)" [attr.aria-label]="'Sonraki sayfa' | t">&raquo;</button>
+                            </li>
+                        </ul>
+                    </nav>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@if (showModal) {
+    <div class="modal fade show d-block ak-backdrop" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="apiKeyTitle">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="apiKeyTitle">{{ created ? ('Anahtar Oluşturuldu' | t) : ('Yeni Anahtar' | t) }}</h5>
+                    <button type="button" class="btn-close" [attr.aria-label]="'Kapat' | t" [disabled]="saving" (click)="closeModal()"></button>
+                </div>
+                <div class="modal-body">
+                    @if (created; as key) {
+                        <div class="warning-note mb-3" role="alert">
+                            <i class="fa-solid fa-triangle-exclamation mt-1"></i>
+                            <span>{{ 'API Secret yalnız şimdi gösterilir. Pencereyi kapatmadan kopyalayıp güvenli bir yere kaydedin.' | t }}</span>
+                        </div>
+                        <label class="form-label" for="akKey">API Key</label>
+                        <div class="input-group mb-3">
+                            <input #keyInput id="akKey" type="text" class="form-control" readonly [value]="key.keyId" (focus)="keyInput.select()">
+                            <button type="button" class="btn btn-light border" (click)="copy(key.keyId)">{{ 'Kopyala' | t }}</button>
+                        </div>
+                        <label class="form-label" for="akSecret">API Secret</label>
+                        <div class="input-group">
+                            <input #secretInput id="akSecret" type="text" class="form-control" readonly [value]="key.secret" (focus)="secretInput.select()">
+                            <button type="button" class="btn btn-light border" (click)="copy(key.secret)">{{ 'Kopyala' | t }}</button>
+                        </div>
+                    } @else {
+                        @if (modalError) {
+                            <div class="alert alert-danger py-2" role="alert">{{ modalError }}</div>
+                        }
+                        <form id="apiKeyForm" (ngSubmit)="create()">
+                            <label class="form-label" for="akName">{{ 'Anahtar Adı' | t }}</label>
+                            <input id="akName" type="text" class="form-control" name="name" autocomplete="off"
+                                   [maxlength]="maxNameLength" [placeholder]="'Örn. ERP bağlantısı' | t" [(ngModel)]="form.name">
+
+                            @if (isFirmAdmin) {
+                                <label class="form-label mt-3" for="akScope">{{ 'Hangi talepleri görsün?' | t }}</label>
+                                <select id="akScope" class="form-select" name="scope" [(ngModel)]="form.scope" (ngModelChange)="onScopeChange()">
+                                    <option value="">{{ 'Tüm şirketler' | t }}</option>
+                                    @for (company of companies; track company.companyId) {
+                                        <option [value]="company.companyId">{{ company.companyName }}</option>
+                                    }
+                                </select>
+                                @if (form.scope) {
+                                    <label class="form-label mt-3" for="akUser">{{ 'Yanıtlar kimin adına yazılsın?' | t }}</label>
+                                    <select id="akUser" class="form-select" name="targetUser" [(ngModel)]="form.targetUserId">
+                                        @for (user of scopeUsers; track user.userId) {
+                                            <option [value]="user.userId">{{ user.userName }}</option>
+                                        }
+                                    </select>
+                                } @else {
+                                    <div class="form-text">{{ 'Bu anahtarla yazılan yanıtlar sizin adınıza, destek ekibinin yanıtı olarak görünür.' | t }}</div>
+                                }
+                            }
+                        </form>
+                    }
+                </div>
+                <div class="modal-footer flex-wrap">
+                    @if (created) {
+                        <button type="button" class="btn btn-primary" [disabled]="saving" (click)="closeModal()">{{ 'Kaydettim, Kapat' | t }}</button>
+                    } @else {
+                        <button type="button" class="btn btn-light" [disabled]="saving" (click)="closeModal()">{{ 'Vazgeç' | t }}</button>
+                        <button type="submit" form="apiKeyForm" class="btn btn-primary" [disabled]="!canSave">
+                            @if (saving) {
+                                <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                            }
+                            {{ 'Oluştur' | t }}
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (deleteTarget; as target) {
+    <app-confirm-modal
+        [title]="'Anahtarı Sil' | t"
+        [message]="'“{name}” anahtarı silinecek. Bu anahtarı kullanan sistemler taleplere hemen erişemez olur.' | t: { name: target.name }"
+        [confirmText]="'Anahtarı Sil' | t"
+        [danger]="true"
+        [busy]="deleting"
+        (confirmed)="confirmDelete()"
+        (cancelled)="deleteTarget = null" />
+}

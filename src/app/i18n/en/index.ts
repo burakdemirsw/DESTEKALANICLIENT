@@ -13,6 +13,7 @@ import { EN_SITE_CONTENT } from './site-content';
 import { EN_SITE_ADMIN } from './site-admin';
 import { EN_INVITATIONS } from './invitations';
 import { EN_PLANS } from './plans';
+import { EN_DEVELOPER } from './developer';
 
 /**
  * İngilizce sözlük: anahtar Türkçe metin, değer İngilizcesi. Alanlara göre ayrı dosyalardadır; yeni dosya buraya eklenir.
@@ -33,4 +34,5 @@ export const EN: Dictionary = {
   ...EN_SITE_ADMIN,
   ...EN_INVITATIONS,
   ...EN_PLANS,
+  ...EN_DEVELOPER,
 };

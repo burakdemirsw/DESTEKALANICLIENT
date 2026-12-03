@@ -18,6 +18,8 @@ export const EN_MENU: Record<string, string> = {
   'Claude Oturumları': 'Claude Sessions',
   'Müşterilerim': 'My Customers',
   'Firma Ayarları': 'Firm Settings',
+  'API Anahtarları': 'API Keys',
+  'API Dokümanı': 'API Documentation',
   'Abone Firmalar': 'Subscribed Firms',
   'Kurulum Sihirbazı': 'Setup Wizard',
   'Raporlar': 'Reports',

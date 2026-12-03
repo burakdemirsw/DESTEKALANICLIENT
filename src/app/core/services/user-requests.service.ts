@@ -20,7 +20,7 @@ import {
     UserRequestHistoryResponse,
 } from '../models/user-request/user-request-activity.models';
 import { UserRequestMentionCandidate } from '../models/user-request/user-request-mention.models';
-import { UserRequestRemindersResponse } from '../models/user-request/user-request-reminder.models';
+import { CustomerReminderResponse, UserRequestRemindersResponse } from '../models/user-request/user-request-reminder.models';
 import { UserRequestChecklistItemResponse } from '../models/user-request/user-request-checklist.models';
 import { RequestContactOptionsResponse } from '../models/company-contact/company-contact.models';
 import { StatusInfoMailResponse } from '../models/support-agent/support-agent.models';
@@ -305,6 +305,15 @@ export class UserRequestsService {
     // Talep sahibine giden yanıt hatırlatmaları ve sıradaki planlı işlem (yalnız destek yöneticisi)
     getReminders(requestId: string): Promise<ApiResponse<UserRequestRemindersResponse>> {
         return this.http.get<UserRequestRemindersResponse>({ controller: 'UserRequests', action: `${requestId}/reminders` });
+    }
+
+    // Şirket kullanıcısı geciken talebini destek ekibine hatırlatır (e-posta + zil); günlük sınırı API uygular
+    getCustomerReminder(requestId: string): Promise<ApiResponse<CustomerReminderResponse>> {
+        return this.http.get<CustomerReminderResponse>({ controller: 'UserRequests', action: `${requestId}/customer-reminder` });
+    }
+
+    sendCustomerReminder(requestId: string): Promise<ApiResponse<CustomerReminderResponse>> {
+        return this.http.post<CustomerReminderResponse>({ controller: 'UserRequests', action: `${requestId}/customer-reminder` }, {});
     }
 
     // Talep sahibine talebin güncel durumunu yeniden bildirir: bilgilendirme e-postası + zil (yalnız destek yöneticisi;

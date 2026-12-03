@@ -22,6 +22,8 @@ import { UserLabelsPage } from './user-labels/user-labels';
 import { CompanyRequestSettingsPage } from './company-request-settings/company-request-settings';
 import { WorkingHoursPage } from './working-hours/working-hours';
 import { FirmSettingsPage } from './firm-settings/firm-settings';
+import { ApiKeysPage } from './api-keys/api-keys';
+import { ApiDocsPage } from './api-docs/api-docs';
 import { OnboardingPage } from './onboarding/onboarding';
 import { AgentTasksPage } from './agent-tasks/agent-tasks';
 import { ClaudeSessionsPage } from './claude-sessions/claude-sessions';
@@ -177,6 +179,19 @@ export const ADMIN_ROUTES: Routes = [
         path: 'admin/working-hours',
         component: WorkingHoursPage,
         data: { title: 'Mesai Saatleri' },
+        canActivate: [AuthGuard],
+    },
+    {
+        // Geliştirici API'si: firma yöneticisi ve şirket kullanıcısı
+        path: 'admin/api-keys',
+        component: ApiKeysPage,
+        data: { title: 'API Anahtarları' },
+        canActivate: [AuthGuard],
+    },
+    {
+        path: 'admin/api-docs',
+        component: ApiDocsPage,
+        data: { title: 'API Dokümanı' },
         canActivate: [AuthGuard],
     },
     {

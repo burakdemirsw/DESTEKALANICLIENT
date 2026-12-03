@@ -10,7 +10,10 @@
             <div class="sr-card sr-state">
                 <i class="fa-regular fa-clock sr-state-icon" aria-hidden="true"></i>
                 <h1 class="sr-state-title">{{ 'Bağlantı artık geçerli değil' | t }}</h1>
-                <p class="sr-state-text">{{ 'Bağlantının süresi dolmuş ya da bağlantı kaldırılmış olabilir. Gönderen kişiden yeni bağlantı isteyin.' | t }}</p>
+                <p class="sr-state-text">{{ 'Bağlantının süresi dolmuş ya da bağlantı kaldırılmış olabilir. Talebi görmek için giriş yapın ya da gönderen kişiden yeni bağlantı isteyin.' | t }}</p>
+                <a class="btn btn-primary mt-3" routerLink="/admin/user-requests" [queryParams]="signInQuery">
+                    <i class="fa-solid fa-right-to-bracket me-2" aria-hidden="true"></i>{{ 'Giriş Yap' | t }}
+                </a>
             </div>
         }
         @case ('error') {
@@ -26,6 +29,19 @@
                 <div class="sr-top">
                     <span class="sr-firm">{{ item.firmName }}</span>
                     <span>{{ 'Salt okunur önizleme · {date} tarihine kadar açık' | t: { date: formatDateTime(item.expiresDate) } }}</span>
+                </div>
+
+                <div class="warning-note sr-notice" role="note">
+                    <i class="fa-regular fa-clock" aria-hidden="true"></i>
+                    <div class="sr-notice-text">
+                        @if (remainingText) {
+                            <strong>{{ 'Bu sayfa {time} sonra kapanır.' | t: { time: remainingText } }}</strong>
+                        }
+                        <span>{{ 'Yanıt yazmak ve süre dolduktan sonra da talebi görmek için giriş yapmanız gerekir.' | t }}</span>
+                    </div>
+                    <a class="btn btn-primary" routerLink="/admin/user-requests" [queryParams]="signInQuery">
+                        <i class="fa-solid fa-right-to-bracket me-2" aria-hidden="true"></i>{{ 'Giriş Yap' | t }}
+                    </a>
                 </div>
 
                 <header class="sr-card sr-head">

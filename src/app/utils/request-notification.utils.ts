@@ -20,6 +20,7 @@ const TYPE_ICONS: Record<string, string> = {
     reopened: 'fa-rotate-left',
     mention: 'fa-at',
     reminder: 'fa-hourglass-half',
+    customerReminder: 'fa-bell',
 };
 
 export function getNotificationIcon(type: string): string {

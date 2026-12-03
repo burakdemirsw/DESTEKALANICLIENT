@@ -27,6 +27,7 @@ değiştirilmez.
     `/admin/request-responsibles`, `/admin/company-request-settings`, `/admin/request-statuses`, `/admin/request-priorities`,
     `/admin/canned-replies`, `/admin/working-hours`, `/admin/agent-tasks`, `/admin/claude-sessions`,
     `/admin/claude-sessions/:id`, `/admin/companies` (Müşterilerim), `/admin/companies/:id`, `/admin/firm-settings`,
+    `/admin/api-keys`, `/admin/api-docs`,
     `/admin/onboarding` (menüde gizli)); Raporlar (`/admin/reports/companies`,
     `/admin/reports/applications`, `/admin/reports/hours`, `/admin/reports/agents`); Şirket Bilgileri
     (`/admin/company-detail`); Sistem Yönetimi (`/admin/company-contacts`,
@@ -79,6 +80,11 @@ değiştirilmez.
     mesajından 10 sn geçmeden yeni mesaj gönderemez (yönetici muaf; yeniden açma açıklaması sınırlanmaz). Sınırı API
     uygular (429, `USER_REQUEST_MESSAGE_001`); talep detayı Gönder düğmesini pasif yapıp geri sayım gösterir. Süre
     `utils/request-message-cooldown.ts` ile API'deki `RequestMessagePolicy`'de birlikte değişir.
+  - **Müşteri hatırlatması** (03.12.2026, kullanıcı isteği): şirket kullanıcısı geciken talebini talep detayındaki
+    "Hatırlat" ile destek ekibine hatırlatır (`components/request-remind-support`, `UserRequests/{id}/customer-reminder`;
+    talebi üstlenene, yoksa sorumlulara e-posta + zil). Gecikme: önceliğin hedef süresi aşılmış; hedef süre yoksa 24
+    saattir destek yanıtı bekliyor. Sınır talep başına günde 2'dir. Kuralın tamamı API'dedir (`CustomerReminderPolicy`),
+    client sabit tutmaz. Destek ekibinin müşteriye giden yanıt hatırlatması (yukarıda) ayrıdır.
   - **Hazır yanıta bağlı durum** (30.11.2026): Hazır Yanıtlar'da yanıta isteğe bağlı talep durumu bağlanır
     (`CannedReplies.requestStatusId`). Talep detayında bu yanıt eklenip gönderilince (iç not değilse, talep zaten o
     durumda değilse) "Talep X durumuna çekilecektir" onayı sorulur; onaylanırsa durum sağ paneldeki hızlı değişiklikle
@@ -223,7 +229,14 @@ değiştirilmez.
     `UserRequestShareLinks`); `/p/{kod}`'u açan kişi (`views/shared-request`, oturumsuz `SharedRequests`) talebi, yanıtları
     ve ekleri giriş yapmadan okur, yazamaz. İç not, gizlenen mesaj ve iletişim bilgisi dönmez. Kod yalnız açılırken
     görünür (API özetini saklar). Süreler `utils/request-share-link.ts` ile API'deki `RequestShareLinkPolicy`'de
-    birlikte değişir. Giriş isteyen `/t/{kod}` ayrıdır, değişmedi.
+    birlikte değişir. Giriş isteyen `/t/{kod}` ayrıdır, değişmedi. Sayfa kalan süreyi geri sayar ve "Giriş Yap" verir:
+    Destek Taleplerim talep numarası aranmış açılır (`q`, `durum`; `LIST_QUERY` ile birlikte değişir).
+  - **Geliştirici API'si** (03.12.2026, kullanıcı isteği; "entegrasyon yeniden eklenmez" kuralının istisnası): firmalar
+    taleplerini key + secret ile kendi sistemlerine çeker ve yanıtlar (`api/public/v1/requests`; talep açma yoktur).
+    API Anahtarları (`/admin/api-keys`, `ApiKeys`): firma yöneticisi tüm şirketler ya da tek müşteri şirketi için, şirket
+    kullanıcısı yalnız kendi şirketi için anahtar açar; temsilci açamaz. Anahtar bir kullanıcı adına çalışır, secret
+    yalnız açılınca görünür. API Dokümanı (`/admin/api-docs`) metinlerini `utils/api-docs.ts`'ten alır; API'deki
+    `PublicRequestsController` / `PublicApiDtos` ile birlikte değişir.
   - **Hazır yanıt sırası** (03.12.2026): Hazır Yanıtlar'daki "Sırala" (`components/canned-reply-sort-modal`) sürükleyerek
     ya da oklarla sıralar; kaydetme listenin tamamını yazar (`CannedReplies/reorder`). Talep detayı aynı sırayla listeler.
   - **Giriş ve oturum** (02.12.2026, A12): erişim token'ı 30 dk'dır; oturum cihaz başına API'de tutulur
@@ -439,12 +452,12 @@ değiştirilmez.
   sorumlusu olmayan talep tüm destek personeline düşer. Sorumlu (ve talepte atanan kişi) yalnız `Destek Alanı Yönetici`
   ya da `Destek Temsilcisi` rolündeki kullanıcı olabilir.
 - **Yan menü yalnız destek alanını içerir:** Anasayfa, Destek Merkezi (Destek Taleplerim, Talep
-  Uygulamaları, Hata Alanları, Talep Kategorileri, Talep Sorumluları, Şirket Talep Ayarları, Talep Durumları, Talep Öncelikleri, Hazır Yanıtlar, Mesai Saatleri, Otomatik Görevler, Claude Oturumları, Müşterilerim, Firma Ayarları), Raporlar
+  Uygulamaları, Hata Alanları, Talep Kategorileri, Talep Sorumluları, Şirket Talep Ayarları, Talep Durumları, Talep Öncelikleri, Hazır Yanıtlar, Mesai Saatleri, Otomatik Görevler, Claude Oturumları, Müşterilerim, Firma Ayarları, API Anahtarları, API Dokümanı), Raporlar
   (Şirket Bazlı, Uygulama Bazlı, Saat ve Gün Yoğunluğu, Temsilci Performansı; yalnız yönetici), Şirket
   Bilgileri, Sistem Yönetimi (Şirket İletişim Bilgileri, Kullanıcı Etiketleri, İletişim Tipleri, … Sistem Logları, Tanıtım Sitesi, Abone Firmalar, Sürüm Notları;
   platform ekranları yalnız `Platform Yöneticisi` rolünde).
   Yeni sayfa bu gruplardan birine eklenir (bkz. "Yeni Sayfa / Menü"); `Destek Alanı` rolüne yalnız Anasayfa, Destek
-  Taleplerim, Şirket Bilgileri ve profil atanmıştır.
+  Taleplerim, API Anahtarları, API Dokümanı, Şirket Bilgileri ve profil atanmıştır.
   - **Sürüm Notları (`/release-notes`) yalnız yöneticiye açıktır** (28.11.2026): menüsü Sistem Yönetimi'nin en
     altındadır, yalnız `Destek Alanı Yönetici` rolüne atanır. Sayfaya giden bağlantılar (Anasayfa'daki "Son
     Güncellemede Neler Değişti" paneli vb.) şirket kullanıcısına gösterilmez, yoksa 403'e düşer; rolü bilmeyen sayfada
@@ -530,10 +543,10 @@ değiştirilmez.
   - 26.11.2026 temizliğinin scripti backend reposunda `Sql/DestekAlani_Temizlik_2026-11-26.sql`'dir; öncesinin tam
     yedeği SQL sunucusunun yedek klasöründedir (`BgzSupport_temizlik_oncesi_20261126.bak`).
   - **192.168.2.38'e ulaşılamazsa (VPN kapalı, bağlantı zaman aşımı) dış adres denenir** (02.12.2026, kullanıcı isteği):
-    `195.175.214.66,1433`. Bağlantı cümlesinin tamamı yalnız bu bilgisayarda, `~/.destekalani/db-fallback.json`'dadır
-    (`connectionString`; `server`, `user`, `password` ayrı alanlarda); repoya kopyalanmaz. 02.12.2026'da bu adres
-    `DENTALSRV` sunucusuna çıkıyordu ve üzerinde `BgzSupport` yoktu (`BDD2017`, `EczaDB`, Nebim veritabanları var).
-    `BgzSupport` orada yoksa iş için VPN açılması istenir; başka veritabanına geçilmez.
+    `195.175.214.66,1445` (03.12.2026'da değişti; aynı sunucu, `MISIGOSRV`, canlı `BgzSupport`). Bağlantı cümlesinin tamamı
+    yalnız bu bilgisayarda, `~/.destekalani/db-fallback.json`'dadır (`connectionString`; `server`, `user`, `password` ayrı
+    alanlarda); repoya kopyalanmaz. Eski port 1433 başka sunucuya (`DENTALSRV`) çıkar, orada `BgzSupport` yoktur:
+    kullanılmaz. Adrese ulaşılamazsa VPN açılması istenir; başka veritabanına geçilmez.
 - Şifre ve bağlantı cümlesi yanıta, commit'e ya da repo dosyasına yazılmaz.
 - SP / view düzenlenirken canlıdaki güncel tanım (`OBJECT_DEFINITION`) okunur; repodaki `.sql` dosyasına bakılarak
   yazılmaz. Basmadan hemen önce tanım yeniden okunur (`modify_date`); arada değiştiyse yeni hâlinin üzerine kurulur.

@@ -34,3 +34,11 @@ export interface UserRequestRemindersResponse {
     reminderAfterDays?: number | null;
     autoCloseAfterDays?: number | null;
 }
+
+// Şirket kullanıcısının geciken talebini destek ekibine hatırlatması: UserRequests/{id}/customer-reminder
+export interface CustomerReminderResponse {
+    // Talep açık ve gecikmiş: hatırlatma alanı gösterilir
+    isAvailable: boolean;
+    remainingToday: number;
+    dailyLimit: number;
+}

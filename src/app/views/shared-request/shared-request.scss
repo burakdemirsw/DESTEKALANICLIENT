@@ -24,6 +24,34 @@
     font-size: 0.8125rem;
 }
 
+// Kalan süre ve giriş çağrısı; telefonda düğme alt satırda tam genişliktir
+.sr-notice {
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 1rem;
+
+    .btn {
+        flex-shrink: 0;
+    }
+
+    @media (max-width: 575.98px) {
+        .btn {
+            width: 100%;
+        }
+    }
+}
+
+.sr-notice-text {
+    flex: 1 1 0;
+    min-width: 0;
+
+    strong {
+        display: block;
+        font-size: 0.9375rem;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
 .sr-firm {
     color: var(--ins-body-color);
     font-weight: 600;

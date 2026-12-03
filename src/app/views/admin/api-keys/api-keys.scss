@@ -1,0 +1,25 @@
+// API Anahtarları
+
+.ak-backdrop {
+    background: rgba(9, 9, 11, 0.55);
+}
+
+.ak-search {
+    width: 100%;
+    max-width: 360px;
+}
+
+@media (max-width: 575.98px) {
+    .ak-search,
+    .ak-header-actions,
+    .ak-header-actions .btn {
+        max-width: none;
+        width: 100%;
+    }
+
+    // iPhone Safari odaklanınca sayfayı yakınlaştırmasın
+    .form-control,
+    .form-select {
+        font-size: 16px;
+    }
+}

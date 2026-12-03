@@ -151,6 +151,15 @@ export const EN_REQUESTS: Record<string, string> = {
   'Talep güncellendi.': 'Request updated.',
   'Talep güncellenemedi.': 'The request could not be updated.',
 
+  // Geciken talebi destek ekibine hatırlatma (request-remind-support)
+  'Talebiniz gecikti mi?': 'Is your request overdue?',
+  'Destek ekibine e-postayla hatırlatabilirsiniz. Bugün kalan hak: {count}': 'You can remind the support team by email. Reminders left today: {count}',
+  'Bu talep için bugünkü {limit} hatırlatma hakkı kullanıldı. Yarın yeniden hatırlatabilirsiniz.':
+    "Today's {limit} reminders for this request have been used. You can send another one tomorrow.",
+  'Hatırlat': 'Send Reminder',
+  'Hatırlatmanız destek ekibine iletildi.': 'Your reminder was sent to the support team.',
+  'Hatırlatma gönderilemedi.': 'The reminder could not be sent.',
+
   // Hatırlatmalar paneli (request-reminders-panel)
   'Hatırlatmalar': 'Reminders',
   'Süreler Talep Durumları\'nda ayarlanır': 'Durations are set in Request Statuses',
@@ -496,6 +505,7 @@ export const EN_REQUESTS: Record<string, string> = {
   'yanıt hatırlatması gönderdi': 'sent a reply reminder',
   'yanıt gelmediği için talebi otomatik tamamladı': 'completed the request automatically because there was no reply',
   'talep sahibine bilgilendirme e-postası gönderdi': 'sent a status email to the request owner',
+  'talebi destek ekibine hatırlattı': 'sent a reminder to the support team',
   '{field} alanını değiştirdi': 'changed the {field} field',
   'Müşterinin yanıtı bekleniyor': 'Awaiting the customer\'s reply',
   'Destek ekibinin yanıtı bekleniyor': 'Awaiting the support team\'s reply',
@@ -519,6 +529,8 @@ export const EN_REQUESTS: Record<string, string> = {
   'Talep yeniden açıldı.': 'Request reopened.',
   'Talep yeniden açılamadı.': 'The request could not be reopened.',
   '{field} güncellendi.': '{field} updated.',
+  'Uygulamanın değişmesi için yeni uygulamanın kategorisini seçin.':
+    'To change the application, select a category of the new application.',
   '{field} güncellenemedi.': '{field} could not be updated.',
   'Ek dosya': 'Attachment',
   'Görsel': 'Image',
@@ -553,6 +565,10 @@ export const EN_REQUESTS: Record<string, string> = {
   'Önizleme bağlantısı kaldırıldı.': 'Preview link removed.',
   'Önizleme bağlantısı kaldırılamadı.': 'The preview link could not be removed.',
   'Bağlantı artık geçerli değil': 'This link is no longer valid',
-  'Bağlantının süresi dolmuş ya da bağlantı kaldırılmış olabilir. Gönderen kişiden yeni bağlantı isteyin.': 'The link may have expired or been removed. Ask the person who sent it for a new one.',
+  'Bağlantının süresi dolmuş ya da bağlantı kaldırılmış olabilir. Talebi görmek için giriş yapın ya da gönderen kişiden yeni bağlantı isteyin.': 'The link may have expired or been removed. Sign in to see the request, or ask the person who sent it for a new link.',
   'Salt okunur önizleme · {date} tarihine kadar açık': 'Read-only preview · available until {date}',
+  'Bu sayfa {time} sonra kapanır.': 'This page closes in {time}.',
+  'Yanıt yazmak ve süre dolduktan sonra da talebi görmek için giriş yapmanız gerekir.': 'You need to sign in to reply, and to see the request after the time is up.',
+  '{days} gün {hours} saat': '{days} d {hours} h',
+  '{hours} saat {minutes} dk': '{hours} h {minutes} min',
 };

@@ -1,0 +1,24 @@
+@if (state?.isAvailable) {
+    <div class="rs-box mb-3">
+        <div class="rs-text">
+            <div class="rs-title">{{ 'Talebiniz gecikti mi?' | t }}</div>
+            <div class="rs-note">
+                @if (state!.remainingToday > 0) {
+                    {{ 'Destek ekibine e-postayla hatırlatabilirsiniz. Bugün kalan hak: {count}' | t: { count: state!.remainingToday } }}
+                } @else {
+                    {{ 'Bu talep için bugünkü {limit} hatırlatma hakkı kullanıldı. Yarın yeniden hatırlatabilirsiniz.' | t: { limit: state!.dailyLimit } }}
+                }
+            </div>
+        </div>
+        @if (state!.remainingToday > 0) {
+            <button type="button" class="btn btn-primary rs-btn" [disabled]="sending" (click)="send()">
+                @if (sending) {
+                    <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                } @else {
+                    <i class="fa-regular fa-bell me-2"></i>
+                }
+                {{ 'Hatırlat' | t }}
+            </button>
+        }
+    </div>
+}

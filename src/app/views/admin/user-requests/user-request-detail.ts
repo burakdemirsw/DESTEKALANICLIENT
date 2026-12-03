@@ -27,6 +27,8 @@ import { UserRequestMentionCandidate } from '@/app/core/models/user-request/user
 import { RequestCategoryResponse } from '@/app/core/models/request-category/request-category.models';
 import { RequestApplicationAreaResponse } from '@/app/core/models/request-application-area/request-application-area.models';
 import { RequestApplicationAreasService } from '@/app/core/services/request-application-areas.service';
+import { RequestApplicationResponse } from '@/app/core/models/request-application/request-application.models';
+import { RequestApplicationsService } from '@/app/core/services/request-applications.service';
 import { areasForApplication } from '@/app/utils/request-application-area';
 import { RequestPriorityResponse } from '@/app/core/models/request-priority/request-priority.models';
 import { RequestStatusResponse } from '@/app/core/models/request-status/request-status.models';
@@ -34,6 +36,7 @@ import { User } from '@/app/core/models/user/user.models';
 import { ConfirmModal } from '@app/components/confirm-modal';
 import { CompanyContactsPanel } from '@app/components/company-contacts-panel/company-contacts-panel';
 import { RequestRemindersPanel } from '@app/components/request-reminders-panel/request-reminders-panel';
+import { RequestRemindSupport } from '@app/components/request-remind-support/request-remind-support';
 import { RequestChecklistPanel } from '@app/components/request-checklist-panel/request-checklist-panel';
 import { MentionSuggestions } from '@app/components/mention-suggestions/mention-suggestions';
 import { LinkedText } from '@app/components/linked-text/linked-text';
@@ -78,13 +81,22 @@ import { TranslatePipe } from '@core/i18n/translate.pipe';
 const MESSAGE_ACTIVITY_TYPES = new Set(['message', 'note']);
 
 // Sağ panelden doğrudan değiştirilen alanlar (yalnız yönetici); adları toast'ta çevrilir
-type QuickField = 'statusId' | 'priorityId' | 'assignedUserId';
+type QuickField = 'applicationId' | 'applicationAreaId' | 'categoryId' | 'statusId' | 'priorityId' | 'assignedUserId';
 
 const QUICK_FIELD_LABELS: Record<QuickField, string> = {
+    applicationId: 'Uygulama',
+    applicationAreaId: 'Hata alanı',
+    categoryId: 'Kategori',
     statusId: 'Durum',
     priorityId: 'Öncelik',
     assignedUserId: 'Atanan kişi',
 };
+
+// Sağ paneldeki seçim listesinin öğesi
+interface QuickOption {
+    id: string;
+    name: string;
+}
 
 // Hazır yanıta bağlı durum: yanıt gönderilince talebin çekilmesi sorulan durum
 interface CannedStatusTarget {
@@ -103,7 +115,7 @@ const MAX_RATING_COMMENT_LENGTH = 1000;
 @Component({
     selector: 'app-user-request-detail-page',
     imports: [
-        CommonModule, FormsModule, RouterModule, ConfirmModal, CompanyContactsPanel, RequestRemindersPanel, RequestChecklistPanel,
+        CommonModule, FormsModule, RouterModule, ConfirmModal, CompanyContactsPanel, RequestRemindersPanel, RequestRemindSupport, RequestChecklistPanel,
         MentionSuggestions, LinkedText, ImageLightbox, AttachmentTiles, ImageAnnotator, ClaudeSendModal, RequestShareModal, TranslatePipe,
     ],
     templateUrl: './user-request-detail.html',
@@ -140,7 +152,8 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     history: UserRequestHistoryResponse[] = [];
     threadItems: ThreadItem[] = [];
     categories: RequestCategoryResponse[] = [];
-    // Uygulamaların hata alanları: yalnız yöneticide yüklenir (Düzenle penceresi)
+    // Uygulamalar ve hata alanları: yalnız yöneticide yüklenir (sağ panel, Düzenle penceresi)
+    applications: RequestApplicationResponse[] = [];
     areas: RequestApplicationAreaResponse[] = [];
     priorities: RequestPriorityResponse[] = [];
     statuses: RequestStatusResponse[] = [];
@@ -227,8 +240,17 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     reopening = false;
 
     // Sağ panelden hızlı değişiklik (yönetici)
-    quickForm: Record<QuickField, string> = { statusId: '', priorityId: '', assignedUserId: '' };
+    quickForm: Record<QuickField, string> = {
+        applicationId: '',
+        applicationAreaId: '',
+        categoryId: '',
+        statusId: '',
+        priorityId: '',
+        assignedUserId: '',
+    };
     quickSaving: QuickField | null = null;
+    // Seçilen uygulamada talebin kategorisi yok: uygulama, yeni kategori seçilince birlikte kaydedilir
+    awaitingCategory = false;
 
     // "Benzer yeni talep aç" bağlantısının adres parametreleri
     similarRequestQuery: Params = {};
@@ -282,6 +304,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         private claudeSessionsService: ClaudeSessionsService,
         private requestNotificationsService: UserRequestNotificationsService,
         private areasService: RequestApplicationAreasService,
+        private applicationsService: RequestApplicationsService,
         private workingHoursService: WorkingHoursService,
     ) {}
 
@@ -716,9 +739,19 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
 
         // Kullanıcı listesi yalnız yöneticinin atama seçimi için gerekir; talep açan kullanıcıya yüklenmez.
         if (this.hasAdminRole) {
-            await Promise.all([this.loadCannedReplies(), this.loadAssignees(), this.loadAreas()]);
+            await Promise.all([this.loadCannedReplies(), this.loadAssignees(), this.loadApplications(), this.loadAreas()]);
             // Roller talepten sonra yüklendiyse "Claude'a Gönder" şimdi belirlenir
             this.loadClaudeAvailability();
+        }
+    }
+
+    // Alınamazsa sağ panelde yalnız talebin uygulaması listelenir
+    private async loadApplications(): Promise<void> {
+        try {
+            const response = await this.applicationsService.getPaged({ companyId: this.companyId, pageNumber: 1, pageSize: 1000 });
+            this.applications = response?.data?.items ?? [];
+        } catch {
+            this.applications = [];
         }
     }
 
@@ -835,6 +868,41 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         return this.priorities.filter(priority => !priority.isBlocked || priority.id === this.request?.priorityId);
     }
 
+    get applicationOptions(): QuickOption[] {
+        const options = this.applications
+            .filter(application => !application.isBlocked || application.id === this.request?.applicationId)
+            .map(application => ({ id: application.id, name: application.applicationName ?? '' }));
+        return this.withCurrentOption(options, this.request?.applicationId, this.request?.applicationName);
+    }
+
+    // Sağ panelde seçili uygulamanın hata alanları
+    get areaOptions(): QuickOption[] {
+        const applicationId = this.quickForm.applicationId;
+        const options = areasForApplication(this.areas, applicationId, this.request?.applicationAreaId);
+        return applicationId === (this.request?.applicationId ?? '')
+            ? this.withCurrentOption(options, this.request?.applicationAreaId, this.request?.applicationAreaName)
+            : options;
+    }
+
+    // Uygulamaya bağlı kategori yalnız o uygulamada, bağı olmayan kategori her uygulamada seçilir
+    get categoryOptions(): QuickOption[] {
+        const options = this.categories
+            .filter(category => !category.isBlocked && this.isCategoryAllowed(category, this.quickForm.applicationId))
+            .map(category => ({ id: category.id, name: category.name ?? '' }));
+        return this.awaitingCategory
+            ? options
+            : this.withCurrentOption(options, this.request?.categoryId, this.request?.categoryName || this.getCategoryName(this.request?.categoryId));
+    }
+
+    private isCategoryAllowed(category: RequestCategoryResponse, applicationId: string): boolean {
+        return !category.applicationId || category.applicationId === applicationId;
+    }
+
+    // Talepteki değer listede yoksa (pasif, silinmiş, liste alınamadı) seçim boş görünmesin diye başa eklenir
+    private withCurrentOption(options: QuickOption[], id?: string | null, name?: string | null): QuickOption[] {
+        return !id || options.some(option => option.id === id) ? options : [{ id, name: name || '-' }, ...options];
+    }
+
     get isAssignedToMe(): boolean {
         return !!this.currentUserId && this.request?.assignedUserId === this.currentUserId;
     }
@@ -893,6 +961,8 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
                 return t('yanıt gelmediği için talebi otomatik tamamladı');
             case 'StatusInfoSent':
                 return t('talep sahibine bilgilendirme e-postası gönderdi');
+            case 'CustomerReminderSent':
+                return t('talebi destek ekibine hatırlattı');
             default:
                 return t('{field} alanını değiştirdi', { field: entry.fieldName });
         }
@@ -1462,37 +1532,82 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         }
     }
 
-    // ── Sağ panelden hızlı değişiklik (durum / öncelik / atanan) ──
+    // ── Sağ panelden hızlı değişiklik (uygulama / hata alanı / kategori / durum / öncelik / atanan) ──
     private syncQuickForm(): void {
         this.quickForm = {
+            applicationId: this.request?.applicationId ?? '',
+            applicationAreaId: this.request?.applicationAreaId ?? '',
+            categoryId: this.request?.categoryId ?? '',
             statusId: this.request?.statusId ?? '',
             priorityId: this.request?.priorityId ?? '',
             assignedUserId: this.request?.assignedUserId ?? '',
+            // Kategori seçimi bekleyen uygulama değişikliği, talep yenilenince kaybolmaz
+            ...(this.awaitingCategory
+                ? { applicationId: this.quickForm.applicationId, applicationAreaId: '', categoryId: '' }
+                : {}),
         };
+    }
+
+    // Talebin kategorisi yeni uygulamada geçerliyse hemen kaydedilir, değilse önce kategori seçtirilir
+    async changeApplication(applicationId: string): Promise<void> {
+        if (!this.request || this.quickSaving) return;
+        if (applicationId === (this.request.applicationId ?? '')) {
+            this.awaitingCategory = false;
+            this.syncQuickForm();
+            return;
+        }
+
+        const category = this.categories.find(item => item.id === this.request?.categoryId);
+        this.awaitingCategory = !!category && !this.isCategoryAllowed(category, applicationId);
+        this.quickForm = {
+            ...this.quickForm,
+            applicationId,
+            applicationAreaId: '',
+            categoryId: this.awaitingCategory ? '' : this.request.categoryId,
+        };
+        if (!this.awaitingCategory) await this.saveQuickField('applicationId', applicationId);
+    }
+
+    async changeCategory(categoryId: string): Promise<void> {
+        if (!this.awaitingCategory) {
+            await this.saveQuickField('categoryId', categoryId);
+            return;
+        }
+        if (!categoryId || this.quickSaving) return;
+        this.quickForm.categoryId = categoryId;
+        this.awaitingCategory = false;
+        await this.saveQuickField('applicationId', this.quickForm.applicationId);
     }
 
     async saveQuickField(field: QuickField, value: string): Promise<void> {
         if (!this.request || !this.hasAdminRole || this.quickSaving) return;
-        const previous = this.quickForm[field];
+        // Hata alanı ve atanan kişi dışındakiler boş bırakılamaz
+        if (!value && field !== 'assignedUserId' && field !== 'applicationAreaId') return;
         this.quickForm[field] = value;
-        if ((field === 'statusId' || field === 'priorityId') && !value) {
-            this.quickForm[field] = previous;
-            return;
-        }
 
         this.quickSaving = field;
         try {
-            const override: Partial<UpdateUserRequestRequest> = field === 'assignedUserId'
-                ? { assignedUserId: value || null }
-                : { [field]: value };
-            await this.requestService.update(this.request.id, this.buildUpdateBody(override));
+            await this.requestService.update(this.request.id, this.buildUpdateBody(this.buildQuickOverride(field, value)));
             await Promise.all([this.loadRequest(), this.loadHistory()]);
             this.toast('success', t('{field} güncellendi.', { field: t(QUICK_FIELD_LABELS[field]) }));
         } catch (err) {
-            this.quickForm[field] = previous;
+            this.syncQuickForm();
             this.toast('error', `${t('{field} güncellenemedi.', { field: t(QUICK_FIELD_LABELS[field]) })} ${this.describeError(err)}`);
         } finally {
             this.quickSaving = null;
+        }
+    }
+
+    // Hata alanı uygulamaya bağlıdır: uygulama değişince kalkar, kategori de birlikte gider
+    private buildQuickOverride(field: QuickField, value: string): Partial<UpdateUserRequestRequest> {
+        switch (field) {
+            case 'applicationId':
+                return { applicationId: value, applicationAreaId: null, categoryId: this.quickForm.categoryId };
+            case 'applicationAreaId':
+            case 'assignedUserId':
+                return { [field]: value || null };
+            default:
+                return { [field]: value };
         }
     }
 

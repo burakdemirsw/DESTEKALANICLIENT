@@ -95,6 +95,11 @@
                     </div>
                 }
 
+                <!-- Geciken talebi destek ekibine hatırlatma (talep başına günde 2; kural API'de) -->
+                @if (isRequesterSide && !isRequestCompleted()) {
+                    <app-request-remind-support [requestId]="request.id" [refreshKey]="remindersRefreshKey" (reminded)="loadHistory()" />
+                }
+
                 <!-- Talepteki birden çok iş / sorun; ekleme herkese, işaretleme yalnız yöneticiye açık (yetkiyi API verir) -->
                 <app-request-checklist-panel [requestId]="request.id" [canAdd]="canAddChecklistItem"
                                              [canComplete]="hasAdminRole" [refreshKey]="remindersRefreshKey" />
@@ -481,20 +486,73 @@
                                 </dd>
                             </div>
                         }
-                        <div>
-                            <dt>{{ 'Uygulama' | t }}</dt>
-                            <dd>{{ request.applicationName || '-' }}</dd>
-                        </div>
-                        @if (request.applicationAreaName) {
+                        @if (hasAdminRole) {
+                            <div class="td-quick-row">
+                                <dt><label for="quickApplication">{{ 'Uygulama' | t }}</label></dt>
+                                <dd>
+                                    <select id="quickApplication" class="form-select form-select-sm td-quick-select"
+                                            [ngModel]="quickForm.applicationId" (ngModelChange)="changeApplication($event)"
+                                            [disabled]="!!quickSaving">
+                                        @if (!request.applicationId) {
+                                            <option value="">{{ 'Belirtilmedi' | t }}</option>
+                                        }
+                                        @for (application of applicationOptions; track application.id) {
+                                            <option [value]="application.id">{{ application.name }}</option>
+                                        }
+                                    </select>
+                                </dd>
+                            </div>
+                            @if (areaOptions.length) {
+                                <div class="td-quick-row">
+                                    <dt><label for="quickArea">{{ 'Hata Alanı' | t }}</label></dt>
+                                    <dd>
+                                        <select id="quickArea" class="form-select form-select-sm td-quick-select"
+                                                [ngModel]="quickForm.applicationAreaId" (ngModelChange)="saveQuickField('applicationAreaId', $event)"
+                                                [disabled]="!!quickSaving || awaitingCategory">
+                                            <option value="">{{ 'Belirtilmedi' | t }}</option>
+                                            @for (area of areaOptions; track area.id) {
+                                                <option [value]="area.id">{{ area.name }}</option>
+                                            }
+                                        </select>
+                                    </dd>
+                                </div>
+                            }
+                            <div class="td-quick-row">
+                                <dt><label for="quickCategory">{{ 'Kategori' | t }}</label></dt>
+                                <dd>
+                                    <select id="quickCategory" class="form-select form-select-sm td-quick-select"
+                                            [ngModel]="quickForm.categoryId" (ngModelChange)="changeCategory($event)"
+                                            [disabled]="!!quickSaving">
+                                        @if (!quickForm.categoryId) {
+                                            <option value="">{{ 'Seçiniz...' | t }}</option>
+                                        }
+                                        @for (category of categoryOptions; track category.id) {
+                                            <option [value]="category.id">{{ category.name }}</option>
+                                        }
+                                    </select>
+                                </dd>
+                            </div>
+                            @if (awaitingCategory) {
+                                <div class="td-quick-saving" role="status">
+                                    {{ 'Uygulamanın değişmesi için yeni uygulamanın kategorisini seçin.' | t }}
+                                </div>
+                            }
+                        } @else {
                             <div>
-                                <dt>{{ 'Hata Alanı' | t }}</dt>
-                                <dd>{{ request.applicationAreaName }}</dd>
+                                <dt>{{ 'Uygulama' | t }}</dt>
+                                <dd>{{ request.applicationName || '-' }}</dd>
+                            </div>
+                            @if (request.applicationAreaName) {
+                                <div>
+                                    <dt>{{ 'Hata Alanı' | t }}</dt>
+                                    <dd>{{ request.applicationAreaName }}</dd>
+                                </div>
+                            }
+                            <div>
+                                <dt>{{ 'Kategori' | t }}</dt>
+                                <dd>{{ request.categoryName || getCategoryName(request.categoryId) }}</dd>
                             </div>
                         }
-                        <div>
-                            <dt>{{ 'Kategori' | t }}</dt>
-                            <dd>{{ request.categoryName || getCategoryName(request.categoryId) }}</dd>
-                        </div>
                         @if (pageUrlHref) {
                             <div>
                                 <dt>{{ 'Sorunun Yaşandığı Sayfa' | t }}</dt>

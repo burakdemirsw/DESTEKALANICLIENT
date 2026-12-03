@@ -1,0 +1,45 @@
+// API Dokümanı
+
+.ad-title {
+    margin: 1.25rem 0 0.5rem;
+}
+
+.ad-code {
+    margin-bottom: 0.75rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--ins-border-color);
+    border-radius: 8px;
+    background: #f7f7f9;
+    color: #3f3f46;
+    font-size: 0.8125rem;
+    white-space: pre;
+    overflow-x: auto;
+}
+
+.ad-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+    gap: 0.375rem 1rem;
+
+    dt,
+    dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+}
+
+summary {
+    padding: 0.5rem 0;
+    cursor: pointer;
+}
+
+@media (max-width: 575.98px) {
+    .ad-fields {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+
+        dd {
+            margin-bottom: 0.5rem;
+        }
+    }
+}
