@@ -530,4 +530,29 @@ export const EN_REQUESTS: Record<string, string> = {
 
   // Talep detayı (ek)
   'Sayfa adresini kopyala': 'Copy page address',
+
+  // Süreli önizleme bağlantısı
+  'Önizleme Bağlantısı': 'Preview Link',
+  'Bağlantıyı açan herkes giriş yapmadan talebi, yanıtları ve ekleri görür; yanıt yazamaz. İç notlar görünmez.': "Anyone who opens the link sees the request, replies and attachments without signing in, but can't reply. Internal notes are hidden.",
+  'Geçerlilik Süresi': 'Valid For',
+  '1 saat': '1 hour',
+  '1 gün': '1 day',
+  '3 gün': '3 days',
+  '7 gün': '7 days',
+  '30 gün': '30 days',
+  'Oluştur ve Kopyala': 'Create and Copy',
+  '{date} tarihine kadar açılır. Bağlantı bu pencere kapanınca yeniden gösterilmez.': "Works until {date}. The link won't be shown again after you close this window.",
+  'Açık Bağlantılar': 'Active Links',
+  '{date} tarihine kadar': 'Until {date}',
+  'Açık bağlantı yok.': 'No active links.',
+  'Bağlantıyı Kaldır': 'Remove Link',
+  'Bu bağlantı hemen kapanır; bağlantıyı gönderdiğiniz kişiler talebi artık göremez.': 'This link stops working immediately; people you sent it to can no longer see the request.',
+  'Bağlantılar yüklenemedi.': 'The links could not be loaded.',
+  'Önizleme bağlantısı oluşturulamadı.': 'The preview link could not be created.',
+  'Önizleme bağlantısı kopyalandı.': 'Preview link copied.',
+  'Önizleme bağlantısı kaldırıldı.': 'Preview link removed.',
+  'Önizleme bağlantısı kaldırılamadı.': 'The preview link could not be removed.',
+  'Bağlantı artık geçerli değil': 'This link is no longer valid',
+  'Bağlantının süresi dolmuş ya da bağlantı kaldırılmış olabilir. Gönderen kişiden yeni bağlantı isteyin.': 'The link may have expired or been removed. Ask the person who sent it for a new one.',
+  'Salt okunur önizleme · {date} tarihine kadar açık': 'Read-only preview · available until {date}',
 };

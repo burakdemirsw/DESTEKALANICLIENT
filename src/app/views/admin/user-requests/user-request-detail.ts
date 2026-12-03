@@ -67,6 +67,7 @@ import { contactLink, findContactMethod, RequestContactMethodInfo } from '@/app/
 import { filterMentionCandidates, findMentionQuery, insertMention } from '@/app/utils/request-mention.utils';
 import { TypingEmitter, TypingIndicator } from '@/app/utils/request-typing';
 import { outsideHoursDetailNotice } from '@/app/utils/working-hours';
+import { RequestShareModal } from '@app/components/request-share-modal/request-share-modal';
 import { requestShareUrl } from '@/app/utils/request-short-link';
 import { WorkingHoursService } from '@core/services/working-hours.service';
 import { t } from '@core/i18n/translate';
@@ -103,7 +104,7 @@ const MAX_RATING_COMMENT_LENGTH = 1000;
     selector: 'app-user-request-detail-page',
     imports: [
         CommonModule, FormsModule, RouterModule, ConfirmModal, CompanyContactsPanel, RequestRemindersPanel, RequestChecklistPanel,
-        MentionSuggestions, LinkedText, ImageLightbox, AttachmentTiles, ImageAnnotator, ClaudeSendModal, TranslatePipe,
+        MentionSuggestions, LinkedText, ImageLightbox, AttachmentTiles, ImageAnnotator, ClaudeSendModal, RequestShareModal, TranslatePipe,
     ],
     templateUrl: './user-request-detail.html',
     styleUrl: './user-request-detail.scss',
@@ -204,6 +205,8 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     // Hazır yanıtlar (yönetici)
     cannedReplies: CannedReply[] = [];
     showCannedReplies = false;
+    // Süreli önizleme bağlantısı penceresi (destek personeli)
+    showShareModal = false;
     cannedReplyToDelete: CannedReply | null = null;
     cannedSaving = false;
     // Yanıt kutusuna eklenen son durum bağlı hazır yanıtın durumu: yanıt gönderilince talebin bu duruma çekilmesi sorulur
@@ -335,7 +338,8 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
     @HostListener('document:keydown.escape')
     onEscape(): void {
         // Çizim penceresi Esc'i kendisi karşılar (kapanır); arkadaki pencereler açık kalır.
-        if (this.annotating) return;
+        // Önizleme bağlantısı penceresi de kendi Esc'ini dinler.
+        if (this.annotating || this.showShareModal) return;
         if (this.previewImageId) {
             this.closeImagePreview();
         } else if (this.editingMessage) {
@@ -1371,7 +1375,7 @@ export class UserRequestDetailPage implements OnInit, AfterViewChecked, OnDestro
         if (!this.newMessage.trim() || this.cannedSaving) return;
         this.cannedSaving = true;
         try {
-            this.cannedReplies = await this.cannedRepliesService.add(this.newMessage, this.cannedReplies.length + 1);
+            this.cannedReplies = await this.cannedRepliesService.add(this.newMessage);
             this.toast('success', t('Hazır yanıt kaydedildi.'));
         } catch (err) {
             this.toast('error', t('Hazır yanıt kaydedilemedi.') + ' ' + this.describeError(err));

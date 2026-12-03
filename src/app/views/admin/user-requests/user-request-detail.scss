@@ -317,7 +317,8 @@
     border: 1px solid var(--ins-border-color);
     border-radius: 8px;
     background: var(--ins-secondary-bg);
-    max-height: 260px;
+    // Birkaç yanıt tam okunacak kadar yüksek; taşarsa içinde kayar
+    max-height: min(65vh, 620px);
     overflow-y: auto;
     overscroll-behavior: contain;
 }
@@ -336,12 +337,13 @@
 .td-canned-text {
     flex: 1 1 auto;
     min-width: 0;
-    min-height: 36px;
-    padding: 0.5rem 0;
+    min-height: 44px;
+    padding: 0.75rem 0;
     border: 0;
     background: transparent;
     color: var(--ins-body-color);
-    font-size: 0.8125rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
     text-align: left;
     overflow-wrap: anywhere;
 
@@ -563,6 +565,8 @@
 
 .td-canned-title {
     display: block;
+    margin-bottom: 0.125rem;
+    font-size: 1rem;
     font-weight: 600;
 }
 
@@ -585,16 +589,17 @@
 
 .td-canned-preview {
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 5;
     -webkit-box-orient: vertical;
     overflow: hidden;
+    white-space: pre-line;
     color: var(--ins-secondary-color);
 }
 
 .td-canned-status {
     display: block;
-    margin-top: 0.125rem;
-    font-size: 0.75rem;
+    margin-top: 0.25rem;
+    font-size: 0.8125rem;
     color: var(--ins-secondary-color);
 }
 

@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { RowActions } from '@app/components/row-actions/row-actions';
 import { ConfirmModal } from '@app/components/confirm-modal';
+import { CannedReplySortModal } from '@app/components/canned-reply-sort-modal/canned-reply-sort-modal';
 import { CannedRepliesService } from '@core/services/canned-replies.service';
 import { RequestStatusesService } from '@core/services/request-statuses.service';
 import { UrlQueryStateService } from '@core/services/url-query-state.service';
@@ -35,7 +36,7 @@ function emptyForm(order: number): CannedReplyForm {
 // Liste ucu sayfalı değil; arama ve sayfalama tarayıcıda yapılır. Yalnız yönetici.
 @Component({
     selector: 'app-canned-replies-page',
-    imports: [CommonModule, FormsModule, RowActions, ConfirmModal, TranslatePipe],
+    imports: [CommonModule, FormsModule, RowActions, ConfirmModal, CannedReplySortModal, TranslatePipe],
     templateUrl: './canned-replies.html',
     styleUrl: './canned-replies.scss',
 })
@@ -62,6 +63,9 @@ export class CannedRepliesPage implements OnInit, OnDestroy {
     form: CannedReplyForm = emptyForm(1);
     saving = false;
     modalError = '';
+
+    // Sıralama penceresi
+    showSortModal = false;
 
     // Silme onayı
     deleteTarget: CannedReplyResponse | null = null;
@@ -238,6 +242,11 @@ export class CannedRepliesPage implements OnInit, OnDestroy {
         } finally {
             this.saving = false;
         }
+    }
+
+    onSorted(): void {
+        this.showSortModal = false;
+        this.loadItems();
     }
 
     askDelete(item: CannedReplyResponse): void {

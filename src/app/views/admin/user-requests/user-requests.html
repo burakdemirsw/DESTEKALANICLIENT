@@ -205,6 +205,9 @@
                                             <i class="fa-solid fa-link me-2 text-muted"></i>{{ 'Bağlantıyı Kopyala' | t }}
                                         </button>
                                         @if (isAdmin) {
+                                            <button type="button" class="dropdown-item" (click)="shareTarget = item">
+                                                <i class="fa-solid fa-share-nodes me-2 text-muted"></i>{{ 'Önizleme Bağlantısı' | t }}
+                                            </button>
                                             @if (canAssignToMe(item)) {
                                                 <button type="button" class="dropdown-item" [disabled]="!!assigningId" (click)="assignToMe(item)">
                                                     <i class="fa-regular fa-hand me-2 text-muted"></i>{{ 'Üstlen' | t }}
@@ -750,6 +753,10 @@
 @if (annotating) {
     <app-image-annotator [source]="annotating.source" [initialShapes]="annotating.shapes" [error]="annotationError"
                          (saved)="onAnnotationSaved($event)" (cancelled)="closeAnnotator()" />
+}
+
+@if (shareTarget) {
+    <app-request-share-modal [requestId]="shareTarget.id" [requestNo]="shareTarget.requestNo ?? ''" (closed)="shareTarget = null" />
 }
 
 <!-- Talebin şirketi (yalnız yönetici): şirket detayına bağlantı -->

@@ -1,0 +1,58 @@
+.cs-backdrop {
+    background: rgba(9, 9, 11, 0.55);
+}
+
+.cs-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.25rem;
+    border-bottom: 1px solid var(--ins-border-color);
+    background: var(--ins-secondary-bg);
+}
+
+.cs-handle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    color: var(--ins-secondary-color);
+    cursor: grab;
+    touch-action: none;
+}
+
+.cs-no {
+    flex-shrink: 0;
+    min-width: 1.5rem;
+    color: var(--ins-secondary-color);
+}
+
+.cs-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.cs-move {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+}
+
+// Sürüklenen satır sayfa gövdesine taşınır: modalın üstünde kalsın
+.cdk-drag-preview {
+    z-index: 2000 !important;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(9, 9, 11, 0.18);
+}
+
+.cdk-drag-placeholder {
+    opacity: 0.35;
+}
+
+.cdk-drop-list-dragging .cs-item:not(.cdk-drag-placeholder) {
+    transition: transform 160ms ease;
+}

@@ -3,9 +3,16 @@
         <div class="card">
             <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <h4 class="card-title mb-0"><i class="fa-regular fa-comment-dots me-2"></i>{{ 'Hazır Yanıtlar' | t }}</h4>
-                <button class="btn btn-primary btn-sm header-action" (click)="openCreate()">
-                    <i class="fa-solid fa-plus me-1"></i>{{ 'Yeni Hazır Yanıt' | t }}
-                </button>
+                <div class="d-flex flex-wrap gap-2 header-actions">
+                    @if (items.length > 1) {
+                        <button type="button" class="btn btn-light btn-sm header-action" (click)="showSortModal = true">
+                            <i class="fa-solid fa-arrow-down-short-wide me-1"></i>{{ 'Sırala' | t }}
+                        </button>
+                    }
+                    <button class="btn btn-primary btn-sm header-action" (click)="openCreate()">
+                        <i class="fa-solid fa-plus me-1"></i>{{ 'Yeni Hazır Yanıt' | t }}
+                    </button>
+                </div>
             </div>
             <div class="card-body">
                 <p class="text-muted small mb-3">
@@ -198,6 +205,10 @@
             </div>
         </div>
     </div>
+}
+
+@if (showSortModal) {
+    <app-canned-reply-sort-modal [replies]="items" (saved)="onSorted()" (closed)="showSortModal = false" />
 }
 
 @if (deleteTarget) {

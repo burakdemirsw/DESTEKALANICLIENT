@@ -1,0 +1,78 @@
+<div class="modal fade show d-block rs-backdrop" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="requestShareTitle">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="requestShareTitle">{{ 'Önizleme Bağlantısı' | t }}@if (requestNo) {<span class="text-muted fw-normal"> · {{ requestNo }}</span>}</h5>
+                <button type="button" class="btn-close" [attr.aria-label]="'Kapat' | t" [disabled]="creating" (click)="close()"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted">
+                    {{ 'Bağlantıyı açan herkes giriş yapmadan talebi, yanıtları ve ekleri görür; yanıt yazamaz. İç notlar görünmez.' | t }}
+                </p>
+
+                <label class="form-label" for="requestShareHours">{{ 'Geçerlilik Süresi' | t }}</label>
+                <div class="rs-create">
+                    <select id="requestShareHours" class="form-select" name="hours" [(ngModel)]="hours" [disabled]="creating">
+                        @for (item of durations; track item.hours) {
+                            <option [ngValue]="item.hours">{{ item.label | t }}</option>
+                        }
+                    </select>
+                    <button type="button" class="btn btn-primary" [disabled]="creating" (click)="create()">
+                        @if (creating) {
+                            <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                        }
+                        {{ 'Oluştur ve Kopyala' | t }}
+                    </button>
+                </div>
+
+                @if (createdUrl) {
+                    <div class="rs-result">
+                        <div class="input-group">
+                            <input #urlInput type="text" class="form-control" readonly [value]="createdUrl"
+                                   [attr.aria-label]="'Önizleme Bağlantısı' | t" (focus)="urlInput.select()">
+                            <button type="button" class="btn btn-light border" (click)="copy()">
+                                <i class="fa-regular fa-copy me-1"></i>{{ 'Kopyala' | t }}
+                            </button>
+                        </div>
+                        <div class="form-text">
+                            {{ '{date} tarihine kadar açılır. Bağlantı bu pencere kapanınca yeniden gösterilmez.' | t: { date: formatDateTime(createdExpires) } }}
+                        </div>
+                    </div>
+                }
+
+                <h6 class="rs-title">{{ 'Açık Bağlantılar' | t }}</h6>
+                @if (loadError) {
+                    <div class="text-danger small" role="alert">{{ loadError }}</div>
+                } @else if (loading && !links.length) {
+                    <span class="spinner-border spinner-border-sm text-primary" role="status"></span>
+                } @else {
+                    @for (link of links; track link.id) {
+                        <div class="rs-link">
+                            <div class="rs-link-info">
+                                <div>{{ '{date} tarihine kadar' | t: { date: formatDateTime(link.expiresDate) } }}</div>
+                                <div class="small text-muted">{{ link.createdByUserName }} · {{ formatDateTime(link.createdDate) }}</div>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-soft-danger" (click)="removeTarget = link">{{ 'Kaldır' | t }}</button>
+                        </div>
+                    } @empty {
+                        <div class="text-muted small">{{ 'Açık bağlantı yok.' | t }}</div>
+                    }
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" [disabled]="creating" (click)="close()">{{ 'Kapat' | t }}</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (removeTarget) {
+    <app-confirm-modal
+        [title]="'Bağlantıyı Kaldır' | t"
+        [message]="'Bu bağlantı hemen kapanır; bağlantıyı gönderdiğiniz kişiler talebi artık göremez.' | t"
+        [confirmText]="'Bağlantıyı Kaldır' | t"
+        [danger]="true"
+        [busy]="removing"
+        (confirmed)="confirmRemove()"
+        (cancelled)="removeTarget = null" />
+}

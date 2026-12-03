@@ -1,0 +1,13 @@
+Sürüm 2.0.0.29 - 03.12.2026 12:03
+
+Talep Detayı
+- Destek ekibi "Önizleme Bağlantısı" ile talebi giriş yapmadan görülebilen bir bağlantıyla paylaşabilir. Bağlantının
+  süresi seçilir (1 saat - 30 gün) ve istendiğinde kaldırılabilir. Bağlantıyı açan kişi talebi, yanıtları ve ekleri
+  görür, yanıt yazamaz; iç notlar görünmez.
+- Yanıt yazarken açılan Hazır Yanıtlar alanı büyütüldü, yanıtların metni daha rahat okunur.
+
+Destek Taleplerim
+- Destek ekibi için satır menüsüne "Önizleme Bağlantısı" eklendi.
+
+Hazır Yanıtlar
+- "Sırala" düğmesi eklendi: yanıtlar sürüklenerek ya da oklarla sıralanır. Talep detayında da bu sırayla görünür.

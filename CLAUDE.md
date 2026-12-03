@@ -32,7 +32,7 @@ değiştirilmez.
     (`/admin/company-detail`); Sistem Yönetimi (`/admin/company-contacts`,
     `/admin/contact-types`, `/admin/user-labels`, `/admin/user-types`, `/admin/roles`, `/admin/role-assignments`, `/admin/menus`,
     `/admin/role-menus`, `/admin/mail-settings`, `/admin/aws-s3-settings`, `/admin/cloudinary-settings`,
-    `/admin/app-logs`, `/admin/site-content` (Tanıtım Sitesi), `/admin/platform/firms` (Abone Firmalar)); profil (`/users/profile`), sürüm notları, kısa talep bağlantısı (`/t/:code`), auth (müşteri
+    `/admin/app-logs`, `/admin/site-content` (Tanıtım Sitesi), `/admin/platform/firms` (Abone Firmalar)); profil (`/users/profile`), sürüm notları, kısa talep bağlantısı (`/t/:code`), süreli önizleme (`/p/:token`), auth (müşteri
     kaydı `/auth/sign-up`, firma kaydı `/auth/firm-sign-up`) ve hata sayfaları; oturumsuz tanıtım sitesi
     (`/home`, `/ozellikler` …; bkz. "Tanıtım sitesi").
   - **Şirket iletişim bilgileri** (27.11.2026): müşteriden sürekli istenen bilgiler (AnyDesk No, Telefon No vb.) şirkete
@@ -218,6 +218,14 @@ değiştirilmez.
     (`shortCode`, API `UserRequestShortCode`; sıralı talep no kullanılmaz, önizleme taranamasın). `/t/:code`
     (`views/short-link`, `signedInGuard`) `UserRequestLinks/{kod}` ile talebi bulup detaya geçer; WhatsApp vb.
     önizlemesi `web.config`'teki "Kisa Talep Link Onizleme" kuralıyla API'nin `LinkPreview/t/{kod}` ucundan gelir.
+  - **Süreli önizleme bağlantısı** (03.12.2026, kullanıcı isteği): destek personeli talep için süreli bağlantı açar
+    (talep detayı ve liste satır menüsü → "Önizleme Bağlantısı", `components/request-share-modal`,
+    `UserRequestShareLinks`); `/p/{kod}`'u açan kişi (`views/shared-request`, oturumsuz `SharedRequests`) talebi, yanıtları
+    ve ekleri giriş yapmadan okur, yazamaz. İç not, gizlenen mesaj ve iletişim bilgisi dönmez. Kod yalnız açılırken
+    görünür (API özetini saklar). Süreler `utils/request-share-link.ts` ile API'deki `RequestShareLinkPolicy`'de
+    birlikte değişir. Giriş isteyen `/t/{kod}` ayrıdır, değişmedi.
+  - **Hazır yanıt sırası** (03.12.2026): Hazır Yanıtlar'daki "Sırala" (`components/canned-reply-sort-modal`) sürükleyerek
+    ya da oklarla sıralar; kaydetme listenin tamamını yazar (`CannedReplies/reorder`). Talep detayı aynı sırayla listeler.
   - **Giriş ve oturum** (02.12.2026, A12): erişim token'ı 30 dk'dır; oturum cihaz başına API'de tutulur
     (`UserSessions`; 14 gün kullanılmazsa, her durumda 90 günde biter). Token'ı yalnız `AuthSessionService` yeniler
     (`Auth/refresh-token`, aynı anda tek istek; yenileme token'ı her çağrıda değişir, yanıttaki iki token birlikte

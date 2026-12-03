@@ -1,0 +1,41 @@
+<div class="modal fade show d-block cs-backdrop" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="cannedSortTitle">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="cannedSortTitle">{{ 'Hazır Yanıtları Sırala' | t }}</h5>
+                <button type="button" class="btn-close" [attr.aria-label]="'Kapat' | t" [disabled]="saving" (click)="close()"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted">{{ 'Satırı soldaki tutamaktan sürükleyin ya da oklarla taşıyın. Talep detayında da bu sırayla listelenir.' | t }}</p>
+                @if (errorMessage) {
+                    <div class="alert alert-danger py-2" role="alert">{{ errorMessage }}</div>
+                }
+                <div cdkDropList class="cs-list" [cdkDropListDisabled]="saving" (cdkDropListDropped)="onDrop($event)">
+                    @for (item of items; track item.id) {
+                        <div cdkDrag cdkDragLockAxis="y" class="cs-item">
+                            <span cdkDragHandle class="cs-handle" [title]="'Sürükleyerek taşı' | t"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></span>
+                            <span class="cs-no">{{ $index + 1 }}</span>
+                            <span class="cs-title">
+                                {{ item.title }}
+                                @if (item.isBlocked) {<span class="badge bg-danger-subtle text-danger ms-1">{{ 'Pasif' | t }}</span>}
+                            </span>
+                            <button type="button" class="btn btn-sm btn-light cs-move" [disabled]="saving || $first" (click)="move($index, $index - 1)"
+                                    [title]="'Yukarı taşı' | t" [attr.aria-label]="'Yukarı taşı' | t"><i class="fa-solid fa-arrow-up"></i></button>
+                            <button type="button" class="btn btn-sm btn-light cs-move" [disabled]="saving || $last" (click)="move($index, $index + 1)"
+                                    [title]="'Aşağı taşı' | t" [attr.aria-label]="'Aşağı taşı' | t"><i class="fa-solid fa-arrow-down"></i></button>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="modal-footer flex-wrap">
+                <button type="button" class="btn btn-light" [disabled]="saving" (click)="close()">{{ 'Vazgeç' | t }}</button>
+                <button type="button" class="btn btn-primary" [disabled]="saving" (click)="save()">
+                    @if (saving) {
+                        <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                    }
+                    {{ 'Sıralamayı Kaydet' | t }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

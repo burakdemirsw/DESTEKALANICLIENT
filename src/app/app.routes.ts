@@ -14,6 +14,11 @@ export const routes: Routes = [
         canActivate: [signedInGuard],
         loadComponent: () => import('./views/short-link/short-link').then((mod) => mod.ShortLinkPage)
     },
+    /** Süreli önizleme bağlantısı (/p/{kod}): oturum istemez, talep salt okunur gösterilir (utils/request-share-link.ts). */
+    {
+        path: 'p/:token',
+        loadComponent: () => import('./views/shared-request/shared-request').then((mod) => mod.SharedRequestPage)
+    },
     /** Herkese açık tanıtım sitesi (/home, /ozellikler, /fiyatlandirma …) — guard ve yan menü yok; panel /dashboard'dadır. */
     {
         path: '',

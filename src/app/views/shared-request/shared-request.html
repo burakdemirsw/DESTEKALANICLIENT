@@ -1,0 +1,96 @@
+<main class="sr-page">
+    @switch (state) {
+        @case ('loading') {
+            <div class="sr-card sr-state" role="status">
+                <div class="spinner-border text-primary" aria-hidden="true"></div>
+                <p class="sr-state-text">{{ 'Talep açılıyor...' | t }}</p>
+            </div>
+        }
+        @case ('expired') {
+            <div class="sr-card sr-state">
+                <i class="fa-regular fa-clock sr-state-icon" aria-hidden="true"></i>
+                <h1 class="sr-state-title">{{ 'Bağlantı artık geçerli değil' | t }}</h1>
+                <p class="sr-state-text">{{ 'Bağlantının süresi dolmuş ya da bağlantı kaldırılmış olabilir. Gönderen kişiden yeni bağlantı isteyin.' | t }}</p>
+            </div>
+        }
+        @case ('error') {
+            <div class="sr-card sr-state">
+                <i class="fa-solid fa-triangle-exclamation sr-state-icon" aria-hidden="true"></i>
+                <h1 class="sr-state-title">{{ 'Talep açılamadı' | t }}</h1>
+                <p class="sr-state-text">{{ 'Sunucuya ulaşılamadı. Biraz sonra bağlantıyı yeniden açmayı deneyin.' | t }}</p>
+                <button type="button" class="btn btn-primary mt-3" (click)="load()">{{ 'Tekrar Dene' | t }}</button>
+            </div>
+        }
+        @case ('ready') {
+            @if (request; as item) {
+                <div class="sr-top">
+                    <span class="sr-firm">{{ item.firmName }}</span>
+                    <span>{{ 'Salt okunur önizleme · {date} tarihine kadar açık' | t: { date: formatDateTime(item.expiresDate) } }}</span>
+                </div>
+
+                <header class="sr-card sr-head">
+                    <div class="sr-no">{{ item.requestNo }}</div>
+                    <h1 class="sr-title">{{ item.subject || ('Başlıksız Talep' | t) }}</h1>
+                    <dl class="sr-info">
+                        @if (item.statusName) {
+                            <div><dt>{{ 'Durum' | t }}</dt><dd>{{ item.statusName }}</dd></div>
+                        }
+                        @if (item.companyName) {
+                            <div><dt>{{ 'Şirket' | t }}</dt><dd>{{ item.companyName }}</dd></div>
+                        }
+                        @if (item.applicationName) {
+                            <div><dt>{{ 'Uygulama' | t }}</dt><dd>{{ item.applicationName }}</dd></div>
+                        }
+                        @if (item.categoryName) {
+                            <div><dt>{{ 'Kategori' | t }}</dt><dd>{{ item.categoryName }}</dd></div>
+                        }
+                        <div><dt>{{ 'Oluşturma' | t }}</dt><dd>{{ formatDateTime(item.createdDate) }}</dd></div>
+                    </dl>
+                </header>
+
+                <section class="sr-card" [attr.aria-label]="'Yanıtlar' | t">
+                    @if (item.description) {
+                        <article class="sr-msg">
+                            <div class="sr-msg-head">
+                                <span class="sr-msg-name">{{ item.ownerName }}</span>
+                                <span class="sr-msg-date">{{ formatDateTime(item.createdDate) }}</span>
+                            </div>
+                            <div class="sr-msg-body"><app-linked-text [text]="item.description" /></div>
+                        </article>
+                    }
+                    @for (message of item.messages; track message.id) {
+                        <article class="sr-msg" [class.sr-msg--staff]="message.isFromStaff">
+                            <div class="sr-msg-head">
+                                <span class="sr-msg-name">{{ message.senderName }}</span>
+                                @if (message.isFromStaff) {
+                                    <span class="sr-msg-role">{{ 'Müşteri Temsilcisi' | t }}</span>
+                                }
+                                <span class="sr-msg-date">{{ formatDateTime(message.createdDate) }}</span>
+                            </div>
+                            @if (message.message) {
+                                <div class="sr-msg-body"><app-linked-text [text]="message.message" /></div>
+                            }
+                            @if (isImage(message)) {
+                                <button type="button" class="sr-image" [attr.aria-label]="'Resmi büyüt' | t" (click)="previewImageId = message.id">
+                                    <img [src]="fileUrl(message)" [alt]="message.fileName" loading="lazy">
+                                </button>
+                            } @else if (message.fileName) {
+                                <a class="sr-file" [href]="fileUrl(message)" target="_blank" rel="noopener noreferrer">
+                                    <i class="fa-solid fa-download" aria-hidden="true"></i><span>{{ message.fileName }}</span>
+                                </a>
+                            }
+                        </article>
+                    } @empty {
+                        @if (!item.description) {
+                            <div class="sr-state-text text-center py-4">{{ 'Henüz yanıt yok.' | t }}</div>
+                        }
+                    }
+                </section>
+            }
+        }
+    }
+</main>
+
+@if (previewImageId; as activeId) {
+    <app-image-lightbox [images]="images" [activeId]="activeId" (activeIdChange)="previewImageId = $event" (closed)="previewImageId = null" />
+}

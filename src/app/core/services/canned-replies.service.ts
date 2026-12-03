@@ -42,6 +42,11 @@ export class CannedRepliesService {
         return this.http.post<unknown>({ controller: 'CannedReplies', action: `delete/${id}` }, {});
     }
 
+    // Sırayı yazar: yanıtların tamamı (pasifler dahil), istenen sırayla
+    reorder(ids: string[]): Promise<ApiResponse<unknown>> {
+        return this.http.post<unknown>({ controller: 'CannedReplies', action: 'reorder' }, { ids });
+    }
+
     // Yanıt kutusunda kullanılan aktif hazır yanıtlar
     async getAll(): Promise<CannedReply[]> {
         const response = await this.getAllRaw();
@@ -55,13 +60,16 @@ export class CannedRepliesService {
     }
 
     // Yazılan metni hazır yanıt olarak ekler; başlık metnin başından üretilir. Güncel listeyi döner.
-    async add(text: string, order = 0): Promise<CannedReply[]> {
+    async add(text: string): Promise<CannedReply[]> {
         const trimmed = text.trim();
         if (!trimmed) return this.getAll();
         const firstLine = trimmed.split(/\r?\n/)[0];
         const title = firstLine.length > CannedRepliesService.TITLE_LENGTH
             ? `${firstLine.slice(0, CannedRepliesService.TITLE_LENGTH - 1)}…`
             : firstLine;
+        // Listenin sonuna eklenir (pasif yanıtlar da sırada yer tutar)
+        const existing = (await this.getAllRaw(true))?.data ?? [];
+        const order = existing.reduce((max, item) => Math.max(max, item.order), 0) + 1;
         await this.create({ title, text: trimmed, order });
         return this.getAll();
     }

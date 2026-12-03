@@ -284,5 +284,15 @@ export const EN_DEFINITIONS: Record<string, string> = {
   'Destek': 'Support',
   'Asistanı': 'Assistant',
   "Otomatik Görevler'de Düzenle": 'Edit in Automated Tasks',
+  // Hazır yanıt sıralama
+  'Sırala': 'Sort',
+  'Hazır Yanıtları Sırala': 'Sort Canned Replies',
+  'Satırı soldaki tutamaktan sürükleyin ya da oklarla taşıyın. Talep detayında da bu sırayla listelenir.': 'Drag a row by the handle on the left or move it with the arrows. The request details page uses the same order.',
+  'Sürükleyerek taşı': 'Drag to move',
+  'Yukarı taşı': 'Move up',
+  'Aşağı taşı': 'Move down',
+  'Sıralamayı Kaydet': 'Save Order',
+  'Sıralama kaydedildi.': 'Order saved.',
+  'Sıralama kaydedilemedi.': 'The order could not be saved.',
   'Otomatik mesajları yazan hesap; giriş yapamaz.': "The account that writes automatic messages; it can't sign in.",
 };

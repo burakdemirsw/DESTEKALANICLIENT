@@ -65,6 +65,7 @@ import { centerInHorizontalStrip, isPhoneViewport } from '@/app/utils/viewport';
 import { requestShareUrl } from '@/app/utils/request-short-link';
 import { RowActions } from '@app/components/row-actions/row-actions';
 import { ConfirmModal } from '@app/components/confirm-modal';
+import { RequestShareModal } from '@app/components/request-share-modal/request-share-modal';
 import { RequestEditModal } from '@app/components/request-edit-modal/request-edit-modal';
 import { RequestContactPicker } from '@app/components/request-contact-picker/request-contact-picker';
 import { AttachmentTiles } from '@app/components/attachment-tiles/attachment-tiles';
@@ -153,7 +154,7 @@ interface CreatePrefill {
     selector: 'app-user-requests-page',
     imports: [
         CommonModule, FormsModule, RouterModule, RowActions, ConfirmModal, RequestEditModal, RequestContactPicker, AttachmentTiles,
-        ImageAnnotator, RequestAreaQuickAdd, GuidedTourStart, TranslatePipe,
+        ImageAnnotator, RequestAreaQuickAdd, GuidedTourStart, RequestShareModal, TranslatePipe,
     ],
     templateUrl: './user-requests.html',
     styleUrl: './user-requests.scss',
@@ -167,6 +168,9 @@ export class UserRequestsPage implements OnInit, OnDestroy {
     private static readonly CSV_MAX_ROWS = 5000;
 
     readonly attachmentAccept = ATTACHMENT_ACCEPT;
+
+    // Süreli önizleme bağlantısı açılan talep (destek personeli)
+    shareTarget: UserRequest | null = null;
     readonly attachmentRulesText = ATTACHMENT_RULES_TEXT;
     readonly maxAttachments = MAX_REQUEST_ATTACHMENTS;
     readonly minDescriptionLength = UserRequestsPage.MIN_DESCRIPTION_LENGTH;

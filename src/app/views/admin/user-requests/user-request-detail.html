@@ -45,6 +45,11 @@
                 <button type="button" class="btn btn-light" (click)="copyRequestLink()">
                     <i class="fa-solid fa-link me-2"></i>{{ 'Bağlantıyı Kopyala' | t }}
                 </button>
+                @if (hasAdminRole) {
+                    <button type="button" class="btn btn-light" (click)="showShareModal = true">
+                        <i class="fa-solid fa-share-nodes me-2"></i>{{ 'Önizleme Bağlantısı' | t }}
+                    </button>
+                }
                 @if (claudeSessionId) {
                     <a class="btn btn-light" [routerLink]="['/admin/claude-sessions', claudeSessionId]">
                         <i class="fa-solid fa-robot me-2"></i>{{ 'Gönderildi, Sohbete Git' | t }}
@@ -883,6 +888,10 @@
         [busy]="quickSaving === 'statusId'"
         (confirmed)="confirmCannedStatusChange()"
         (cancelled)="cannedStatusPrompt = null" />
+}
+
+@if (showShareModal && request) {
+    <app-request-share-modal [requestId]="request.id" [requestNo]="request.requestNo ?? ''" (closed)="showShareModal = false" />
 }
 
 @if (showClaudeModal && request) {

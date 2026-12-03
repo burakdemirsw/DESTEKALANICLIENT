@@ -1,0 +1,153 @@
+// Süreli önizleme sayfası: yan menüsüz, tek kolon; telefonda kenarlara yaslanır
+.sr-page {
+    min-height: 100vh;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+}
+
+.sr-card {
+    margin-bottom: 1rem;
+    border: 1px solid var(--ins-border-color);
+    border-radius: 12px;
+    background: var(--ins-secondary-bg);
+    overflow: hidden;
+}
+
+.sr-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin-bottom: 0.75rem;
+    color: var(--ins-secondary-color);
+    font-size: 0.8125rem;
+}
+
+.sr-firm {
+    color: var(--ins-body-color);
+    font-weight: 600;
+}
+
+.sr-head {
+    padding: 1.25rem;
+}
+
+.sr-no {
+    color: var(--ins-secondary-color);
+    font-size: 0.8125rem;
+}
+
+.sr-title {
+    margin: 0.25rem 0 1rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.sr-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2rem;
+    margin: 0;
+
+    dt {
+        color: var(--ins-secondary-color);
+        font-size: 0.75rem;
+        font-weight: 400;
+    }
+
+    dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+}
+
+.sr-msg {
+    padding: 1.125rem 1.25rem;
+    border-top: 1px solid var(--ins-border-color);
+
+    &:first-child {
+        border-top: 0;
+    }
+
+    &--staff {
+        background: var(--ins-body-bg);
+    }
+}
+
+.sr-msg-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.125rem 0.5rem;
+}
+
+.sr-msg-name {
+    font-weight: 600;
+}
+
+.sr-msg-role,
+.sr-msg-date {
+    color: var(--ins-secondary-color);
+    font-size: 0.75rem;
+}
+
+.sr-msg-date {
+    margin-left: auto;
+}
+
+.sr-msg-body {
+    margin-top: 0.375rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.sr-image {
+    display: block;
+    max-width: 100%;
+    margin-top: 0.75rem;
+    padding: 0;
+    border: 1px solid var(--ins-border-color);
+    border-radius: 8px;
+    background: transparent;
+    overflow: hidden;
+
+    img {
+        display: block;
+        max-width: 100%;
+        max-height: 320px;
+    }
+}
+
+.sr-file {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 36px;
+    margin-top: 0.5rem;
+    overflow-wrap: anywhere;
+}
+
+.sr-state {
+    max-width: 420px;
+    margin: 15vh auto 0;
+    padding: 2rem 1.5rem;
+    text-align: center;
+}
+
+.sr-state-icon {
+    color: var(--ins-secondary-color);
+    font-size: 2rem;
+}
+
+.sr-state-title {
+    margin: 0.75rem 0 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+.sr-state-text {
+    margin: 0.75rem 0 0;
+    color: var(--ins-secondary-color);
+}
