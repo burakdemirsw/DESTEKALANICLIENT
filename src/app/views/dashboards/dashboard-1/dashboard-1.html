@@ -1,7 +1,10 @@
 <app-welcome-splash (dismissed)="splashDone = true" />
 
 <!-- Müşterinin taleplerindeki durum değişiklikleri: girişten sonra bir kez ya da düğmeyle -->
-<app-request-status-changes #statusChanges [autoCheck]="splashDone && rolesLoaded && !isAdmin" (rated)="onRated()" />
+<app-request-status-changes #statusChanges [autoCheck]="splashDone && rolesLoaded && !isAdmin" (rated)="onRated()" (settled)="statusChangesSettled = true" />
+
+<!-- Bu cihazda bildirimler kapalıysa; yukarıdaki pencerelerden sonra -->
+<app-push-notification-prompt [ready]="pushPromptReady" />
 
 <div class="container-fluid sa-page">
   <div class="sa-page-head">

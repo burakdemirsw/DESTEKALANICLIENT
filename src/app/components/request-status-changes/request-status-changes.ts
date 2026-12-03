@@ -21,6 +21,8 @@ import { TranslatePipe } from '@core/i18n/translate.pipe';
 export class RequestStatusChanges implements OnChanges {
     @Input() autoCheck = false;
     @Output() rated = new EventEmitter<void>();
+    /** Girişteki soru bitti: değişiklik yok ya da pencere kapatıldı */
+    @Output() settled = new EventEmitter<void>();
 
     readonly days = STATUS_CHANGES_DAYS;
     readonly formatDateTime = formatDateTime;
@@ -62,12 +64,18 @@ export class RequestStatusChanges implements OnChanges {
     // Değerlendirme penceresi açıkken Esc yalnız onu kapatır
     @HostListener('document:keydown.escape')
     close(): void {
-        if (!this.ratingTarget) this.visible = false;
+        if (!this.visible || this.ratingTarget) return;
+        this.visible = false;
+        this.settled.emit();
     }
 
     private async checkSinceLastVisit(): Promise<void> {
         const profile = this.authState.profile;
-        if (!profile || this.loading || !shouldCheckStatusChanges(profile)) return;
+        if (this.loading) return;
+        if (!profile || !shouldCheckStatusChanges(profile)) {
+            this.settled.emit();
+            return;
+        }
         this.loading = true;
         try {
             const changes = await this.requestsService.getMyStatusChanges();
@@ -77,6 +85,7 @@ export class RequestStatusChanges implements OnChanges {
             // Kullanıcı istemedi: hata gösterilmez, Anasayfa yeniden açılınca bir daha sorulur
         } finally {
             this.loading = false;
+            if (!this.visible) this.settled.emit();
         }
     }
 

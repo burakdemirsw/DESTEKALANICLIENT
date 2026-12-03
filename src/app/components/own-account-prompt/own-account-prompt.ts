@@ -62,6 +62,8 @@ export class OwnAccountPrompt implements OnInit, OnDestroy {
         if (companyEmail) {
             this.companyEmail = companyEmail;
             this.visible = true;
+        } else {
+            this.promptService.active = false;
         }
     }
 
@@ -108,8 +110,7 @@ export class OwnAccountPrompt implements OnInit, OnDestroy {
     @HostListener('document:keydown.escape')
     dismiss(): void {
         if (!this.visible || this.busy) return;
-        this.visible = false;
-        this.stopResendTimer();
+        this.hide();
     }
 
     /** Enter: ilk adımda kod gönderir, ikinci adımda hesabı ekler. */
@@ -169,14 +170,19 @@ export class OwnAccountPrompt implements OnInit, OnDestroy {
                 code: this.code.trim(),
             };
             await this.usersService.createOwnAccount(request);
-            this.visible = false;
-            this.stopResendTimer();
+            this.hide();
             showToast('success', t('Hesabınız eklendi. Bundan sonra kendi e-postanızla giriş yapabilirsiniz.'));
         } catch (err) {
             this.errorMessage = describeHttpError(err) || t('Hesabınız eklenemedi. Lütfen tekrar deneyin.');
         } finally {
             this.saving = false;
         }
+    }
+
+    private hide(): void {
+        this.visible = false;
+        this.promptService.active = false;
+        this.stopResendTimer();
     }
 
     private startResendTimer(): void {

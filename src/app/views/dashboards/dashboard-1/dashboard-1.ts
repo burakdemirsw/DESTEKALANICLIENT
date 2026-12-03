@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import { WelcomeSplash } from '@app/components/welcome-splash/welcome-splash';
 import { RequestRatingModal } from '@app/components/request-rating-modal/request-rating-modal';
+import { PushNotificationPrompt } from '@app/components/push-notification-prompt/push-notification-prompt';
 import { RequestStatusChanges } from '@app/components/request-status-changes/request-status-changes';
 import { GuidedTourStart } from '@app/components/guided-tour/guided-tour-start';
 import { UserRequestsService } from '@core/services/user-requests.service';
@@ -20,6 +21,7 @@ import { SupportPerformanceReportResponse } from '@core/models/support-report/su
 import { CompanyRequestSettingsService } from '@core/services/company-request-settings.service';
 import { DailyRequestQuotaResponse } from '@core/models/company-request-setting/company-request-setting.models';
 import { CustomerSummaryService } from '@core/services/customer-summary.service';
+import { OwnAccountPromptService } from '@core/services/own-account-prompt.service';
 import { TenantSettingsService } from '@core/services/tenant-settings.service';
 import { CustomerSummaryResponse } from '@core/models/customer-summary/customer-summary.models';
 import { Subscription } from 'rxjs';
@@ -101,7 +103,7 @@ const ONBOARDING_OFFERED_KEY = 'da-onboarding-offered';
 
 @Component({
     selector: 'app-dashboard-1',
-    imports: [CommonModule, FormsModule, RouterLink, WelcomeSplash, GuidedTourStart, RequestRatingModal, RequestStatusChanges, TranslatePipe],
+    imports: [CommonModule, FormsModule, RouterLink, WelcomeSplash, GuidedTourStart, RequestRatingModal, RequestStatusChanges, PushNotificationPrompt, TranslatePipe],
     templateUrl: './dashboard-1.html',
     styleUrl: './dashboard-1.scss',
 })
@@ -174,6 +176,14 @@ export class Dashboard1 implements OnInit, OnDestroy {
 
     // Karşılama ekranı kapandı (ya da bugün gösterilmedi): değişiklikler penceresi ondan sonra açılır
     splashDone = false;
+    statusChangesSettled = false;
+    private onboardingChecked = false;
+
+    // Bildirim penceresi en son açılır: diğer pencerelerin üstüne gelmez
+    get pushPromptReady(): boolean {
+        if (!this.splashDone || !this.rolesLoaded || this.ownAccountPrompt.active) return false;
+        return this.isAdmin ? this.onboardingChecked : this.statusChangesSettled;
+    }
 
     // Değerlendirme bekleyen talepler (talep açan kullanıcı)
     readonly ratingStars = [1, 2, 3, 4, 5];
@@ -204,6 +214,7 @@ export class Dashboard1 implements OnInit, OnDestroy {
         private readonly companyRequestSettingsService: CompanyRequestSettingsService,
         private readonly customerSummaryService: CustomerSummaryService,
         private readonly tenantSettingsService: TenantSettingsService,
+        private readonly ownAccountPrompt: OwnAccountPromptService,
     ) {}
 
     async ngOnInit(): Promise<void> {
@@ -217,6 +228,7 @@ export class Dashboard1 implements OnInit, OnDestroy {
         this.isFirmAdmin = roles.isFirmAdmin;
         this.rolesLoaded = true;
         if (this.isFirmAdmin) this.checkOnboarding();
+        else this.onboardingChecked = true;
 
         await Promise.all([this.loadStatuses(), this.loadApplications(), this.refreshDashboard()]);
         this.refreshTimer = setInterval(() => {
@@ -343,11 +355,14 @@ export class Dashboard1 implements OnInit, OnDestroy {
             this.onboardingPending = !!onboarding && !onboarding.completed;
         } catch {
             this.onboardingPending = false;
+            this.onboardingChecked = true;
             return;
         }
         if (this.onboardingPending && !sessionStorage.getItem(ONBOARDING_OFFERED_KEY)) {
             sessionStorage.setItem(ONBOARDING_OFFERED_KEY, '1');
             this.router.navigate(['/admin/onboarding']);
+        } else {
+            this.onboardingChecked = true;
         }
     }
 

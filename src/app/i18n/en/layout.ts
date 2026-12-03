@@ -153,6 +153,7 @@ export const EN_LAYOUT: Record<string, string> = {
 
   // Profilim > Telefon Bildirimleri
   'Telefon Bildirimleri': 'Phone Notifications',
+  'Bu Cihazda Bildirimler Kapalı': 'Notifications Are Off on This Device',
   'Yeni talep ve yanıtlar, uygulama kapalıyken de bu cihaza bildirim olarak gelir.':
     'New requests and replies reach this device as notifications, even when the app is closed.',
   'Bu cihazda bildirimler açık.': 'Notifications are on for this device.',

@@ -1,0 +1,52 @@
+<p class="text-muted mb-3">
+    {{ 'Yeni talep ve yanıtlar, uygulama kapalıyken de bu cihaza bildirim olarak gelir.' | t }}
+</p>
+
+@switch (state) {
+    @case ('on') {
+        <p class="mb-3"><i class="fa-solid fa-check text-primary me-2"></i>{{ 'Bu cihazda bildirimler açık.' | t }}</p>
+        <div class="pn-actions">
+            <button type="button" class="btn btn-soft-primary" (click)="sendTest()" [disabled]="testing || busy">
+                {{ testing ? ('Gönderiliyor...' | t) : ('Deneme Bildirimi Gönder' | t) }}
+            </button>
+            <button type="button" class="btn btn-light" (click)="disable()" [disabled]="busy">
+                {{ 'Bildirimleri Kapat' | t }}
+            </button>
+        </div>
+    }
+    @case ('off') {
+        <div class="pn-actions">
+            <button type="button" class="btn btn-primary" (click)="enable()" [disabled]="busy">
+                @if (busy) {
+                    <span class="spinner-border spinner-border-sm me-1" role="status"></span>{{ 'Açılıyor...' | t }}
+                } @else {
+                    {{ 'Bu Cihazda Bildirimleri Aç' | t }}
+                }
+            </button>
+        </div>
+    }
+    @case ('install-required') {
+        <p class="mb-2">{{ 'iPhone ve iPad\'de önce uygulamayı ana ekrana ekleyin:' | t }}</p>
+        <ol class="pn-steps mb-0">
+            <li>{{ 'Safari\'de Paylaş düğmesine dokunun.' | t }}</li>
+            <li>{{ '"Ana Ekrana Ekle"yi seçin.' | t }}</li>
+            <li>{{ 'Ana ekrandaki Destek Alanı\'nı açıp giriş yapın ve bildirimleri bu sayfadan açın.' | t }}</li>
+        </ol>
+    }
+    @case ('denied') {
+        <div class="warning-note" role="alert">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span>{{ 'Bu cihazda bildirim izni reddedilmiş. Tarayıcının ya da telefonun ayarlarından Destek Alanı\'na bildirim izni verip sayfayı yenileyin.' | t }}</span>
+        </div>
+    }
+    @case ('unsupported') {
+        <p class="mb-0">
+            {{ 'Bu tarayıcı bildirimleri desteklemiyor. Android\'de Chrome, iPhone\'da iOS 16.4 ve üstü gerekir.' | t }}
+        </p>
+    }
+    @default {
+        <div class="text-center py-2">
+            <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+        </div>
+    }
+}

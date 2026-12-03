@@ -1,0 +1,5 @@
+Sürüm 2.0.0.34 - 04.12.2026 02:02
+
+Anasayfa
+- Bu cihazda bildirimler açık değilse Anasayfa'da bir pencere açılır; bildirimler oradan tek dokunuşla açılabilir.
+  Pencere günde en çok bir kez gelir.

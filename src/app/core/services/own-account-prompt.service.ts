@@ -8,6 +8,9 @@ import { CompaniesService } from './companies.service';
 export class OwnAccountPromptService {
     private pendingLoginEmail: string | null = null;
 
+    /** Girişten sonra pencere açılacak mı diye bakılıyor ya da pencere açık; diğer pencereler bekler. */
+    active = false;
+
     constructor(
         private authState: AuthStateService,
         private companiesService: CompaniesService,
@@ -16,6 +19,7 @@ export class OwnAccountPromptService {
     /** Başarılı girişten hemen sonra, girilen e-postayla çağrılır. */
     markLogin(email: string): void {
         this.pendingLoginEmail = email;
+        this.active = true;
     }
 
     /**

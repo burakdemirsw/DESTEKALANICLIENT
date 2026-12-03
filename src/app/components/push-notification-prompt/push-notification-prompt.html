@@ -1,0 +1,20 @@
+@if (visible) {
+    <div class="modal fade show d-block pp-backdrop" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="pushPromptTitle">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="pushPromptTitle">
+                        <i class="fa-regular fa-bell me-2 text-muted"></i>{{ 'Bu Cihazda Bildirimler Kapalı' | t }}
+                    </h5>
+                    <button type="button" class="btn-close" [attr.aria-label]="'Kapat' | t" (click)="close()"></button>
+                </div>
+                <div class="modal-body">
+                    <app-push-notification-setup (enableResult)="onEnableResult($event)" />
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" (click)="close()">{{ denied ? ('Kapat' | t) : ('Daha Sonra' | t) }}</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}

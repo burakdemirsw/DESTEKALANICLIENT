@@ -152,6 +152,9 @@ değiştirilmez.
     çalışır (`public/manifest.json`, simgeler `public/app-icon-*.png`; logo değişince yeniden üretilir). Cihaz oturuma
     bağlıdır: çıkışta, şifre değişince ve oturum bitince gitmez; ana yerleşim açılınca `sync()` yeniden bağlar. Mesai dışında
     destek ekibine gidip gitmeyeceği Firma Ayarları > Mesai Dışı Bildirimler'dedir (e-posta seçeneğiyle aynı kart).
+    - Bildirimler bu cihazda açık değilse Anasayfa'da günde bir kez pencere açılır (`components/push-notification-prompt`;
+      izni reddedene ve desteklemeyen tarayıcıda açılmaz), diğer pencerelerden sonra (`pushPromptReady`). İçeriği karttakiyle
+      ortaktır: `components/push-notification-setup`.
   - **E-postayla gelen yanıt** (02.12.2026, kullanıcı isteği): müşteri talep bildirim mailini "Yanıtla" ile cevaplayınca
     yanıt talebe mesaj olarak düşer. İşi API yapar (API `CLAUDE.md` → "E-postayla gelen müşteri yanıtı"): talep
     sahibine giden mailin konusunda "[#kod]" yazar, arka plan işi varsayılan mail hesabının gelen kutusunu (IMAP)
